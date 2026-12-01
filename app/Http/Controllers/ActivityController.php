@@ -514,31 +514,8 @@ class ActivityController extends Controller
 
         $ids = $this->selectedActivityIds($request, $field);
 
-        $emptyOrganization = \Illuminate\Support\Facades\DB::transaction(function () use ($ids, $column, $value, $field) {
-            $records = Activity::whereIn('id', $ids)->whereNull('deleted_at')->orderBy('id')->lockForUpdate()->get();
-            if ($records->count() !== count($ids)) {
-                throw \Illuminate\Validation\ValidationException::withMessages([$field => 'One or more selected activities no longer exist.']);
-            }
-
-            $organizationIds = [];
-            foreach ($records as $record) {
-                $record->{$column} = $value;
-                $record->save();
-                $organizationIds[] = $record->organization_id;
-            }
-
-            $empty = null;
-            if ($column === 'active' || $value === 1) {
-                foreach (array_unique($organizationIds) as $organizationId) {
-                    if ($organizationId !== null && ! Activity::where('organization_id', $organizationId)
-                        ->where('is_done', 0)->where('active', 1)->whereNull('deleted_at')->exists()) {
-                        $empty = $organizationId;
-                    }
-                }
-            }
-
-            return $empty;
-        });
+        $emptyOrganization = app(\App\Services\Activities\ActivityManagementService::class)
+            ->updateSelected($ids, [$column => $value], $field, $column === 'active' || $value === 1);
 
         if ($emptyOrganization !== null) {
             return redirect()->back()->with([
@@ -619,19 +596,8 @@ class ActivityController extends Controller
             $changes['start_date'] = Carbon::createFromFormat('m/d/Y', $date)->format('Y-m-d').' 00:00:00';
         }
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($ids, $changes, $field) {
-            $records = Activity::whereIn('id', $ids)->whereNull('deleted_at')->orderBy('id')->lockForUpdate()->get();
-            if ($records->count() !== count($ids)) {
-                throw \Illuminate\Validation\ValidationException::withMessages([$field => 'One or more selected activities no longer exist.']);
-            }
-
-            foreach ($records as $record) {
-                foreach ($changes as $column => $value) {
-                    $record->{$column} = $value;
-                }
-                $record->save();
-            }
-        });
+        app(\App\Services\Activities\ActivityManagementService::class)
+            ->updateSelected($ids, $changes, $field);
 
         return redirect()->back()->withSuccess('Activities updated Successfully!');
     }
