@@ -176,14 +176,33 @@ class ActivityController extends Controller
         return json_encode($activity);
     }
 
-    public function getActivitiesByDate($user_id, $due_date) {
-        $activities = Activity::select('id', 'activity_subject','start_date')->where('assigned_to', $user_id)->whereDate('start_date', Carbon::createFromFormat('m-d-Y', $due_date)->format('Y-m-d'))->where('active', 1)->where('is_done', 0)->where('activity_type', '!=', 2)->get();
-        return json_encode($activities);
+    public function getActivitiesByDate($user_id, $due_date)
+    {
+        $userId = validator(['user_id' => $user_id], [
+            'user_id' => 'required|integer|min:1',
+        ])->validate()['user_id'];
+
+        return json_encode($this->pendingActivitiesOnDate($due_date)
+            ->where('assigned_to', $userId)
+            ->where('activity_type', '!=', 2)
+            ->get());
     }
 
-    public function getActivitiesByDueDate($due_date) {
-        $activities = Activity::select('id', 'activity_subject' ,'start_date')->whereDate('start_date', Carbon::createFromFormat('m-d-Y', $due_date)->format('Y-m-d'))->where('active', 1)->where('is_done', 0)->get();
-        return json_encode($activities);
+    public function getActivitiesByDueDate($due_date)
+    {
+        return json_encode($this->pendingActivitiesOnDate($due_date)->get());
+    }
+
+    private function pendingActivitiesOnDate($dueDate)
+    {
+        $date = validator(['due_date' => $dueDate], [
+            'due_date' => 'required|date_format:m-d-Y',
+        ])->validate()['due_date'];
+
+        return Activity::select('id', 'activity_subject', 'start_date')
+            ->whereDate('start_date', Carbon::createFromFormat('m-d-Y', $date)->format('Y-m-d'))
+            ->where('active', 1)
+            ->where('is_done', 0);
     }
 
     public function update_act_note($userID){
