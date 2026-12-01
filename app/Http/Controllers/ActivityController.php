@@ -498,60 +498,77 @@ class ActivityController extends Controller
         }
     }
 
-    public function markAsDone(Request $request){
+    public function markAsDone(Request $request)
+    {
+        return $this->changeActivityStatus($request, 'mark_as_done_activites', 'is_done', 1, 'Activities Marked as Done!');
+    }
 
-        $is_todo_available = true;
-        $to_do_available_org = '';
-        $activities = explode(",", $request->input('mark_as_done_activites')[0]);
-        foreach($activities as $activity) {
-            $activity = Activity::find($activity);
-            $activity->is_done = 1;
-            $activity->update();
+    public function mark_as_delete(Request $request)
+    {
+        return $this->changeActivityStatus($request, 'mark_to_delete_activites', 'active', 3, 'Activities Deleted Successfully!');
+    }
 
-            if(!Activity::where('organization_id' , $activity->organization_id)->where('is_done' , 0)->where('active' , 1)->whereNull('deleted_at')->exists()){
-                $is_todo_available = false;
-                $to_do_available_org = $activity->organization_id;
+    private function changeActivityStatus(Request $request, string $field, string $column, int $value, string $message)
+    {
+        $this->authorize('manage activities');
+
+        $input = $request->validate([
+            $field => 'required|array|min:1',
+            $field.'.*' => 'required',
+        ])[$field];
+
+        $ids = [];
+        foreach ($input as $entry) {
+            if (! is_string($entry) && ! is_int($entry)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([$field => 'Invalid activity selection.']);
+            }
+            foreach (explode(',', (string) $entry) as $id) {
+                $ids[] = trim($id);
+            }
+        }
+
+        $ids = array_values(array_unique($ids));
+        validator(['ids' => $ids], [
+            'ids' => 'required|array|min:1|max:500',
+            'ids.*' => 'required|integer|min:1',
+        ])->validate();
+
+        $emptyOrganization = \Illuminate\Support\Facades\DB::transaction(function () use ($ids, $column, $value, $field) {
+            $records = Activity::whereIn('id', $ids)->whereNull('deleted_at')->orderBy('id')->lockForUpdate()->get();
+            if ($records->count() !== count($ids)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([$field => 'One or more selected activities no longer exist.']);
             }
 
-
-        }
-
-
-        if (!$is_todo_available) {
-            return redirect()->back()->with([
-                'success' => 'Activity Status Updated Successfully!',
-                'to_do_available_org' => $to_do_available_org
-            ]);
-        } else {
-            return redirect()->back()->withSuccess('Activities Marked as Done!');
-        }
-    }
-    public function mark_as_delete(Request $request){
-
-        $is_todo_available = true;
-        $to_do_available_org = '';
-        $activities = explode(",", $request->input('mark_to_delete_activites')[0]);
-        foreach($activities as $activity) {
-            $activity = Activity::find($activity);
-            $activity->active = 3;
-            $activity->update();
-            if(!Activity::where('organization_id' , $activity->organization_id)->where('is_done' , 0)->where('active' , 1)->whereNull('deleted_at')->exists()){
-                $is_todo_available = false;
-                $to_do_available_org = $activity->organization_id;
+            $organizationIds = [];
+            foreach ($records as $record) {
+                $record->{$column} = $value;
+                $record->save();
+                $organizationIds[] = $record->organization_id;
             }
 
-        }
+            $empty = null;
+            if ($column === 'active' || $value === 1) {
+                foreach (array_unique($organizationIds) as $organizationId) {
+                    if ($organizationId !== null && ! Activity::where('organization_id', $organizationId)
+                        ->where('is_done', 0)->where('active', 1)->whereNull('deleted_at')->exists()) {
+                        $empty = $organizationId;
+                    }
+                }
+            }
 
-        if (!$is_todo_available) {
+            return $empty;
+        });
+
+        if ($emptyOrganization !== null) {
             return redirect()->back()->with([
                 'success' => 'Activity Status Updated Successfully!',
-                'to_do_available_org' => $to_do_available_org
+                'to_do_available_org' => $emptyOrganization,
             ]);
-        } else {
-            return redirect()->back()->withSuccess('Activities Deleted Successfully!');
         }
 
+        return redirect()->back()->withSuccess($message);
     }
+
     public function bulk_options(Request $request){
 
         $activities = explode(",", $request->input('mark_to_bulk_options_activites')[0]);
@@ -587,14 +604,9 @@ class ActivityController extends Controller
 
     }
 
-    public function markAsTodo(Request $request){
-        foreach($request->mark_as_todo_activites as $activity) {
-            $activity = Activity::find($activity);
-            $activity->is_done = 0;
-            $activity->update();
-        }
-
-        return redirect()->back()->withSuccess('Activities Marked as To Do!');
+    public function markAsTodo(Request $request)
+    {
+        return $this->changeActivityStatus($request, 'mark_as_todo_activites', 'is_done', 0, 'Activities Marked as To Do!');
     }
 
     public function showColumn(Request $request){
