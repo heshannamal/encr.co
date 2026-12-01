@@ -512,26 +512,7 @@ class ActivityController extends Controller
     {
         $this->authorize('manage activities');
 
-        $input = $request->validate([
-            $field => 'required|array|min:1',
-            $field.'.*' => 'required',
-        ])[$field];
-
-        $ids = [];
-        foreach ($input as $entry) {
-            if (! is_string($entry) && ! is_int($entry)) {
-                throw \Illuminate\Validation\ValidationException::withMessages([$field => 'Invalid activity selection.']);
-            }
-            foreach (explode(',', (string) $entry) as $id) {
-                $ids[] = trim($id);
-            }
-        }
-
-        $ids = array_values(array_unique($ids));
-        validator(['ids' => $ids], [
-            'ids' => 'required|array|min:1|max:500',
-            'ids.*' => 'required|integer|min:1',
-        ])->validate();
+        $ids = $this->selectedActivityIds($request, $field);
 
         $emptyOrganization = \Illuminate\Support\Facades\DB::transaction(function () use ($ids, $column, $value, $field) {
             $records = Activity::whereIn('id', $ids)->whereNull('deleted_at')->orderBy('id')->lockForUpdate()->get();
@@ -569,39 +550,90 @@ class ActivityController extends Controller
         return redirect()->back()->withSuccess($message);
     }
 
-    public function bulk_options(Request $request){
+    private function selectedActivityIds(Request $request, string $field): array
+    {
+        $input = $request->validate([
+            $field => 'required|array|min:1',
+            $field.'.*' => 'required',
+        ])[$field];
 
-        $activities = explode(",", $request->input('mark_to_bulk_options_activites')[0]);
-        $data = $request->input('bulk');
-
-        foreach ($activities as $activity) {
-            $record = Activity::find($activity);
-
-            if($data['subject']['is_edit'] == 1 && !empty($data['subject']['val'])){
-                $record->activity_subject = $data['subject']['val'];
+        $ids = [];
+        foreach ($input as $entry) {
+            if (! is_string($entry) && ! is_int($entry)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([$field => 'Invalid activity selection.']);
             }
-            if($data['user']['is_edit'] == 1){
-                $record->assigned_to = $data['user']['val'] ? $data['user']['val'] : Auth::user()->id;
+            foreach (explode(',', (string) $entry) as $id) {
+                $ids[] = trim($id);
             }
-            if($data['priority']['is_edit'] == 1){
-                $record->priority = $data['priority']['val'] ? $data['priority']['val'] : 0;
-            }
-            if($data['done']['is_edit'] == 1){
-                $record->is_done = isset($data['done']['val']) ? 1 : 0;
-            }
-            if($data['start_date']['is_edit'] == 1 && !empty($data['start_date']['val'])){
-                if(!empty($data['start_date']['val'])){
-                    $start_date = Carbon::parse(str_replace('-', '/', $data['start_date']['val']))->format('Y-m-d');
-                    $start_time = Carbon::parse('12:00 AM')->format('H:i:s');
-                    $record->start_date = $start_date.' '.$start_time;
-                }
-            }
-
-            $record->save();
         }
 
-        return redirect()->back()->withSuccess('Activities updated Successfully!');
+        $ids = array_values(array_unique($ids));
+        validator(['ids' => $ids], [
+            'ids' => 'required|array|min:1|max:500',
+            'ids.*' => 'required|integer|min:1',
+        ])->validate();
 
+        return array_values(array_unique(array_map('intval', $ids)));
+    }
+
+    public function bulk_options(Request $request)
+    {
+        $this->authorize('manage activities');
+        $field = 'mark_to_bulk_options_activites';
+        $ids = $this->selectedActivityIds($request, $field);
+
+        $data = $request->validate([
+            'bulk' => 'required|array',
+            'bulk.subject.is_edit' => 'required|in:0,1',
+            'bulk.subject.val' => 'nullable|string|max:255',
+            'bulk.user.is_edit' => 'required|in:0,1',
+            'bulk.user.val' => 'nullable|integer|min:1',
+            'bulk.priority.is_edit' => 'required|in:0,1',
+            'bulk.priority.val' => 'nullable|integer|between:0,3',
+            'bulk.done.is_edit' => 'required|in:0,1',
+            'bulk.done.val' => 'nullable|in:on,1',
+            'bulk.start_date.is_edit' => 'required|in:0,1',
+            'bulk.start_date.val' => 'nullable|string|max:32',
+        ])['bulk'];
+
+        $changes = [];
+        if ($data['subject']['is_edit'] == 1 && ! empty($data['subject']['val'])) {
+            $changes['activity_subject'] = $data['subject']['val'];
+        }
+        if ($data['user']['is_edit'] == 1) {
+            $userId = $data['user']['val'] ?? $request->user()->id;
+            if (! User::whereKey($userId)->where('active', 1)->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['bulk.user.val' => 'Select an active user.']);
+            }
+            $changes['assigned_to'] = $userId;
+        }
+        if ($data['priority']['is_edit'] == 1) {
+            $changes['priority'] = $data['priority']['val'] ?? 0;
+        }
+        if ($data['done']['is_edit'] == 1) {
+            $changes['is_done'] = isset($data['done']['val']) ? 1 : 0;
+        }
+        if ($data['start_date']['is_edit'] == 1 && ! empty($data['start_date']['val'])) {
+            $date = str_replace('-', '/', $data['start_date']['val']);
+            $date = validator(['date' => $date], ['date' => 'required|date_format:m/d/Y'])->validate()['date'];
+            $changes['start_date'] = Carbon::createFromFormat('m/d/Y', $date)->format('Y-m-d').' 00:00:00';
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($ids, $changes, $field) {
+            $records = Activity::whereIn('id', $ids)->whereNull('deleted_at')->orderBy('id')->lockForUpdate()->get();
+            if ($records->count() !== count($ids)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([$field => 'One or more selected activities no longer exist.']);
+            }
+
+            foreach ($records as $record) {
+                foreach ($changes as $column => $value) {
+                    $record->{$column} = $value;
+                }
+                $record->save();
+            }
+        });
+
+        return redirect()->back()->withSuccess('Activities updated Successfully!');
     }
 
     public function markAsTodo(Request $request)
