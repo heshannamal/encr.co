@@ -677,14 +677,36 @@ class ActivityController extends Controller
         return json_encode('Activities Column Layout Created!');
     }
 
-    public function getActivitiesByOrganization($organization_id){
-        $activities = Activity::with('orderDetails', 'contactDetails', 'assigneeDetails', 'userDetails')
-                                    ->where('organization_id', $organization_id)
-                                    ->where('active', 1)->orderBy('start_date', 'desc')
-                                    ->get();
-
-        return json_encode($activities);
+    public function getActivitiesByOrganization($organization_id)
+    {
+        return $this->getRelatedActivities('organization_id', $organization_id);
     }
+
+    public function filterByOrder($id)
+    {
+        $this->authorize('manage activities');
+
+        return $this->getRelatedActivities('order_id', $id);
+    }
+
+    public function filterByContact($id)
+    {
+        $this->authorize('manage activities');
+
+        return $this->getRelatedActivities('contact_id', $id);
+    }
+
+    private function getRelatedActivities(string $column, $id)
+    {
+        $id = validator(['id' => $id], ['id' => 'required|integer|min:1'])->validate()['id'];
+
+        return json_encode(Activity::with('orderDetails', 'contactDetails', 'assigneeDetails', 'userDetails')
+            ->where($column, $id)
+            ->where('active', 1)
+            ->orderBy('start_date', 'desc')
+            ->get());
+    }
+
     public function getOrganizationEmailBody($email_id)
     {
         $email = OrganizationEmail::select('id', 'body')
