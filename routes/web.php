@@ -876,7 +876,7 @@ Route::post(
     Route::post('activities/column_layout', [App\Http\Controllers\ActivityController::class, 'columnLayout'])->name('activities.column_layout');
     Route::get('activities/filter_search_data', [App\Http\Controllers\ActivityController::class, 'filter_search_data'])->name('activities.filter_search_data');
 
-    Route::get('activities/add', [App\Http\Controllers\ActivityController::class, 'add'])->name('activities.add');
+    Route::get('activities/add', static function () { return redirect()->route('activities'); })->middleware('can:manage activities')->name('activities.add');
     Route::get('activities/filter_by_order/{id}', [App\Http\Controllers\ActivityController::class, 'filterByOrder']);
     Route::get('activities/filter_by_organization/{id}', [App\Http\Controllers\ActivityController::class, 'getActivitiesByOrganization']);
 	Route::get('activities/filter_by_contact/{id}', [App\Http\Controllers\ActivityController::class, 'filterByContact']);
@@ -885,7 +885,7 @@ Route::post(
 	Route::get('activities/delete/{activityId}', [App\Http\Controllers\ActivityController::class, 'delete'])->name('activities.delete');
 	Route::post('activities/done', [App\Http\Controllers\ActivityController::class, 'done'])->name('activities.done');
 	Route::get('activity/by_alphabet/{id}', [App\Http\Controllers\ActivityController::class, 'sortApphabet'])->name('activity.by_alphabet');
-    Route::get('activities/filter_reset', [App\Http\Controllers\ActivityController::class, 'filterReset']);
+    Route::get('activities/filter_reset', static function () { return redirect()->route('activities'); })->middleware('can:manage activities');
 	Route::post('activities/get_by_date', [App\Http\Controllers\ActivityController::class, 'getByDate']);
     Route::get('activities/get_by_user/{userId}', [App\Http\Controllers\ActivityController::class, 'getByUser']);
     Route::post('activities/export_csv', [App\Http\Controllers\ActivityController::class, 'exportCsv'])->name('activities.export_csv');
