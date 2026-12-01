@@ -498,21 +498,19 @@ class ActivityController extends Controller
         }
     }
 
-    public function markAsDone(Request $request)
+    public function markAsDone(\App\Http\Requests\Activities\ActivitySelectionRequest $request)
     {
         return $this->changeActivityStatus($request, 'mark_as_done_activites', 'is_done', 1, 'Activities Marked as Done!');
     }
 
-    public function mark_as_delete(Request $request)
+    public function mark_as_delete(\App\Http\Requests\Activities\ActivitySelectionRequest $request)
     {
         return $this->changeActivityStatus($request, 'mark_to_delete_activites', 'active', 3, 'Activities Deleted Successfully!');
     }
 
-    private function changeActivityStatus(Request $request, string $field, string $column, int $value, string $message)
+    private function changeActivityStatus(\App\Http\Requests\Activities\ActivitySelectionRequest $request, string $field, string $column, int $value, string $message)
     {
-        $this->authorize('manage activities');
-
-        $ids = $this->selectedActivityIds($request, $field);
+        $ids = $request->activityIds();
 
         $emptyOrganization = app(\App\Services\Activities\ActivityManagementService::class)
             ->updateSelected($ids, [$column => $value], $field, $column === 'active' || $value === 1);
@@ -527,51 +525,11 @@ class ActivityController extends Controller
         return redirect()->back()->withSuccess($message);
     }
 
-    private function selectedActivityIds(Request $request, string $field): array
+    public function bulk_options(\App\Http\Requests\Activities\ActivityBulkUpdateRequest $request)
     {
-        $input = $request->validate([
-            $field => 'required|array|min:1',
-            $field.'.*' => 'required',
-        ])[$field];
-
-        $ids = [];
-        foreach ($input as $entry) {
-            if (! is_string($entry) && ! is_int($entry)) {
-                throw \Illuminate\Validation\ValidationException::withMessages([$field => 'Invalid activity selection.']);
-            }
-            foreach (explode(',', (string) $entry) as $id) {
-                $ids[] = trim($id);
-            }
-        }
-
-        $ids = array_values(array_unique($ids));
-        validator(['ids' => $ids], [
-            'ids' => 'required|array|min:1|max:500',
-            'ids.*' => 'required|integer|min:1',
-        ])->validate();
-
-        return array_values(array_unique(array_map('intval', $ids)));
-    }
-
-    public function bulk_options(Request $request)
-    {
-        $this->authorize('manage activities');
-        $field = 'mark_to_bulk_options_activites';
-        $ids = $this->selectedActivityIds($request, $field);
-
-        $data = $request->validate([
-            'bulk' => 'required|array',
-            'bulk.subject.is_edit' => 'required|in:0,1',
-            'bulk.subject.val' => 'nullable|string|max:255',
-            'bulk.user.is_edit' => 'required|in:0,1',
-            'bulk.user.val' => 'nullable|integer|min:1',
-            'bulk.priority.is_edit' => 'required|in:0,1',
-            'bulk.priority.val' => 'nullable|integer|between:0,3',
-            'bulk.done.is_edit' => 'required|in:0,1',
-            'bulk.done.val' => 'nullable|in:on,1',
-            'bulk.start_date.is_edit' => 'required|in:0,1',
-            'bulk.start_date.val' => 'nullable|string|max:32',
-        ])['bulk'];
+        $field = $request->selectionField();
+        $ids = $request->activityIds();
+        $data = $request->validated('bulk');
 
         $changes = [];
         if ($data['subject']['is_edit'] == 1 && ! empty($data['subject']['val'])) {
@@ -602,7 +560,7 @@ class ActivityController extends Controller
         return redirect()->back()->withSuccess('Activities updated Successfully!');
     }
 
-    public function markAsTodo(Request $request)
+    public function markAsTodo(\App\Http\Requests\Activities\ActivitySelectionRequest $request)
     {
         return $this->changeActivityStatus($request, 'mark_as_todo_activites', 'is_done', 0, 'Activities Marked as To Do!');
     }
