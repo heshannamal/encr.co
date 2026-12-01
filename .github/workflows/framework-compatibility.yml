@@ -73,6 +73,8 @@ jobs:
       - name: Verify isolated mail transport
         run: |
           php artisan tinker --execute='if (config("mail.default") !== "array") { throw new \RuntimeException("Unsafe test mail transport"); } $mailer = \Illuminate\Support\Facades\Mail::mailer(); $transport = $mailer->getSymfonyTransport(); if (!($transport instanceof \Illuminate\Mail\Transport\ArrayTransport)) { throw new \RuntimeException("Expected array transport"); } $mailer->raw("Compatibility smoke test", function ($message) { $message->to("recipient@example.test")->subject("Encore CI"); }); if (count($transport->messages()) !== 1) { throw new \RuntimeException("Mail capture failed"); } echo "In-memory mail verified";'
+      - name: Verify activity database regression tests
+        run: vendor/bin/phpunit tests/Feature/ActivityManagementServiceTest.php
       - name: Audit all registered controller actions
         id: controller_audit
         run: |
