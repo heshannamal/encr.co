@@ -176,14 +176,33 @@ class ActivityController extends Controller
         return json_encode($activity);
     }
 
-    public function getActivitiesByDate($user_id, $due_date) {
-        $activities = Activity::select('id', 'activity_subject','start_date')->where('assigned_to', $user_id)->whereDate('start_date', Carbon::createFromFormat('m-d-Y', $due_date)->format('Y-m-d'))->where('active', 1)->where('is_done', 0)->where('activity_type', '!=', 2)->get();
-        return json_encode($activities);
+    public function getActivitiesByDate($user_id, $due_date)
+    {
+        $userId = validator(['user_id' => $user_id], [
+            'user_id' => 'required|integer|min:1',
+        ])->validate()['user_id'];
+
+        return json_encode($this->pendingActivitiesOnDate($due_date)
+            ->where('assigned_to', $userId)
+            ->where('activity_type', '!=', 2)
+            ->get());
     }
 
-    public function getActivitiesByDueDate($due_date) {
-        $activities = Activity::select('id', 'activity_subject' ,'start_date')->whereDate('start_date', Carbon::createFromFormat('m-d-Y', $due_date)->format('Y-m-d'))->where('active', 1)->where('is_done', 0)->get();
-        return json_encode($activities);
+    public function getActivitiesByDueDate($due_date)
+    {
+        return json_encode($this->pendingActivitiesOnDate($due_date)->get());
+    }
+
+    private function pendingActivitiesOnDate($dueDate)
+    {
+        $date = validator(['due_date' => $dueDate], [
+            'due_date' => 'required|date_format:m-d-Y',
+        ])->validate()['due_date'];
+
+        return Activity::select('id', 'activity_subject', 'start_date')
+            ->whereDate('start_date', Carbon::createFromFormat('m-d-Y', $date)->format('Y-m-d'))
+            ->where('active', 1)
+            ->where('is_done', 0);
     }
 
     public function update_act_note($userID){
@@ -206,20 +225,10 @@ class ActivityController extends Controller
         dd('All activity subject updated for user id: '.$userID.' !!!');
     }
 
-    public function create(Request $request){
-        // $due_date = Carbon::parse(str_replace('-', '/', $request->due_date))->format('Y-m-d');
-        $start_date = Carbon::parse(str_replace('-', '/', $request->start_date))->format('Y-m-d');
-        if(empty($request->start_time)){
-            $start_time = Carbon::parse('12:00 AM')->format('H:i:s');
-        }else{
-            $start_time = Carbon::parse($request->start_time)->format('H:i:s');
-        }
-
-        if ($request->is_done == 'on') {
-            $is_done = 1;
-        } else {
-            $is_done = 0;
-        }
+    public function create(\App\Http\Requests\Activities\StoreActivityRequest $request)
+    {
+        $startDateTime = $request->startDateTime();
+        $is_done = $request->validated('is_done') === 'on' ? 1 : 0;
 
         $activity = New Activity();
         $activity->activity_subject = $request->activity_subject;
@@ -233,7 +242,7 @@ class ActivityController extends Controller
         $activity->contact_id = $request->activity_contact_id;
         $activity->organization_id = $request->activity_organization_id;
         // $activity->due_date = $due_date;
-        $activity->start_date = $start_date.' '.$start_time;
+        $activity->start_date = $startDateTime;
         $activity->created_by = Auth::user()->id;
         $activity->modified_by = Auth::user()->id;
         $activity->is_done = $is_done;
@@ -350,22 +359,12 @@ class ActivityController extends Controller
         return redirect()->back()->withSuccess('Activity Saved Successfully!');
     }
 
-    public function update(Request $request)
+    public function update(\App\Http\Requests\Activities\UpdateActivityRequest $request)
     {
-        $start_date = Carbon::parse(str_replace('-', '/', $request->start_date))->format('Y-m-d');
-        if (empty($request->start_time)) {
-            $start_time = Carbon::parse('12:00 AM')->format('H:i:s');
-        } else {
-            $start_time = Carbon::parse($request->start_time)->format('H:i:s');
-        }
+        $startDateTime = $request->startDateTime();
+        $is_done = $request->validated('is_done') === 'on' ? 1 : 0;
 
-        if ($request->is_done == 'on') {
-            $is_done = 1;
-        } else {
-            $is_done = 0;
-        }
-
-        $activity = Activity::find($request->activity_id);
+        $activity = Activity::whereNull('deleted_at')->findOrFail($request->validated('activity_id'));
 
         // Snapshot original values before applying changes
         $originalValues = $activity->getOriginal();
@@ -379,7 +378,7 @@ class ActivityController extends Controller
         $activity->order_id          = $request->activity_order_id;
         $activity->contact_id        = $request->activity_contact_id;
         $activity->organization_id   = $request->activity_organization_id;
-        $activity->start_date        = $start_date . ' ' . $start_time;
+        $activity->start_date        = $startDateTime;
         $activity->created_by        = Auth::user()->id;
         $activity->modified_by       = Auth::user()->id;
         $activity->is_done           = $is_done;
@@ -479,103 +478,71 @@ class ActivityController extends Controller
         }
     }
 
-    public function markAsDone(Request $request){
+    public function markAsDone(\App\Http\Requests\Activities\ActivitySelectionRequest $request)
+    {
+        return $this->changeActivityStatus($request, 'mark_as_done_activites', 'is_done', 1, 'Activities Marked as Done!');
+    }
 
-        $is_todo_available = true;
-        $to_do_available_org = '';
-        $activities = explode(",", $request->input('mark_as_done_activites')[0]);
-        foreach($activities as $activity) {
-            $activity = Activity::find($activity);
-            $activity->is_done = 1;
-            $activity->update();
+    public function mark_as_delete(\App\Http\Requests\Activities\ActivitySelectionRequest $request)
+    {
+        return $this->changeActivityStatus($request, 'mark_to_delete_activites', 'active', 3, 'Activities Deleted Successfully!');
+    }
 
-            if(!Activity::where('organization_id' , $activity->organization_id)->where('is_done' , 0)->where('active' , 1)->whereNull('deleted_at')->exists()){
-                $is_todo_available = false;
-                $to_do_available_org = $activity->organization_id;
-            }
+    private function changeActivityStatus(\App\Http\Requests\Activities\ActivitySelectionRequest $request, string $field, string $column, int $value, string $message)
+    {
+        $ids = $request->activityIds();
 
+        $emptyOrganization = app(\App\Services\Activities\ActivityManagementService::class)
+            ->updateSelected($ids, [$column => $value], $field, $column === 'active' || $value === 1);
 
-        }
-
-
-        if (!$is_todo_available) {
+        if ($emptyOrganization !== null) {
             return redirect()->back()->with([
                 'success' => 'Activity Status Updated Successfully!',
-                'to_do_available_org' => $to_do_available_org
+                'to_do_available_org' => $emptyOrganization,
             ]);
-        } else {
-            return redirect()->back()->withSuccess('Activities Marked as Done!');
         }
+
+        return redirect()->back()->withSuccess($message);
     }
-    public function mark_as_delete(Request $request){
 
-        $is_todo_available = true;
-        $to_do_available_org = '';
-        $activities = explode(",", $request->input('mark_to_delete_activites')[0]);
-        foreach($activities as $activity) {
-            $activity = Activity::find($activity);
-            $activity->active = 3;
-            $activity->update();
-            if(!Activity::where('organization_id' , $activity->organization_id)->where('is_done' , 0)->where('active' , 1)->whereNull('deleted_at')->exists()){
-                $is_todo_available = false;
-                $to_do_available_org = $activity->organization_id;
+    public function bulk_options(\App\Http\Requests\Activities\ActivityBulkUpdateRequest $request)
+    {
+        $field = $request->selectionField();
+        $ids = $request->activityIds();
+        $data = $request->validated('bulk');
+
+        $changes = [];
+        if ($data['subject']['is_edit'] == 1 && ! empty($data['subject']['val'])) {
+            $changes['activity_subject'] = $data['subject']['val'];
+        }
+        if ($data['user']['is_edit'] == 1) {
+            $userId = $data['user']['val'] ?? $request->user()->id;
+            if (! User::whereKey($userId)->where('active', 1)->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['bulk.user.val' => 'Select an active user.']);
             }
-
+            $changes['assigned_to'] = $userId;
+        }
+        if ($data['priority']['is_edit'] == 1) {
+            $changes['priority'] = $data['priority']['val'] ?? 0;
+        }
+        if ($data['done']['is_edit'] == 1) {
+            $changes['is_done'] = isset($data['done']['val']) ? 1 : 0;
+        }
+        if ($data['start_date']['is_edit'] == 1 && ! empty($data['start_date']['val'])) {
+            $date = str_replace('-', '/', $data['start_date']['val']);
+            $date = validator(['date' => $date], ['date' => 'required|date_format:m/d/Y'])->validate()['date'];
+            $changes['start_date'] = Carbon::createFromFormat('m/d/Y', $date)->format('Y-m-d').' 00:00:00';
         }
 
-        if (!$is_todo_available) {
-            return redirect()->back()->with([
-                'success' => 'Activity Status Updated Successfully!',
-                'to_do_available_org' => $to_do_available_org
-            ]);
-        } else {
-            return redirect()->back()->withSuccess('Activities Deleted Successfully!');
-        }
-
-    }
-    public function bulk_options(Request $request){
-
-        $activities = explode(",", $request->input('mark_to_bulk_options_activites')[0]);
-        $data = $request->input('bulk');
-
-        foreach ($activities as $activity) {
-            $record = Activity::find($activity);
-
-            if($data['subject']['is_edit'] == 1 && !empty($data['subject']['val'])){
-                $record->activity_subject = $data['subject']['val'];
-            }
-            if($data['user']['is_edit'] == 1){
-                $record->assigned_to = $data['user']['val'] ? $data['user']['val'] : Auth::user()->id;
-            }
-            if($data['priority']['is_edit'] == 1){
-                $record->priority = $data['priority']['val'] ? $data['priority']['val'] : 0;
-            }
-            if($data['done']['is_edit'] == 1){
-                $record->is_done = isset($data['done']['val']) ? 1 : 0;
-            }
-            if($data['start_date']['is_edit'] == 1 && !empty($data['start_date']['val'])){
-                if(!empty($data['start_date']['val'])){
-                    $start_date = Carbon::parse(str_replace('-', '/', $data['start_date']['val']))->format('Y-m-d');
-                    $start_time = Carbon::parse('12:00 AM')->format('H:i:s');
-                    $record->start_date = $start_date.' '.$start_time;
-                }
-            }
-
-            $record->save();
-        }
+        app(\App\Services\Activities\ActivityManagementService::class)
+            ->updateSelected($ids, $changes, $field);
 
         return redirect()->back()->withSuccess('Activities updated Successfully!');
-
     }
 
-    public function markAsTodo(Request $request){
-        foreach($request->mark_as_todo_activites as $activity) {
-            $activity = Activity::find($activity);
-            $activity->is_done = 0;
-            $activity->update();
-        }
-
-        return redirect()->back()->withSuccess('Activities Marked as To Do!');
+    public function markAsTodo(\App\Http\Requests\Activities\ActivitySelectionRequest $request)
+    {
+        return $this->changeActivityStatus($request, 'mark_as_todo_activites', 'is_done', 0, 'Activities Marked as To Do!');
     }
 
     public function showColumn(Request $request){
@@ -677,14 +644,36 @@ class ActivityController extends Controller
         return json_encode('Activities Column Layout Created!');
     }
 
-    public function getActivitiesByOrganization($organization_id){
-        $activities = Activity::with('orderDetails', 'contactDetails', 'assigneeDetails', 'userDetails')
-                                    ->where('organization_id', $organization_id)
-                                    ->where('active', 1)->orderBy('start_date', 'desc')
-                                    ->get();
-
-        return json_encode($activities);
+    public function getActivitiesByOrganization($organization_id)
+    {
+        return $this->getRelatedActivities('organization_id', $organization_id);
     }
+
+    public function filterByOrder($id)
+    {
+        $this->authorize('manage activities');
+
+        return $this->getRelatedActivities('order_id', $id);
+    }
+
+    public function filterByContact($id)
+    {
+        $this->authorize('manage activities');
+
+        return $this->getRelatedActivities('contact_id', $id);
+    }
+
+    private function getRelatedActivities(string $column, $id)
+    {
+        $id = validator(['id' => $id], ['id' => 'required|integer|min:1'])->validate()['id'];
+
+        return json_encode(Activity::with('orderDetails', 'contactDetails', 'assigneeDetails', 'userDetails')
+            ->where($column, $id)
+            ->where('active', 1)
+            ->orderBy('start_date', 'desc')
+            ->get());
+    }
+
     public function getOrganizationEmailBody($email_id)
     {
         $email = OrganizationEmail::select('id', 'body')
