@@ -225,20 +225,10 @@ class ActivityController extends Controller
         dd('All activity subject updated for user id: '.$userID.' !!!');
     }
 
-    public function create(Request $request){
-        // $due_date = Carbon::parse(str_replace('-', '/', $request->due_date))->format('Y-m-d');
-        $start_date = Carbon::parse(str_replace('-', '/', $request->start_date))->format('Y-m-d');
-        if(empty($request->start_time)){
-            $start_time = Carbon::parse('12:00 AM')->format('H:i:s');
-        }else{
-            $start_time = Carbon::parse($request->start_time)->format('H:i:s');
-        }
-
-        if ($request->is_done == 'on') {
-            $is_done = 1;
-        } else {
-            $is_done = 0;
-        }
+    public function create(\App\Http\Requests\Activities\StoreActivityRequest $request)
+    {
+        $startDateTime = $request->startDateTime();
+        $is_done = $request->validated('is_done') === 'on' ? 1 : 0;
 
         $activity = New Activity();
         $activity->activity_subject = $request->activity_subject;
@@ -252,7 +242,7 @@ class ActivityController extends Controller
         $activity->contact_id = $request->activity_contact_id;
         $activity->organization_id = $request->activity_organization_id;
         // $activity->due_date = $due_date;
-        $activity->start_date = $start_date.' '.$start_time;
+        $activity->start_date = $startDateTime;
         $activity->created_by = Auth::user()->id;
         $activity->modified_by = Auth::user()->id;
         $activity->is_done = $is_done;
@@ -369,22 +359,12 @@ class ActivityController extends Controller
         return redirect()->back()->withSuccess('Activity Saved Successfully!');
     }
 
-    public function update(Request $request)
+    public function update(\App\Http\Requests\Activities\UpdateActivityRequest $request)
     {
-        $start_date = Carbon::parse(str_replace('-', '/', $request->start_date))->format('Y-m-d');
-        if (empty($request->start_time)) {
-            $start_time = Carbon::parse('12:00 AM')->format('H:i:s');
-        } else {
-            $start_time = Carbon::parse($request->start_time)->format('H:i:s');
-        }
+        $startDateTime = $request->startDateTime();
+        $is_done = $request->validated('is_done') === 'on' ? 1 : 0;
 
-        if ($request->is_done == 'on') {
-            $is_done = 1;
-        } else {
-            $is_done = 0;
-        }
-
-        $activity = Activity::find($request->activity_id);
+        $activity = Activity::whereNull('deleted_at')->findOrFail($request->validated('activity_id'));
 
         // Snapshot original values before applying changes
         $originalValues = $activity->getOriginal();
@@ -398,7 +378,7 @@ class ActivityController extends Controller
         $activity->order_id          = $request->activity_order_id;
         $activity->contact_id        = $request->activity_contact_id;
         $activity->organization_id   = $request->activity_organization_id;
-        $activity->start_date        = $start_date . ' ' . $start_time;
+        $activity->start_date        = $startDateTime;
         $activity->created_by        = Auth::user()->id;
         $activity->modified_by       = Auth::user()->id;
         $activity->is_done           = $is_done;
