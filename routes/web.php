@@ -1368,12 +1368,12 @@ Route::get('email/info-debugg/{id?}', [App\Http\Controllers\EmailController::cla
     Route::post('/quickbooks/import-sales-receipt', [App\Http\Controllers\QuickBooksController::class, 'importSalesReceipt'])->name('quickbooks.import_sales_receipt');
 
 
-		//fileserver proccess
-	Route::get('/fileserver', [App\Http\Controllers\FileserverController::class, 'viewFileServer']);
-	Route::post('/fileserver/createfolder', [App\Http\Controllers\FileserverController::class, 'createFolder']);
-	Route::post('/fileserver/reanmefolder', [App\Http\Controllers\FileserverController::class, 'renameFolder']);
-	Route::post('/fileserver/changecolorfolder', [App\Http\Controllers\FileserverController::class, 'changeColorFolder']);
-	Route::get('/fileserver/folders/{folderRandName}', [App\Http\Controllers\FileserverController::class, 'viewFolderDetails']);
+		// Legacy file server: original implementation missing. Keep URLs fail-closed until recovered.
+	Route::get('/fileserver', static function () { abort(503, 'Legacy file server is unavailable.'); });
+	Route::post('/fileserver/createfolder', static function () { abort(503, 'Legacy file server is unavailable.'); });
+	Route::post('/fileserver/reanmefolder', static function () { abort(503, 'Legacy file server is unavailable.'); });
+	Route::post('/fileserver/changecolorfolder', static function () { abort(503, 'Legacy file server is unavailable.'); });
+	Route::get('/fileserver/folders/{folderRandName}', static function () { abort(503, 'Legacy file server is unavailable.'); });
 
 	Route::post('encore_packing_date', [App\Http\Controllers\NewOrderController::class, 'encorePackingDate']);
     Route::post('order_details/change_encore_packing_date', [App\Http\Controllers\OrderDetailsController::class, 'changeEncorePackingDate']);
@@ -1731,7 +1731,7 @@ Route::get('email/info-debugg/{id?}', [App\Http\Controllers\EmailController::cla
     Route::get('meetings/get_meetings_by_date/{user_id}/{due_date}', [App\Http\Controllers\HomeController::class, 'getMeetingsByDate']);
 
 
-    Route::get('teamStoreInfo', [App\Http\Controllers\TeamStoreInfoController::class, 'flyer']);
+    Route::get('teamStoreInfo', static function () { abort(503, 'Legacy team store information is unavailable.'); });
 
     Route::get('factory_priceList', [App\Http\Controllers\FactoryPriceListController::class, 'factoryPriceList'])->name('factory_priceList');
     Route::post('manufacturerPrice', [App\Http\Controllers\FactoryPriceListController::class, 'manufacturerPrice'])->name('manufacturerPrice');
