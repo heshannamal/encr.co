@@ -284,42 +284,10 @@ class ActivityController extends Controller
         return redirect()->back()->withSuccess('Activity Saved Successfully!');
     }
 
-    public function createOnEmail(Request $request){
-        // $due_date = Carbon::parse(str_replace('-', '/', $request->due_date))->format('Y-m-d');
-        $start_date = Carbon::parse(str_replace('-', '/', $request->start_date))->format('Y-m-d');
-        if(empty($request->start_time)){
-            $start_time = Carbon::parse('12:00 AM')->format('H:i:s');
-        }else{
-            $start_time = Carbon::parse($request->start_time)->format('H:i:s');
-        }
-
-        if ($request->is_done == 'on') {
-            $is_done = 1;
-        } else {
-            $is_done = 0;
-        }
-
-        $activity = New Activity();
-        $activity->activity_subject = $request->activity_subject;
-        $activity->activity_note = $request->activity_note;
-        $activity->assigned_to = $request->activity_user_id;
-        $activity->order_id = $request->activity_order_id;
-        $activity->contact_id = $request->activity_contact_id;
-        $activity->organization_id = $request->activity_organization_id;
-        // $activity->due_date = $due_date;
-        $activity->start_date = $start_date.' '.$start_time;
-        $activity->created_by = Auth::user()->id;
-        $activity->email_message_no = $request->activity_email_no;
-        $activity->is_done = $is_done;
-        $activity->save();
-
-        // $notification = new Notification();
-        // $notification->notification_title = 'New Activity - '.$request->activity_subject;
-        // $notification->notification_message = Auth::user()->name.' created a new activity';
-        // $notification->is_read = 0;
-        // $notification->user_id = $request->activity_user_id;
-        // $notification->order_id = $request->activity_order_id;
-        // $notification->save();
+    public function createOnEmail(\App\Http\Requests\Activities\StoreEmailActivityRequest $request)
+    {
+        $activity = app(\App\Services\Activities\ActivityManagementService::class)
+            ->create($request->validated(), $request->startDateTime(), (int) $request->user()->id);
 
         $builder = new NotificationBuilderService();
 
