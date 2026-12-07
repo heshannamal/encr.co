@@ -227,26 +227,8 @@ class ActivityController extends Controller
 
     public function create(\App\Http\Requests\Activities\StoreActivityRequest $request)
     {
-        $startDateTime = $request->startDateTime();
-        $is_done = $request->validated('is_done') === 'on' ? 1 : 0;
-
-        $activity = New Activity();
-        $activity->activity_subject = $request->activity_subject;
-        $activity->activity_note = $request->activity_note;
-        if(isset($request->priority)){
-            $activity->priority = $request->priority;
-        }
-
-        $activity->assigned_to = $request->activity_user_id;
-        $activity->order_id = $request->activity_order_id;
-        $activity->contact_id = $request->activity_contact_id;
-        $activity->organization_id = $request->activity_organization_id;
-        // $activity->due_date = $due_date;
-        $activity->start_date = $startDateTime;
-        $activity->created_by = Auth::user()->id;
-        $activity->modified_by = Auth::user()->id;
-        $activity->is_done = $is_done;
-        $activity->save();
+        $activity = app(\App\Services\Activities\ActivityManagementService::class)
+            ->create($request->validated(), $request->startDateTime(), (int) $request->user()->id);
 
         if (!($request->activity_user_id == Auth::user()->id)) {
             $notification_user_id = $request->activity_user_id;
@@ -272,12 +254,7 @@ class ActivityController extends Controller
             $contactPerson = $contact ? trim($contact->first_name . ' ' . $contact->last_name) : '-';
         }
 
-        $priorityLabels = [0 => null, 1 => 'Low', 2 => 'Medium', 3 => 'High'];
-        $priorityColors = [1 => '#16a34a', 2 => '#d97706', 3 => '#dc2626'];
-        $priorityLabel = $priorityLabels[$activity->priority] ?? null;
-        $priorityBadge = $priorityLabel
-            ? '<div style="margin-top:6px;font-size:13px;color:#374151"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' . ($priorityColors[$activity->priority] ?? '#6b7280') . ';margin-right:6px;"></span>' . $priorityLabel . ' priority</div>'
-            : '';
+        $priorityBadge = $this->priorityBadge($activity);
 
         $builder = new NotificationBuilderService();
 
@@ -361,28 +338,8 @@ class ActivityController extends Controller
 
     public function update(\App\Http\Requests\Activities\UpdateActivityRequest $request)
     {
-        $startDateTime = $request->startDateTime();
-        $is_done = $request->validated('is_done') === 'on' ? 1 : 0;
-
-        $activity = Activity::whereNull('deleted_at')->findOrFail($request->validated('activity_id'));
-
-        // Snapshot original values before applying changes
-        $originalValues = $activity->getOriginal();
-
-        $activity->activity_subject = $request->activity_subject;
-        if (isset($request->priority)) {
-            $activity->priority = $request->priority;
-        }
-        $activity->activity_note     = $request->activity_note;
-        $activity->assigned_to       = $request->activity_user_id;
-        $activity->order_id          = $request->activity_order_id;
-        $activity->contact_id        = $request->activity_contact_id;
-        $activity->organization_id   = $request->activity_organization_id;
-        $activity->start_date        = $startDateTime;
-        $activity->created_by        = Auth::user()->id;
-        $activity->modified_by       = Auth::user()->id;
-        $activity->is_done           = $is_done;
-        $activity->update();
+        [$activity, $originalValues] = app(\App\Services\Activities\ActivityManagementService::class)
+            ->update((int) $request->validated('activity_id'), $request->validated(), $request->startDateTime(), (int) $request->user()->id);
 
         if (!($request->activity_user_id == Auth::user()->id)) {
             $notification_user_id = $request->activity_user_id;
@@ -425,12 +382,7 @@ class ActivityController extends Controller
             </tr>";
         }
 
-        $priorityLabels = [0 => null, 1 => 'Low', 2 => 'Medium', 3 => 'High'];
-        $priorityColors = [1 => '#16a34a', 2 => '#d97706', 3 => '#dc2626'];
-        $priorityLabel  = $priorityLabels[$activity->priority] ?? null;
-        $priorityBadge  = $priorityLabel
-            ? '<div style="margin-top:6px;font-size:13px;color:#374151"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' . ($priorityColors[$activity->priority] ?? '#6b7280') . ';margin-right:6px;"></span>' . $priorityLabel . ' priority</div>'
-            : '';
+        $priorityBadge = $this->priorityBadge($activity);
 
         $builder = new NotificationBuilderService();
 
@@ -476,6 +428,16 @@ class ActivityController extends Controller
         } else {
             return redirect()->back()->withSuccess('Activity Updated Successfully!');
         }
+    }
+
+    private function priorityBadge(Activity $activity): string
+    {
+        $priorityLabels = [0 => null, 1 => 'Low', 2 => 'Medium', 3 => 'High'];
+        $priorityColors = [1 => '#16a34a', 2 => '#d97706', 3 => '#dc2626'];
+        $priorityLabel = $priorityLabels[$activity->priority] ?? null;
+        return $priorityLabel
+            ? '<div style="margin-top:6px;font-size:13px;color:#374151"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' . ($priorityColors[$activity->priority] ?? '#6b7280') . ';margin-right:6px;"></span>' . $priorityLabel . ' priority</div>'
+            : '';
     }
 
     public function markAsDone(\App\Http\Requests\Activities\ActivitySelectionRequest $request)
