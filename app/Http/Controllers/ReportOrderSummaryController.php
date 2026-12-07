@@ -14,7 +14,6 @@ use App\Models\OrderLayout;
 use App\Models\ColumnLayout;
 use App\Models\Organization;
 use App\Models\Factory;
-use domainencore\Facades\OrdersCommenFacade\OrdersCommenFacade;
 use Carbon\Carbon;
 use App\Exports\ReportOrderSummaryExport;
 
@@ -23,12 +22,7 @@ use App\Exports\ReportOrderSummaryExport;
 class ReportOrderSummaryController extends Controller
 {
 
-    protected $inventoryOrgIds;
-
-    public function __construct()
-    {
-        $this->inventoryOrgIds = OrdersCommenFacade::getEncoreOrgIds()->toArray();
-    }
+    use \App\Http\Controllers\Concerns\LoadsInventoryOrganizationIds;
 
     public function index(Request $request)
     {
@@ -44,7 +38,7 @@ class ReportOrderSummaryController extends Controller
         //     if($request->org){
         //         $orderQuery->whereHas('organizationDetails', function($query) use($request) {
         //             $query->where('organization_name', 'LIKE', '%'.$request->org.'%');
-        //             $query->whereNotIn('id', $this->inventoryOrgIds);
+        //             $query->whereNotIn('id', $this->inventoryOrganizationIds());
         //         });
         //         $orderQuery->orWhere('order_no', 'LIKE', '%'.$request->org.'%');
         //     }
@@ -74,7 +68,7 @@ class ReportOrderSummaryController extends Controller
                 $orderQuery->with('orderItems.factoryDetails');
             }
 
-        $orders = $orderQuery->whereNotIn('organization_id', $this->inventoryOrgIds)->where('active', 1)->orderBy('id', 'DESC')->paginate(10);
+        $orders = $orderQuery->whereNotIn('organization_id', $this->inventoryOrganizationIds())->where('active', 1)->orderBy('id', 'DESC')->paginate(10);
 
         $factories = $factoriesQuery->where('active', 1)->orderBy('id')->get();
 
@@ -108,7 +102,7 @@ class ReportOrderSummaryController extends Controller
             if($request->org){
                 $orderQuery->whereHas('organizationDetails', function($query) use($request) {
                     $query->where('organization_name', 'LIKE', '%'.$request->org.'%');
-                    $query->whereNotIn('id', $this->inventoryOrgIds);
+                    $query->whereNotIn('id', $this->inventoryOrganizationIds());
                 });
                 $orderQuery->orWhere('order_no', 'LIKE', '%'.$request->org.'%');
             }
@@ -166,11 +160,11 @@ class ReportOrderSummaryController extends Controller
 
 
         if ($filterDate == 'created_at') {
-            $orders = $orderQuery->whereNotIn('organization_id', $this->inventoryOrgIds)->where('active', 1)->whereBetween('created_at', [$startDate1, $endDate1])->orderBy('id', 'DESC')->get();
+            $orders = $orderQuery->whereNotIn('organization_id', $this->inventoryOrganizationIds())->where('active', 1)->whereBetween('created_at', [$startDate1, $endDate1])->orderBy('id', 'DESC')->get();
         } else if ($filterDate == 'due_date'){
-            $orders = $orderQuery->whereNotIn('organization_id', $this->inventoryOrgIds)->where('active', 1)->whereBetween('due_date', [$startDate, $endDate])->orderBy('id', 'DESC')->get();
+            $orders = $orderQuery->whereNotIn('organization_id', $this->inventoryOrganizationIds())->where('active', 1)->whereBetween('due_date', [$startDate, $endDate])->orderBy('id', 'DESC')->get();
         } else if ($filterDate == 'ex_factory'){
-            $orders = $orderQuery->whereNotIn('organization_id', $this->inventoryOrgIds)->where('active', 1)->whereBetween('ex_factory_date', [$startDate, $endDate])->orderBy('id', 'DESC')->get();
+            $orders = $orderQuery->whereNotIn('organization_id', $this->inventoryOrganizationIds())->where('active', 1)->whereBetween('ex_factory_date', [$startDate, $endDate])->orderBy('id', 'DESC')->get();
         }
 
         foreach ($orders as $order) {
@@ -255,7 +249,7 @@ class ReportOrderSummaryController extends Controller
                 $orderQuery->with('orderItems.factoryDetails');
             }
 
-        $orders = $orderQuery->whereNotIn('organization_id', $this->inventoryOrgIds)->where('active', 1)->orderBy('id', 'DESC')->get();
+        $orders = $orderQuery->whereNotIn('organization_id', $this->inventoryOrganizationIds())->where('active', 1)->orderBy('id', 'DESC')->get();
 
 
         return response()->json(['searchValue'=>$searchValue, 'orders'=>$orders]);
