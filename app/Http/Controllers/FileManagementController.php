@@ -1036,233 +1036,49 @@ class FileManagementController extends Controller
         return $fileDatails;
     }
 
-    public function documents(){
-        $files = Storage::disk('google')->allFiles();
-
-        if($files){
-            $fileNo = 0;
-            foreach($files as $file){
-                $details = Storage::disk('google')->getMetadata($file);
-
-                $url = Storage::disk('google')->url($file);
-
-                if(
-                    $details['extension'] == 'doc' ||
-                    $details['extension'] == 'docx' ||
-                    $details['extension'] == 'ttf' ||
-                    $details['extension'] == 'xls' ||
-                    $details['extension'] == 'xlsx'||
-                    $details['extension'] == 'xlsm' ||
-                    $details['extension'] == 'csv') {
-
-                    $dataArray = array(
-                        'file_no' => $fileNo,
-                        'name' => $details['name'],
-                        'extension' => $details['extension'],
-                        'timestamp' => $details['timestamp'],
-                        'mimetype' => $details['mimetype'],
-                        'size' => $details['size'],
-                        'url' => $url
-                    );
-
-                    $fileDatails[] = (object) $dataArray;
-                }
-                $fileNo++;
-            }
-
-        } else {
-            $fileDatails = null;
-        }
-
-        if(isset($fileDatails)){
-            $fileDatails = $fileDatails;
-        } else {
-            $fileDatails = null;
-        }
-
-        return view('pages.file_management.documents', ['fileDatails'=>$fileDatails]);
+    public function documents(Request $request)
+    {
+        return $this->categoryListing($request, 'documents');
     }
 
-    public function images(){
-        $files = Storage::disk('google')->allFiles();
-
-        if($files){
-            $fileNo = 0;
-            foreach($files as $file){
-                $details = Storage::disk('google')->getMetadata($file);
-
-                $url = Storage::disk('google')->url($file);
-
-                if(
-                    $details['extension'] == 'jpg' ||
-                    $details['extension'] == 'jpeg' ||
-                    $details['extension'] == 'png') {
-
-                    $dataArray = array(
-                        'file_no' => $fileNo,
-                        'name' => $details['name'],
-                        'extension' => $details['extension'],
-                        'timestamp' => $details['timestamp'],
-                        'mimetype' => $details['mimetype'],
-                        'size' => $details['size'],
-                        'url' => $url
-                    );
-
-                    $fileDatails[] = (object) $dataArray;
-                }
-                $fileNo++;
-            }
-
-        } else {
-            $fileDatails = null;
-        }
-
-        if(isset($fileDatails)){
-            $fileDatails = $fileDatails;
-        } else {
-            $fileDatails = null;
-        }
-
-        return view('pages.file_management.images', ['fileDatails'=>$fileDatails]);
+    public function images(Request $request)
+    {
+        return $this->categoryListing($request, 'images');
     }
 
-    // public function videos(){
-    //     $files = Storage::disk('google')->allFiles();
+    public function videos(Request $request)
+    {
+        return $this->categoryListing($request, 'videos');
+    }
 
-    //     if($files){
-    //         $fileNo = 0;
-    //         foreach($files as $file){
-    //             $details = Storage::disk('google')->getMetadata($file);
+    public function audio(Request $request)
+    {
+        return $this->categoryListing($request, 'audio');
+    }
 
-    //             $url = Storage::disk('google')->url($file);
+    public function zipFiles(Request $request)
+    {
+        return $this->categoryListing($request, 'zip_files');
+    }
 
-    //             if(
-    //                 $details['extension'] == 'mp4' ||
-    //                 $details['extension'] == 'mkv' ||
-    //                 $details['extension'] == 'avi') {
+    private function categoryListing(Request $request, string $category)
+    {
+        $this->authorize('view file storage');
+        abort_unless($request->user()->hasRole('Super Admin'), 403);
 
-    //                 $dataArray = array(
-    //                     'file_no' => $fileNo,
-    //                     'name' => $details['name'],
-    //                     'extension' => $details['extension'],
-    //                     'timestamp' => $details['timestamp'],
-    //                     'mimetype' => $details['mimetype'],
-    //                     'size' => $details['size'],
-    //                     'url' => $url
-    //                 );
+        return view('pages.file_management.'.$category, [
+            'fileDatails' => app(\App\Services\Files\GoogleDriveFileService::class)
+                ->listing($category, $request->session(), (int) $request->user()->id),
+        ]);
+    }
 
-    //                 $fileDatails[] = (object) $dataArray;
-    //             }
-    //             $fileNo++;
-    //         }
+    public function download(Request $request, string $fileId)
+    {
+        $this->authorize('view file storage');
+        abort_unless($request->user()->hasRole('Super Admin'), 403);
 
-    //     } else {
-    //         $fileDatails = null;
-    //     }
-
-    //     if(isset($fileDatails)){
-    //         $fileDatails = $fileDatails;
-    //     } else {
-    //         $fileDatails = null;
-    //     }
-
-    //     return view('pages.file_management.videos', ['fileDatails'=>$fileDatails]);
-    // }
-
-    // public function audio(){
-    //     $files = Storage::disk('google')->allFiles();
-
-    //     if($files){
-    //         $fileNo = 0;
-    //         foreach($files as $file){
-    //             $details = Storage::disk('google')->getMetadata($file);
-
-    //             $url = Storage::disk('google')->url($file);
-
-    //             if(
-    //                 $details['extension'] == 'mp3' ||
-    //                 $details['extension'] == 'wav' ) {
-
-    //                 $dataArray = array(
-    //                     'file_no' => $fileNo,
-    //                     'name' => $details['name'],
-    //                     'extension' => $details['extension'],
-    //                     'timestamp' => $details['timestamp'],
-    //                     'mimetype' => $details['mimetype'],
-    //                     'size' => $details['size'],
-    //                     'url' => $url
-    //                 );
-
-    //                 $fileDatails[] = (object) $dataArray;
-    //             }
-    //             $fileNo++;
-    //         }
-
-    //     } else {
-    //         $fileDatails = null;
-    //     }
-
-    //     if(isset($fileDatails)){
-    //         $fileDatails = $fileDatails;
-    //     } else {
-    //         $fileDatails = null;
-    //     }
-
-    //     return view('pages.file_management.audio', ['fileDatails'=>$fileDatails]);
-    // }
-
-    // public function zipFiles(){
-    //     $files = Storage::disk('google')->allFiles();
-
-    //     if($files){
-    //         $fileNo = 0;
-    //         foreach($files as $file){
-    //             $details = Storage::disk('google')->getMetadata($file);
-
-    //             $url = Storage::disk('google')->url($file);
-
-    //             if(
-    //                 $details['extension'] == 'zip' ||
-    //                 $details['extension'] == '7zip' ||
-    //                 $details['extension'] == 'rar' ) {
-
-    //                 $dataArray = array(
-    //                     'file_no' => $fileNo,
-    //                     'name' => $details['name'],
-    //                     'extension' => $details['extension'],
-    //                     'timestamp' => $details['timestamp'],
-    //                     'mimetype' => $details['mimetype'],
-    //                     'size' => $details['size'],
-    //                     'url' => $url
-    //                 );
-
-    //                 $fileDatails[] = (object) $dataArray;
-    //             }
-    //             $fileNo++;
-    //         }
-
-    //     } else {
-    //         $fileDatails = null;
-    //     }
-
-    //     if(isset($fileDatails)){
-    //         $fileDatails = $fileDatails;
-    //     } else {
-    //         $fileDatails = null;
-    //     }
-
-    //     return view('pages.file_management.zip_files', ['fileDatails'=>$fileDatails]);
-    // }
-
-    public function download($fileId){
-        $files = Storage::disk('google')->allFiles();
-        $fileDetails = $files[$fileId];
-
-        $details = Storage::disk('google')->getMetadata($fileDetails);
-        $name = $details['name'];
-
-        $response = Storage::disk('google')->download($fileDetails, $name);
-        $response->send();
+        return app(\App\Services\Files\GoogleDriveFileService::class)
+            ->download($fileId, $request->session(), (int) $request->user()->id);
     }
 
     public function upload(Request $request){

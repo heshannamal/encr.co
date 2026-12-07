@@ -176,7 +176,11 @@ Route::group(['middleware' => 'auth'], function () {
 	Route::post('change_flag', [App\Http\Controllers\HomeController::class, 'changeFlag'])->name('change_flag');
 	Route::get('under_contruction', [App\Http\Controllers\HomeController::class, 'underContruction'])->name('under_contruction');
 
-	Route::resource('user', 'App\Http\Controllers\UserController', ['except' => ['show']]);
+	Route::get('user', [App\Http\Controllers\UserController::class, 'index'])->name('user.index');
+    Route::get('user/create', static function () { return redirect()->route('users'); })->middleware('can:manage user')->name('user.create');
+    Route::get('user/{user}/edit', [App\Http\Controllers\UserManagementController::class, 'edit'])->name('user.edit');
+    Route::delete('user/{user}', [App\Http\Controllers\UserManagementController::class, 'delete'])->name('user.destroy');
+    Route::post('user', [App\Http\Controllers\UserManagementController::class, 'create'])->name('user.store');
 	// Route::get('profile', ['as' => 'profile.edit', 'uses' => 'App\Http\Controllers\ProfileController@edit']);
 	Route::put('profile', ['as' => 'profile.update', 'uses' => 'App\Http\Controllers\ProfileController@update']);
 	Route::get('upgrade', function () {return view('pages.upgrade');})->name('upgrade');
@@ -419,7 +423,8 @@ Route::post(
     Route::get('orders/studio-settings/projects/{project}/sections', [App\Http\Controllers\StudioOrderController::class, 'studioSettingsSections'])->name('studio.settings.sections');
     Route::post('orders/studio-settings', [App\Http\Controllers\StudioOrderController::class, 'updateStudioSettings'])->name('studio.settings.update');
 
-	Route::get('email', [App\Http\Controllers\AppsController::class, 'TestIndexEmails']);
+	// Retired test endpoint: its AppsController implementation is absent.
+    Route::get('email', static function () { abort(404); });
 
 	Route::get('orders/csv/{id}', [App\Http\Controllers\OrderController::class, 'csv'])->name('quoteCSV_Download');
     Route::get('/download-excel/{id}', [App\Http\Controllers\OrderController::class, 'downloadExcel'])->name('download.excel');
@@ -871,17 +876,16 @@ Route::post(
     Route::post('activities/column_layout', [App\Http\Controllers\ActivityController::class, 'columnLayout'])->name('activities.column_layout');
     Route::get('activities/filter_search_data', [App\Http\Controllers\ActivityController::class, 'filter_search_data'])->name('activities.filter_search_data');
 
-    Route::get('activities/add', [App\Http\Controllers\ActivityController::class, 'add'])->name('activities.add');
+    Route::get('activities/add', static function () { return redirect()->route('activities'); })->middleware('can:manage activities')->name('activities.add');
     Route::get('activities/filter_by_order/{id}', [App\Http\Controllers\ActivityController::class, 'filterByOrder']);
-    Route::get('activities/filter_by_organization/{id}', [App\Http\Controllers\ActivityController::class, 'filterByOrganization']);
+    Route::get('activities/filter_by_organization/{id}', [App\Http\Controllers\ActivityController::class, 'getActivitiesByOrganization']);
 	Route::get('activities/filter_by_contact/{id}', [App\Http\Controllers\ActivityController::class, 'filterByContact']);
 	Route::get('activities/edit_by_organization/{activityId}/{organizationId}', [App\Http\Controllers\ActivityController::class, 'editByOrganization']);
-	Route::get('activities/edit/{activityId}', [App\Http\Controllers\ActivityController::class, 'edit']);
-	Route::post('activities/update', [App\Http\Controllers\ActivityController::class, 'update'])->name('activities.update');
+	Route::get('activities/edit/{activityId}', [App\Http\Controllers\ActivityController::class, 'getActivityById']);
 	Route::get('activities/delete/{activityId}', [App\Http\Controllers\ActivityController::class, 'delete'])->name('activities.delete');
 	Route::post('activities/done', [App\Http\Controllers\ActivityController::class, 'done'])->name('activities.done');
 	Route::get('activity/by_alphabet/{id}', [App\Http\Controllers\ActivityController::class, 'sortApphabet'])->name('activity.by_alphabet');
-    Route::get('activities/filter_reset', [App\Http\Controllers\ActivityController::class, 'filterReset']);
+    Route::get('activities/filter_reset', static function () { return redirect()->route('activities'); })->middleware('can:manage activities');
 	Route::post('activities/get_by_date', [App\Http\Controllers\ActivityController::class, 'getByDate']);
     Route::get('activities/get_by_user/{userId}', [App\Http\Controllers\ActivityController::class, 'getByUser']);
     Route::post('activities/export_csv', [App\Http\Controllers\ActivityController::class, 'exportCsv'])->name('activities.export_csv');
@@ -1364,12 +1368,12 @@ Route::get('email/info-debugg/{id?}', [App\Http\Controllers\EmailController::cla
     Route::post('/quickbooks/import-sales-receipt', [App\Http\Controllers\QuickBooksController::class, 'importSalesReceipt'])->name('quickbooks.import_sales_receipt');
 
 
-		//fileserver proccess
-	Route::get('/fileserver', [App\Http\Controllers\FileserverController::class, 'viewFileServer']);
-	Route::post('/fileserver/createfolder', [App\Http\Controllers\FileserverController::class, 'createFolder']);
-	Route::post('/fileserver/reanmefolder', [App\Http\Controllers\FileserverController::class, 'renameFolder']);
-	Route::post('/fileserver/changecolorfolder', [App\Http\Controllers\FileserverController::class, 'changeColorFolder']);
-	Route::get('/fileserver/folders/{folderRandName}', [App\Http\Controllers\FileserverController::class, 'viewFolderDetails']);
+		// Legacy file server: original implementation missing. Keep URLs fail-closed until recovered.
+	Route::get('/fileserver', static function () { abort(503, 'Legacy file server is unavailable.'); });
+	Route::post('/fileserver/createfolder', static function () { abort(503, 'Legacy file server is unavailable.'); });
+	Route::post('/fileserver/reanmefolder', static function () { abort(503, 'Legacy file server is unavailable.'); });
+	Route::post('/fileserver/changecolorfolder', static function () { abort(503, 'Legacy file server is unavailable.'); });
+	Route::get('/fileserver/folders/{folderRandName}', static function () { abort(503, 'Legacy file server is unavailable.'); });
 
 	Route::post('encore_packing_date', [App\Http\Controllers\NewOrderController::class, 'encorePackingDate']);
     Route::post('order_details/change_encore_packing_date', [App\Http\Controllers\OrderDetailsController::class, 'changeEncorePackingDate']);
@@ -1727,7 +1731,7 @@ Route::get('email/info-debugg/{id?}', [App\Http\Controllers\EmailController::cla
     Route::get('meetings/get_meetings_by_date/{user_id}/{due_date}', [App\Http\Controllers\HomeController::class, 'getMeetingsByDate']);
 
 
-    Route::get('teamStoreInfo', [App\Http\Controllers\TeamStoreInfoController::class, 'flyer']);
+    Route::get('teamStoreInfo', static function () { abort(503, 'Legacy team store information is unavailable.'); });
 
     Route::get('factory_priceList', [App\Http\Controllers\FactoryPriceListController::class, 'factoryPriceList'])->name('factory_priceList');
     Route::post('manufacturerPrice', [App\Http\Controllers\FactoryPriceListController::class, 'manufacturerPrice'])->name('manufacturerPrice');
@@ -1921,7 +1925,7 @@ Route::get('get_password', [App\Http\Controllers\CustomWorkController::class, 'g
 
 Route::get('customer_catalog', [App\Http\Controllers\CustomerProductCatlogController::class, 'index'])->name('customer_catlog');
 Route::match(['get', 'post'],'product_filter', [App\Http\Controllers\CustomerProductCatlogController::class, 'productFilter'])->name('product_filter1');
-Route::match(['get', 'post'],'productFilter', [App\Http\Controllers\CustomerProductCatlogController::class, 'product_filter'])->name('productFilter1');
+Route::match(['get', 'post'],'productFilter', [App\Http\Controllers\CustomerProductCatlogController::class, 'productFilter'])->name('productFilter1');
 Route::match(['get', 'post'], 'search', [App\Http\Controllers\CustomerProductCatlogController::class, 'productSearch'])->name('search.products');
 
 Route::get('upload_product_images', [App\Http\Controllers\CustomerProductCatlogController::class, 'upload_product_images'])->name('upload_product_images');
