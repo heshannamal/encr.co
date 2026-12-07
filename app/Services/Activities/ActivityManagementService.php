@@ -16,6 +16,9 @@ final class ActivityManagementService
             $activity = new Activity();
             $activity->created_by = $actorId;
             $this->applyDetails($activity, $data, $startDateTime, $actorId);
+            if (array_key_exists('activity_email_no', $data)) {
+                $activity->email_message_no = $data['activity_email_no'];
+            }
             $activity->save();
 
             return $activity;
