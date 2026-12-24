@@ -37,25 +37,6 @@
         font-size: 0.9rem;
     }
 }
-
-@media (max-width: 767.98px) {
-
-    .organization-edit-layout {
-        display: flex;
-        flex-direction: column;
-    }
-
-    /* About + Organization Users */
-    .organization-edit-layout .organization-side-column {
-        order: 1;
-    }
-
-    /* Edit Organization */
-    .organization-edit-layout .organization-edit-column {
-        order: 2;
-    }
-}
-
 </style>
 <!--breadcrumb-->
 <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
@@ -114,8 +95,8 @@
 
     </div>
 </div>
-<div class="row organization-edit-layout">
-    <div class="col-12 col-xl-8 organization-edit-column">
+<div class="row">
+    <div class="col-12 col-xl-8">
         <div class="card rounded-4 border-top border-4 border-primary border-gradient-1">
             <div class="card-body p-4">
                 <div class="d-flex align-items-start justify-content-between mb-3">
@@ -353,7 +334,7 @@
             </div>
         </div>
     </div>
-    <div class="col-12 col-xl-4 organization-side-column">
+    <div class="col-12 col-xl-4">
     <div class="card rounded-4">
         <div class="card-body">
         <div class="d-flex align-items-start justify-content-between mb-3">

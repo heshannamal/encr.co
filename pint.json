@@ -1,9 +1,0 @@
-{
-    "preset": "laravel",
-    "exclude": [
-        "vendor",
-        "node_modules",
-        "tools/modernization/vendor",
-        "database/migrations/baseline"
-    ]
-}

@@ -3,12 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use OwenIt\Auditing\Contracts\Auditable;
-use OwenIt\Auditing\Auditable as AuditableTrait;
 
-class SupportConversation extends Model implements Auditable
+class SupportConversation extends Model
 {
-    use AuditableTrait;
     protected $fillable = [
         'customer_id',
         'support_department_id',

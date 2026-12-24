@@ -125,226 +125,11 @@
         padding-left: 2.5rem;
     }
 
-    .mobile-search-top {
-        display: none;
-    }
-
     /* Card Shadow */
     .card {
         box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
         border: none;
     }
-    
-        @media (max-width: 767px) {
-
-        /* ── Page padding ── */
-        .container-fluid.pb-5.mb-5 {
-            padding-left: 10px !important;
-            padding-right: 10px !important;
-        }
-
-        /* ── Mobile search bar shown above the buttons ── */
-        .mobile-search-top {
-            display: block;
-            margin-bottom: 10px;
-        }
-
-        .mobile-search-top #table-search-mobile {
-            width: 100%;
-            box-sizing: border-box;
-            border-radius: 10px;
-            padding: 10px 14px 10px 36px;
-            font-size: 14px;
-        }
-
-        /* ── Export CSV / Add User Group buttons ── */
-        .container-fluid.pb-5.mb-5 > .d-flex.justify-content-end.mb-4.px-2 {
-            flex-wrap: wrap;
-            gap: 10px;
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-        }
-
-        .container-fluid.pb-5.mb-5 > .d-flex.justify-content-end.mb-4.px-2 .btn {
-            flex: 1 1 0;
-            min-width: 0;
-            margin: 0 !important;
-            border-radius: 8px;
-            padding: 10px 8px;
-            font-size: 12px;
-            white-space: nowrap;
-        }
-
-        /* ── Card shell becomes transparent — rows become their own cards ── */
-        .container-fluid.pb-5.mb-5 > .card.rounded.mb-5 {
-            background: transparent;
-            box-shadow: none;
-            border: none;
-        }
-
-        .card.rounded.mb-5 .card-body.bg-white.border-bottom {
-            background: #f4f4f4 !important;
-            border: none !important;
-            padding: 0 0 10px;
-        }
-
-        .card.rounded.mb-5 .card-body.p-0 {
-            padding: 0 !important;
-        }
-
-        /* ── Original rows-per-page + search row hidden — replaced by the mobile search bar above ── */
-        .card.rounded.mb-5 .card-body.bg-white.border-bottom .row.align-items-center .col-md-6:first-child {
-            display: none !important;
-        }
-
-        .card.rounded.mb-5 .card-body.bg-white.border-bottom .row.align-items-center .col-md-6:last-child {
-            display: none !important;
-        }
-
-        /* ── Table becomes a stack of cards ── */
-        .table-responsive {
-            overflow: visible;
-        }
-
-        #user_roles_table thead {
-            display: none;
-        }
-
-        #user_roles_table,
-        #user_roles_table tbody {
-            display: block;
-            width: 100%;
-        }
-
-        #user_roles_table tbody tr {
-            position: relative;
-            display: block;
-            background: #fff;
-            border: 1px solid #eee;
-            border-radius: 12px;
-            padding: 14px;
-            padding-right: 120px;
-            margin-bottom: 10px;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-        }
-
-        #user_roles_table tbody td {
-            display: block;
-            border: none !important;
-            padding: 0 !important;
-        }
-
-        /* Group name — its own full-width line */
-        #user_roles_table tbody td.user-role-name {
-            display: block !important;
-            width: 100%;
-        }
-
-        #user_roles_table tbody td.user-role-name a {
-            font-size: 14px;
-            font-weight: 600;
-            color: #1a1a1a;
-            display: block !important;
-            width: 100%;
-        }
-
-        /* Narration — forced onto its own full-width line below the name */
-        #user_roles_table tbody td.narration {
-            display: block !important;
-            width: 100%;
-            font-size: 12px;
-            color: #888888;
-            margin-top: 4px;
-            clear: both;
-        }
-
-        /* Created/Updated columns hidden on mobile */
-        #user_roles_table tbody td.created-at,
-        #user_roles_table tbody td.updated-at {
-            display: none !important;
-        }
-
-        /* Action icons pinned to the right, vertically centered on the card */
-        #user_roles_table tbody td.actions-column {
-            position: absolute;
-            top: 50%;
-            right: 14px;
-            transform: translateY(-50%);
-        }
-
-        #user_roles_table tbody td.actions-column .d-flex {
-            gap: 6px;
-        }
-
-        #user_roles_table tbody td.actions-column .action-icon {
-            width: 28px;
-            height: 28px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 8px;
-            background: #f2f3f4;
-            font-size: 13px;
-            color: #555555;
-            margin: 0;
-        }
-
-        #user_roles_table tbody td.actions-column .action-icon.fa-user-plus {
-            background: #eaf1ff;
-            color: #2f6fed;
-        }
-
-        #user_roles_table tbody td.actions-column .action-icon.text-danger {
-            background: #fdecea;
-            color: #e53935 !important;
-        }
-
-        /* ── DataTables footer, compacted ── */
-        .dataTables_wrapper .dataTables_info,
-        .dataTables_wrapper .dataTables_paginate {
-            padding: 8px 0;
-            font-size: 12px;
-        }
-
-        .dataTables_wrapper .dataTables_paginate {
-            text-align: center;
-        }
-
-        i.fas.fa-download.mr-1 {
-            padding-right: 16px;
-        }
-
-        i.fas.fa-plus.mr-1 {
-            padding-right: 14px;
-        }
-
-        .back_home_mobile {
-            margin-bottom: 12px;
-        }
-
-        .modal-content.rounded-0 {
-            border-radius: 15px !important;
-        }
-
-        .btn-success {
-            background: #1AA05A;
-        }
-
-        button.btn.btn-secondary.btn-sm.text-uppercase.px-4 {
-            background: #9CA3AF;
-        }
-
-       
-
-    }
-
-    @media (min-width: 768px) {
-        .back_home_mobile {
-            display: none;
-        }
-    }
-
-   
 </style>
 
 @if ($errors->any())
@@ -371,28 +156,10 @@
     <a href="{{ route('home') }}" class="home-btn-color" title="Back to home">BACK TO HOME</a>
     @endsection
 
-    @section('back-btn-Mobile')
-    <a href="javascript:void(0);" onclick="goBackOnePage()" class="home-btn-color-mobile" title="Back">
-        < BACK
-    </a>
-    @endsection
-
-    <div class="back_home_mobile">
-        <strong>
-            @yield('back-btn-Mobile')
-        </strong>
-    </div>
-
-    <div class="search-wrapper mobile-search-top">
-        <i class="fas fa-search"></i>
-        <input type="text" id="table-search-mobile" class="form-control form-control-sm" placeholder="Search by employee group">
-    </div>
-
     <!-- Action Buttons -->
     <div class="d-flex justify-content-end mb-4 px-2">
         @can('export usergroups')
         <button class="btn btn-secondary mr-2" onclick="exportReport()" title="Export CSV">
-            <i class="fas fa-download mr-1"></i>
             EXPORT CSV
         </button>
         @endcan
@@ -815,27 +582,6 @@
 
     function exportReport() {
         $("#user_roles_table").tableExport();
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-        var mobileSearch = document.getElementById('table-search-mobile');
-        var realSearch = document.getElementById('table-search');
-        if (mobileSearch && realSearch) {
-            mobileSearch.addEventListener('input', function () {
-                realSearch.value = mobileSearch.value;
-                if (typeof $ !== 'undefined') {
-                    $(realSearch).trigger('keyup');
-                }
-            });
-        }
-    });
-
-    function goBackOnePage() {
-        if (document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
-            window.history.back();
-        } else {
-            window.location.href = "{{ route('home') }}";
-        }
     }
 </script>
 

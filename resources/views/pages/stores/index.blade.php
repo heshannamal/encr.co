@@ -399,7 +399,7 @@
         }
 
         #scrollTable {
-            margin-top: 44px !important;
+            margin-top: 10px !important;
             margin-bottom: 10px !important;
             padding-bottom: 10px !important;
         }
@@ -662,9 +662,6 @@
             width: 100% !important;
             min-width: 0 !important;
         }
-        .header1 {
-            top: 110px;
-        }
     }
 
     /* Select2 search on Sales Person — inherit the borderless inline look */
@@ -701,6 +698,19 @@
 <div class="mb-5 content-position">
     <div class="se-pre-con"></div>
     
+    <!-- Mobile Header -->
+    <div class="d-block d-md-none" style="position: relative; background-color: #ffffff; border-bottom: 1px solid #e8e8e8; padding: 1rem 10px; margin: 0 -10px 1rem -10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); min-height: auto;">
+        <!-- Back button -->
+        <a href="{{ url('/home') }}" 
+        style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); color: #555; font-size: 1.25rem; padding: 1rem 10px; z-index: 2; text-decoration: none;">
+            <i class="fa fa-arrow-left"></i>
+        </a>
+        <!-- Centered title -->
+        <h2 class="font-weight-bold text-center m-0" 
+            style="color: #333; font-size: 1.25rem; padding: 0 2rem; line-height: 1.6rem;">
+            Team Stores
+        </h2>
+    </div>
     <div class="col-md-12" style="margin-top: 15px; margin-bottom: 25px; padding-bottom: 20px;" id="scrollTable">
         <div class="card p-3" style="border: unset;">
             <div class="row align-items-center mt-3 mb-3">

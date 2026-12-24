@@ -1,10 +1,20 @@
 <?php
 
-use App\Services\Modernization\PaymentGatewayConfiguration;
 
-if (! function_exists('getPaymentGatewayConfig')) {
+use App\Models\SystemConfiguration;
+
+if (!function_exists('getPaymentGatewayConfig')) {
     function getPaymentGatewayConfig(): array
     {
-        return app(PaymentGatewayConfiguration::class)->resolve();
+        // Get mode from DB (system_configurations table), fallback to env default
+        $mode = SystemConfiguration::getValue('payment_mode', config('payment_gateway.mode'));
+
+        // Validate mode
+        if (!in_array($mode, ['sandbox', 'live'])) {
+            $mode = 'live'; // default to safe sandbox
+        }
+
+        return config("payment_gateway.$mode");
     }
 }
+

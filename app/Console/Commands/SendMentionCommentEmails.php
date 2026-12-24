@@ -101,6 +101,12 @@ class SendMentionCommentEmails extends Command
 
                     $user = User::find($userId);
 
+                    // Log::info('Mention User Check', [
+                    //     'user_id' => $userId,
+                    //     'user_found' => !empty($user),
+                    //     'email' => $user->email ?? null
+                    // ]);
+
                     if (!$user || empty($user->email)) {
                         continue;
                     }
@@ -112,68 +118,66 @@ class SendMentionCommentEmails extends Command
                         ->reverse()
                         ->values();
 
-                    $commentsForEmail = $recentComments->map(function ($c) use ($comment) {
-                        return [
-                            'user_name'   => optional($c->userInfo)->name ?? 'Unknown',
-                            'profile_pic' => optional($c->userInfo)->profile_pic ?? null,
-                            'comment'     => $this->cleanCommentHtmlForEmail($c->comment),
-                            'created_at'  => $c->created_at->format('M j, Y \a\t g:i a'),
-                            'is_mention'  => $c->id === $comment->id,
-                        ];
-                    })->toArray();
+                    Mail::mailer('smtp')
+                        ->to($user->email)
+                        ->later(
+                            now()->addSeconds(2),
+                            new \App\Mail\DiscussionDueMail(
+                                'emails.discussion_reminder_assignee',
+                                [
+                                    'subject' => 'Task Comment Notification',
+                                    'user_id' => $user->id,
+                                    'commented_user' => $commentedUser->name,
+                                    'commented_user_profile' => $commentedUser->profile_pic,
+                                    'project_id' => $projectInfo->id ?? null,
+                                    'mention_users' => implode(', ', $mentionedUserNames),
+                                    'project_name' => $projectInfo->project_name ?? null,
+                                    'user' => $user->name,
+                                    'email' => $user->email,
+                                    'task_id' => $taskInfo->id,
+                                    'task_name' => $taskInfo->discussion_name,
+                                    'task_type' => $taskType,
+                                    'task_due_date' => !empty($taskInfo->due_date) ? \Carbon\Carbon::parse($taskInfo->due_date)->format('M d, Y') : 'No Due Date',
+                                    'section_name' => $section?->section_name,
+                                    'comment_id' => $comment->id,
+                                    'comment' => $comment->comment,
+                                    'created_at' => $comment->created_at,
+                                    'recent_comments' => $recentComments,
+                                ]
+                            )
+                        );
 
-                    $data = [
-                        'mentionedByName' => $commentedUser->name,
-                        'discussionName'  => $taskInfo->discussion_name,
-                        'priority'        => $taskInfo->priority,
-                        'projectName'     => $projectInfo->project_name,
-                        'projectId'       => $comment->project_id,
-                        'discussionId'    => $taskInfo->id,
-                        'taskType'        => $taskType,
-                        'dueDate'         => $taskInfo->due_date,
-                        'comments'        => $commentsForEmail,
-                    ];
-
-                    Mail::send('emails.comment_mention', $data, function ($message) use ($user, $taskInfo) {
-                        $message->to($user->email)
-                            ->subject($user->name . ', you were mentioned in a comment | ' . $taskInfo->discussion_name);
-                    });
-
-                    Log::info('Mention email sent', [
-                        'comment_id' => $comment->id,
-                        'to' => $user->email,
-                    ]);
+                    // Log::info('Ready To Send Email', [
+                    //     'user_id' => $user->id,
+                    //     'commented_user' => $commentedUser->name,
+                    //     'commented_user_profile' => $commentedUser->profile_pic,
+                    //     'project_id' => $projectInfo->id ?? null,
+                    //     'mention_users' => implode(', ', $mentionedUserNames),
+                    //     'project_name' => $projectInfo->project_name ?? null,
+                    //     'user' => $user->name,
+                    //     'email' => $user->email,
+                    //     'task_id' =>  $taskInfo->id,
+                    //     'task_name' => $taskInfo->discussion_name,
+                    //     'task_type' => $taskType,
+                    //     'task_due_date' => $taskInfo->due_date,
+                    //     'section_name' => $section->section_name,
+                    //     'comment_id' => $comment->id,
+                    //     'comment' => $comment->comment,
+                    //     'recent_comments' => $recentComments,
+                    // ]);
                 }
 
-                $comment->update(['email_sent' => 1]);
-
+                $comment->update([
+                    'email_sent' => 1,
+                    'email_sent_at' => now()
+                ]);
             } catch (\Exception $e) {
-                Log::error('Failed to send mention email for comment ' . $comment->id . ': ' . $e->getMessage());
+
+                Log::error('Mention email failed', [
+                    'comment_id' => $comment->id,
+                    'error' => $e->getMessage()
+                ]);
             }
         }
-
-        return 0;
-    }
-
-    private function cleanCommentHtmlForEmail(string $html): string
-    {
-        $html = preg_replace('#<script(.*?)>(.*?)</script>#is', '', $html);
-        $html = preg_replace('#<style(.*?)>(.*?)</style>#is', '', $html);
-
-        $html = preg_replace_callback('/<img([^>]*)>/i', function ($matches) {
-            preg_match('/src=["\']([^"\']+)["\']/i', $matches[1], $srcMatch);
-            $src = $srcMatch[1] ?? '';
-            if (!$src) {
-                return '';
-            }
-            return '<img src="' . e($src) . '" style="max-width:100%;height:auto;border-radius:6px;margin-top:6px;display:block;">';
-        }, $html);
-
-        $html = preg_replace('/<div class="comment-attachment[^"]*"[^>]*>/i', '<div style="margin-top:6px;">', $html);
-        $html = preg_replace('/style="[^"]*font-family:[^;"]*;?/i', 'style="', $html);
-        $html = preg_replace('/style="[^"]*font-size:[^;"]*;?/i', 'style="', $html);
-        $html = preg_replace('/<a\s+/i', '<a style="color:#0d9488;text-decoration:underline;" ', $html);
-
-        return $html;
     }
 }

@@ -1,3 +1,26 @@
+@php
+    $footerUser = auth()->user();
+    $showFooterStorage = $footerUser !== null
+        && ((int) $footerUser->id === 1 || $footerUser->can('view file storage'));
+    $footerStorageProfile = $showFooterStorage
+        ? \App\Models\UserStorageProfile::where('user_id', $footerUser->id)->first()
+        : null;
+    $footerStorageUsed = $footerStorageProfile ? (int) $footerStorageProfile->used_bytes : 0;
+    $footerStorageQuota = $footerStorageProfile
+        ? (int) $footerStorageProfile->quota_bytes
+        : (int) config('user_storage.default_quota_bytes', 16106127360);
+    $footerStoragePercent = $footerStorageQuota > 0
+        ? min(100, round(($footerStorageUsed / $footerStorageQuota) * 100, 1))
+        : 0;
+    $footerFormatBytes = function ($bytes) {
+        $bytes = max(0, (int) $bytes);
+        if ($bytes >= 1073741824) return number_format($bytes / 1073741824, 2) . ' GB';
+        if ($bytes >= 1048576) return number_format($bytes / 1048576, 2) . ' MB';
+        if ($bytes >= 1024) return number_format($bytes / 1024, 2) . ' KB';
+        return $bytes . ' B';
+    };
+@endphp
+
 <style>
     .text-muted a {
         color: #e40027b0;
@@ -73,7 +96,8 @@
             width: 102%;
         }
     .footer-position {
-        height: 44px;
+        height: auto;
+        min-height: 44px;
         position: relative;
         top: 2px;
     }
@@ -101,6 +125,44 @@
 .impersonate-exit:hover {
     background: darkred;
     color: #fff;
+}
+
+@media (min-width: 769px) {
+    .divbottom {
+        width: 100%;
+        margin-right: 0;
+        margin-left: 0;
+    }
+    .large_screen_footer {
+        display: grid !important;
+        grid-template-columns: 250px minmax(0, 1fr);
+        width: 100%;
+        max-width: 100%;
+        flex: 0 0 100%;
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+        padding-right: 0 !important;
+        padding-left: 0 !important;
+    }
+    .large_screen_footer > .display-none-footer {
+        display: flex;
+        align-items: center;
+        width: 250px !important;
+        max-width: 250px !important;
+        flex: 0 0 250px !important;
+        padding: 0 !important;
+    }
+    .large_screen_footer > .maxwidth-none-footer {
+        left: 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0;
+        flex: none !important;
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+        padding-right: 15px !important;
+        padding-left: 15px !important;
+    }
 }
 
 /* ================= MOBILE FIX ================= */
@@ -187,11 +249,166 @@
     }
 }
 
+    .footer-storage-usage {
+        display: grid;
+        grid-template-columns: auto minmax(120px, 1fr) auto;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 0 12px;
+        padding: 12px 18px;
+        box-sizing: border-box;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, .1);
+        border-radius: 10px;
+        background: #212529;
+        color: #fff;
+    }
+    .footer-storage-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        font-size: .78rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .footer-storage-label i {
+        color: #ca5d5d;
+    }
+    .footer-storage-meter {
+        width: 100%;
+        min-width: 0;
+        height: 6px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .2);
+    }
+    .footer-storage-meter span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #c20528, #ca5d5d);
+    }
+    .footer-storage-copy {
+        min-width: 0;
+        color: rgba(255, 255, 255, .9);
+        font-size: .7rem;
+        line-height: 1.35;
+        white-space: nowrap;
+    }
+    .footer-storage-desktop {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        align-content: center;
+        gap: 6px;
+        width: 100%;
+        max-width: none;
+        min-height: 44px;
+        margin: 0;
+        padding: 7px 6px 7px 4px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+    .footer-storage-desktop .footer-storage-label {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    .footer-storage-desktop .footer-storage-copy {
+        grid-column: 2;
+        grid-row: 1;
+        overflow: hidden;
+        text-align: right;
+        text-overflow: ellipsis;
+    }
+    .footer-storage-desktop .footer-storage-meter {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+    .footer-storage-mobile {
+        display: none;
+    }
+    @media (max-width: 768px) {
+        .footer-storage-desktop {
+            display: none;
+        }
+        .footer-storage-mobile {
+            display: grid;
+        }
+        .footer-storage-usage {
+            width: calc(100% - 20px);
+            grid-template-columns: 1fr auto;
+            gap: 8px 12px;
+            margin: 0 auto 8px;
+            padding: 10px 12px;
+            border-radius: 8px;
+        }
+        .footer-storage-label {
+            grid-column: 1;
+            grid-row: 1;
+        }
+        .footer-storage-copy {
+            grid-column: 2;
+            grid-row: 1;
+            text-align: right;
+        }
+        .footer-storage-meter {
+            grid-column: 1 / -1;
+            grid-row: 2;
+        }
+    }
+    @media (max-width: 480px) {
+        .footer-storage-usage {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .footer-storage-label,
+        .footer-storage-copy,
+        .footer-storage-meter {
+            grid-column: 1;
+        }
+        .footer-storage-label {
+            grid-row: 1;
+        }
+        .footer-storage-meter {
+            grid-row: 2;
+        }
+        .footer-storage-copy {
+            grid-row: 3;
+            text-align: left;
+            white-space: normal;
+        }
+    }
+
 </style>
 
 <div class="row align-items-center justify-content-xl-between container-fluid divbottom" style="padding-right: 0pc !important; padding-left: 0px !important;">
         <div class="row col-md-12 textsize footer-position large_screen_footer">
-            <div class=" col-md-2 iconDiv timeplace display-none-footer"></div>
+            <div class="col-md-2 iconDiv timeplace display-none-footer">
+                @if ($showFooterStorage)
+                    <div class="footer-storage-usage footer-storage-desktop" aria-label="{{ __('Storage usage') }}">
+                        <div class="footer-storage-label">
+                            <i class="fas fa-database" aria-hidden="true"></i>
+                            <span>{{ __('Storage') }}</span>
+                        </div>
+                        <div class="footer-storage-meter"
+                             role="progressbar"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             aria-valuenow="{{ $footerStoragePercent }}"
+                             title="{{ $footerStoragePercent }}%">
+                            <span style="width: {{ $footerStoragePercent }}%"></span>
+                        </div>
+                        <div class="footer-storage-copy">
+                            {{ $footerFormatBytes($footerStorageUsed) }} {{ __('of') }}
+                            {{ $footerFormatBytes($footerStorageQuota) }} {{ __('used') }}
+                        </div>
+                    </div>
+                @endif
+            </div>
 
             <div class="row col-md-10 time-div-position maxwidth-none-footer">
                 <div class="time-div timeplace">
@@ -268,6 +485,26 @@
 
         </div>
         <div class="row col-md-12 textsize mobile_footer">
+            @if ($showFooterStorage)
+                <div class="footer-storage-usage footer-storage-mobile" aria-label="{{ __('Storage usage') }}">
+                    <div class="footer-storage-label">
+                        <i class="fas fa-database" aria-hidden="true"></i>
+                        <span>{{ __('Storage') }}</span>
+                    </div>
+                    <div class="footer-storage-meter"
+                         role="progressbar"
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         aria-valuenow="{{ $footerStoragePercent }}"
+                         title="{{ $footerStoragePercent }}%">
+                        <span style="width: {{ $footerStoragePercent }}%"></span>
+                    </div>
+                    <div class="footer-storage-copy">
+                        {{ $footerFormatBytes($footerStorageUsed) }} {{ __('of') }}
+                        {{ $footerFormatBytes($footerStorageQuota) }} {{ __('used') }}
+                    </div>
+                </div>
+            @endif
 
             <div id="mobile-footer" class="mobile-footer"></div>
 

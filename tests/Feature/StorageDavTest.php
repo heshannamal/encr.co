@@ -1,0 +1,462 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Controllers\StorageDavController;
+use App\Http\Middleware\AuthenticateStorageDav;
+use App\Models\EncoreMediaPermission;
+use App\Models\User;
+use App\Models\UserStorageItem;
+use App\Models\UserStorageSetting;
+use App\Models\UserStorageVersion;
+use App\Services\EncoreMediaService;
+use App\Services\UserDriveService;
+use App\Services\WebDav\Storage;
+use Illuminate\Cache\ArrayStore;
+use Illuminate\Cache\RateLimiter;
+use Illuminate\Cache\Repository;
+use Illuminate\Config\Repository as Configuration;
+use Illuminate\Database\Capsule\Manager;
+use Illuminate\Events\Dispatcher;
+use Illuminate\Foundation\Application;
+use Illuminate\Hashing\BcryptHasher;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Facade;
+use PHPUnit\Framework\TestCase;
+use Sabre\DAV\Exception;
+
+/** Isolated SQLite + temporary files only; never boots the application's live database. */
+class StorageDavTest extends TestCase
+{
+    private $app;
+    private $database;
+    private $temporary;
+    private $user;
+    private $drive;
+    private $mediaRoot;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->temporary = sys_get_temp_dir() . '/encore-dav-test-' . bin2hex(random_bytes(8));
+        mkdir($this->temporary, 0700, true);
+        $this->app = new Application(dirname(__DIR__, 2));
+        $this->app->useStoragePath($this->temporary . '/runtime');
+        $this->app->instance('env', 'testing');
+        $configuration = require dirname(__DIR__, 2) . '/config/user_storage.php';
+        $configuration['local_root_path'] = $this->temporary;
+        $configuration['encore_media_directory'] = 'media';
+        $configuration['encore_media_admin_user_id'] = 99;
+        $configuration['dav'] = ['enabled' => true, 'allow_http' => false];
+        $this->app->instance('config', new Configuration(['user_storage' => $configuration]));
+        $this->app->instance('events', new Dispatcher($this->app));
+        $this->database = new Manager($this->app);
+        $this->database->addConnection(['driver' => 'sqlite', 'database' => ':memory:']);
+        $this->database->setAsGlobal();
+        $this->database->bootEloquent();
+        $this->app->instance('db', $this->database->getDatabaseManager());
+        $this->app->bind('db.schema', function () { return $this->database->schema(); });
+        Facade::clearResolvedInstances();
+        Facade::setFacadeApplication($this->app);
+        $this->app->instance('hash', new BcryptHasher(['rounds' => 4]));
+        $this->app->instance(RateLimiter::class, new RateLimiter(new Repository(new ArrayStore())));
+        $this->app->bind(\Illuminate\Contracts\Routing\ResponseFactory::class, function () {
+            return new class {
+                public function make($content = '', $status = 200, array $headers = []) {
+                    return new \Illuminate\Http\Response($content, $status, $headers);
+                }
+            };
+        });
+        foreach ([
+            '2026_09_02_000000_create_user_storage_management_tables.php' => 'CreateUserStorageManagementTables',
+            '2026_09_02_010000_create_user_storage_file_tables.php' => 'CreateUserStorageFileTables',
+            '2026_09_16_000000_create_encore_media_permissions_table.php' => 'CreateEncoreMediaPermissionsTable',
+        ] as $file => $class) {
+            require_once dirname(__DIR__, 2) . '/database/migrations/' . $file;
+            (new $class())->up();
+        }
+        $this->database->schema()->create('users', function ($table) {
+            $table->increments('id'); $table->string('email'); $table->string('password'); $table->boolean('active');
+        });
+        $this->user = new User();
+        $this->user->id = 1;
+        $this->drive = new UserDriveService();
+        $this->drive->root($this->user);
+        $this->mediaRoot = $this->temporary . '/media';
+        mkdir($this->mediaRoot . '/Design/Approved', 0700, true);
+        mkdir($this->mediaRoot . '/Private', 0700, true);
+        file_put_contents($this->mediaRoot . '/Design/Approved/logo.txt', 'shared logo');
+        file_put_contents($this->mediaRoot . '/Private/secret.txt', 'private');
+    }
+
+    protected function tearDown(): void
+    {
+        $this->database->getDatabaseManager()->disconnect();
+        $this->removeFixture($this->temporary);
+        Facade::clearResolvedInstances();
+        parent::tearDown();
+    }
+
+    private function removeFixture($path)
+    {
+        // Only this test's random, verified temporary directory is removed.
+        if (strpos($path, $this->temporary) !== 0) { throw new \RuntimeException('Invalid fixture path'); }
+        if (is_link($path) || is_file($path)) { unlink($path); return; }
+        foreach (scandir($path) as $name) {
+            if ($name !== '.' && $name !== '..') { $this->removeFixture($path . '/' . $name); }
+        }
+        rmdir($path);
+    }
+
+    private function uploadFixture()
+    {
+        return \App\Models\UserStorageUpload::create([
+            'uuid' => 'resume-test', 'user_id' => 1, 'original_name' => 'test.bin',
+            'temporary_path' => '.uploads/resume-test', 'total_size' => 10,
+            'chunk_size' => 4, 'total_chunks' => 3, 'status' => 'pending',
+            'expires_at' => '2099-01-01 00:00:00',
+        ]);
+    }
+
+    public function test_upload_status_reports_only_complete_chunks_and_enforces_owner()
+    {
+        $upload = $this->uploadFixture();
+        $directory = $this->drive->absolutePath($this->user, $upload->temporary_path);
+        mkdir($directory, 0700, true);
+        file_put_contents($directory . '/00000000.part', 'abcd');
+        file_put_contents($directory . '/00000001.part', 'x'); // Interrupted/incomplete write.
+        file_put_contents($directory . '/00000002.part', 'yz'); // Short final chunk is valid.
+        $this->assertSame([0, 2], $this->drive->uploadStatus($this->user, $upload)['received_chunks']);
+        $status = $this->drive->uploadStatus($this->user, $upload, true);
+        $this->assertSame([0 => hash('sha256', 'abcd'), 2 => hash('sha256', 'yz')], (array) $status['chunk_hashes']);
+        $this->assertSame(10, $status['total_size']);
+        $other = new User();
+        $other->id = 2;
+        $this->expectException(\RuntimeException::class);
+        $this->drive->uploadStatus($other, $upload);
+    }
+
+    public function test_completed_upload_status_survives_temporary_file_cleanup()
+    {
+        $upload = $this->uploadFixture();
+        $upload->update(['status' => 'completed', 'expires_at' => '2000-01-01 00:00:00']);
+        $this->assertSame('completed', $this->drive->uploadStatus($this->user, $upload)['status']);
+    }
+
+    public function test_expired_upload_cannot_be_resumed()
+    {
+        $upload = $this->uploadFixture();
+        $upload->update(['expires_at' => '2000-01-01 00:00:00']);
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('expired');
+        $this->drive->uploadStatus($this->user, $upload);
+    }
+
+    private function storage()
+    {
+        return new Storage($this->user, $this->drive, new EncoreMediaService());
+    }
+
+    private function grant($edit = false, $delete = false)
+    {
+        return EncoreMediaPermission::create(['user_id' => 1, 'relative_path' => 'Design/Approved',
+            'path_hash' => hash('sha256', 'Design/Approved'), 'can_view' => true,
+            'can_edit' => $edit, 'can_delete' => $delete, 'granted_by' => 99, 'active' => true]);
+    }
+
+    private function dav($method, $path = '', $body = '', $headers = [])
+    {
+        $request = Request::create('https://storage.example/dav/' . $path, $method, [], [], [], [], $body);
+        $request->headers->add($headers);
+        $request->setUserResolver(function () { return $this->user; });
+        $response = (new StorageDavController())->handle($request, $this->drive, new EncoreMediaService());
+        return new \Illuminate\Http\Response($this->body($response), $response->getStatusCode(), $response->headers->all());
+    }
+
+    private function body($response)
+    {
+        if ($response instanceof \Symfony\Component\HttpFoundation\StreamedResponse) {
+            ob_start(); $response->sendContent(); return ob_get_clean();
+        }
+        return $response->getContent();
+    }
+
+    public function test_propfind_shows_only_granted_media_and_ancestor_folders()
+    {
+        $this->grant();
+        $response = $this->dav('PROPFIND', '', '', ['Depth' => '1']);
+        $this->assertSame(207, $response->getStatusCode());
+        $xml = $this->body($response);
+        $this->assertStringContainsString('My%20Drive', $xml);
+        $this->assertStringContainsString('Encore%20Media', $xml);
+        $response = $this->dav('PROPFIND', 'Encore%20Media/', '', ['Depth' => '1']);
+        $xml = $this->body($response);
+        $this->assertStringContainsString('Design', $xml);
+        $this->assertStringNotContainsString('Private', $xml);
+        $this->assertSame(403, $this->dav('GET', 'Encore%20Media/Private/secret.txt')->getStatusCode());
+    }
+
+    public function test_revocation_and_expiry_apply_on_next_request()
+    {
+        $grant = $this->grant();
+        $this->assertSame(200, $this->dav('GET', 'Encore%20Media/Design/Approved/logo.txt')->getStatusCode());
+        $grant->update(['active' => false]);
+        $this->assertSame(403, $this->dav('GET', 'Encore%20Media/Design/Approved/logo.txt')->getStatusCode());
+        $grant->update(['active' => true, 'expires_at' => now()->subMinute()]);
+        $this->assertSame(403, $this->dav('GET', 'Encore%20Media/Design/Approved/logo.txt')->getStatusCode());
+    }
+
+    public function test_read_only_share_cannot_upload_delete_or_lock()
+    {
+        $this->grant();
+        $path = 'Encore%20Media/Design/Approved/logo.txt';
+        foreach (['PUT', 'DELETE', 'LOCK'] as $method) {
+            $this->assertSame(403, $this->dav($method, $path, 'changed')->getStatusCode(), $method);
+        }
+        $this->assertSame('shared logo', file_get_contents($this->mediaRoot . '/Design/Approved/logo.txt'));
+    }
+
+    public function test_media_write_and_delete_follow_separate_permissions()
+    {
+        $grant = $this->grant(true, false);
+        $path = 'Encore%20Media/Design/Approved/new.txt';
+        $this->assertSame(201, $this->dav('PUT', $path, 'new content')->getStatusCode());
+        $this->assertSame(403, $this->dav('DELETE', $path)->getStatusCode());
+        $grant->update(['can_delete' => true]);
+        $this->assertSame(204, $this->dav('DELETE', $path)->getStatusCode());
+        $this->assertFileDoesNotExist($this->mediaRoot . '/Design/Approved/new.txt');
+        $this->assertCount(1, glob($this->mediaRoot . '/.trash/*new.txt'));
+    }
+
+    public function test_personal_put_versions_quota_and_trash()
+    {
+        $path = 'My%20Drive/report.txt';
+        $this->assertSame(201, $this->dav('PUT', $path, 'first')->getStatusCode());
+        $this->assertSame(204, $this->dav('PUT', $path, 'second')->getStatusCode());
+        $this->assertSame(1, UserStorageVersion::count());
+        $this->drive->profile($this->user)->update(['quota_bytes' => 12]);
+        $this->assertSame(507, $this->dav('PUT', 'My%20Drive/too-big.txt', 'more data')->getStatusCode());
+        $this->assertSame('second', $this->body($this->dav('GET', $path)));
+        $this->assertSame(204, $this->dav('DELETE', $path)->getStatusCode());
+        $this->assertNotNull(UserStorageItem::where('name', 'report.txt')->first()->trashed_at);
+    }
+
+    public function test_hidden_paths_roots_and_traversal_are_rejected()
+    {
+        foreach (['My Drive/.versions/secret', 'My Drive/../media', 'My Drive/a\\b', 'My Drive/C:secret'] as $path) {
+            try { $this->storage()->readPath($path); $this->fail('Allowed invalid path: ' . $path); }
+            catch (Exception\Forbidden $expected) { $this->assertTrue(true); }
+        }
+        $this->assertSame(403, $this->dav('DELETE', 'My%20Drive')->getStatusCode());
+        $this->assertSame(404, $this->dav('MKCOL', 'Other')->getStatusCode());
+    }
+
+    public function test_move_preserves_personal_metadata_and_rejects_overwrites()
+    {
+        $this->dav('PUT', 'My%20Drive/a.txt', 'A');
+        $originalId = UserStorageItem::where('name', 'a.txt')->value('id');
+        $response = $this->dav('MOVE', 'My%20Drive/a.txt', '', ['Destination' => 'https://storage.example/dav/My%20Drive/b.txt']);
+        $this->assertSame(201, $response->getStatusCode(), $this->body($response));
+        $this->assertSame($originalId, UserStorageItem::where('name', 'b.txt')->value('id'));
+        $this->dav('PUT', 'My%20Drive/c.txt', 'C');
+        $response = $this->dav('MOVE', 'My%20Drive/b.txt', '', ['Destination' => 'https://storage.example/dav/My%20Drive/c.txt']);
+        $this->assertSame(412, $response->getStatusCode());
+        $this->assertSame('C', $this->body($this->dav('GET', 'My%20Drive/c.txt')));
+    }
+
+    public function test_lock_blocks_put_until_token_is_supplied()
+    {
+        $this->dav('PUT', 'My%20Drive/locked.txt', 'original');
+        $xml = '<d:lockinfo xmlns:d="DAV:"><d:lockscope><d:exclusive/></d:lockscope><d:locktype><d:write/></d:locktype><d:owner>test</d:owner></d:lockinfo>';
+        $response = $this->dav('LOCK', 'My%20Drive/locked.txt', $xml, ['Content-Type' => 'application/xml', 'Depth' => '0']);
+        $this->assertSame(200, $response->getStatusCode(), $this->body($response));
+        $token = $response->headers->get('Lock-Token');
+        $this->assertNotEmpty($token);
+        $this->assertSame(423, $this->dav('PUT', 'My%20Drive/locked.txt', 'denied')->getStatusCode());
+        $this->assertSame(204, $this->dav('PUT', 'My%20Drive/locked.txt', 'allowed', ['If' => '(' . $token . ')'])->getStatusCode());
+        $this->assertSame(204, $this->dav('UNLOCK', 'My%20Drive/locked.txt', '', ['Lock-Token' => $token])->getStatusCode());
+    }
+
+    public function test_conditional_get_and_range_do_not_send_output_early()
+    {
+        $this->dav('PUT', 'My%20Drive/file.txt', '0123456789');
+        $response = $this->dav('GET', 'My%20Drive/file.txt');
+        $etag = $response->headers->get('ETag');
+        ob_start();
+        $conditional = $this->dav('GET', 'My%20Drive/file.txt', '', ['If-None-Match' => $etag]);
+        $this->assertSame('', ob_get_clean());
+        $this->assertSame(304, $conditional->getStatusCode());
+        $range = $this->dav('GET', 'My%20Drive/file.txt', '', ['Range' => 'bytes=2-4']);
+        $this->assertSame(206, $range->getStatusCode());
+        $this->assertSame('234', $this->body($range));
+    }
+
+    public function test_authentication_requires_https_active_user_and_enabled_profile()
+    {
+        $this->database->table('users')->insert(['id' => 1, 'email' => 'user@example.test',
+            'password' => $this->app['hash']->make('test-password'), 'active' => 1]);
+        $middleware = new AuthenticateStorageDav();
+        $next = function () { return response('ok'); };
+        $request = Request::create('https://example.test/dav/', 'PROPFIND');
+        $this->assertSame(401, $middleware->handle($request, $next)->getStatusCode());
+        $request->headers->set('Authorization', 'Basic ' . base64_encode('user@example.test:test-password'));
+        $this->assertSame(200, $middleware->handle($request, $next)->getStatusCode());
+        $request->server->set('HTTPS', 'off');
+        $this->assertSame(403, $middleware->handle($request, $next)->getStatusCode());
+        $request->server->set('HTTPS', 'on');
+        $this->drive->profile($this->user)->update(['status' => 'suspended']);
+        $this->assertSame(403, $middleware->handle($request, $next)->getStatusCode());
+    }
+
+    public function test_personal_storage_and_locks_are_isolated_between_users()
+    {
+        $this->dav('PUT', 'My%20Drive/private.txt', 'user one');
+        $xml = '<d:lockinfo xmlns:d="DAV:"><d:lockscope><d:exclusive/></d:lockscope><d:locktype><d:write/></d:locktype></d:lockinfo>';
+        $this->assertSame(200, $this->dav('LOCK', 'My%20Drive/private.txt', $xml)->getStatusCode());
+        $this->user = new User();
+        $this->user->id = 2;
+        $this->assertSame(404, $this->dav('GET', 'My%20Drive/private.txt')->getStatusCode());
+        $this->assertSame(201, $this->dav('PUT', 'My%20Drive/private.txt', 'user two')->getStatusCode());
+        $this->assertSame('user two', $this->body($this->dav('GET', 'My%20Drive/private.txt')));
+    }
+
+    public function test_shared_media_locks_apply_across_users()
+    {
+        $grant = $this->grant(true, true);
+        $copy = $grant->replicate(); $copy->user_id = 2; $copy->save();
+        $xml = '<d:lockinfo xmlns:d="DAV:"><d:lockscope><d:exclusive/></d:lockscope><d:locktype><d:write/></d:locktype></d:lockinfo>';
+        $this->assertSame(200, $this->dav('LOCK', 'Encore%20Media/Design/Approved/logo.txt', $xml)->getStatusCode());
+        $this->user = new User(); $this->user->id = 2;
+        $this->assertSame(423, $this->dav('PUT', 'Encore%20Media/Design/Approved/logo.txt', 'conflict')->getStatusCode());
+    }
+
+    public function test_read_only_personal_storage_and_copy_limits()
+    {
+        $this->dav('PUT', 'My%20Drive/source.txt', 'source');
+        $this->assertSame(201, $this->dav('COPY', 'My%20Drive/source.txt', '',
+            ['Destination' => 'https://storage.example/dav/My%20Drive/copy.txt'])->getStatusCode());
+        $this->assertSame('source', $this->body($this->dav('GET', 'My%20Drive/copy.txt')));
+        $this->drive->profile($this->user)->update(['web_disk_access' => 'read_only']);
+        foreach (['PUT', 'DELETE', 'LOCK'] as $method) {
+            $this->assertSame(403, $this->dav($method, 'My%20Drive/source.txt', 'denied')->getStatusCode());
+        }
+    }
+
+    public function test_media_folder_move_updates_existing_share_paths()
+    {
+        $this->grant(true, true)->update(['relative_path' => 'Design', 'path_hash' => hash('sha256', 'Design')]);
+        $other = EncoreMediaPermission::create(['user_id' => 2, 'relative_path' => 'Design/Approved',
+            'path_hash' => hash('sha256', 'Design/Approved'), 'can_view' => true, 'granted_by' => 99, 'active' => true]);
+        $response = $this->dav('MOVE', 'Encore%20Media/Design/Approved', '',
+            ['Destination' => 'https://storage.example/dav/Encore%20Media/Design/Released']);
+        $this->assertSame(201, $response->getStatusCode(), $this->body($response));
+        $this->assertSame('Design/Released', $other->fresh()->relative_path);
+        $this->user = new User(); $this->user->id = 2;
+        $this->assertSame(200, $this->dav('GET', 'Encore%20Media/Design/Released/logo.txt')->getStatusCode());
+    }
+
+    public function test_nested_personal_folder_rename_preserves_descendant_ids()
+    {
+        $this->assertSame(201, $this->dav('MKCOL', 'My%20Drive/folder')->getStatusCode());
+        $this->dav('PUT', 'My%20Drive/folder/file.txt', 'child');
+        $id = UserStorageItem::where('relative_path', 'folder/file.txt')->value('id');
+        $this->assertSame(201, $this->dav('MOVE', 'My%20Drive/folder', '',
+            ['Destination' => 'https://storage.example/dav/My%20Drive/renamed'])->getStatusCode());
+        $this->assertSame('renamed/file.txt', UserStorageItem::find($id)->relative_path);
+        $this->assertSame(409, $this->dav('MOVE', 'My%20Drive/renamed', '',
+            ['Destination' => 'https://storage.example/dav/My%20Drive/renamed/child'])->getStatusCode());
+    }
+
+    public function test_personal_root_cannot_overlap_shared_media_or_escape_base()
+    {
+        $this->drive->profile($this->user)->update(['web_disk_directory' => 'media']);
+        $this->assertSame(403, $this->dav('GET', 'My%20Drive/Private/secret.txt')->getStatusCode());
+        $this->drive->profile($this->user)->update(['web_disk_directory' => '../outside']);
+        $this->assertSame(403, $this->dav('PROPFIND', 'My%20Drive/', '', ['Depth' => '1'])->getStatusCode());
+    }
+
+    public function test_media_delete_does_not_revoke_similarly_named_sibling_grants()
+    {
+        mkdir($this->mediaRoot . '/Design/Approved/a_b');
+        mkdir($this->mediaRoot . '/Design/Approved/aXb');
+        mkdir($this->mediaRoot . '/Design/Approved/aXb/child');
+        $this->grant(true, true);
+        $path = 'Design/Approved/aXb/child';
+        $other = EncoreMediaPermission::create(['user_id' => 2, 'relative_path' => $path,
+            'path_hash' => hash('sha256', $path), 'can_view' => true, 'granted_by' => 99, 'active' => true]);
+        $this->assertSame(204, $this->dav('DELETE', 'Encore%20Media/Design/Approved/a_b')->getStatusCode());
+        $this->assertTrue($other->fresh()->active);
+    }
+
+    public function test_blocked_extension_and_oversize_upload_do_not_leave_files()
+    {
+        $this->assertSame(403, $this->dav('PUT', 'My%20Drive/bad.exe', 'bad')->getStatusCode());
+        UserStorageSetting::first()->update(['max_upload_bytes' => 3]);
+        $this->assertSame(507, $this->dav('PUT', 'My%20Drive/big.txt', 'large')->getStatusCode());
+        $root = $this->drive->root($this->user);
+        $this->assertFileDoesNotExist($root . '/big.txt');
+        $this->assertCount(0, glob($root . '/.uploads/dav-*'));
+    }
+
+    public function test_disabled_endpoint_and_failed_login_throttle()
+    {
+        $middleware = new AuthenticateStorageDav();
+        $next = function () { return response('ok'); };
+        $request = Request::create('https://example.test/dav/', 'PROPFIND');
+        $request->headers->set('Authorization', 'Basic ' . base64_encode('unknown@example.test:wrong'));
+        for ($i = 0; $i < 10; $i++) {
+            $this->assertSame(401, $middleware->handle($request, $next)->getStatusCode());
+        }
+        $this->assertSame(429, $middleware->handle($request, $next)->getStatusCode());
+        $this->app['config']->set('user_storage.dav.enabled', false);
+        $this->assertSame(404, $middleware->handle($request, $next)->getStatusCode());
+    }
+
+    public function test_subdirectory_deployment_returns_correct_dav_hrefs()
+    {
+        $request = Request::create('https://example.test/ec/Encore-Cloud/dav/', 'PROPFIND', [], [], [], [
+            'SCRIPT_NAME' => '/ec/Encore-Cloud/index.php', 'SCRIPT_FILENAME' => '/var/www/ec/Encore-Cloud/index.php',
+            'PHP_SELF' => '/ec/Encore-Cloud/index.php',
+        ]);
+        $request->headers->set('Depth', '1');
+        $request->setUserResolver(function () { return $this->user; });
+        $response = (new StorageDavController())->handle($request, $this->drive, new EncoreMediaService());
+        $this->assertSame(207, $response->getStatusCode());
+        $this->assertStringContainsString('/ec/Encore-Cloud/dav/My%20Drive/', $this->body($response));
+    }
+
+    public function test_dav_routes_match_unusual_verbs_without_browser_session_middleware()
+    {
+        $router = new \Illuminate\Routing\Router($this->app['events'], $this->app);
+        $this->app->instance('router', $router);
+        Facade::clearResolvedInstance('router');
+        require dirname(__DIR__, 2) . '/routes/dav.php';
+        foreach (['PROPFIND', 'PUT', 'MOVE', 'LOCK', 'UNLOCK', 'OPTIONS'] as $verb) {
+            $route = $router->getRoutes()->match(Request::create('/dav/Encore%20Media/file.txt', $verb));
+            $this->assertSame('storage.dav', $route->getName());
+            $this->assertContains(AuthenticateStorageDav::class, $route->middleware());
+            $this->assertNotContains('web', $route->middleware());
+        }
+    }
+
+    public function test_dav_reports_personal_quota_at_root_and_my_drive_only()
+    {
+        $this->grant();
+        $this->drive->profile($this->user)->update(['quota_bytes' => 15000, 'used_bytes' => 4000]);
+        $xml = '<d:propfind xmlns:d="DAV:"><d:prop><d:quota-used-bytes/><d:quota-available-bytes/></d:prop></d:propfind>';
+        foreach (['', 'My%20Drive/'] as $path) {
+            $response = $this->dav('PROPFIND', $path, $xml, ['Depth' => '0', 'Content-Type' => 'application/xml']);
+            $this->assertSame(207, $response->getStatusCode());
+            $body = $this->body($response);
+            $this->assertStringContainsString('<d:quota-used-bytes>4000</d:quota-used-bytes>', $body);
+            $this->assertStringContainsString('<d:quota-available-bytes>11000</d:quota-available-bytes>', $body);
+        }
+        $response = $this->dav('PROPFIND', 'Encore%20Media/', $xml, ['Depth' => '0', 'Content-Type' => 'application/xml']);
+        $this->assertStringContainsString('404 Not Found', $this->body($response));
+        $this->drive->profile($this->user)->update(['quota_bytes' => 1000]);
+        $this->assertSame([4000, 0], $this->storage()->personalQuota());
+        $this->user = new User(); $this->user->id = 2;
+        $this->drive->profile($this->user)->update(['quota_bytes' => 8000, 'used_bytes' => 2000]);
+        $this->assertSame([2000, 6000], $this->storage()->personalQuota());
+    }
+}

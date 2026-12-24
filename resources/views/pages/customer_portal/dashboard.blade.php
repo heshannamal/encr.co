@@ -11,309 +11,10 @@
     min-width: 60px;
 }
 
-@media (max-width: 768px) {
-    .padding_top_10 {
-        padding-top: 10px;
-    }
-    .margin_bottom_10 {
-        margin-bottom: 20px !important;
-    }
-}
-/* Desktop - normal table */
-.recent-orders-table {
-    width: 100%;
-}
-
-@media (max-width: 768px) {
-
-    /* Remove table responsive behavior */
-    .recent-orders-table {
-        overflow: visible !important;
-    }
-
-    .recent-orders-table table {
-        display: block !important;
-        width: 100% !important;
-    }
-
-    .recent-orders-table thead {
-        display: none !important;
-    }
-
-    .recent-orders-table tbody {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 10px !important;
-        width: 100% !important;
-    }
-
-    /* Each order becomes a card */
-    .recent-orders-table tbody tr {
-        display: grid !important;
-
-        grid-template-columns: 1fr auto !important;
-        grid-template-rows: auto auto !important;
-
-        width: 100% !important;
-
-        padding: 12px 14px !important;
-        margin: 0 !important;
-
-        background: #fff !important;
-
-        border: 1px solid #e5e7eb !important;
-        border-radius: 12px !important;
-
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
-
-        align-items: center !important;
-    }
-
-    /* Remove normal table borders */
-    .recent-orders-table tbody td {
-        border: none !important;
-        padding: 0 !important;
-    }
-
-    /* =========================
-       ORDER NUMBER
-       ========================= */
-
-    .recent-orders-table tbody td:nth-child(1) {
-        grid-column: 1 !important;
-        grid-row: 1 !important;
-
-        font-size: 14px !important;
-        font-weight: 700 !important;
-    }
-
-    .recent-orders-table tbody td:nth-child(1) a {
-        text-decoration: none !important;
-        color: #2563EB !important;
-    }
-
-    /* Add "Order" before order number */
-    .recent-orders-table tbody td:nth-child(1) a::before {
-        content: "#" !important;
-        font-size: 14px !important;
-        font-weight: 500 !important;
-        color: #2563EB !important;
-    }
-
-
-    /* =========================
-       AMOUNT - RIGHT TOP
-       ========================= */
-
-    .recent-orders-table tbody td:nth-child(4) {
-        grid-column: 2 !important;
-        grid-row: 1 / span 2 !important;
-
-        align-self: center !important;
-
-        text-align: right !important;
-
-        font-size: 15px !important;
-        font-weight: 700 !important;
-
-        color: #40536a !important;
-
-        white-space: nowrap !important;
-        padding-left: 10px !important;
-    }
-
-
-    /* =========================
-       STATUS
-       ========================= */
-
-    .recent-orders-table tbody td:nth-child(2) {
-        grid-column: 1 !important;
-        grid-row: 2 !important;
-
-        padding-top: 7px !important;
-    }
-
-    .recent-orders-table tbody td:nth-child(2) .lable-table {
-        display: inline-block !important;
-
-        font-size: 9px !important;
-        padding: 4px 8px !important;
-
-        white-space: nowrap !important;
-        width: 85px;
-        text-align: center;
-    }
-
-
-    /* =========================
-       SALES REP
-       ========================= */
-
-    .recent-orders-table tbody td:nth-child(3) {
-        content: "👤" !important;
-        grid-column: 1 !important;
-        grid-row: 2 !important;
-
-        padding-top: 7px !important;
-        padding-left: 100px !important;
-
-        font-size: 11px !important;
-        color: #68707c !important;
-    }
-
-    /* Put status + sales rep in same row */
-    .recent-orders-table tbody td:nth-child(2),
-    .recent-orders-table tbody td:nth-child(3) {
-        display: inline-block !important;
-    }
-
-
-}
-
-/* =========================================
-   UNPAID ORDERS - MOBILE CARD VIEW
-========================================= */
-
-@media (max-width: 768px) {
-
-    .unpaid-orders-table {
-        overflow: visible !important;
-    }
-
-    .unpaid-orders-table table {
-        width: 100% !important;
-        border-collapse: separate !important;
-        border-spacing: 0 10px !important;
-    }
-
-    /* Hide table header */
-    .unpaid-orders-table thead {
-        display: none !important;
-    }
-
-    /* Each TR becomes a card */
-    .unpaid-orders-table tbody tr.unpaid-order-card {
-        display: grid !important;
-
-        grid-template-columns: 1fr auto !important;
-        grid-template-rows: auto auto !important;
-
-        position: relative !important;
-
-        background: #ffffff !important;
-
-        border: 1px solid #e5e7eb !important;
-        border-radius: 12px !important;
-
-        padding: 16px 14px !important;
-
-        margin-bottom: 10px !important;
-
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
-    }
-
-    /* Remove normal table behavior */
-    .unpaid-orders-table tbody tr.unpaid-order-card td {
-        display: block !important;
-
-        border: none !important;
-
-        padding: 0;
-
-        background: transparent !important;
-    }
-
-    /* -----------------------------------------
-       ROW 1 - ORDER ID
-    ----------------------------------------- */
-
-    .unpaid-orders-table .unpaid-order-id {
-        grid-column: 1 / 2 !important;
-        grid-row: 1 !important;
-
-        font-size: 14px !important;
-        font-weight: 700 !important;
-
-        padding-bottom: 8px !important;
-    }
-    .unpaid-orders-table .unpaid-order-id a::before {
-        content: "#" !important;
-        font-size: 14px !important;
-        font-weight: 500 !important;
-        color: #2563EB !important;
-    }
-
-    .unpaid-orders-table .unpaid-order-id a {
-        color: #2563EB !important;
-        text-decoration: none !important;
-    }
-
-
-    /* -----------------------------------------
-       ROW 2 - SALES REP
-    ----------------------------------------- */
-
-    .unpaid-orders-table .unpaid-order-sales {
-        grid-column: 1 / 2 !important;
-        grid-row: 2 !important;
-
-        font-size: 12px !important;
-        color: #6b7280 !important;
-
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-
-        padding-left: 100px !important;
-    }
-
-
-    /* -----------------------------------------
-       ROW 2 - DUE DATE
-    ----------------------------------------- */
-
-    .unpaid-orders-table .unpaid-order-due {
-        grid-column: 1 / 2 !important;
-        grid-row: 2 !important;
-
-        margin-left: 0 !important;
-        /* padding-left: 120px !important; */
-
-        font-size: 12px !important;
-        color: #6b7280 !important;
-
-        white-space: nowrap !important;
-    }
-
-
-    /* -----------------------------------------
-       AMOUNT - RIGHT CORNER
-    ----------------------------------------- */
-
-    .unpaid-orders-table .unpaid-order-amount {
-        grid-column: 2 / 3 !important;
-        grid-row: 1 / 3 !important;
-
-        align-self: center !important;
-        justify-self: end !important;
-
-        font-size: 15px !important;
-        font-weight: 700 !important;
-
-        color: #DC2626 !important;
-
-        white-space: nowrap !important;
-
-        padding-left: 15px !important;
-    }
-
-}
-
 </style>
 <div id="order-data" data-percentage-change="{{ $percentageChangeFormatted }}"></div>
 
-<div class="row g-2 margin_bottom_10" style="margin-bottom: 1.5rem;">
+<div class="row g-2" style="margin-bottom: 1.5rem;">
     <!-- Find My Order -->
     <div class="col-12 col-lg-8 d-flex">
         <div class="card w-100 h-100 rounded-4 d-flex flex-column">
@@ -342,7 +43,7 @@
     </div>
 
     <!-- Orders in Production -->
-    <div class="col-6 col-lg-2 d-flex padding_top_10">
+    <div class="col-12 col-lg-2 d-flex">
         <div class="card w-100 h-100 rounded-4 d-flex flex-column">
             <div class="card-body">
                 <p class="mb-3">Orders in Production</p>
@@ -352,13 +53,11 @@
     </div>
 
     <!-- Total Outstanding -->
-    <div class="col-6 col-lg-2 d-flex padding_top_10">
+    <div class="col-12 col-lg-2 d-flex">
         <div class="card w-100 h-100 rounded-4 d-flex flex-column">
             <div class="card-body">
                 <p class="mb-3">Total Outstanding</p>
-                <h6 class="mb-0" style="color: #ff4322">
-                    ${{ number_format($totalOutstanding, 2) }}
-                </h6>
+                <h4 class="mb-0" style="color: #ff4322">${{$totalOutstanding}}</h4>
             </div>
         </div>
     </div>
@@ -378,7 +77,7 @@
                                 <h5 class="mb-0">Recent Orders</h5>
                             </div>
                             </div>
-                            <div class="table-responsive recent-orders-table">
+                            <div class="table-responsive">
                                 <table class="table align-middle">
                                 <thead>
                                     <tr>
@@ -429,7 +128,7 @@
                                             <td><a href="{{ route('customer_portal.order_view', ['id' => $resentOrder->id]) }}">{{$resentOrder->order_no}}</a></td>
                                             <td><span class="lable-table {{ $bg_color }} rounded border border-success-subtle font-text2 fw-bold">{{ $order_status }}</span></td>
                                             <td>{{$resentOrder->userDetails->name}}</td>
-                                            <td>${{ number_format($resentOrder->order_total, 2) }}</td>
+                                            <td>{{$resentOrder->order_total}}</td>
                                         </tr>
                                         @endforeach
                                     </tbody>
@@ -448,7 +147,7 @@
                                 <h5 class="mb-0">Unpaid Orders</h5>
                             </div>
                             </div>
-                            <div class="table-responsive unpaid-orders-table">
+                            <div class="table-responsive">
                                 <table class="table align-middle">
                                 <thead>
                                     <tr>
@@ -460,11 +159,11 @@
                                 </thead>
                                     <tbody>
                                         @foreach ($unpaidOrders as $unpaidOrder )
-                                        <tr class="unpaid-order-card">
-                                            <td class="unpaid-order-id"><a href="{{ route('customer_portal.order_view', ['id' => $unpaidOrder->id]) }}">{{$unpaidOrder->order_no}}</a></td>
-                                            <td class="unpaid-order-sales">{{$unpaidOrder->userDetails->name}}</td>
-                                            <td class="unpaid-order-due">{{$unpaidOrder->due_date}}</td>
-                                            <td class="unpaid-order-amount">${{ number_format($unpaidOrder->order_total, 2) }}</td>
+                                        <tr>
+                                            <td><a href="{{ route('customer_portal.order_view', ['id' => $unpaidOrder->id]) }}">{{$unpaidOrder->order_no}}</a></td>
+                                            <td>{{$unpaidOrder->userDetails->name}}</td>
+                                            <td>{{$unpaidOrder->due_date}}</td>
+                                            <td>{{$unpaidOrder->order_total}}</td>
                                         </tr>
                                         @endforeach
                                     </tbody>

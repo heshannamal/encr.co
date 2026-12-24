@@ -247,153 +247,6 @@
         background: #2db85b;
     }
 
-    @media (max-width: 767px) {
-
-        /* Modal fits the phone screen with small side margins */
-        #permission_edit_modal .modal-dialog {
-            margin: 10px;
-            max-width: calc(100% - 20px);
-        }
-
-        #permission_edit_modal .modal-header {
-            padding: 16px;
-        }
-
-        #permission_edit_modal .modal-body {
-            padding: 16px 16px 4px;
-        }
-
-        /* Checkbox grid: 2 columns instead of 4, no outer box border */
-        #permission_edit_modal .pem-roles-grid {
-            grid-template-columns: repeat(2, 1fr);
-            border: none;
-            border-radius: 0;
-            max-height: 340px;
-            padding: 2px;
-        }
-
-        /* Each item becomes its own rounded gray "chip" */
-        #permission_edit_modal .pem-role-item {
-            border: 1px solid #e8e8e8;
-            border-radius: 8px;
-            margin: 4px;
-            padding: 10px 10px;
-            background: #f7f7f7;
-        }
-
-        /* When checked, the whole chip turns blue with white text */
-        #permission_edit_modal .pem-role-item:has(input:checked) {
-            background: #eaf1ff;
-            border-color: #2f6fed;
-        }
-
-        #permission_edit_modal .pem-role-item:has(input:checked) label {
-            color: #2f6fed;
-            font-weight: 600;
-        }
-
-        /* Round checkbox with a checkmark, like the design, instead of a plain square */
-        #permission_edit_modal .pem-role-item input[type="checkbox"] {
-            appearance: none;
-            -webkit-appearance: none;
-            width: 18px;
-            height: 18px;
-            min-width: 18px;
-            border-radius: 50%;
-            border: 2px solid #c9c9c9;
-            background-color: #fff;
-            cursor: pointer;
-        }
-
-        #permission_edit_modal .pem-role-item input[type="checkbox"]:checked {
-            background-color: #2f6fed;
-            border-color: #2f6fed;
-            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'></polyline></svg>");
-            background-repeat: no-repeat;
-            background-position: center;
-            background-size: 11px 11px;
-        }
-
-        /* Let labels wrap instead of getting cut off with "..." */
-        #permission_edit_modal .pem-role-item label {
-            white-space: normal;
-            font-size: 12px;
-            line-height: 1.3;
-        }
-
-        /* Cancel / Save buttons stack full-width, Save on top */
-        #permission_edit_modal .modal-footer {
-            padding: 12px 16px;
-            flex-direction: row;
-            gap: 10px;
-        }
-
-        #permission_edit_modal .pem-btn-cancel,
-        #permission_edit_modal .pem-btn-update {
-            flex: 1 1 0;
-            width: auto;
-            padding: 12px;
-            text-align: center;
-        }
-
-        #permission_edit_modal .pem-search-wrapper {
-            position: relative;
-            margin-bottom: 12px;
-        }
-
-        #permission_edit_modal .pem-search-icon {
-            position: absolute;
-            left: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #aaaaaa;
-            font-size: 13px;
-            pointer-events: none;
-        }
-
-        #permission_edit_modal .pem-search-input {
-            width: 100%;
-            border: 1px solid #dddddd;
-            border-radius: 6px;
-            padding: 9px 12px 9px 34px;
-            font-size: 13px;
-            color: #2a2a2a;
-            background: #f9f9f9;
-            outline: none;
-            box-sizing: border-box;
-            transition: border-color 0.15s, box-shadow 0.15s;
-        }
-
-        #permission_edit_modal .pem-search-input:focus {
-            border-color: #3ecf6e;
-            background: #fff;
-            box-shadow: 0 0 0 3px rgba(62, 207, 110, 0.12);
-        }
-
-        #permission_edit_modal .pem-select-bar #pem-select-all {
-            border: 1px solid #c9c9c9 !important;
-            padding: 4px 10px !important;
-            border-radius: 6px;
-        }
-
-        #permission_edit_modal .pem-select-bar #pem-clear-all {
-            border: 1px solid #e53935 !important;
-            color: #e53935;
-            padding: 4px 10px !important;
-            border-radius: 6px;
-        }
-        #permission_edit_modal .pem-btn-update{
-            border-radius: 15px;
-            background: #1AA05A;
-        }
-
-        #permission_edit_modal .pem-btn-cancel {
-            border-radius: 15px;
-            background: #9CA3AF;
-        }
-
-    }
-
 </style>
 
 <div class="modal fade" id="permission_edit_modal" tabindex="-1" role="dialog" aria-labelledby="pem-modal-title" aria-hidden="true">
@@ -428,12 +281,6 @@
                     {{-- Grant section --}}
                     <div class="pem-section-title">Grant Permission to User Groups</div>
                     <div class="pem-section-sub">Select the user groups that should have this permission.</div>
-
-                    {{-- NEW — Search box for user groups --}}
-                    <div class="pem-search-wrapper">
-                        <i class="fas fa-search pem-search-icon"></i>
-                        <input type="text" class="pem-search-input" id="pem-role-search" placeholder="Search by User Groups" oninput="filterPemRoles(this.value)" />
-                    </div>
 
                     {{-- Select All / Clear All bar --}}
                     <div class="pem-select-bar">
@@ -534,13 +381,4 @@
         $(document).off('click', '.delete');
         $('body').off('click', '.delete');
     });
-
-    function filterPemRoles(query) {
-        var q = query.toLowerCase().trim();
-        document.querySelectorAll('#permission_edit_modal .pem-role-item').forEach(function(item) {
-            var label = item.querySelector('label');
-            var text = label ? label.textContent.toLowerCase() : '';
-            item.style.display = text.indexOf(q) !== -1 ? '' : 'none';
-        });
-    }
 </script>

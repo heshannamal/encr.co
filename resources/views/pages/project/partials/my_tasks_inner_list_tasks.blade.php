@@ -66,8 +66,7 @@
                                data-discussion="{{ $myTask->id }}"
                                value="{{ $myTask->discussion_name }}">
 
-                        <!-- <div class="task-input-overlay"></div> -->
-                        <div class="task-input-overlay">{{ $myTask->discussion_name }}</div>
+                        <div class="task-input-overlay"></div>
                     </div>
 
                    

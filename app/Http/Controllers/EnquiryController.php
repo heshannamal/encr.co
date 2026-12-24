@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use App\Models\Enquiry;
 use App\Models\Product;
 use App\Models\SubscribeLog;
-use App\Services\EmailNotificationBuilderService;
 
 class EnquiryController extends Controller
 {
@@ -24,7 +23,7 @@ class EnquiryController extends Controller
 
         $product = Product::where('id', $enquiries->product_id)->first();
 
-        app(EmailNotificationBuilderService::class)->sendEmailFromTemplate('key_email_catalog_inquiry', [
+        email_Notify()->sendEmailFromTemplate('key_email_catalog_inquiry', [
             'enquiry' => $enquiries,
             'product' => $product,
         ]);

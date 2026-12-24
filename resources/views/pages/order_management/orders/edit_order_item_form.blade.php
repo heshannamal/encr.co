@@ -1570,31 +1570,31 @@
                                                 @else @endif>
                                                 @php $rowsShowingNumbersequence = 2; @endphp
                                                 @if (
-                                                    ($orderItemDetail->numseq_fifty_one === '' || $orderItemDetail->numseq_fifty_one === null) &&
-                                                        ($orderItemDetail->numseq_fifty_two === '' || $orderItemDetail->numseq_fifty_two === null) &&
-                                                        ($orderItemDetail->numseq_fifty_three === '' || $orderItemDetail->numseq_fifty_three === null) &&
-                                                        ($orderItemDetail->numseq_fifty_four === '' || $orderItemDetail->numseq_fifty_four === null) &&
-                                                        ($orderItemDetail->numseq_fifty_five === '' || $orderItemDetail->numseq_fifty_five === null) &&
-                                                        ($orderItemDetail->numseq_fifty_six === '' || $orderItemDetail->numseq_fifty_six === null) &&
-                                                        ($orderItemDetail->numseq_fifty_seven === '' || $orderItemDetail->numseq_fifty_seven === null) &&
-                                                        ($orderItemDetail->numseq_fifty_eight === '' || $orderItemDetail->numseq_fifty_eight === null) &&
-                                                        ($orderItemDetail->numseq_fifty_nine === '' || $orderItemDetail->numseq_fifty_nine === null) &&
-                                                        ($orderItemDetail->numseq_sixty === '' || $orderItemDetail->numseq_sixty === null) &&
-                                                        ($orderItemDetail->numseq_sixty_one === '' || $orderItemDetail->numseq_sixty_one === null) &&
-                                                        ($orderItemDetail->numseq_sixty_two === '' || $orderItemDetail->numseq_sixty_two === null) &&
-                                                        ($orderItemDetail->numseq_sixty_three === '' || $orderItemDetail->numseq_sixty_three === null) &&
-                                                        ($orderItemDetail->numseq_sixty_four === '' || $orderItemDetail->numseq_sixty_four === null) &&
-                                                        ($orderItemDetail->numseq_sixty_five === '' || $orderItemDetail->numseq_sixty_five === null) &&
-                                                        ($orderItemDetail->numseq_sixty_six === '' || $orderItemDetail->numseq_sixty_six === null) &&
-                                                        ($orderItemDetail->numseq_sixty_seven === '' || $orderItemDetail->numseq_sixty_seven === null) &&
-                                                        ($orderItemDetail->numseq_sixty_eight === '' || $orderItemDetail->numseq_sixty_eight === null) &&
-                                                        ($orderItemDetail->numseq_sixty_nine === '' || $orderItemDetail->numseq_sixty_nine === null) &&
-                                                        ($orderItemDetail->numseq_seventy === '' || $orderItemDetail->numseq_seventy === null) &&
-                                                        ($orderItemDetail->numseq_seventy_one === '' || $orderItemDetail->numseq_seventy_one === null) &&
-                                                        ($orderItemDetail->numseq_seventy_two === '' || $orderItemDetail->numseq_seventy_two === null) &&
-                                                        ($orderItemDetail->numseq_seventy_three === '' || $orderItemDetail->numseq_seventy_three === null) &&
-                                                        ($orderItemDetail->numseq_seventy_four === '' || $orderItemDetail->numseq_seventy_four === null) &&
-                                                        ($orderItemDetail->numseq_seventy_five === '' || $orderItemDetail->numseq_seventy_five === null)
+                                                    ($orderItemDetail->numseq_fifty_one == '' || $orderItemDetail->numseq_fifty_one == null) &&
+                                                        ($orderItemDetail->numseq_fifty_two == '' || $orderItemDetail->numseq_fifty_two == null) &&
+                                                        ($orderItemDetail->numseq_fifty_three == '' || $orderItemDetail->numseq_fifty_three == null) &&
+                                                        ($orderItemDetail->numseq_fifty_four == '' || $orderItemDetail->numseq_fifty_four == null) &&
+                                                        ($orderItemDetail->numseq_fifty_five == '' || $orderItemDetail->numseq_fifty_five == null) &&
+                                                        ($orderItemDetail->numseq_fifty_six == '' || $orderItemDetail->numseq_fifty_six == null) &&
+                                                        ($orderItemDetail->numseq_fifty_seven == '' || $orderItemDetail->numseq_fifty_seven == null) &&
+                                                        ($orderItemDetail->numseq_fifty_eight == '' || $orderItemDetail->numseq_fifty_eight == null) &&
+                                                        ($orderItemDetail->numseq_fifty_nine == '' || $orderItemDetail->numseq_fifty_nine == null) &&
+                                                        ($orderItemDetail->numseq_sixty == '' || $orderItemDetail->numseq_sixty == null) &&
+                                                        ($orderItemDetail->numseq_sixty_one == '' || $orderItemDetail->numseq_sixty_one == null) &&
+                                                        ($orderItemDetail->numseq_sixty_two == '' || $orderItemDetail->numseq_sixty_two == null) &&
+                                                        ($orderItemDetail->numseq_sixty_three == '' || $orderItemDetail->numseq_sixty_three == null) &&
+                                                        ($orderItemDetail->numseq_sixty_four == '' || $orderItemDetail->numseq_sixty_four == null) &&
+                                                        ($orderItemDetail->numseq_sixty_five == '' || $orderItemDetail->numseq_sixty_five == null) &&
+                                                        ($orderItemDetail->numseq_sixty_six == '' || $orderItemDetail->numseq_sixty_six == null) &&
+                                                        ($orderItemDetail->numseq_sixty_seven == '' || $orderItemDetail->numseq_sixty_seven == null) &&
+                                                        ($orderItemDetail->numseq_sixty_eight == '' || $orderItemDetail->numseq_sixty_eight == null) &&
+                                                        ($orderItemDetail->numseq_sixty_nine == '' || $orderItemDetail->numseq_sixty_nine == null) &&
+                                                        ($orderItemDetail->numseq_seventy == '' || $orderItemDetail->numseq_seventy == null) &&
+                                                        ($orderItemDetail->numseq_seventy_one == '' || $orderItemDetail->numseq_seventy_one == null) &&
+                                                        ($orderItemDetail->numseq_seventy_two == '' || $orderItemDetail->numseq_seventy_two == null) &&
+                                                        ($orderItemDetail->numseq_seventy_three == '' || $orderItemDetail->numseq_seventy_three == null) &&
+                                                        ($orderItemDetail->numseq_seventy_four == '' || $orderItemDetail->numseq_seventy_four == null) &&
+                                                        ($orderItemDetail->numseq_seventy_five == '' || $orderItemDetail->numseq_seventy_five == null)
                                                         )
                                                     @php $hiddenTrueFalseRow3 = "hidden";  @endphp
                                                 @else
@@ -1605,31 +1605,31 @@
                                                 @endif
 
                                                 @if (
-                                                    ($orderItemDetail->numseq_seventy_six === '' || $orderItemDetail->numseq_seventy_six === null) &&
-                                                        ($orderItemDetail->numseq_seventy_seven === '' || $orderItemDetail->numseq_seventy_seven === null) &&
-                                                        ($orderItemDetail->numseq_seventy_eight === '' || $orderItemDetail->numseq_seventy_eight === null) &&
-                                                        ($orderItemDetail->numseq_seventy_nine === '' || $orderItemDetail->numseq_seventy_nine === null) &&
-                                                        ($orderItemDetail->numseq_eighty === '' || $orderItemDetail->numseq_eighty === null) &&
-                                                        ($orderItemDetail->numseq_eighty_one === '' || $orderItemDetail->numseq_eighty_one === null) &&
-                                                        ($orderItemDetail->numseq_eighty_two === '' || $orderItemDetail->numseq_eighty_two === null) &&
-                                                        ($orderItemDetail->numseq_eighty_three === '' || $orderItemDetail->numseq_eighty_three === null) &&
-                                                        ($orderItemDetail->numseq_eighty_four === '' || $orderItemDetail->numseq_eighty_four === null) &&
-                                                        ($orderItemDetail->numseq_eighty_five === '' || $orderItemDetail->numseq_eighty_five === null) &&
-                                                        ($orderItemDetail->numseq_eighty_six === '' || $orderItemDetail->numseq_eighty_six === null) &&
-                                                        ($orderItemDetail->numseq_eighty_seven === '' || $orderItemDetail->numseq_eighty_seven === null) &&
-                                                        ($orderItemDetail->numseq_eighty_eight === '' || $orderItemDetail->numseq_eighty_eight === null) &&
-                                                        ($orderItemDetail->numseq_eighty_nine === '' || $orderItemDetail->numseq_eighty_nine === null) &&
-                                                        ($orderItemDetail->numseq_ninety === '' || $orderItemDetail->numseq_ninety === null) &&
-                                                        ($orderItemDetail->numseq_ninety_one === '' || $orderItemDetail->numseq_ninety_one === null) &&
-                                                        ($orderItemDetail->numseq_ninety_two === '' || $orderItemDetail->numseq_ninety_two === null) &&
-                                                        ($orderItemDetail->numseq_ninety_three === '' || $orderItemDetail->numseq_ninety_three === null) &&
-                                                        ($orderItemDetail->numseq_ninety_four === '' || $orderItemDetail->numseq_ninety_four === null) &&
-                                                        ($orderItemDetail->numseq_ninety_five === '' || $orderItemDetail->numseq_ninety_five === null) &&
-                                                        ($orderItemDetail->numseq_ninety_six === '' || $orderItemDetail->numseq_ninety_six === null) &&
-                                                        ($orderItemDetail->numseq_ninety_seven === '' || $orderItemDetail->numseq_ninety_seven === null) &&
-                                                        ($orderItemDetail->numseq_ninety_eight === '' || $orderItemDetail->numseq_ninety_eight === null) &&
-                                                        ($orderItemDetail->numseq_ninety_nine === '' || $orderItemDetail->numseq_ninety_nine === null) &&
-                                                        ($orderItemDetail->numseq_hundred === '' || $orderItemDetail->numseq_hundred === null))
+                                                    ($orderItemDetail->numseq_seventy_six == '' || $orderItemDetail->numseq_seventy_six == null) &&
+                                                        ($orderItemDetail->numseq_seventy_seven == '' || $orderItemDetail->numseq_seventy_seven == null) &&
+                                                        ($orderItemDetail->numseq_seventy_eight == '' || $orderItemDetail->numseq_seventy_eight == null) &&
+                                                        ($orderItemDetail->numseq_seventy_nine == '' || $orderItemDetail->numseq_seventy_nine == null) &&
+                                                        ($orderItemDetail->numseq_eighty == '' || $orderItemDetail->numseq_eighty == null) &&
+                                                        ($orderItemDetail->numseq_eighty_one == '' || $orderItemDetail->numseq_eighty_one == null) &&
+                                                        ($orderItemDetail->numseq_eighty_two == '' || $orderItemDetail->numseq_eighty_two == null) &&
+                                                        ($orderItemDetail->numseq_eighty_three == '' || $orderItemDetail->numseq_eighty_three == null) &&
+                                                        ($orderItemDetail->numseq_eighty_four == '' || $orderItemDetail->numseq_eighty_four == null) &&
+                                                        ($orderItemDetail->numseq_eighty_five == '' || $orderItemDetail->numseq_eighty_five == null) &&
+                                                        ($orderItemDetail->numseq_eighty_six == '' || $orderItemDetail->numseq_eighty_six == null) &&
+                                                        ($orderItemDetail->numseq_eighty_seven == '' || $orderItemDetail->numseq_eighty_seven == null) &&
+                                                        ($orderItemDetail->numseq_eighty_eight == '' || $orderItemDetail->numseq_eighty_eight == null) &&
+                                                        ($orderItemDetail->numseq_eighty_nine == '' || $orderItemDetail->numseq_eighty_nine == null) &&
+                                                        ($orderItemDetail->numseq_ninety == '' || $orderItemDetail->numseq_ninety == null) &&
+                                                        ($orderItemDetail->numseq_ninety_one == '' || $orderItemDetail->numseq_ninety_one == null) &&
+                                                        ($orderItemDetail->numseq_ninety_two == '' || $orderItemDetail->numseq_ninety_two == null) &&
+                                                        ($orderItemDetail->numseq_ninety_three == '' || $orderItemDetail->numseq_ninety_three == null) &&
+                                                        ($orderItemDetail->numseq_ninety_four == '' || $orderItemDetail->numseq_ninety_four == null) &&
+                                                        ($orderItemDetail->numseq_ninety_five == '' || $orderItemDetail->numseq_ninety_five == null) &&
+                                                        ($orderItemDetail->numseq_ninety_six == '' || $orderItemDetail->numseq_ninety_six == null) &&
+                                                        ($orderItemDetail->numseq_ninety_seven == '' || $orderItemDetail->numseq_ninety_seven == null) &&
+                                                        ($orderItemDetail->numseq_ninety_eight == '' || $orderItemDetail->numseq_ninety_eight == null) &&
+                                                        ($orderItemDetail->numseq_ninety_nine == '' || $orderItemDetail->numseq_ninety_nine == null) &&
+                                                        ($orderItemDetail->numseq_hundred == '' || $orderItemDetail->numseq_hundred == null))
                                                     @php $hiddenTrueFalseRow4 = "hidden";  @endphp
                                                 @else
                                                     @php
@@ -1639,31 +1639,31 @@
                                                 @endif
 
                                                 @if (
-                                                    ($orderItemDetail->numseq_hundred_one === '' || $orderItemDetail->numseq_hundred_one === null) &&
-                                                        ($orderItemDetail->numseq_hundred_two === '' || $orderItemDetail->numseq_hundred_two === null) &&
-                                                        ($orderItemDetail->numseq_hundred_three === '' || $orderItemDetail->numseq_hundred_three === null) &&
-                                                        ($orderItemDetail->numseq_hundred_four === '' || $orderItemDetail->numseq_hundred_four === null) &&
-                                                        ($orderItemDetail->numseq_hundred_five === '' || $orderItemDetail->numseq_hundred_five === null) &&
-                                                        ($orderItemDetail->numseq_hundred_six === '' || $orderItemDetail->numseq_hundred_six === null) &&
-                                                        ($orderItemDetail->numseq_hundred_seven === '' || $orderItemDetail->numseq_hundred_seven === null) &&
-                                                        ($orderItemDetail->numseq_hundred_eight === '' || $orderItemDetail->numseq_hundred_eight === null) &&
-                                                        ($orderItemDetail->numseq_hundred_nine === '' || $orderItemDetail->numseq_hundred_nine === null) &&
-                                                        ($orderItemDetail->numseq_hundred_ten === '' || $orderItemDetail->numseq_hundred_ten === null) &&
-                                                        ($orderItemDetail->numseq_hundred_eleven === '' || $orderItemDetail->numseq_hundred_eleven === null) &&
-                                                        ($orderItemDetail->numseq_hundred_twelve === '' || $orderItemDetail->numseq_hundred_twelve === null) &&
-                                                        ($orderItemDetail->numseq_hundred_thirteen === '' || $orderItemDetail->numseq_hundred_thirteen === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fourteen === '' || $orderItemDetail->numseq_hundred_fourteen === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fifteen === '' || $orderItemDetail->numseq_hundred_fifteen === null) &&
-                                                        ($orderItemDetail->numseq_hundred_sixteen === '' || $orderItemDetail->numseq_hundred_sixteen === null) &&
-                                                        ($orderItemDetail->numseq_hundred_seventeen === '' || $orderItemDetail->numseq_hundred_seventeen === null) &&
-                                                        ($orderItemDetail->numseq_hundred_eighteen === '' || $orderItemDetail->numseq_hundred_eighteen === null) &&
-                                                        ($orderItemDetail->numseq_hundred_nineteen === '' || $orderItemDetail->numseq_hundred_nineteen === null) &&
-                                                        ($orderItemDetail->numseq_hundred_twenty === '' || $orderItemDetail->numseq_hundred_twenty === null) &&
-                                                        ($orderItemDetail->numseq_hundred_twenty_one === '' || $orderItemDetail->numseq_hundred_twenty_one === null) &&
-                                                        ($orderItemDetail->numseq_hundred_twenty_two === '' || $orderItemDetail->numseq_hundred_twenty_two === null) &&
-                                                        ($orderItemDetail->numseq_hundred_twenty_three === '' || $orderItemDetail->numseq_hundred_twenty_three === null) &&
-                                                        ($orderItemDetail->numseq_hundred_twenty_four === '' || $orderItemDetail->numseq_hundred_twenty_four === null) &&
-                                                        ($orderItemDetail->numseq_hundred_twenty_five === '' || $orderItemDetail->numseq_hundred_twenty_five === null))
+                                                    ($orderItemDetail->numseq_hundred_one == '' || $orderItemDetail->numseq_hundred_one == null) &&
+                                                        ($orderItemDetail->numseq_hundred_two == '' || $orderItemDetail->numseq_hundred_two == null) &&
+                                                        ($orderItemDetail->numseq_hundred_three == '' || $orderItemDetail->numseq_hundred_three == null) &&
+                                                        ($orderItemDetail->numseq_hundred_four == '' || $orderItemDetail->numseq_hundred_four == null) &&
+                                                        ($orderItemDetail->numseq_hundred_five == '' || $orderItemDetail->numseq_hundred_five == null) &&
+                                                        ($orderItemDetail->numseq_hundred_six == '' || $orderItemDetail->numseq_hundred_six == null) &&
+                                                        ($orderItemDetail->numseq_hundred_seven == '' || $orderItemDetail->numseq_hundred_seven == null) &&
+                                                        ($orderItemDetail->numseq_hundred_eight == '' || $orderItemDetail->numseq_hundred_eight == null) &&
+                                                        ($orderItemDetail->numseq_hundred_nine == '' || $orderItemDetail->numseq_hundred_nine == null) &&
+                                                        ($orderItemDetail->numseq_hundred_ten == '' || $orderItemDetail->numseq_hundred_ten == null) &&
+                                                        ($orderItemDetail->numseq_hundred_eleven == '' || $orderItemDetail->numseq_hundred_eleven == null) &&
+                                                        ($orderItemDetail->numseq_hundred_twelve == '' || $orderItemDetail->numseq_hundred_twelve == null) &&
+                                                        ($orderItemDetail->numseq_hundred_thirteen == '' || $orderItemDetail->numseq_hundred_thirteen == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fourteen == '' || $orderItemDetail->numseq_hundred_fourteen == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fifteen == '' || $orderItemDetail->numseq_hundred_fifteen == null) &&
+                                                        ($orderItemDetail->numseq_hundred_sixteen == '' || $orderItemDetail->numseq_hundred_sixteen == null) &&
+                                                        ($orderItemDetail->numseq_hundred_seventeen == '' || $orderItemDetail->numseq_hundred_seventeen == null) &&
+                                                        ($orderItemDetail->numseq_hundred_eighteen == '' || $orderItemDetail->numseq_hundred_eighteen == null) &&
+                                                        ($orderItemDetail->numseq_hundred_nineteen == '' || $orderItemDetail->numseq_hundred_nineteen == null) &&
+                                                        ($orderItemDetail->numseq_hundred_twenty == '' || $orderItemDetail->numseq_hundred_twenty == null) &&
+                                                        ($orderItemDetail->numseq_hundred_twenty_one == '' || $orderItemDetail->numseq_hundred_twenty_one == null) &&
+                                                        ($orderItemDetail->numseq_hundred_twenty_two == '' || $orderItemDetail->numseq_hundred_twenty_two == null) &&
+                                                        ($orderItemDetail->numseq_hundred_twenty_three == '' || $orderItemDetail->numseq_hundred_twenty_three == null) &&
+                                                        ($orderItemDetail->numseq_hundred_twenty_four == '' || $orderItemDetail->numseq_hundred_twenty_four == null) &&
+                                                        ($orderItemDetail->numseq_hundred_twenty_five == '' || $orderItemDetail->numseq_hundred_twenty_five == null))
                                                     @php $hiddenTrueFalseRow5 = "hidden";  @endphp
                                                 @else
                                                     @php
@@ -1673,31 +1673,31 @@
                                                 @endif
 
                                                 @if (
-                                                    ($orderItemDetail->numseq_hundred_twenty_six === '' || $orderItemDetail->numseq_hundred_twenty_six === null) &&
-                                                        ($orderItemDetail->numseq_hundred_twenty_seven === '' || $orderItemDetail->numseq_hundred_twenty_seven === null) &&
-                                                        ($orderItemDetail->numseq_hundred_twenty_eight === '' || $orderItemDetail->numseq_hundred_twenty_eight === null) &&
-                                                        ($orderItemDetail->numseq_hundred_twenty_nine === '' || $orderItemDetail->numseq_hundred_twenty_nine === null) &&
-                                                        ($orderItemDetail->numseq_hundred_thirty === '' || $orderItemDetail->numseq_hundred_thirty === null) &&
-                                                        ($orderItemDetail->numseq_hundred_thirty_one === '' || $orderItemDetail->numseq_hundred_thirty_one === null) &&
-                                                        ($orderItemDetail->numseq_hundred_thirty_two === '' || $orderItemDetail->numseq_hundred_thirty_two === null) &&
-                                                        ($orderItemDetail->numseq_hundred_thirty_three === '' || $orderItemDetail->numseq_hundred_thirty_three === null) &&
-                                                        ($orderItemDetail->numseq_hundred_thirty_four === '' || $orderItemDetail->numseq_hundred_thirty_four === null) &&
-                                                        ($orderItemDetail->numseq_hundred_thirty_five === '' || $orderItemDetail->numseq_hundred_thirty_five === null) &&
-                                                        ($orderItemDetail->numseq_hundred_thirty_six === '' || $orderItemDetail->numseq_hundred_thirty_six === null) &&
-                                                        ($orderItemDetail->numseq_hundred_thirty_seven === '' || $orderItemDetail->numseq_hundred_thirty_seven === null) &&
-                                                        ($orderItemDetail->numseq_hundred_thirty_eight === '' || $orderItemDetail->numseq_hundred_thirty_eight === null) &&
-                                                        ($orderItemDetail->numseq_hundred_thirty_nine === '' || $orderItemDetail->numseq_hundred_thirty_nine === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fourty === '' || $orderItemDetail->numseq_hundred_fourty === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fourty_one === '' || $orderItemDetail->numseq_hundred_fourty_one === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fourty_two === '' || $orderItemDetail->numseq_hundred_fourty_two === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fourty_three === '' || $orderItemDetail->numseq_hundred_fourty_three === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fourty_four === '' || $orderItemDetail->numseq_hundred_fourty_four === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fourty_five === '' || $orderItemDetail->numseq_hundred_fourty_five === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fourty_six === '' || $orderItemDetail->numseq_hundred_fourty_six === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fourty_seven === '' || $orderItemDetail->numseq_hundred_fourty_seven === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fourty_eight === '' || $orderItemDetail->numseq_hundred_fourty_eight === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fourty_nine === '' || $orderItemDetail->numseq_hundred_fourty_nine === null) &&
-                                                        ($orderItemDetail->numseq_hundred_fifty === '' || $orderItemDetail->numseq_hundred_fifty === null))
+                                                    ($orderItemDetail->numseq_hundred_twenty_six == '' || $orderItemDetail->numseq_hundred_twenty_six == null) &&
+                                                        ($orderItemDetail->numseq_hundred_twenty_seven == '' || $orderItemDetail->numseq_hundred_twenty_seven == null) &&
+                                                        ($orderItemDetail->numseq_hundred_twenty_eight == '' || $orderItemDetail->numseq_hundred_twenty_eight == null) &&
+                                                        ($orderItemDetail->numseq_hundred_twenty_nine == '' || $orderItemDetail->numseq_hundred_twenty_nine == null) &&
+                                                        ($orderItemDetail->numseq_hundred_thirty == '' || $orderItemDetail->numseq_hundred_thirty == null) &&
+                                                        ($orderItemDetail->numseq_hundred_thirty_one == '' || $orderItemDetail->numseq_hundred_thirty_one == null) &&
+                                                        ($orderItemDetail->numseq_hundred_thirty_two == '' || $orderItemDetail->numseq_hundred_thirty_two == null) &&
+                                                        ($orderItemDetail->numseq_hundred_thirty_three == '' || $orderItemDetail->numseq_hundred_thirty_three == null) &&
+                                                        ($orderItemDetail->numseq_hundred_thirty_four == '' || $orderItemDetail->numseq_hundred_thirty_four == null) &&
+                                                        ($orderItemDetail->numseq_hundred_thirty_five == '' || $orderItemDetail->numseq_hundred_thirty_five == null) &&
+                                                        ($orderItemDetail->numseq_hundred_thirty_six == '' || $orderItemDetail->numseq_hundred_thirty_six == null) &&
+                                                        ($orderItemDetail->numseq_hundred_thirty_seven == '' || $orderItemDetail->numseq_hundred_thirty_seven == null) &&
+                                                        ($orderItemDetail->numseq_hundred_thirty_eight == '' || $orderItemDetail->numseq_hundred_thirty_eight == null) &&
+                                                        ($orderItemDetail->numseq_hundred_thirty_nine == '' || $orderItemDetail->numseq_hundred_thirty_nine == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fourty == '' || $orderItemDetail->numseq_hundred_fourty == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fourty_one == '' || $orderItemDetail->numseq_hundred_fourty_one == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fourty_two == '' || $orderItemDetail->numseq_hundred_fourty_two == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fourty_three == '' || $orderItemDetail->numseq_hundred_fourty_three == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fourty_four == '' || $orderItemDetail->numseq_hundred_fourty_four == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fourty_five == '' || $orderItemDetail->numseq_hundred_fourty_five == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fourty_six == '' || $orderItemDetail->numseq_hundred_fourty_six == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fourty_seven == '' || $orderItemDetail->numseq_hundred_fourty_seven == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fourty_eight == '' || $orderItemDetail->numseq_hundred_fourty_eight == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fourty_nine == '' || $orderItemDetail->numseq_hundred_fourty_nine == null) &&
+                                                        ($orderItemDetail->numseq_hundred_fifty == '' || $orderItemDetail->numseq_hundred_fifty == null))
                                                     @php $hiddenTrueFalseRow6 = "hidden";  @endphp
                                                 @else
                                                     @php

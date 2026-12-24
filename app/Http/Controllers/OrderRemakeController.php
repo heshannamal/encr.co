@@ -23,18 +23,11 @@ use App\Models\Notification;
 use App\Models\OrderItemFile;
 use App\Services\EmailNotificationBuilderService;
 use App\Services\NotificationBuilderService;
-use domainencore\Facades\OrdersCommenFacade\OrdersCommenFacade;
-use Illuminate\Support\Facades\Log;
+
+
 
 class OrderRemakeController extends Controller
 {
-    protected $inventoryOrgIds;
-
-    public function __construct()
-    {
-        $this->inventoryOrgIds = OrdersCommenFacade::getEncoreOrgIds()->toArray();
-    }
-
     public function add_to_remake_list(Request $request){
         if($request->shipping_order_details_id == null){
             return false;
@@ -456,8 +449,8 @@ class OrderRemakeController extends Controller
         }
         // $users = ['heshannamal222@gmail.com'];
         // $this->sendOrderDetailsMail($request->order_id, $users, $newOrderItemIds);
-        $this->emailSendFactory($request->order_id,  $newOrderItemIds, $remake_order_item->est_delivery_date, $remake_order_item->ex_factory_date);
-        $this->sendRemakeToProductionNotification($request->order_id,  $newOrderItemIds, $remake_order_item->est_delivery_date, $remake_order_item->ex_factory_date);
+        $this->emailSendFactory($request->order_id,  $newOrderItemIds);
+        $this->sendRemakeToProductionNotification($request->order_id,  $newOrderItemIds);
         return json_encode($new_order_item_id);
 
     }
@@ -510,7 +503,7 @@ class OrderRemakeController extends Controller
         return "ok"; // Assuming successful sending
     }
 
-    public function emailSendFactory($orderId, $newOrderItemIds, $deliveryDate, $exFactoryDate)
+    public function emailSendFactory($orderId, $newOrderItemIds)
     {
         $allOrderItems = OrderItem::whereIn('id', $newOrderItemIds)->get();
 
@@ -543,6 +536,8 @@ class OrderRemakeController extends Controller
                 . '</td></tr>';
         }
 
+        $techpackLink   = url('orders/DownloadTestPrint/' . implode(',', $newOrderItemIds));
+        $rosterLink     = url('orders/csv/' . $orderDetails->id);
         $discussionLink = route('orders.info', ['id' => $orderDetails->id, 'type' => 'management']);
         $orderLink      = url("order_details/edit/{$orderId}/order") . '?active_tab=order';
 
@@ -554,9 +549,11 @@ class OrderRemakeController extends Controller
             'send_relevent_factory' => true,
             'factorys_array'     => $factoryArray,
             'new_order_items'    => $allOrderItems,
-            'ex_factory_date'    => $exFactoryDate,
-            'inhand_date'        => $deliveryDate,
+            'ex_factory_date'    => $orderDetails->ex_factory_date,
+            'inhand_date'        => $orderDetails->due_date,
             'order_link'         => $orderLink,
+            'techpack_link'      => $techpackLink,
+            'roster_link'        => $rosterLink,
             'discussion_link'    => $discussionLink,
             'order_items_list'   => $itemListHtml,
         ]);
@@ -565,10 +562,8 @@ class OrderRemakeController extends Controller
     }
 
 
-    public function sendRemakeToProductionNotification($orderId, $newOrderItemIds, $deliveryDate, $exFactoryDate)
+    public function sendRemakeToProductionNotification($orderId, $newOrderItemIds)
     {
-        $delDate = Carbon::parse($deliveryDate)->format('m/d/Y');
-        $exFacDate = Carbon::parse($exFactoryDate)->format('m/d/Y');
 
         $newOrderItemIds = (array) $newOrderItemIds;
         if (empty($newOrderItemIds)) {
@@ -615,11 +610,11 @@ class OrderRemakeController extends Controller
                 <div style="display:flex;gap:8px;flex-shrink:0">
                     <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:6px 12px;text-align:center">
                         <div style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#9ca3af;display:flex;align-items:center;gap:4px;justify-content:center"><i class="far fa-calendar-alt"></i> EX-FACTORY DATE</div>
-                        <div style="font-size:12px;font-weight:600;color:#111827;margin-top:2px">' . $exFacDate . '</div>
+                        <div style="font-size:12px;font-weight:600;color:#111827;margin-top:2px">' . ($orderItem->ex_factory_date ? e($orderItem->ex_factory_date) : '-') . '</div>
                     </div>
                     <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:6px 12px;text-align:center">
                         <div style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#9ca3af;display:flex;align-items:center;gap:4px;justify-content:center"><i class="far fa-calendar-alt"></i> IN-HAND DUE DATE</div>
-                        <div style="font-size:12px;font-weight:600;color:#111827;margin-top:2px">' . $delDate . '</div>
+                        <div style="font-size:12px;font-weight:600;color:#111827;margin-top:2px">' . ($orderItem->in_hand_due_date ? e($orderItem->in_hand_due_date) : '-') . '</div>
                     </div>
                 </div>
             </div>';
@@ -627,7 +622,9 @@ class OrderRemakeController extends Controller
             
         }
 
+        $techPackUrl = route('DownloadTestPrint', ['id' => $order->id]);
         $discussionLink = route('orders.info', ['id' => $orderId, 'type' => 'management']);
+        $rosterLink     = url('orders/csv/' . $order->id);
 
 
         $builder->sendNotification(
@@ -637,7 +634,9 @@ class OrderRemakeController extends Controller
                 '{order_link}'        => $orderLink,
                 '{organization_name}' => optional($order->organizationDetails)->organization_name ?? '',
                 '{item_rows}'         => $itemRowHtml,
-                '{discussion_url}'    => $discussionLink,
+                '{tech_pack_url}'     => $techPackUrl,
+                '{roster_url}'        => $discussionLink,
+                '{discussion_url}'    => $rosterLink,
             ],
             [
                 'order_id'                   => $order->id,
@@ -650,262 +649,7 @@ class OrderRemakeController extends Controller
         return true;
     }
 
-    public function remake_studio_item(Request $request)
-    {
-        $order_item_id = $request->order_item_id;
-        if (!$order_item_id) {
-            return response()->json(['success' => false, 'message' => 'Order Item ID is required'], 400);
-        }
 
-        $order_item = OrderItem::find($order_item_id);
-        if (!$order_item) {
-            return response()->json(['success' => false, 'message' => 'Order Item not found'], 444);
-        }
-
-        if(isset($order_item->productDetails) && $order_item->productDetails->gender == 'Men'){
-            $studioProductSize = 6;
-        } else {
-            $studioProductSize = 5;
-        }
-
-        if(isset($order_item->productDetails->productManufacturePrice)){
-            $unit_price = $order_item->productDetails->productManufacturePrice->price;
-        } else {
-            $unit_price = $order_item->unit_price;
-        }
-
-        DB::beginTransaction();
-        try {
-            if(in_array($order_item->organization_id, $this->inventoryOrgIds)){
-                $order_item->is_studio_item = 1;
-                $order_item->update();
-                DB::commit();
-
-                $this->sendAddStudioItemToProductionNotification($order_item->order_id,  $order_item->id, $order_item->est_delivery_date, $order_item->ex_factory_date);
-                $this->emailAddStudioItemToProduction($order_item->order_id,  $order_item->id, $order_item->est_delivery_date, $order_item->ex_factory_date);
-
-                return response()->json([
-                    'success' => true,
-                    'message' => 'This item was successfully added as a Studio Item!',
-                    'new_order_item_id' => $order_item_id
-                ]);
-            } else {
-                $studioExfactory = OrdersCommenFacade::getStudioExfacotry();
-                $order_item_count = OrderItem::where('order_id', $order_item->order_id)->count();
-                $new_order_item_count_number = $order_item_count + 1;
-                $order_number = str_pad($order_item->order_id, 6, "0", STR_PAD_LEFT);
-
-                // Create new duplicated OrderItem marked as studio item
-                $new_order_item = new OrderItem();
-                $new_order_item->fill($order_item->toArray());
-
-                $new_order_item->ex_factory_id = $studioExfactory->id;
-                $new_order_item->qty = 1;
-                $new_order_item->unit_price = $unit_price;
-                $new_order_item->total = $unit_price;
-                $new_order_item->item_no = $order_number . "-" . $new_order_item_count_number;
-                $new_order_item->is_studio_item = 1;
-                // $new_order_item->order_status_id = 3; // Production status
-                $new_order_item->save();
-
-                $new_order_item_id = $new_order_item->id;
-
-                // Duplicate order item attributes
-                $order_item_attributes = OrderItemAttribute::where('order_item_id', $order_item->id)->get();
-                if ($order_item_attributes->isNotEmpty()) {
-                    foreach ($order_item_attributes as $attribute) {
-                        if($attribute->attribute_id == 1 || $attribute->attribute_id == 2){
-                            continue;
-                        }
-                        $new_attribute = new OrderItemAttribute();
-                        $new_attribute->order_item_id = $new_order_item_id;
-                        $new_attribute->attribute_id = $attribute->attribute_id;
-                        $new_attribute->save();
-                    }
-                }
-
-                // Duplicate order item files
-                $order_item_files = OrderItemFile::where('order_item_id', $order_item->id)->get();
-                if ($order_item_files->isNotEmpty()) {
-                    foreach ($order_item_files as $file) {
-                        $newFile = new OrderItemFile();
-                        $newFile->organization_id = $file->organization_id;
-                        $newFile->contact_id = $file->contact_id;
-                        $newFile->order_id = $file->order_id;
-                        $newFile->order_item_id = $new_order_item_id;
-                        $newFile->mockup_images = $file->mockup_images;
-                        $newFile->mockup_image_name = $file->mockup_image_name;
-                        $newFile->tech_pack_files = $file->tech_pack_files;
-                        $newFile->tech_pack_file_name = $file->tech_pack_file_name;
-                        $newFile->tech_pack_images = $file->tech_pack_images;
-                        $newFile->tech_pack_image_name = $file->tech_pack_image_name;
-                        $newFile->production_layout_images = $file->production_layout_images;
-                        $newFile->production_layout_image_name = $file->production_layout_image_name;
-                        $newFile->test_print_images = $file->test_print_images;
-                        $newFile->test_print_image_name = $file->test_print_image_name;
-                        $newFile->product_picture_raw_images = $file->product_picture_raw_images;
-                        $newFile->product_picture_raw_image_name = $file->product_picture_raw_image_name;
-                        $newFile->product_picture_edited_images = $file->product_picture_edited_images;
-                        $newFile->product_picture_edited_image_name = $file->product_picture_edited_image_name;
-                        $newFile->save();
-                    }
-                }
-
-                // Duplicate order item details (roster & blank entries)
-                $order_item_details = OrderItemsDetail::where('order_item_id', $order_item->id)->get();
-                if ($order_item_details->isNotEmpty()) {
-                    foreach ($order_item_details as $detail) {
-                        $new_detail = new OrderItemsDetail();
-                        $new_detail->order_item_id = $new_order_item_id;
-                        $new_detail->size_id = $detail->size_id;
-                        if($detail->size_id == $studioProductSize){
-                            $new_detail->blanks = 1;
-                        }
-                        $new_detail->save();
-
-                        $orderItemsDetailsPlayerName = new OrderItemsDetailPlayerName();
-                        $orderItemsDetailsPlayerName->order_items_detail_id = $new_detail->id;
-                        $orderItemsDetailsPlayerName->save();
-                    }
-                }
-
-                DB::commit();
-
-                $this->sendAddStudioItemToProductionNotification($new_order_item->order_id,  $new_order_item->id, $new_order_item->est_delivery_date, $new_order_item->ex_factory_date);
-                $this->emailAddStudioItemToProduction($new_order_item->order_id,  $new_order_item->id, $new_order_item->est_delivery_date, $new_order_item->ex_factory_date);
-
-                return response()->json([
-                    'success' => true,
-                    'message' => 'The new item was successfully added as a Studio Item!',
-                    'new_order_item_id' => $new_order_item_id
-                ]);
-            }
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Error duplicating item: ' . $e->getMessage()
-            ], 500);
-        }
-    }
-
-    public function emailAddStudioItemToProduction($orderId, $newOrderItemId, $deliveryDate, $exFactoryDate)
-    {
-        $allOrderItems = OrderItem::where('id', $newOrderItemId)->get();
-
-        $orderDetails = Order::with(['organizationDetails', 'contactDetails'])->find($orderId);
-
-        if (!$orderDetails) {
-            return false;
-        }
-
-        $itemListHtml = '';
-        foreach ($allOrderItems as $orderItem) {
-            $productName = $orderItem->display_name ?? optional($orderItem->productDetails)->product_name ?? '-';
-            $itemListHtml .= '<tr><td style="padding:12px 16px;font-size:13px;color:#1f2937;">'
-                . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
-                . '<td>' . e($productName) . '</td>'
-                . '<td align="right"><span style="background:#eef2f7;color:#4b5563;font-size:11px;font-weight:700;padding:3px 10px;border-radius:5px;white-space:nowrap;">Qty - ' . (int) $orderItem->qty . '</span></td>'
-                . '</tr></table>'
-                . '</td></tr>';
-        }
-
-        $discussionLink = route('orders.info', ['id' => $orderDetails->id, 'type' => 'management']);
-        $orderLink      = url("order_details/edit/{$orderId}/order") . '?active_tab=order';
-
-        app(EmailNotificationBuilderService::class)->sendEmailFromTemplate('key_add_as_studio_item', [
-            'orderId'            => $orderId,
-            'order_number'       => $orderDetails->order_no,
-            'organization_name'  => optional($orderDetails->organizationDetails)->organization_name ?? '',
-            'customer_details'   => trim(optional($orderDetails->contactDetails)->first_name . ' ' . optional($orderDetails->contactDetails)->last_name),
-            'new_order_items'    => $allOrderItems,
-            'ex_factory_date'    => $exFactoryDate,
-            'order_link'         => $orderLink,
-            'discussion_link'    => $discussionLink,
-            'order_items_list'   => $itemListHtml,
-        ]);
-
-        return true;
-    }
-
-    public function sendAddStudioItemToProductionNotification($orderId, $newOrderItemId, $deliveryDate, $exFactoryDate)
-    {
-        $delDate = Carbon::parse($deliveryDate)->format('m/d/Y');
-        $exFacDate = Carbon::parse($exFactoryDate)->format('m/d/Y');
-
-        if (!isset($newOrderItemId)) {
-            return;
-        }
-
-        $order = Order::with('organizationDetails')->find($orderId);
-        if (!$order) {
-            return;
-        }
-
-        $orderItem = OrderItem::with('orderItemDetails.sizeDetails')->where('id', $newOrderItemId)->first();
-
-
-        if (empty($orderItem)) {
-            return;
-        }
-
-        $builder = new NotificationBuilderService();
-        $orderLink = url('order_details/edit/' . $order->id . '/order') . '?active_tab=order';
-        $itemRowHtml = '';
-
-
-        $subProduct = SubProduct::where('sub_product_no', $orderItem->sub_product_no)->first();
-        $itemName = optional($subProduct)->product_name ?? $orderItem->item_no;
-
-        $mockupImage = optional($subProduct)->mockup_img_1;
-        if (!empty($mockupImage)) {
-            $itemImage = url('assets/' . ltrim($mockupImage, '/'));
-        } else {
-            $itemImage = url('assets/img/products/product defaul image.jpg');
-        }
-
-        $itemRowHtml .= '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:#ffffff">
-            <div style="display:flex;align-items:center;gap:12px">
-                <img src="' . $itemImage . '" style="width:44px;height:44px;border-radius:6px;object-fit:cover;flex-shrink:0" alt="' . e($itemName) . '">
-                <div>
-                    <div style="font-size:14px;font-weight:600;color:#111827">' . e($itemName) . '</div>
-                </div>
-            </div>
-            <div style="display:flex;gap:8px;flex-shrink:0">
-                <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:6px 12px;text-align:center">
-                    <div style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#9ca3af;display:flex;align-items:center;gap:4px;justify-content:center"><i class="far fa-calendar-alt"></i> EX-FACTORY DATE</div>
-                    <div style="font-size:12px;font-weight:600;color:#111827;margin-top:2px">' . $exFacDate . '</div>
-                </div>
-                <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:6px 12px;text-align:center">
-                    <div style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#9ca3af;display:flex;align-items:center;gap:4px;justify-content:center"><i class="far fa-calendar-alt"></i> IN-HAND DUE DATE</div>
-                    <div style="font-size:12px;font-weight:600;color:#111827;margin-top:2px">' . $delDate . '</div>
-                </div>
-            </div>
-        </div>';
-
-        $discussionLink = route('orders.info', ['id' => $orderId, 'type' => 'management']);
-
-
-        $builder->sendNotification(
-            'key_add_studio_item_to_production',
-            [
-                '{order_no}'          => $order->order_no,
-                '{order_link}'        => $orderLink,
-                '{organization_name}' => optional($order->organizationDetails)->organization_name ?? '',
-                '{item_rows}'         => $itemRowHtml,
-                '{discussion_url}'    => $discussionLink,
-            ],
-            [
-                'order_id'                   => $order->id,
-                'order_item_id'              => $newOrderItemId,
-                'target_notification_field'  => 'key_add_studio_item_to_production',
-                'new_notification'           => 1,
-            ]
-        );
-
-        return true;
-    }
 }
 
 // add column to order items

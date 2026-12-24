@@ -54,34 +54,48 @@ class SendDiscussionReminderEmails extends Command
         foreach ($discussions as $discussion) {
 
             $assignee = User::find($discussion->assignee_id);
-            $creator  = User::find($discussion->assigned_by ?? $discussion->user_id);
+            $creator  = User::find($discussion->user_id);
+            $formattedDate = Carbon::parse($discussion->due_date)->format('M d Y');
 
-            if (!$assignee || !$assignee->email) {
-                continue;
-            }
+            if ($assignee) {
+                // Mail::mailer('smtp')
+                //     ->to($assignee->email)
+                //     ->later(
+                //         now()->addSeconds(2),
+                //         new \App\Mail\DiscussionDueMail(
+                //             'emails.discussion_reminder_assignee',
+                //             [
+                //                 'subject' => 'Action Required: Task Due by '.$formattedDate,
+                //                 'assigneeName' => $assignee->name,
+                //                 'AssignedBy' => $creator->name,
+                //                 'discussionName' => $discussion->discussion_name,
+                //                 'description' => $discussion->discussion_description,
+                //                 'dueDate' => $discussion->due_date,
+                //                 'projectId' => $discussion->project_id
+                //             ]
+                //         )
+                //     );
 
-            $section = $discussion->section;
-            if ($section && is_null($section->order_id)) {
+                $section = $discussion->section;
+                if ($section && is_null($section->order_id)) {
+                    app(EmailNotificationBuilderService::class)->sendEmailFromTemplate(
+                        'key_email_discussion_reminder_assignee',
+                        [
+                            'subject' => 'Action Required: Task Due by ',
+                            'formattedDate' => $formattedDate,
+                            'assigneeName' => $assignee->name,
+                            'AssignedBy' => $creator->name,
+                            'discussionName' => $discussion->discussion_name,
+                            'description' => $discussion->discussion_description,
+                            'dueDate' => $discussion->due_date,
+                            'projectId' => $discussion->project_id,
+                            'discussionId' => $discussion->id
 
-                $project = $discussion->projectDetail;
+                        ]
+                    );
 
-                app(EmailNotificationBuilderService::class)->sendEmailFromTemplate(
-                    'key_email_discussion_reminder_assignee',
-                    [
-                        'assigneeName'          => $assignee->name,
-                        'AssignedBy'            => $creator->name,
-                        'assignedByProfilePic'  => optional($creator)->profile_pic ?? null,
-                        'discussionName'        => $discussion->discussion_name,
-                        'description'           => $discussion->discussion_description,
-                        'dueDate'               => $discussion->due_date,
-                        'priority'              => $discussion->priority,
-                        'projectName'           => $project->project_name,
-                        'projectId'             => $discussion->project_id,
-                        'discussionId'          => $discussion->id,
-                    ]
-                );
-
-                Log::info('Reminder sent to assignee: ' . $assignee->email);
+                    Log::info('Reminder sent to assignee: ' . $assignee->email);
+                }
             }
         }
         Log::info('Cron finished: discussion:reminder-email');

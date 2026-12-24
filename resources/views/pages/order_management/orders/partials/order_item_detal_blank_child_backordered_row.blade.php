@@ -1,6 +1,6 @@
-<tr style="color:rgba(22, 22, 23, 1) !important;border-bottom: 2px solid #d7d7d7;background-color:rgb(251 251 251)" id="collapse_child_<?php echo $backOrderedShipping->order_item_detail_id; ?>" class="collapse collapse-child-{{ $backOrderedShipping->order_item_id }} text-center mob-cbr-row">
+<tr style="color:rgba(22, 22, 23, 1) !important;border-bottom: 2px solid #d7d7d7;background-color:rgb(251 251 251)" id="collapse_child_<?php echo $backOrderedShipping->order_item_detail_id; ?>" class="collapse collapse-child-{{ $backOrderedShipping->order_item_id }} text-center">
     {{-- <td><input data-itemNumber="{{ $backOrderedShipping->order_item_id }}" type="checkbox" value="{{ $backOrderedShipping->order_item_id }}" name="subcheckbox<?php echo $backOrderedShipping->order_item_id; ?>" id='subcheck' class="chkItem"></td> --}}
-    <td class="mob-cbr-checkbox">
+    <td>
         <input type="hidden" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blks][{{$key+1}}][shipping_order_detail_id]" value="{{ $backOrderedShipping->id }}">
         @if ($backOrderedShipping->is_saved == 1)
             <input type="hidden" class="saved-row saved-item-{{ $backOrderedShipping->order_item_id }} saved-item-detail-{{ $backOrderedShipping->order_item_detail_id }}">
@@ -16,8 +16,8 @@
                 data-saved-status = "{{ $backOrderedShipping->is_saved }}"
                 >
     </td>
-    <td class="mobile-blank-child-cell mobile-blank-child-remake"><i class="fa fa-plus-circle " style="color: rgb(182 182 182);" aria-hidden="true" title="Add to remake"></i></td>
-    <td class="mobile-blank-child-cell-size mobile-blank-child-backorder-size" style="outline: unset; text-align:end">
+    <td><i class="fa fa-plus-circle " style="color: rgb(182 182 182);" aria-hidden="true" title="Add to remake"></i></td>
+    <td style="outline: unset; text-align:end">
         <input type="hidden" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blks][{{$key+1}}][size_id]" value="{{ $backOrderedShipping->size_id }}">
         <input type="hidden" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blks][{{$key+1}}][size_name]" value="{{ $backOrderedShipping->size_name ?? '' }}">
         @if ($backOrderedShipping->size_name == 'Youth Small')
@@ -58,7 +58,7 @@
     </td>
     <td style="outline: unset"></td>
     <td style="outline: unset"></td>
-    <td style="outline: unset" class="mobile-blank-child-cell-backorder mobile-blank-child-order-backorder-qty">
+    <td style="outline: unset">
         <input type="number" class="invoice-inputs text-center order-qty" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blks][{{$key+1}}][order_qty]" value="{{ $backOrderedShipping->order_qty }}" readonly>
     </td>
         @php
@@ -68,18 +68,18 @@
                 $backOrderedQty = $backOrderedShipping->order_qty - $shippedQty;
             }
         @endphp
-    <td class="mobile-blank-child-cell-backorder mobile-blank-child-order-backorder-shipped">
+    <td>
         <input type="number" class="invoice-inputs text-center emergency-edit-{{$backOrderedShipping->notify_status}} shipping-input shipping-qty item-detail-shipped-qty-{{ $backOrderedShipping->order_item_detail_id }} item-shipped-qty-{{ $backOrderedShipping->order_item_id }}" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blks][{{$key+1}}][shipped_qty]" value="{{$shippedQty}}" min="0" max="{{$backOrderedShipping->order_qty}}" data-item-id="{{ $backOrderedShipping->order_item_id }}" onchange="updateBackorderedQty(this)"/>
     </td>
 
-    <td class=" mobile-blank-child-cell-backorder mobile-blank-child-order-backorder-backed" data-label="Back Ordered Qty">
+    <td>
         <input type="number" class="invoice-inputs text-center shipping-input backed-qty item-detail-backed-qty-{{ $backOrderedShipping->order_item_detail_id }} item-backed-qty-{{ $backOrderedShipping->order_item_id }}" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blks][{{$key+1}}][back_ordered_qty]" value="{{$backOrderedQty}}" readonly/>
     </td>
 
-    <td class="mob-cbr-cell" data-label="Est Delivery">
+    <td>
         <input type="text" class="invoice-inputs text-center emergency-edit-{{$backOrderedShipping->notify_status}} shipping-datepicker shipping-input itemEstDiliveryDate" placeholder="MM/DD/YY" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blks][{{$key+1}}][est_delivery_date]" value="{{ date_format(date_create($backOrderedShipping->est_delivery_date),"m/d/Y"); }}"/>
     </td>
-    <td class="mob-cbr-cell" data-label="Courier">
+    <td>
         <select  class="CourierService CourierService-select invoice-inputs text-center emergency-edit-{{$backOrderedShipping->notify_status}} shipping-input" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blks][{{$key+1}}][CourierService]"   id="CourierService{{  $backOrderedShipping->order_item_detail_id  }}">
             <option value="">Select Courier</option>
             <option value="UPS" @if( $backOrderedShipping->CourierService  == "UPS") selected="selected" @endif>UPS</option>
@@ -88,7 +88,7 @@
             <option value="Other" @if( $backOrderedShipping->CourierService  == "Other") selected="selected" @endif>Other</option>
         </select>
     </td>
-    <td class="mob-cbr-cell" data-label="Tracking Number">
+    <td>
         <input
             type="text"
             {{-- onkeyup="addTrackingNo(this)" --}}
@@ -100,7 +100,7 @@
         />
     </td>
 
-    <td class="mob-cbr-cell" data-label="Tracking Link">
+    <td>
         <input
             type="text"
             {{-- onkeyup="addTrackingLink(this)" --}}
@@ -112,7 +112,7 @@
         />
     </td>
 
-    <td class="mob-cbr-cell mob-cbr-status-cell" data-label="Notify" style="vertical-align: middle;">
+    <td style="vertical-align: middle;">
         @if ($backOrderedShipping->notify_status == 1)
             <input type="hidden" class="notified-row">
             <p class="notify-status notify-sent">Sent</p>
@@ -125,7 +125,7 @@
         @endif
     </td>
 
-    <td style="vertical-align: middle;" class="mob-cbr-cell mob-cbr-notified-cell text-center" data-label="Notified By">
+    <td style="vertical-align: middle;" class="text-center">
             <p class="notify-user">{!! $shipTrait->getNotifiedByBackOrdered($backOrderedShipping->id) !!}</p>
         {{-- @endif --}}
     </td>

@@ -1,6 +1,6 @@
-<tr style="color:black;color:rgba(22, 22, 23, 1) !important;border-bottom: 2px solid #d7d7d7;background-color:rgb(246, 246, 246)" id="collapse_<?php echo $orderItem->id; ?>" class="collapse text-center mobile-blank-detail-card">
+<tr style="color:black;color:rgba(22, 22, 23, 1) !important;border-bottom: 2px solid #d7d7d7;background-color:rgb(246, 246, 246)" id="collapse_<?php echo $orderItem->id; ?>" class="collapse text-center">
     {{-- <td><input type="checkbox" data-itemNumber="{{ $orderItem->id }}" value="{{ $orderItem->id }}" name="subcheckbox<?php echo $orderItem->id; ?>" id='subcheck' class="chkItem"></td> --}}
-    <td style="background-color: white" class="mobile-blank-action-cell">
+    <td style="background-color: white">
         @if ($shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'is_saved') == 1)
             <input type="hidden" class="saved-row saved-item-{{ $orderItem->id }} saved-item-detail-{{ $orderItemDetail->id }}">
         @else
@@ -15,8 +15,8 @@
                 data-saved-status="{{ $shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'is_saved') }}"
                 >
             </td>
-    <td class="mobile-blank-remake-cell" style="background-color: white"><i class="fa fa-plus-circle emergency-edit-'+orderItemDetail[sequence].Notify_value+'" style="color: rgb(182 182 182);" aria-hidden="true" title="Add to remake" onclick="addToRemake({{ $shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'id') }})" data-shipment_id = "{{ $shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'id') }}"></i></td>
-    <td class="mobile-blank-size-cell" style="outline: unset;text-align: left;">
+    <td style="background-color: white"><i class="fa fa-plus-circle emergency-edit-'+orderItemDetail[sequence].Notify_value+'" style="color: rgb(182 182 182);" aria-hidden="true" title="Add to remake" onclick="addToRemake({{ $shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'id') }})" data-shipment_id = "{{ $shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'id') }}"></i></td>
+    <td style="outline: unset;text-align: left;">
         <input type="hidden" name="items[{{ $orderItem->id }}][{{ $orderItemDetail->id }}][blk][size_id]" value="{{ $orderItemDetail->size_id }}">
         @php
             $rowSizeName = '';
@@ -74,9 +74,9 @@
             {{ $orderItemDetail->sizeDetails['size_name'] }}
         @endif
     </td>
-    <td class="mobile-blank-player-cell" style="outline: unset"></td>
-    <td class="mobile-blank-number-cell" style="outline: unset"></td>
-    <td class="mobile-blank-order-qty-cell" style="outline: unset">
+    <td style="outline: unset"></td>
+    <td style="outline: unset"></td>
+    <td style="outline: unset">
         {{-- {{ $orderItemDetail->blanks }} --}}
         @php
             $orderQty = 0;
@@ -97,18 +97,18 @@
                 $backOrderedQty = $orderQty - $shippedQty;
             }
         @endphp
-    <td class="mobile-blank-shipped-cell">
+    <td>
         <input type="number" class="invoice-inputs text-center emergency-edit-{{$shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'notify_status')}} shipping-input shipping-qty item-shipped-qty-{{ $orderItem->id }}" name="items[{{ $orderItem->id }}][{{ $orderItemDetail->id }}][blk][shipped_qty]" value="{{$shippedQty}}" min="0" max="{{$orderItemDetail->blanks}}" data-item-id="{{ $orderItem->id }}" onchange="updateBackorderedQty(this)"/>
     </td>
 
-    <td class="mobile-blank-backordered-cell">
+    <td>
         <input type="number" class="invoice-inputs text-center shipping-input backed-qty item-backed-qty-{{ $orderItem->id }}" name="items[{{ $orderItem->id }}][{{ $orderItemDetail->id }}][blk][back_ordered_qty]" value="{{ $backOrderedQty }}" readonly/>
     </td>
 
-    <td class="mobile-blank-delivery-cell">
+    <td>
         <input type="text" class="invoice-inputs text-center emergency-edit-{{$shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'notify_status')}} shipping-datepicker shipping-input itemEstDiliveryDate" placeholder="MM/DD/YY" name="items[{{ $orderItem->id }}][{{ $orderItemDetail->id }}][blk][est_delivery_date]" value="{{ date_format(date_create($shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'est_delivery_date')),"m/d/Y"); }}"/>
     </td>
-    <td class="mobile-blank-courier-cell">
+    <td>
         <select  class="CourierService CourierService-select invoice-inputs text-center emergency-edit-{{$shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'notify_status')}} shipping-input" name="items[{{ $orderItem->id }}][{{ $orderItemDetail->id }}][blk][CourierService]"   id="CourierService{{ $orderItemDetail->id  }}">
             <option value="">Select Courier</option>
             <option value="UPS" @if( $shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'CourierService')  == "UPS") selected="selected" @endif>UPS</option>
@@ -117,7 +117,7 @@
             <option value="Other" @if( $shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'CourierService')  == "Other") selected="selected" @endif>Other</option>
         </select>
     </td>
-    <td class="mobile-blank-tracking-cell">
+    <td>
         <input
             type="text"
             {{-- onkeyup="addTrackingNo(this)" --}}
@@ -129,7 +129,7 @@
         />
     </td>
 
-    <td class="mobile-blank-tracking-link-cell">
+    <td>
         <input
             type="text"
             {{-- onkeyup="addTrackingLink(this)" --}}
@@ -141,7 +141,7 @@
         />
     </td>
 
-    <td class="mobile-blank-notify-cell" style="vertical-align: middle;">
+    <td style="vertical-align: middle;">
         @if ($shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'notify_status') == 1)
         <input type="hidden" class="notified-row">
             <p class="notify-status notify-sent" id = "remake_item_{{ $shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', 'no', null, null, 'id') }}">Sent</p>
@@ -157,7 +157,7 @@
         @endif
     </td>
 
-    <td style="vertical-align: middle;" class="text-center mobile-blank-notified-by-cell">
+    <td style="vertical-align: middle;" class="text-center">
         {{-- @if ($shipTrait->getShipping($order->id, $orderItem->id, $orderItemDetail->id, $orderItemDetail->size_id, 'yes', null, 'notified_by'))
             <p class="notify-user">{{$orderItem->notifiedUser->name}}</p>
         @else --}}

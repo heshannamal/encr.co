@@ -345,13 +345,13 @@
         .mobile-top-btn.grey   { background: #717070; color: #fff; border-color: #717070; }
         .mobile-top-btn.yellow { background: #d6a347; color: #fff; border-color: #d6a347; }
         .mobile-top-btn.olive  { background: #a3a721; color: #fff; border-color: #a3a721; }
-
+    
         .mobile-created-badge {
             background: #e6f9f3;
             color: #17a589;
             border: 1.5px solid #17a589;
         }
-
+        
         /* Row 2 — shipment action buttons, hidden by default */
         .mobile-shipment-actions {
             display: none;
@@ -381,9 +381,9 @@
         }
         .mobile-shipment-btn.green-solid { background: #1f9d55; color: #fff; }
         .mobile-shipment-btn.teal-solid  { background: #17a589; color: #fff; }
-
+        
         .container-fluid.mb-5 { padding-top: 6px !important; }
-
+        
         /* Shipping filter (mobile) */
         .mobile-filter-box {
             background: #fff;
@@ -578,6 +578,20 @@
 <div class="container-fluid mb-5" style="background-color: transparent;padding: 0 !important;">
     <div class="se-pre-con"></div>
 
+    <!-- Mobile Header -->
+    <div class="d-block d-md-none" style="position: relative; background-color: #ffffff; border-bottom: 1px solid #e8e8e8; padding: 1rem 10px; margin: 0 -10px 1rem -10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); min-height: auto; z-index: 10;">
+        <!-- Back button -->
+        <a href="{{ route('store.overview', ['id' => $store->id]) }}" 
+        style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); color: #555; font-size: 1.25rem; padding: 1rem 10px; z-index: 2; text-decoration: none;">
+            <i class="fa fa-arrow-left"></i>
+        </a>
+        <!-- Centered title -->
+        <h2 class="font-weight-bold text-center m-0" 
+            style="color: #333; font-size: 1.25rem; padding: 0 2rem; line-height: 1.6rem;">
+            Manage Orders
+        </h2>
+    </div>
+
     @include('pages.stores.layouts.top_header')
 
     @yield('stores_header')
@@ -681,46 +695,27 @@
                 </div>
             </div>
             <div class="shipping-filter-box">
-                <div class="d-flex flex-wrap align-items-end" style="gap: 40px;">
-                    <div>
-                        <div class="filter-title">Filter By Shipping Method</div>
+                <div class="filter-title">Filter By Shipping Method</div>
 
-                        <div class="filter-options-row">
-                            <label class="filter-option" style="margin-bottom: 0;">
-                                <input type="radio"
-                                    class="shipping_method_filter"
-                                    data-value="all"
-                                    name="shipping_method_filter"
-                                    {{ (request()->get('shipping_method') == null || request()->get('shipping_method') == 'all') ? 'checked' : '' }}>
-                                <span>All</span>
-                            </label>
+                <div class="filter-options-row">
+                    <label class="filter-option">
+                        <input type="radio"
+                            class="shipping_method_filter"
+                            data-value="all"
+                            name="shipping_method_filter"
+                            {{  request()->get('shipping_method') == null ? 'checked' : '' }}>
+                        <span>All</span>
+                    </label>
 
-                            @foreach ($store->StoreAddedShippingMethods as $shipping_method)
-                                <label class="filter-option" style="margin-bottom: 0;">
-                                    <input type="radio"
-                                        class="shipping_method_filter"
-                                        data-value="{{ $shipping_method->shippingMethod->id }}"
-                                        name="shipping_method_filter" {{  request()->get('shipping_method') == $shipping_method->shippingMethod->id ? 'checked' : '' }}>
-                                    <span>{{ $shipping_method->shippingMethod->shipping_method_name }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="filter-title">Filter By Refunds</div>
-
-                        <div class="filter-options-row">
-                            <label class="filter-option" style="margin-bottom: 0;">
-                                <input type="checkbox"
-                                    class="refunded_order_filter"
-                                    name="refunded_order_filter"
-                                    value="1"
-                                    {{ request()->get('refunded_order') == 1 ? 'checked' : '' }}>
-                                <span>Refunded Order</span>
-                            </label>
-                        </div>
-                    </div>
+                    @foreach ($store->StoreAddedShippingMethods as $shipping_method)
+                        <label class="filter-option">
+                            <input type="radio"
+                                class="shipping_method_filter"
+                                data-value="{{ $shipping_method->shippingMethod->id }}"
+                                name="shipping_method_filter" {{  request()->get('shipping_method') == $shipping_method->shippingMethod->id ? 'checked' : '' }}>
+                            <span>{{ $shipping_method->shippingMethod->shipping_method_name }}</span>
+                        </label>
+                    @endforeach
 
                     <button class="btn filter-btn" id="filter_shipping_methods">
                         Filter
@@ -797,7 +792,7 @@
                 <div class="mobile-filter-title">Filter By Shipping Method</div>
                 <div class="mobile-filter-options">
                     <label class="mobile-filter-opt">
-                        <input type="radio" class="shipping_method_filter_m" data-value="all" name="shipping_method_filter_m" {{ (request()->get('shipping_method') == null || request()->get('shipping_method') == 'all') ? 'checked' : '' }}>
+                        <input type="radio" class="shipping_method_filter_m" data-value="all" name="shipping_method_filter_m" {{ request()->get('shipping_method') == null ? 'checked' : '' }}>
                         <span>All</span>
                     </label>
                     @foreach ($store->StoreAddedShippingMethods as $sm)
@@ -806,13 +801,6 @@
                             <span>{{ $sm->shippingMethod->shipping_method_name }}</span>
                         </label>
                     @endforeach
-                </div>
-                <div class="mobile-filter-title" style="margin-top: 10px;">Filter By Refunds</div>
-                <div class="mobile-filter-options">
-                    <label class="mobile-filter-opt">
-                        <input type="checkbox" class="refunded_order_filter_m" name="refunded_order_filter_m" value="1" {{ request()->get('refunded_order') == 1 ? 'checked' : '' }}>
-                        <span>Refunded Order</span>
-                    </label>
                 </div>
                 <button class="mobile-filter-btn" id="mobile_filter_shipping">Filter</button>
             </div>
@@ -835,17 +823,10 @@
             <!-- Order Cards -->
             @if($orders->count() > 0)
                 @foreach ($orders as $order)
-                @php
-                    $hasShipment = !empty($order->ShipmentDetails) && $order->ShipmentDetails->count() > 0;
-                @endphp
                 <div class="mobile-order-card" data-search-text="{{ strtolower($order->order_no . ' ' . $order->CustomerDetails->first_name . ' ' . $order->CustomerDetails->last_name) }}">
                     <div class="mobile-order-card-top">
                         <div class="mobile-order-card-left">
-                            <input type="checkbox"
-                                   data-order-no="{{ $order->order_no }}"
-                                   class="order-select-checkbox-mobile mobile-card-checkbox"
-                                   style="width:17px;height:17px;margin-top:3px;accent-color:#17a589;"
-                                   {{ $hasShipment ? 'disabled' : '' }}>
+                            <input type="checkbox" data-order-no="{{ $order->order_no }}" class="order-select-checkbox-mobile mobile-card-checkbox" style="width:17px;height:17px;margin-top:3px;accent-color:#17a589;">
                             <div>
                                 <div class="mobile-order-title">
                                     <a href="{{ route('store.individual_player', $order->order_no) }}" target="_blank">Order #{{ $order->order_no }}</a>
@@ -853,7 +834,7 @@
                                 <div class="mobile-order-date">{{ $order->created_at->format('m/d/Y') }}</div>
                             </div>
                         </div>
-                        @if($hasShipment)
+                        @if(!empty($order->ShipmentDetails) && $order->ShipmentDetails->count() > 0)
                             <span class="mobile-shipment-badge created"><i class="fa fa-check-circle"></i> Created</span>
                         @else
                             <span class="mobile-shipment-badge not-created"><i class="fa fa-times-circle"></i> Not Created</span>
@@ -929,106 +910,14 @@
                     <th scope="col" class="table_header_text text-right">OTHER ($)</th>
                     <th scope="col" class="table_header_text text-right">TOTAL ($)</th>
                     <th scope="col" class="table_header_text text-right">PAID AMOUNT ($)</th>
-                    <th scope="col" class="table_header_text text-center">PAYMENT STATUS</th>
-                    <th scope="col" class="table_header_text text-center">REFUND ITEM QTY</th>
-                    <th scope="col" class="table_header_text text-right">REFUND AMOUNT ($)</th>
                     <th scope="col" class="table_header_text text-center">PAYMENT METHOD</th>
                     <th scope="col" class="table_header_text text-center">SHIPMENT</th>
                 </thead>
                 <tbody>
                     @foreach ($orders as $order)
-                        @php
-                            $hasShipment = !empty($order->ShipmentDetails) && $order->ShipmentDetails->count() > 0;
-
-                            $paidPayments = $order->paymentDetails
-                                ? $order->paymentDetails->where('is_success', 1)->where('is_refund', 0)
-                                : collect();
-                            $refundPayments = $order->paymentDetails
-                                ? $order->paymentDetails->where('is_success', 1)->where('is_refund', 1)
-                                : collect();
-
-                            $paidPaymentAmount = (float) $paidPayments->sum('payment_amount');
-                            $refundAmount = (float) $refundPayments->sum('payment_amount');
-
-                            $allPlayerDetails = $order->OrderItemsWithTrashed
-                                ? $order->OrderItemsWithTrashed->pluck('OrderItemDetails')->flatten()
-                                : collect();
-
-                            $refundedPlayerDetails = $allPlayerDetails->filter(function ($detail) {
-                                return (int) $detail->is_refunded === 1 && !empty($detail->deleted_at);
-                            });
-
-                            $activePlayerDetails = $allPlayerDetails->filter(function ($detail) {
-                                return (int) $detail->is_refunded === 0 && empty($detail->deleted_at);
-                            });
-
-                            // 1st Priority: determine Payment Status from soft-deleted / is_refunded order items
-                            // 2nd Priority: fallback to store_card_payments
-                            $paymentStatus = '';
-                            if ($refundedPlayerDetails->count() > 0) {
-                                if ($activePlayerDetails->count() === 0) {
-                                    $paymentStatus = 'Refunded Order';
-                                } else {
-                                    $paymentStatus = 'Refunded Items';
-                                }
-                            } else {
-                                if ($paidPayments->count() > 0) {
-                                    $paymentStatus = 'Paid';
-                                }
-                                if ($refundPayments->count() > 0) {
-                                    if (bccomp((string) $refundAmount, (string) $paidPaymentAmount, 2) === 0) {
-                                        $paymentStatus = 'Refunded Order';
-                                    } elseif (bccomp((string) $refundAmount, (string) $paidPaymentAmount, 2) === -1) {
-                                        $paymentStatus = 'Refunded Items';
-                                    }
-                                }
-                            }
-
-                            // 1st Priority: determine Refund Item Qty from soft-deleted / is_refunded player details
-                            // 2nd Priority: fallback to store_order_receipts removed_items JSON
-                            if ($refundedPlayerDetails->count() > 0) {
-                                $refundItemQty = (int) $refundedPlayerDetails->sum('qty');
-                            } else {
-                                $sentRemovedQty = 0;
-                                $pendingRemovedQty = 0;
-                                if (!empty($order->OrderReceipts) && $order->OrderReceipts->count() > 0) {
-                                    foreach ($order->OrderReceipts->sortBy('id') as $receipt) {
-                                        $orderDetails = is_string($receipt->order_details)
-                                            ? json_decode($receipt->order_details, true)
-                                            : (array) $receipt->order_details;
-
-                                        $receiptRemovedQty = 0;
-                                        if (!empty($orderDetails['removed_items']) && is_array($orderDetails['removed_items'])) {
-                                            foreach ($orderDetails['removed_items'] as $removedItem) {
-                                                $receiptRemovedQty += (int) ($removedItem['qty'] ?? 0);
-                                            }
-                                        }
-
-                                        if (!empty($orderDetails['refund_details'])) {
-                                            if ($pendingRemovedQty > 0) {
-                                                $sentRemovedQty += $pendingRemovedQty;
-                                                $pendingRemovedQty = 0;
-                                            }
-                                            continue;
-                                        }
-
-                                        if ((int) $receipt->is_sent === 1) {
-                                            $sentRemovedQty += $receiptRemovedQty;
-                                            $pendingRemovedQty = 0;
-                                        } else {
-                                            $pendingRemovedQty = $receiptRemovedQty;
-                                        }
-                                    }
-                                }
-                                $refundItemQty = $sentRemovedQty + $pendingRemovedQty;
-                            }
-                        @endphp
                         <tr>
                             <td class="text-center">
-                                <input type="checkbox"
-                                       data-order-no="{{ $order->order_no }}"
-                                       class="order-select-checkbox"
-                                       {{ $hasShipment ? 'disabled' : '' }}>
+                                <input type="checkbox" data-order-no="{{ $order->order_no }}" class="order-select-checkbox">
                             </td>
                             <td class="text-center order-no">
                                 <a href="{{ route('store.individual_player', $order->order_no) }}" target="_blank" class="text-decoration-none" style="color: black !important">{{ $order->order_no }}</a>
@@ -1048,12 +937,9 @@
                             <td class="text-right">{{$order->handling_fee}}</td>
                             <td class="text-right">{{$order->total}}</td>
                             <td class="text-right">{{$order->paid_invoice_amount}}</td>
-                            <td class="text-center">{{ $paymentStatus }}</td>
-                            <td class="text-center">{{ $refundItemQty }}</td>
-                            <td class="text-right">{{ number_format($refundAmount, 2, '.', '') }}</td>
                             <td class="text-center">{{$order->payment_method}}</td>
                             <td class="text-center">
-                                @if($hasShipment)
+                                @if(!empty($order->ShipmentDetails) && $order->ShipmentDetails->count() > 0)
                                     <span style="color: green;">
                                         <i class="fa fa-check-circle"></i> Created
                                     </span>
@@ -1375,32 +1261,23 @@
         });
         $(document).on('click', '#filter_shipping_methods', function () {
 
-            let selectedMethod = $('.shipping_method_filter:checked').data('value') || 'all';
-            let isRefundedOrder = $('.refunded_order_filter').is(':checked') ? 1 : 0;
+            let selectedMethod = $('.shipping_method_filter:checked').data('value');
             let baseUrl = window.location.pathname;
-            let query = null;
 
-            if(selectedMethod == 'all'){
-                query = '?refunded_order=' + isRefundedOrder;
-            } else {
-                query = '?shipping_method=' + selectedMethod + '&refunded_order=' + isRefundedOrder;
-            }
+            let query = selectedMethod !== 'all'
+                ? '?shipping_method=' + selectedMethod
+                : '';
 
             window.location.href = baseUrl + query;
         });
 
         // Mobile filter button
         $(document).on('click', '#mobile_filter_shipping', function () {
-            let selectedMethod = $('.shipping_method_filter_m:checked').data('value') || 'all';
-            let isRefundedOrder = $('.refunded_order_filter_m').is(':checked') ? 1 : 0;
+            let selectedMethod = $('.shipping_method_filter_m:checked').data('value');
             let baseUrl = window.location.pathname;
-            let query = null;
-
-            if(selectedMethod == 'all'){
-                query = '?refunded_order=' + isRefundedOrder;
-            } else {
-                query = '?shipping_method=' + selectedMethod + '&refunded_order=' + isRefundedOrder;
-            }
+            let query = selectedMethod !== 'all'
+                ? '?shipping_method=' + selectedMethod
+                : '';
             window.location.href = baseUrl + query;
         });
 
@@ -1597,48 +1474,44 @@
             });
         });
         function syncOrderSelection(orderNo, isChecked) {
-            var $desktop = $('.order-select-checkbox[data-order-no="' + orderNo + '"]:not(:disabled)');
-            var $mobile = $('.order-select-checkbox-mobile[data-order-no="' + orderNo + '"]:not(:disabled)');
-
-            $desktop.prop('checked', isChecked);
-            $mobile
+            $('.order-select-checkbox[data-order-no="' + orderNo + '"]').prop('checked', isChecked);
+            $('.order-select-checkbox-mobile[data-order-no="' + orderNo + '"]')
                 .prop('checked', isChecked)
                 .closest('.mobile-order-card')
                 .toggleClass('mobile-card-selected', isChecked);
         }
 
         function updateSelectionUI() {
-            // Desktop and mobile represent the same orders. Count only the desktop
-            // checkboxes so the same order is never counted twice.
-            var selectedCount = $('.order-select-checkbox:checked:not(:disabled)').length;
-            var totalCheckboxes = $('.order-select-checkbox:not(:disabled)').length;
+            var selectedCount = $('.order-select-checkbox:checked').length;
 
             $('#checked_order_count').text('(' + selectedCount + ')');
             $('#checked_order_count_csv').text('(' + selectedCount + ')');
             $('#checked_order_count_m').text('(' + selectedCount + ')');
             $('#checked_order_count_csv_m').text('(' + selectedCount + ')');
 
-            var allSelected = totalCheckboxes > 0 && selectedCount === totalCheckboxes;
-            $('#select_all_orders').prop('checked', allSelected);
-            $('#select_all_orders_mobile').prop('checked', allSelected);
+            var totalCheckboxes = $('.order-select-checkbox').length;
+            $('#select_all_orders').prop('checked', selectedCount === totalCheckboxes && totalCheckboxes > 0);
+            $('#select_all_orders_mobile').prop('checked', selectedCount === totalCheckboxes && totalCheckboxes > 0);
 
             if (selectedCount > 0) {
                 $('.create_shipment').show();
+                $('.export_shippo_csv').show();
                 $('#mobile_shipment_row').addClass('visible');
             } else {
                 $('.create_shipment').hide();
+                $('.export_shippo_csv').hide();
                 $('#mobile_shipment_row').removeClass('visible');
             }
         }
 
-        $(document).on('change', '.order-select-checkbox:not(:disabled), .order-select-checkbox-mobile:not(:disabled)', function () {
+        $(document).on('change', '.order-select-checkbox, .order-select-checkbox-mobile', function () {
             syncOrderSelection($(this).data('order-no'), $(this).is(':checked'));
             updateSelectionUI();
         });
 
         $('#select_all_orders').on('change', function () {
             var isChecked = $(this).is(':checked');
-            $('.order-select-checkbox:not(:disabled)').each(function () {
+            $('.order-select-checkbox').each(function () {
                 syncOrderSelection($(this).data('order-no'), isChecked);
             });
             updateSelectionUI();
@@ -1646,17 +1519,14 @@
 
         $('#select_all_orders_mobile').on('change', function () {
             var isChecked = $(this).is(':checked');
-            $('.order-select-checkbox-mobile:not(:disabled)').each(function () {
+            $('.order-select-checkbox-mobile').each(function () {
                 syncOrderSelection($(this).data('order-no'), isChecked);
             });
             updateSelectionUI();
         });
-
-        $('.create_shipment').on('click', function(e) {
-            e.preventDefault();
-
+        $('.create_shipment').on('click', function() {
             var selectedOrders = [...new Set(
-                $('.order-select-checkbox:checked:not(:disabled), .order-select-checkbox-mobile:checked:not(:disabled)')
+                $('.order-select-checkbox:checked, .order-select-checkbox-mobile:checked')
                     .map(function() { return $(this).data('order-no'); })
                     .get()
             )];
@@ -1665,67 +1535,42 @@
                 Swal.fire({
                     icon: 'warning',
                     title: 'No Orders Selected',
-                    text: 'Please select at least one order without an existing shipment.',
+                    text: 'Please select at least one order to create shipments.',
                     confirmButtonText: 'OK'
                 });
                 return;
             }
 
-            Swal.fire({
-                icon: 'question',
-                title: 'Create USPS Shipments?',
-                text: 'Create shipment records for ' + selectedOrders.length + ' selected order(s)?',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, create',
-                cancelButtonText: 'Cancel'
-            }).then(function(result) {
-                if (!result.value) {
-                    return;
+            $.ajax({
+                url: '{{ route("usps.create_shipments_bulk") }}',
+                method: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    order_nos: selectedOrders
+                },
+                beforeSend: function() {
+                    $('.se-pre-con').fadeIn('slow');
+                },
+                success: function(response) {
+                    $('.se-pre-con').fadeOut('slow');
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Shipments Created',
+                        text: response.message,
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        location.reload();
+                    });
+                },
+                error: function(xhr) {
+                    $('.se-pre-con').fadeOut('slow');
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'An error occurred while creating shipments. Please try again.',
+                        confirmButtonText: 'OK'
+                    });
                 }
-
-                $.ajax({
-                    url: '{{ route("usps.create_shipments_bulk") }}',
-                    method: 'POST',
-                    dataType: 'json',
-                    data: {
-                        _token: '{{ csrf_token() }}',
-                        order_nos: selectedOrders
-                    },
-                    beforeSend: function() {
-                        $('.create_shipment').prop('disabled', true);
-                        $('.se-pre-con').fadeIn('slow');
-                    },
-                    complete: function() {
-                        $('.create_shipment').prop('disabled', false);
-                        $('.se-pre-con').fadeOut('slow');
-                    },
-                    success: function(response) {
-                        var hasErrors = Array.isArray(response.errors) && response.errors.length > 0;
-                        var details = hasErrors ? '<br><small>' + response.errors.join('<br>') + '</small>' : '';
-
-                        Swal.fire({
-                            icon: hasErrors ? 'warning' : 'success',
-                            title: hasErrors ? 'Shipments Partially Created' : 'Shipments Created',
-                            html: (response.message || 'Shipment creation completed.') + details,
-                            confirmButtonText: 'OK'
-                        }).then(function() {
-                            location.reload();
-                        });
-                    },
-                    error: function(xhr) {
-                        var payload = xhr.responseJSON || {};
-                        var message = payload.message || 'An error occurred while creating shipments.';
-                        var errors = Array.isArray(payload.errors) ? payload.errors : [];
-                        var details = errors.length ? '<br><small>' + errors.join('<br>') + '</small>' : '';
-
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Shipment Creation Failed',
-                            html: message + details,
-                            confirmButtonText: 'OK'
-                        });
-                    }
-                });
             });
         });
         $('.export_shippo_csv').on('click', function() {

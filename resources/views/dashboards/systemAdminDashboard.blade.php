@@ -236,9 +236,9 @@
         }
     }
 
-    /* .db-page {
+    .db-page {
         margin-top: -2rem;
-    } */
+    }
 
     /* ------------------------------
        BADGES & PILLS
@@ -1253,8 +1253,8 @@
         }
 
         .mobile-label {
-            font-weight: 600;
-            color: #000000;
+            font-weight: 400;
+            color: #aaaaaa;
             font-size: 11px;
         }
 
@@ -1275,12 +1275,6 @@
             display: flex;
             flex-wrap: wrap;
             gap: 4px;
-        }
-        table a {
-            color: #999 !important;
-        }
-        .mobile_gray_text {
-            color: #999 !important;
         }
     }
 
@@ -2124,7 +2118,7 @@
                                         <span class="mobile-label">
                                             EX-FACTORY DATE:
                                         </span>
-                                        <span class="mobile_gray_text">${order.ex_factory_date}</span>
+                                        <span>${order.ex_factory_date}</span>
                                     </div>
 
                                     <div class="mobile-factory">
@@ -2137,7 +2131,7 @@
                                         SALES REP:
                                     </span>
 
-                                    <span class="mobile_gray_text">${order.sales_rep}</span>
+                                    <span>${order.sales_rep}</span>
                                 </div>
 
                             </div>

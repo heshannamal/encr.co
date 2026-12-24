@@ -27,8 +27,7 @@ class PmSectionDiscussion extends Model implements Auditable
         'user_id',
         'sort_index',
         'email_sent',
-        'email_sent_at',
-        'studio_status'
+        'email_sent_at'
     ];
 
     protected $appends = ['discussion_type'];

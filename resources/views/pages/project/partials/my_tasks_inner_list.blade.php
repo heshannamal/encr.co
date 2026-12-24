@@ -73,9 +73,6 @@
         inset: 0;
         cursor: pointer;
         background: transparent;
-        color: transparent;
-        overflow: hidden;
-        user-select: none;
     }
 
     #my_tasks_table_wrapper .dataTables_filter {
@@ -736,8 +733,6 @@
     $(document).on('blur', '.my-task-title', function () {
         $(this).trigger('change');
 
-        let newVal = $(this).val();
-
         $(this)
             .prop('disabled', true)
             .removeClass('editing');
@@ -745,7 +740,6 @@
         $(this)
             .closest('.input-wrapper')
             .find('.task-input-overlay')
-            .text(newVal)
             .show();
     });
 

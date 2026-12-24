@@ -1544,7 +1544,6 @@
 
 <script>
     $(document).ready(function() {
-        let refundInProgress = false;
 
         $('.status-change').each(function() {
             var selectedColor = $(this).find('option:selected').data('color');
@@ -1641,11 +1640,6 @@
                         value: '1'
                     }).appendTo('#shipping-details-form');
 
-                    // IMPORTANT: desktop and mobile layouts contain fields with
-                    // the same names. Disable the hidden layout before posting so the
-                    // visible layout's edited values are the ones sent to Laravel.
-                    disableHiddenLayoutFields();
-
                     $(".se-pre-con").fadeIn('slow');
                     $('#shipping-details-form').submit();
 
@@ -1655,9 +1649,6 @@
                         name: 'send_email_notification',
                         value: '0'
                     }).appendTo('#shipping-details-form');
-
-                    // Apply the same protection when saving without email.
-                    disableHiddenLayoutFields();
 
                     $(".se-pre-con").fadeIn('slow');
                     $('#shipping-details-form').submit();
@@ -1689,87 +1680,88 @@
         });
 
         $(document).on('click', '.refund-btn', function() {
+            const orderId = $(this).data('order-id');
+            const transactionId = $(this).data('transaction-id');
+            // const amount = $('#exess_amount').val();
+            const amount = $(this).data('amount');
+            const paymentRecord = $(this).data('payment-record');
+            if (!orderId || !transactionId || !amount || !paymentRecord) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Save Changes and try again.',
+                    confirmButtonColor: '#d33'
+                });
+                return;
+            }
+            if (amount <= 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Refund amount must be greater than zero.',
+                    confirmButtonColor: '#d33'
+                });
+                return;
+            }
+            if (isNaN(amount)) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Invalid refund amount.',
+                    confirmButtonColor: '#d33'
+                });
+                return;
+            }
 
-            if (refundInProgress) return;
-            refundInProgress = true;
-
-            const $btn = $(this);
-            const orderId = $btn.data('order-id');
-            const transactionId = $btn.data('transaction-id');
-            const paymentRecord = $btn.data('payment-record');
-
-            $btn.prop('disabled', true).text('Saving changes...');
-
-            // Step 1: silently save the current form state (no email sent from this endpoint)
-            $.ajax({
-                url: "{{ route('store.save_shipping_details_ajax') }}",
-                type: 'POST',
-                data: $('#shipping-details-form').serialize(),
-                success: function(saveResponse) {
-
-                    if (saveResponse.status !== 'success') {
-                        Swal.fire({ icon: 'error', title: 'Save Failed', text: saveResponse.message || 'Could not save order changes.' });
-                        $btn.prop('disabled', false).text('Refund');
-                        refundInProgress = false;
-                        return;
-                    }
-
-                    const overpaidAmount = saveResponse.overpaid_amount;
-
-                    if (overpaidAmount <= 0) {
-                        Swal.fire({ icon: 'info', title: 'Nothing to Refund', text: 'There is no overpaid amount on this order.' });
-                        $btn.prop('disabled', false).text('Refund');
-                        refundInProgress = false;
-                        return;
-                    }
-
-                    $btn.text('Processing refund...');
-
-                    // Step 2: run the refund using the amount just recalculated by the save above
+            Swal.fire({
+                title: `Refund $${amount}?`,
+                text: "This action will process a refund to the customer.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, refund it!'
+            }).then((result) => {
+                if (result.value) {
                     $.ajax({
-                        url: "{{ route('store.refund_exess') }}",
+                        url: '{{ route('store.refund_exess') }}',
                         type: 'POST',
+                        dataType: 'json',
                         data: {
+                            _token: $('meta[name="csrf-token"]').attr('content'),
                             order_id: orderId,
                             transaction_id: transactionId,
-                            amount: overpaidAmount,
-                            payment_record: paymentRecord,
-                            _token: $('#shipping-details-form input[name="_token"]').val()
+                            amount: amount,
+                            payment_record: paymentRecord
                         },
-                        success: function(refundResponse) {
-
-                            if (refundResponse.status !== 'success') {
-                                Swal.fire({ icon: 'error', title: 'Refund Failed', text: refundResponse.message || 'The refund could not be processed.' });
-                                $btn.prop('disabled', false).text('Refund');
-                                refundInProgress = false;
-                                return;
-                            }
-
+                        beforeSend: function() {
+                            $('.refund-btn').prop('disabled', true);
+                            $(".se-pre-con").fadeIn('slow');
+                        },
+                        success: function(response) {
+                            $(".se-pre-con").fadeOut('slow');
                             Swal.fire({
                                 icon: 'success',
                                 title: 'Refund Successful',
-                                text: refundResponse.message,
-                                confirmButtonText: 'OK'
-                            }).then(function() {
-                                location.reload();
-                            });
-
+                                text: response.message || `Refund of $${amount} completed.`,
+                                confirmButtonColor: '#28a745'
+                            }).then(() => location.reload());
                         },
                         error: function(xhr) {
-                            Swal.fire({ icon: 'error', title: 'Refund Failed', text: 'The order changes were saved, but the refund could not be processed. You can click Refund again to retry.' });
-                            $btn.prop('disabled', false).text('Refund');
-                            refundInProgress = false;
+                            $(".se-pre-con").fadeOut('slow');
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Refund Failed',
+                                text: xhr.responseJSON?.message || 'An error occurred while processing the refund.',
+                                confirmButtonColor: '#d33'
+                            });
+                        },
+                        complete: function() {
+                            $('.refund-btn').prop('disabled', false);
                         }
                     });
-
-                },
-                error: function(xhr) {
-                    Swal.fire({ icon: 'error', title: 'Save Failed', text: 'Could not save order changes before processing the refund.' });
-                    $btn.prop('disabled', false).text('Refund');
-                    refundInProgress = false;
                 }
             });
-
         });
         $(document).on('click', '.get-payments-btn', function() {
             const orderId = $(this).data('order-id');
@@ -1811,7 +1803,7 @@
         var total = (quantity * unitPrice).toFixed(2);
 
         $row.find('.item-total').val(total);
-
+        
         syncItemAcrossLayouts($row, { qty: quantity, total: total });
 
         calculateGrandTotal();
@@ -1829,7 +1821,7 @@
         var total = (quantity * unitPrice).toFixed(2);
 
         $row.find('.item-total').val(total);
-
+        
         syncItemAcrossLayouts($row, { unitPrice: unitPrice, total: total });
 
         calculateGrandTotal();
@@ -1860,7 +1852,7 @@
         $visibleScope.find('.item-total').each(function() {
             orderSubTotal += parseFloat($(this).val()) || 0;
         });
-
+        
         // $('.item-total').each(function() {
         //     orderSubTotal += parseFloat($(this).val()) || 0;
         // });
@@ -1878,7 +1870,7 @@
             var itemQty = parseFloat($(this).closest('[data-item-id]').find('.item-quantity').val()) || 0;
             totalWeight += itemWeight * itemQty;
         });
-
+    
         // $('#shipping-details-form .product-weight').each(function() {
         //     var itemWeight = parseFloat($(this).val()) || 5;
         //     var itemQty = parseFloat($(this).closest('tr').find('.item-quantity').val()) || 0;
@@ -2056,7 +2048,6 @@
                     name: 'deleted_items[]',
                     value: itemId
                 }).appendTo('#deleted_items_container');
-
 
                 // row.remove();
                 $('[data-item-id="' + itemId + '"]').remove();
@@ -2397,17 +2388,10 @@
         }
     }
 
-    // Disable every named field in the hidden responsive layout before submit.
-    // CSS display:none does not stop form controls from being submitted, so without
-    // this the hidden mobile/desktop copy can overwrite the visible layout's values.
+    // Disable the hidden layout's player fields so only the visible layout's values are posted
     function disableHiddenLayoutFields() {
-        var $form = $('#shipping-details-form');
-
-        var $hiddenLayout = $form.find('.desktop-only-ip').is(':visible')
-            ? $form.find('.mobile-only-ip')
-            : $form.find('.desktop-only-ip');
-
-        $hiddenLayout.find(':input[name]').prop('disabled', true);
+        var $hidden = $('.desktop-only-ip').is(':visible') ? $('.mobile-only-ip') : $('.desktop-only-ip');
+        $hidden.find('[name^="players"], [name^="new_players"]').prop('disabled', true);
     }
 
     // Wire mobile email button to the same compose-email modal as desktop

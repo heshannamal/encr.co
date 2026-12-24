@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Contracts\Auditable;
 use OwenIt\Auditing\Auditable as AuditableTrait;
 
@@ -12,15 +11,6 @@ class StoreOrderPlayerDetail extends Model implements Auditable
 {
     use HasFactory;
     use AuditableTrait;
-    use SoftDeletes;
-
-    protected $fillable = ['is_refunded'];
-
-    public function setPlayerNumberAttribute($value)
-    {
-        $value = is_string($value) ? trim($value) : $value;
-        $this->attributes['player_number'] = ($value === '' || $value === 'null') ? null : $value;
-    }
 
     public function ColorDetails()
     {
@@ -69,7 +59,7 @@ class StoreOrderPlayerDetail extends Model implements Auditable
                 }
             ],
             'size' => [
-                'new_key' => 'size_name',
+                'new_key' => 'size',
                 'resolve' => function ($id) {
                     if (empty($id)) return null;
                     $size = \App\Models\Size::find($id);
@@ -122,9 +112,9 @@ class StoreOrderPlayerDetail extends Model implements Auditable
 
         $store = $this->storeDetails;
         $product = $this->productDetails;
-        $orderItem = $this->orderItemDetails()->withTrashed()->first();
+        $orderItem = $this->orderItemDetails;
         if ($store) {
-            $auditData['source'] = json_encode(['Store' => $store->id, 'Order Item' => $orderItem?->id, 'Product' => $product?->id]);
+            $auditData['source'] = json_encode(['Store' => $store->id, 'Order Item' => $orderItem->id, 'Product' => $product->id]);
         }
 
         return $auditData;

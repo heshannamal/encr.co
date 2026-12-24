@@ -1890,30 +1890,3 @@ table a:hover {
     background-color: #ffd9d9;
     padding: 0.5rem !important;
 }
-
-/* Prevent auto-zoom on iOS Safari when tapping inputs, selects, textareas, and contenteditable elements */
-@media screen and (max-width: 767.98px) {
-    input[type="text"],
-    input[type="number"],
-    input[type="email"],
-    input[type="password"],
-    input[type="search"],
-    input[type="tel"],
-    input[type="url"],
-    input[type="date"],
-    input[type="datetime-local"],
-    input[type="time"],
-    select,
-    textarea,
-    .form-control,
-    .form-select,
-    .select2-container .select2-selection--single,
-    .select2-container .select2-selection--multiple,
-    .selectize-input input,
-    .Editor-editor,
-    .chat-input,
-    [contenteditable="true"] {
-        font-size: 16px !important;
-    }
-}
-

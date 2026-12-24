@@ -43,7 +43,7 @@ class SendSubDiscussionReminderEmails extends Command
      */
     public function handle()
     {
-        Log::info('Cron started: subdiscussion:reminder-email');
+        Log::info('Cron started: sub discussion:reminder-email');
 
         $tomorrow = Carbon::tomorrow()->toDateString();
 
@@ -54,37 +54,51 @@ class SendSubDiscussionReminderEmails extends Command
         foreach ($subDiscussions as $sub) {
 
             $assignee = User::find($sub->assignee_id);
-            $creator  = User::find($sub->assigned_by ?? $sub->user_id);
+            $creator  = User::find($sub->user_id);
+            $formattedDate = Carbon::parse($sub->due_date)->format('M d Y');
 
-            if (!$assignee || !$assignee->email) {
-                continue;
-            }
+            if ($assignee) {
+                // Mail::mailer('smtp')
+                //     ->to($assignee->email)
+                //     ->later(
+                //         now()->addSeconds(2),
+                //         new \App\Mail\DiscussionDueMail(
+                //             'emails.discussion_reminder_assignee',
+                //             [
+                //                 'subject' => 'Action Required: Task Due by ' . $formattedDate,
+                //                 'assigneeName' => $assignee->name,
+                //                 'AssignedBy' => $creator->name,
+                //                 'discussionName' => $sub->discussion_name,
+                //                 'description' => $sub->discussion_description,
+                //                 'dueDate' => $sub->due_date,
+                //                 'projectId' => $sub->project_id
+                //             ]
+                //         )
+                //     );
 
-            $section = $sub->section;
-            if ($section && is_null($section->order_id)) {
+                $section = $sub->section;
+                if ($section && is_null($section->order_id)) {
+                    app(EmailNotificationBuilderService::class)->sendEmailFromTemplate(
+                        'key_email_discussion_reminder_assignee',
+                        [
+                            'subject' => 'Action Required: Task Due by ',
+                            'formattedDate' => $formattedDate,
+                            'assigneeName' => $assignee->name,
+                            'AssignedBy' => $creator->name,
+                            'discussionName' => $sub->discussion_name,
+                            'description' => $sub->discussion_description,
+                            'dueDate' => $sub->due_date,
+                            'projectId' => $sub->project_id,
+                            'subDiscussionId' => $sub->id
 
-                $project = $sub->projectDetail;
+                        ]
+                    );
 
-                app(EmailNotificationBuilderService::class)->sendEmailFromTemplate(
-                    'key_email_subdiscussion_reminder_assignee',
-                    [
-                        'assigneeName'          => $assignee->name,
-                        'AssignedBy'            => $creator->name ?? 'A team member',
-                        'assignedByProfilePic'  => optional($creator)->profile_pic ?? null,
-                        'discussionName'        => $sub->discussion_name,
-                        'description'           => $sub->discussion_description,
-                        'dueDate'               => $sub->due_date,
-                        'priority'              => $sub->priority,
-                        'projectName'           => $project->project_name ?? 'Encore Cloud',
-                        'projectId'             => $sub->project_id,
-                        'subDiscussionId'       => $sub->id,
-                    ]
-                );
-
-                Log::info('Reminder sent to assignee: ' . $assignee->email);
+                    Log::info('Reminder sent to assignee: ' . $assignee->email);
+                }
             }
         }
-        Log::info('Cron finished: subdiscussion:reminder-email');
+        Log::info('Cron finished: sub discussion:reminder-email');
 
         return Command::SUCCESS;
     }

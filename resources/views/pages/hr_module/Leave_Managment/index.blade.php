@@ -48,7 +48,7 @@
     .filter_row {
         margin-left: unset;
         padding-left: 8px;
-        padding-right: 12px;
+        padding-right: 9px;
         background-color: #F8F8F8;
         border: 1px solid#DEDEDE;
         border-radius: 20px;
@@ -275,867 +275,6 @@
     #leaveCalendar .fc-col-header-cell.fc-day-sun {
         width: 10% !important;
     }
-
-    .filter-panel-header { display: none; }
-    .filter-btn-row { display: contents; }
-
-    @media (min-width: 768px) {
-        #adminAddLeaveBtn.mobile {
-            display: none;
-        }
-    }
-
-    
-
-    @media (max-width: 767px) {
-
-        /* ===== Page padding ===== */
-        .container-fluid.mb-5.content-position {
-            padding-left: 0px !important;
-            padding-right: 0px !important;
-        }
-
-        /* ===== Tabs ===== */
-        #leaveTabs { font-size: 13px; }
-        #leaveTabs .nav-link { padding: 8px 10px; }
-
-        /* ===== Add Past Leave button ===== */
-        #adminAddLeaveBtn {
-            width: 100% !important;
-            margin-left: 0 !important;
-            margin-top: 8px;
-            padding: 10px !important;
-            font-size: 13px !important;
-            border-radius: 8px !important;
-            background-color: #2dce89 !important;
-            border-color: #2dce89 !important;
-        }
-
-        /* ===== Filter panel -> stacked, full-width controls ===== */
-        #leave-types #scrollTable .card {
-            background: #fff;
-            border-radius: 12px !important;
-            padding: 10px;
-        }
-        #leave-types #scrollTable .d-flex.flex-wrap.align-items-center {
-            flex-direction: column;
-            align-items: stretch !important;
-            gap: 8px !important;
-        }
-        #leave-types #scrollTable .d-flex.flex-wrap.align-items-center .input-group {
-            width: 100% !important;
-        }
-        #leave-types #scrollTable .d-flex.flex-wrap.align-items-center .input-group select {
-            width: 100% !important;
-            min-width: 0 !important;
-        }
-        #leave-types #scrollTable .d-flex.flex-wrap.align-items-center .input-group-prepend .input-group-text {
-            min-width: 115px;
-        }
-        #filterButton, #resetButton {
-            width: 100% !important;
-            margin: 0 !important;
-            padding: 10px !important;
-            font-size: 13px !important;
-            border-radius: 8px !important;
-        }
-
-        /* ===== DataTables search box / info / pagination ===== */
-        #employee_leave_req_table_wrapper .dataTables_length { display: none; }
-        #employee_leave_req_table_wrapper .dataTables_filter {
-            width: 100%;
-            text-align: left;
-            margin-bottom: 10px;
-        }
-        #employee_leave_req_table_wrapper .dataTables_filter label {
-            width: 100%;
-            display: block;
-            font-size: 0;
-        }
-        #employee_leave_req_table_wrapper .dataTables_filter input {
-            width: 100% !important;
-            margin-left: 0 !important;
-            border-radius: 10px;
-            padding: 8px 12px;
-            font-size: 14px;
-            border: 1px solid #ddd;
-            box-sizing: border-box;
-        }
-        #employee_leave_req_table_wrapper .dataTables_info,
-        #employee_leave_req_table_wrapper .dataTables_paginate {
-            width: 100%;
-            text-align: center;
-            font-size: 12px;
-            padding: 6px 0;
-        }
-
-        /* ===== Table -> card list ===== */
-        #employee_leave_req_table thead { display: none; }
-        #employee_leave_req_table,
-        #employee_leave_req_table tbody {
-            display: block;
-            width: 100%;
-        }
-        #employee_leave_req_table tbody tr {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            grid-template-areas:
-                "name  badge"
-                "id    badge"
-                "type  type"
-                "total total"
-                "date1 date2"
-                "action action";
-            row-gap: 6px;
-            column-gap: 8px;
-            background: #fff;
-            border: 1px solid #eee;
-            border-radius: 12px;
-            padding: 14px;
-            margin-bottom: 10px;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
-        }
-        #employee_leave_req_table tbody td {
-            display: block;
-            border: none !important;
-            padding: 0 !important;
-            text-align: left !important;
-        }
-
-        /* Employee Name (column 2) */
-        #employee_leave_req_table tbody td:nth-child(2) {
-            grid-area: name;
-            font-size: 14px;
-            font-weight: 600;
-            color: #1a1a1a;
-        }
-
-        /* ID (column 1) */
-        #employee_leave_req_table tbody td:nth-child(1) {
-            grid-area: id;
-            font-size: 11px;
-            color: #999999;
-        }
-        #employee_leave_req_table tbody td:nth-child(1)::before {
-            content: "ID #";
-        }
-
-        /* Employee Status pill, e.g. "Full Time" (column 6) */
-        #employee_leave_req_table tbody td:nth-child(6) {
-            grid-area: badge;
-            justify-self: end;
-            align-self: center;
-            background: #f2f3f4;
-            color: #555555 !important;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 4px 10px !important;
-            border-radius: 20px;
-            white-space: nowrap;
-        }
-
-        /* Leave Type pill (column 3) */
-        #employee_leave_req_table tbody td:nth-child(3) {
-            grid-area: type;
-            display: inline-block !important;
-            background: #eaf1ff;
-            color: #2f6fed !important;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 4px 10px !important;
-            border-radius: 20px;
-            width: fit-content;
-        }
-
-        /* Total Leave Days (column 7) */
-        #employee_leave_req_table tbody td:nth-child(7) {
-            grid-area: total;
-            font-size: 12px;
-            color: #555555;
-        }
-        #employee_leave_req_table tbody td:nth-child(7)::before {
-            content: "Total Leave Days: ";
-            color: #888888;
-        }
-
-        /* Start Date (column 4) / End Date (column 5) */
-        #employee_leave_req_table tbody td:nth-child(4) {
-            grid-area: date1;
-            font-size: 12px;
-            color: #444444;
-        }
-        #employee_leave_req_table tbody td:nth-child(5) {
-            grid-area: date2;
-            justify-self: end;
-            font-size: 12px;
-            color: #444444;
-        }
-        #employee_leave_req_table tbody td:nth-child(5)::before {
-            content: "\2192  "; /* → arrow between start/end date */
-            color: #999999;
-        }
-
-        /* Action: Approve button / Approved / Rejected text (column 8) */
-        #employee_leave_req_table tbody td:nth-child(8) {
-            grid-area: action;
-            justify-self: end;
-            margin-top: 4px !important;
-        }
-        #employee_leave_req_table tbody td:nth-child(8) .btn {
-            width: auto !important;
-            padding: 6px 16px !important;
-            font-size: 12px !important;
-            border-radius: 20px !important;
-        }
-        #employee_leave_req_table tbody td:nth-child(8) .text-success,
-        #employee_leave_req_table tbody td:nth-child(8) .text-danger {
-            font-size: 12px;
-            font-weight: 600;
-            padding: 5px 14px;
-            border-radius: 20px;
-            display: inline-block;
-        }
-        #employee_leave_req_table tbody td:nth-child(8) .text-success {
-            background: #eafaf1;
-            color: #2dce89 !important;
-        }
-        #employee_leave_req_table tbody td:nth-child(8) .text-danger {
-            background: #fdecea;
-            color: #e53935 !important;
-        }
-
-        #adminAddLeaveBtn.desktop {
-            display: none;
-        }
-
-                /* ===== Filter panel header ===== */
-        .filter-panel-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px 16px;
-            font-size: 14px;
-            font-weight: 700;
-            color: #1a1a1a;
-            cursor: pointer;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        .filter-panel-header i { color: #777; font-size: 13px; }
-
-        /* ===== Filter panel card ===== */
-        #leave-types #scrollTable .card {
-            background: #fff;
-            border: 1px solid #eee !important;
-            border-radius: 12px !important;
-            padding: 0;
-        }
-        #leave-types #scrollTable .d-flex.flex-wrap.align-items-center {
-            flex-direction: column;
-            align-items: stretch !important;
-            gap: 14px !important;
-            padding: 6px 16px 18px !important;
-        }
-
-        /* Each select becomes: label on its own line, box below it */
-        #leave-types #scrollTable .d-flex.flex-wrap.align-items-center .input-group {
-            display: block !important;
-            width: 100% !important;
-        }
-        #leave-types #scrollTable .input-group-prepend {
-            display: block;
-            width: 100%;
-            margin-bottom: 5px;
-        }
-        #leave-types #scrollTable .input-group-prepend .input-group-text {
-            background: transparent !important;
-            border: none !important;
-            padding: 0 !important;
-            font-size: 12px !important;
-            color: #666 !important;
-            font-weight: 600;
-        }
-        #leave-types #scrollTable .d-flex.flex-wrap.align-items-center .input-group select {
-            display: block;
-            width: 100% !important;
-            min-width: 0 !important;
-            height: 44px !important;
-            box-sizing: border-box !important;
-            line-height: normal !important;
-            border: 1px solid #e2e2e2 !important;
-            border-radius: 8px !important;
-            background-color: #fff !important;
-            padding: 0 32px 0 12px !important;
-            font-size: 14px !important;
-            color: #333 !important;
-            font-style: normal !important;
-            -webkit-appearance: none !important;
-            -moz-appearance: none !important;
-            appearance: none !important;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 10px center;
-            background-size: 14px 14px;
-        }
-
-        /* Reset + Filter buttons, side by side, pill-shaped */
-        .filter-btn-row {
-            display: flex !important;
-            gap: 10px;
-            width: 100%;
-        }
-        .filter-btn-row #resetButton,
-        .filter-btn-row #filterButton {
-            flex: 1;
-            margin: 0 !important;
-            padding: 12px !important;
-            font-size: 13px !important;
-            border-radius: 24px !important;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        #resetButton {
-            background: #f0f1f3 !important;
-            border: none !important;
-            color: #555 !important;
-        }
-        #filterButton {
-            background: #2dce89 !important;
-            border: none !important;
-            color: #fff !important;
-        }
-
-         #adminAddLeaveBtn {
-            width: 100% !important;
-            margin-left: 0 !important;
-            margin-top: 8px;
-            padding: 12px !important;
-            font-size: 13px !important;
-            border-radius: 24px !important;
-            background-color: #14B8A6 !important;
-            border-color: #14B8A6 !important;
-        }
-
-         #employee_leave_req_table_wrapper .dataTables_filter input {
-            width: 100% !important;
-            margin-left: 0 !important;
-            border-radius: 24px;
-            padding: 10px 16px 10px 38px;
-            font-size: 14px;
-            border: 1px solid #ddd;
-            box-sizing: border-box;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: 12px center;
-            background-size: 16px 16px;
-        }
-
-                /* Select2 renders its own box next to the real <select> — style that too */
-        #leave-types #scrollTable .input-group .select2-container {
-            width: 100% !important;
-        }
-        #leave-types #scrollTable .input-group .select2-selection--single {
-            height: 42px !important;
-            border: 1px solid #e2e2e2 !important;
-            border-radius: 8px !important;
-            background: #fff !important;
-            display: flex;
-            align-items: center;
-        }
-        #leave-types #scrollTable .input-group .select2-selection__rendered {
-            font-size: 13px !important;
-            color: #333 !important;
-            line-height: 40px !important;
-            padding-left: 12px !important;
-        }
-        #leave-types #scrollTable .input-group .select2-selection__arrow {
-            height: 40px !important;
-            right: 8px;
-        }
-
-         #leave-types #scrollTable #adminAddLeaveBtn.mobile {
-            margin-top: 14px !important;
-        }
-        #leave-types > .col-md-12 {
-            margin-bottom: 14px !important;
-        }
-        #employee_leave_req_table_wrapper .dataTables_filter {
-            margin-top: 4px !important;
-            margin-bottom: 14px !important;
-        }
-
-        /* ===== Add Past Leave modal — mobile ===== */
-        #adminAddLeaveModal .modal-dialog {
-            margin: 12px auto;
-            max-width: calc(100% - 24px);
-            min-height: calc(100% - 24px);
-            display: flex;
-            align-items: center;
-        }
-        #adminAddLeaveModal .modal-content {
-            border-radius: 16px !important;
-            border: none !important;
-            overflow: hidden;
-        }
-
-        /* Plain white header, bold black title, simple close icon */
-        #adminAddLeaveModal .modal-header {
-            background: #fff !important;
-            border-bottom: 1px solid #f0f0f0;
-            padding: 16px 18px;
-        }
-        #adminAddLeaveModal .modal-title {
-            color: #1a1a1a !important;
-            font-size: 15px;
-            font-weight: 700;
-        }
-        #adminAddLeaveModal .modal-title i {
-            display: none; /* hides the calendar icon so it matches the plain Figma title */
-        }
-        #adminAddLeaveModal .close {
-            color: #888 !important;
-            opacity: 1;
-            font-size: 22px;
-            text-shadow: none;
-        }
-
-        /* Body spacing */
-        #adminAddLeaveModal .modal-body {
-            padding: 16px 18px !important;
-        }
-        #adminAddLeaveModal .form-group.row {
-            margin-bottom: 16px !important;
-        }
-        #adminAddLeaveModal .col-form-label {
-            padding-bottom: 6px;
-            font-size: 13px !important;
-            font-weight: 700 !important;
-            color: #1a1a1a !important;
-        }
-
-        /* Rounded, roomy fields matching the Figma boxes */
-        #adminAddLeaveModal .form-control {
-            height: 46px !important;
-            border: 1px solid #e2e2e2 !important;
-            border-radius: 10px !important;
-            font-size: 14px !important;
-            padding: 0 14px !important;
-            box-sizing: border-box !important;
-        }
-        #adminAddLeaveModal select.form-control {
-            -webkit-appearance: none !important;
-            -moz-appearance: none !important;
-            appearance: none !important;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 14px center;
-            background-size: 14px 14px;
-        }
-        #adminAddLeaveModal textarea.form-control {
-            height: auto !important;
-            padding: 12px 14px !important;
-            border-radius: 10px !important;
-        }
-
-        /* Footer: two equal-width pill buttons */
-        #adminAddLeaveModal .modal-footer {
-            border-top: none;
-            padding: 12px 18px 18px;
-            display: flex;
-            gap: 10px;
-        }
-        #adminAddLeaveModal .modal-footer .btn {
-            flex: 1;
-            margin: 0 !important;
-            padding: 12px !important;
-            font-size: 14px !important;
-            font-weight: 600;
-            border-radius: 24px !important;
-        }
-        #adminAddLeaveModal .modal-footer .btn-secondary {
-            background: #d6d9dc !important;
-            border: none !important;
-            color: #333 !important;
-        }
-        #adminAddLeaveModal .modal-footer .btn-success {
-            background: #1AA05A !important;
-            border: none !important;
-            color: #fff !important;
-        }
-        #adminAddLeaveModal .modal-footer .btn i {
-            display: none; /* hides the save icon so it reads "Save as Approved" like the Figma */
-        }
-
-            /* ===== Leave Approve modal — mobile ===== */
-        #leave_Approve_modal .modal-dialog {
-            position: fixed !important;
-            top: 50% !important;
-            left: 50% !important;
-            transform: translate(-50%, -50%) !important;
-            margin: 0 !important;
-            width: calc(100% - 24px) !important;
-            max-width: calc(100% - 24px) !important;
-           
-        }
-        #leave_Approve_modal .modal-content {
-            border-radius: 16px !important;
-            border: none !important;
-            max-height: calc(100vh - 48px) !important;
-            display: flex !important;
-            flex-direction: column !important;
-            overflow: hidden !important;
-        }
-        #leave_Approve_modal .modal-header,
-        #leave_Approve_modal .modal-footer {
-            flex-shrink: 0 !important;
-        }
-        #leave_Approve_modal .modal-body {
-            padding: 14px 18px !important;
-            flex: 1 1 auto !important;
-            min-height: 0 !important;
-            overflow-y: auto !important;
-            -webkit-overflow-scrolling: touch;
-        }
-        #leave_Approve_modal .modal-body .row {
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-        }
-
-        /* REMAINING banner box */
-        #leave_Approve_modal .badge-info {
-            display: block;
-            width: 100%;
-            background: #e0f7f5 !important;
-            color: #0e7c72 !important;
-            border-radius: 12px;
-            padding: 14px;
-            text-align: center;
-            font-size: 12px;
-            white-space: normal;
-        }
-        #leave_Approve_modal .badge-info strong {
-            display: block;
-            letter-spacing: .04em;
-            margin-bottom: 4px;
-            font-size: 12px;
-        }
-
-        /* Employee Name / Status / etc rows -> label left, value right, no table lines */
-        #leave_Approve_modal table.table:not(#leaveInfoTable) tr {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #f2f2f2;
-        }
-        #leave_Approve_modal table.table:not(#leaveInfoTable) td {
-            border: none !important;
-            padding: 8px 0 !important;
-            font-size: 13px;
-        }
-        #leave_Approve_modal table.table:not(#leaveInfoTable) td:first-child {
-            color: #888;
-        }
-        #leave_Approve_modal table.table:not(#leaveInfoTable) td:last-child {
-            color: #1a1a1a;
-            font-weight: 600;
-            text-align: right;
-        }
-
-        /* Section headings: LEAVE INFO / REASON FOR LEAVE / etc */
-        #leave_Approve_modal h3 {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .04em;
-            color: #1a1a1a;
-            margin-top: 18px;
-            margin-bottom: 8px;
-        }
-
-        /* LEAVE INFO box */
-        #leave_Approve_modal #leaveInfoTable {
-            background: #f7f7f8;
-            border-radius: 10px;
-            overflow: hidden;
-            border: none !important;
-        }
-        #leave_Approve_modal #leaveInfoTable thead {
-            display: none;
-        }
-        #leave_Approve_modal #leaveInfoTable tbody tr {
-            display: flex;
-            justify-content: space-between;
-            padding: 12px 14px;
-        }
-        #leave_Approve_modal #leaveInfoTable td {
-            border: none !important;
-            padding: 0 !important;
-            font-size: 13px;
-            background: transparent !important;
-        }
-        #leave_Approve_modal #leaveInfoTable td:first-child::before {
-            content: "LEAVE DATES";
-            display: block;
-            font-size: 10px;
-            color: #999;
-            letter-spacing: .04em;
-            margin-bottom: 3px;
-        }
-        #leave_Approve_modal #leaveInfoTable td:last-child {
-            text-align: right;
-            font-weight: 700;
-        }
-        #leave_Approve_modal #leaveInfoTable td:last-child::before {
-            content: "LEAVE TYPE";
-            display: block;
-            font-size: 10px;
-            color: #999;
-            letter-spacing: .04em;
-            margin-bottom: 3px;
-            text-align: right;
-        }
-
-        /* Reason for leave box */
-        #leave_Approve_modal #leaveReason {
-            background: #f7f7f8;
-            border-radius: 10px;
-            padding: 12px 14px;
-            font-size: 13px;
-            color: #333;
-            margin: 0;
-        }
-
-        /* Leave conflicts box */
-        #leave_Approve_modal #adminLeaveConflictMessage {
-            background: #eafaf1;
-            border-radius: 10px;
-            padding: 10px 14px;
-            font-size: 12px;
-            color: #1f9d55;
-        }
-
-        /* Footer: Close / Approve / Reject, equal width pills */
-        #leave_Approve_modal .modal-footer {
-            border-top: none;
-            padding: 12px 18px 18px;
-            display: flex;
-            gap: 8px;
-        }
-        #leave_Approve_modal .modal-footer .btn {
-            flex: 1;
-            margin: 0 !important;
-            padding: 12px 8px !important;
-            font-size: 13px !important;
-            font-weight: 600;
-            border-radius: 24px !important;
-        }
-        #leave_Approve_modal .btn-secondary {
-            background: #d6d9dc !important;
-            border: none !important;
-            color: #333 !important;
-        }
-        #leave_Approve_modal .btn-primary.approve-btn {
-            background: #14B8A6 !important;
-            border: none !important;
-            color: #fff !important;
-        }
-        #leave_Approve_modal .btn-danger.reject-btn {
-            background: #e53935 !important;
-            border: none !important;
-            color: #fff !important;
-        }
-
-        #leave_Approve_modal .col-12.px-5 {
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-        }
-
-        /* ===== Leave Requests (calendar day-click) modal — mobile ===== */
-        #leaveModal .modal-dialog {
-            position: fixed !important;
-            top: 50% !important;
-            left: 50% !important;
-            transform: translate(-50%, -50%) !important;
-            margin: 0 !important;
-            width: calc(100% - 24px) !important;
-            max-width: calc(100% - 24px) !important;
-        }
-        #leaveModal .modal-content {
-            border-radius: 16px !important;
-            border: none !important;
-            max-height: calc(100vh - 48px) !important;
-            display: flex !important;
-            flex-direction: column !important;
-            overflow: hidden !important;
-        }
-        #leaveModal .modal-header {
-            flex-shrink: 0 !important;
-            padding: 16px 18px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        #leaveModal .modal-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: #1a1a1a;
-        }
-        #leaveModal .close {
-            color: #888 !important;
-            opacity: 1;
-            font-size: 22px;
-            text-shadow: none;
-        }
-        #leaveModal .modal-body {
-            padding: 14px 18px !important;
-            flex: 1 1 auto !important;
-            min-height: 0 !important;
-            overflow-y: auto !important;
-        }
-        #leaveModal .modal-footer {
-            flex-shrink: 0 !important;
-            border-top: none;
-            padding: 10px 18px 18px;
-        }
-        #leaveModal .modal-footer .btn {
-            width: 100% !important;
-            border-radius: 24px !important;
-            padding: 12px !important;
-            background: #d6d9dc !important;
-            border: none !important;
-            color: #333 !important;
-            font-weight: 600;
-        }
-
-        /* Turn the plain table rows into cards, same trick used on your main leave table */
-        #leaveRequestsTable {
-            border: none !important;
-        }
-        #leaveRequestsTable thead {
-            display: none;
-        }
-        #leaveRequestsTable,
-        #leaveRequestsTable tbody {
-            display: block;
-            width: 100%;
-        }
-        #leaveRequestsTable tbody tr {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            grid-template-areas:
-                "name name action"
-                "status start end";
-            row-gap: 10px;
-            column-gap: 6px;
-            background: #fff;
-            border: 1px solid #eee;
-            border-radius: 12px;
-            padding: 14px;
-            margin-bottom: 10px;
-        }
-        #leaveRequestsTable tbody td {
-            display: block;
-            border: none !important;
-            padding: 0 !important;
-        }
-
-        /* User (column 1) */
-        #leaveRequestsTable tbody td:nth-child(1) {
-            grid-area: name;
-            font-size: 14px;
-            font-weight: 700;
-            color: #1a1a1a;
-        }
-
-        /* Start Date (column 2) */
-        #leaveRequestsTable tbody td:nth-child(2) {
-            grid-area: start;
-            font-size: 12px;
-            color: #333;
-        }
-        #leaveRequestsTable tbody td:nth-child(2)::before {
-            content: "START DATE";
-            display: block;
-            font-size: 9px;
-            color: #999;
-            letter-spacing: .03em;
-            margin-bottom: 3px;
-        }
-
-        /* End Date (column 3) */
-        #leaveRequestsTable tbody td:nth-child(3) {
-            grid-area: end;
-            font-size: 12px;
-            color: #333;
-            text-align: right;
-        }
-        #leaveRequestsTable tbody td:nth-child(3)::before {
-            content: "END DATE";
-            display: block;
-            font-size: 9px;
-            color: #999;
-            letter-spacing: .03em;
-            margin-bottom: 3px;
-            text-align: right;
-        }
-
-        /* Status (column 4) — with a small colored dot */
-        #leaveRequestsTable tbody td:nth-child(4) {
-            grid-area: status;
-            font-size: 12px;
-            font-weight: 700;
-            color: #333;
-            position: relative;
-            padding-left: 14px !important;
-        }
-        #leaveRequestsTable tbody td:nth-child(4)::before {
-            content: "STATUS";
-            display: block;
-            font-size: 9px;
-            color: #999;
-            font-weight: 400;
-            letter-spacing: .03em;
-            margin-bottom: 3px;
-        }
-        #leaveRequestsTable tbody td:nth-child(4)::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 17px;
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #2dce89; /* green dot, matches your current "Approved" status */
-        }
-
-        /* Action (column 5) — the Approve button */
-        #leaveRequestsTable tbody td:nth-child(5) {
-            grid-area: action;
-            justify-self: end;
-            align-self: start;
-        }
-        #leaveRequestsTable tbody td:nth-child(5) .btn {
-            padding: 6px 16px !important;
-            font-size: 12px !important;
-            border-radius: 20px !important;
-            background: #14B8A6 !important;
-            border: none !important;
-            color: #fff !important;
-        }
-
-        .back_home_mobile {
-            padding-left: 15px;
-            padding-bottom: 10px;
-        }
-                
-    }
-
-    @media (min-width: 768px) {
-        .back_home_mobile {
-            display: none;
-        }
-    }
-   
-
-
 </style>
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
 
@@ -1153,17 +292,9 @@
     <span>LEAVE MANAGEMENT</span>
     @endsection
 
-   @section('back-btn-Mobile')
-        <a href="javascript:void(0);" onclick="goBackOnePage()" class="home-btn-color-mobile" title="Back">
-            < BACK
-        </a>
+    @section('back-btn')
+    <a href="{{ route('home') }}" class="home-btn-color" title="Back to home">BACK TO HOME</a>
     @endsection
-
-    <div class="back_home_mobile">
-        <strong>
-            @yield('back-btn-Mobile')
-        </strong>
-    </div>
 
     <div class="col-md-12">
         <div class="row">
@@ -1178,7 +309,7 @@
                     </li>
                 </ul>
             </div>
-            <button id="adminAddLeaveBtn" class="btn btn-sm btn-info desktop" style="font-size:11px; margin-left:auto;">
+            <button id="adminAddLeaveBtn" class="btn btn-sm btn-info" style="font-size:11px; margin-left:auto;">
                 <i class="fa fa-plus mr-1"></i> Add Past Leave
             </button>
         </div>
@@ -1190,72 +321,62 @@
                             <div class="tab-pane fade show active" id="leave-types">
                                 <div class="col-md-12" style="margin-top: 15px;  padding-bottom: 20px;" id="scrollTable">
                                     <div class="card" style="border: unset;">
-                                    <div class="filter-panel-header d-md-none" id="filterPanelToggle">
-                                        <span>Filter leave management</span>
-                                        <i class="fa fa-chevron-up" id="filterPanelChevron"></i>
-                                    </div>
-                                    <div class="d-flex flex-wrap align-items-center" id="filterPanelBody" style="gap: 8px; padding: 10px 5px;">
 
-                                        <div class="input-group input-group-sm" style="width: auto;">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text bg-white text-muted" style="font-size:11px; border-right:0;">Employee</span>
+                                        <div class="d-flex flex-wrap align-items-center" style="gap: 8px; padding: 10px 5px;">
+
+                                            <div class="input-group input-group-sm" style="width: auto;">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-white text-muted" style="font-size:11px; border-right:0;">Employee</span>
+                                                </div>
+                                                <select id="filterEmployee" class="form-control form-control-sm" style="font-size:11px; border-left:0; min-width:130px;">
+                                                    <option value="">All</option>
+                                                </select>
                                             </div>
-                                            <select id="filterEmployee" class="form-control form-control-sm" style="font-size:11px; border-left:0; min-width:130px;">
-                                                <option value="">All</option>
-                                            </select>
-                                        </div>
 
-                                        <div class="input-group input-group-sm" style="width: auto;">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text bg-white text-muted" style="font-size:11px; border-right:0;">Leave Type</span>
+                                            <div class="input-group input-group-sm" style="width: auto;">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-white text-muted" style="font-size:11px; border-right:0;">Leave Type</span>
+                                                </div>
+                                                <select id="filterLeaveType" class="form-control form-control-sm" style="font-size:11px; border-left:0; min-width:130px;">
+                                                    <option value="">All</option>
+                                                </select>
                                             </div>
-                                            <select id="filterLeaveType" class="form-control form-control-sm" style="font-size:11px; border-left:0; min-width:130px;">
-                                                <option value="">All</option>
-                                            </select>
-                                        </div>
 
-                                        <div class="input-group input-group-sm" style="width: auto;">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text bg-white text-muted" style="font-size:11px; border-right:0;">Employee Status</span>
+                                            <div class="input-group input-group-sm" style="width: auto;">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-white text-muted" style="font-size:11px; border-right:0;">Employee Status</span>
+                                                </div>
+                                                <select id="filterStatus" class="form-control form-control-sm" style="font-size:11px; border-left:0; min-width:120px;">
+                                                    <option value="">All</option>
+                                                </select>
                                             </div>
-                                            <select id="filterStatus" class="form-control form-control-sm" style="font-size:11px; border-left:0; min-width:120px;">
-                                                <option value="">All</option>
-                                            </select>
-                                        </div>
 
-                                        <div class="input-group input-group-sm" style="width: auto;">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text bg-white text-muted" style="font-size:11px; border-right:0;">Status</span>
+                                            <div class="input-group input-group-sm" style="width: auto;">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-white text-muted" style="font-size:11px; border-right:0;">Status</span>
+                                                </div>
+                                                <select id="filterLeaveStatus" class="form-control form-control-sm" style="font-size:11px; border-left:0; min-width:110px;">
+                                                    <option value="">All</option>
+                                                    <option value="0">Pending</option>
+                                                    <option value="1">Approved</option>
+                                                    <option value="2">Rejected</option>
+                                                </select>
                                             </div>
-                                            <select id="filterLeaveStatus" class="form-control form-control-sm" style="font-size:11px; border-left:0; min-width:110px;">
-                                                <option value="">All</option>
-                                                <option value="0">Pending</option>
-                                                <option value="1">Approved</option>
-                                                <option value="2">Rejected</option>
-                                            </select>
-                                        </div>
-
-                                        <div class="filter-btn-row">
-                                            <button id="resetButton" class="btn btn-sm btn-outline-secondary" style="font-size:11px;">
-                                                <i class="fa fa-undo mr-1"></i> Reset filters
-                                            </button>
 
                                             <button id="filterButton" class="btn btn-sm btn-dark" style="font-size:11px;">
-                                                <i class="fa fa-filter mr-1"></i> Filter activity
+                                                <i class="fa fa-filter mr-1"></i> Filter
                                             </button>
-                                        </div>
 
-                                        {{-- <div class="row " style="padding-bottom: 2px;margin:5px;margin-left:auto">
-                                            <h4 id="export_button" class="charIco d_flex_and_align_center" style="padding-left: 5px;margin-bottom: unset;color:#B3B3B3;font-size:11px;cursor: pointer;"><i class="fa fa-download mx-2" aria-hidden="true"></i> EXPORT REPORT </h4>
-                                        </div> --}}
+                                            <button id="resetButton" class="btn btn-sm btn-outline-secondary" style="font-size:11px;">
+                                                <i class="fa fa-times mr-1"></i> Reset
+                                            </button>
+
+                                            {{-- <div class="row " style="padding-bottom: 2px;margin:5px;margin-left:auto">
+                                                <h4 id="export_button" class="charIco d_flex_and_align_center" style="padding-left: 5px;margin-bottom: unset;color:#B3B3B3;font-size:11px;cursor: pointer;"><i class="fa fa-download mx-2" aria-hidden="true"></i> EXPORT REPORT </h4>
+                                            </div> --}}
+                                        </div>
                                     </div>
                                 </div>
-                                <button id="adminAddLeaveBtn" class="btn btn-sm btn-info mobile" style="font-size:11px; margin-left:auto;">
-                                    <i class="fa fa-plus mr-1"></i> Add Past Leave
-                                </button>
-                                
-                                </div>
-                                
                                 <div class="col-md-12" style=" margin-bottom: 25px; padding-bottom: 20px;">
                                     <div class="card" style="border: unset;">
                                         <div class="row" style="margin: 10px;">
@@ -1376,14 +497,17 @@
             <div class="modal-body">
 
                 <div class="row">
-                    <div class="col-12 px-3">
+                    <div class="col-12 px-5">
                         <div class="row" style="padding-bottom: 2px; margin:5px;">
                             <table style="width: 100%;">
                                 <tr>
                                     <td>
-                                        <div id="adminRemainingText" style="width:100%;">
-                                            <i class="fa fa-spinner fa-spin" style="font-size:11px;color:#94a3b8;"></i>
-                                        </div>
+                                        <span class="badge badge-info" style="font-size:14px;">
+                                            <strong>REMAINING:</strong>
+                                            <span id="adminRemainingText">
+                                                <i class="fa fa-spinner fa-spin" style="font-size:11px;"></i>
+                                            </span>
+                                        </span>
                                         <!-- <span class="badge badge-info" style="font-size:14px;">
                                             <strong>Remaining: </strong>
                                             Annual - 0 <span id="remainingAnnualLeaves"></span>,
@@ -2072,7 +1196,7 @@
         }
 
         /* ── Open modal ─────────────────────────────────────────────────── */
-        $('[id="adminAddLeaveBtn"]').on('click', function() {
+        $('#adminAddLeaveBtn').on('click', function() {
             resetAdminLeaveModal();
             loadEmployeeList();
             $('#adminAddLeaveModal').modal('show');
@@ -2879,18 +2003,5 @@
 
 
     });
-
-    $('#filterPanelToggle').on('click', function() {
-        $('#filterPanelBody').slideToggle(200);
-        $('#filterPanelChevron').toggleClass('fa-chevron-up fa-chevron-down');
-    });
-
-    function goBackOnePage() {
-        if (document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
-            window.history.back();
-        } else {
-            window.location.href = "{{ route('home') }}";
-        }
-    }
 </script>
 @endsection

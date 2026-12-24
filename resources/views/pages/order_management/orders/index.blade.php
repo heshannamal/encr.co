@@ -481,9 +481,9 @@
         outline: none;
         border-color: #ccc;
     }
-    /* .header-layout{
+    .header-layout{
         margin-bottom: 1rem !important;
-    } */
+    }
 
     .table-responsive .table tbody td , .table-responsive .table tbody td a {
         padding: 0.4rem 1rem !important;
@@ -533,11 +533,6 @@
         width: unset !important;
     }
 
-    .quote_badge {
-        border: 1px solid #cdc00a;
-        background-color: rgba(255, 229, 55, 0.53);
-        color: rgb(157, 112, 0);
-    }
 
     @media (min-width: 769px){
         #order_cards{
@@ -575,7 +570,6 @@
         }
         .back_home_mobile {
             padding-bottom: 10px;
-            display: none;
         }
         .searchbox_layout {
             margin-top: 0 !important;
@@ -661,9 +655,9 @@
             border: 1px solid #BBF7D0;
         }
         .quote_badge {
-            border: 1px solid #cdc00a;
-            background-color: rgba(255, 229, 55, 0.53);
-            color: rgb(157, 112, 0);
+            border: 1px solid #1E3A5F;
+            background-color: #1E3A5F;
+            color: white;
         }
         .fullfilled_badge {
             border: 1px solid #C7D2FE;
@@ -716,8 +710,7 @@
         }
 
         #filter_table,
-        #filter_save_option,
-        #reset_filter{
+        #filter_save_option{
             width:34px;
             height:34px;
             border: unset;
@@ -783,15 +776,10 @@
         .mobile_filter_item select,
         .mobile_filter_item input{
             width:100% !important;
-            height: 23px;
-            font-size: 11px !important;
+            height: 20px;
+            font-size: 11px;
             border: 0.5px solid gray;
             border-radius: 4px;
-        }
-
-        .mobile_filter_item input:focus,
-        .mobile_filter_item select:focus {
-            font-size: 16px !important;
         }
 
         /* buttons same width as others */
@@ -861,63 +849,49 @@
             background-color: #ffc1076d !important;
             color: #ffc107 !important;
             font-weight: 600;
-            /* width: 85%; */
         }
         .paid_badge {
             background-color: #6de7b295 !important;
             color: #2dce89 !important;
             font-weight: 600;
-            /* width: 85%; */
         }
         .pending_badge {
             background-color: #f5365c54 !important;
             color: #f5365c !important;
             font-weight: 600;
-            /* width: 85%; */
         }
         .production_badge_card {
             color: #16A34A;
             background-color: #F0FDF4;
-            /* width: 85%; */
         }
         .quote_badge_card {
             background-color: rgba(30, 58, 96, 0.18);
             color: #1E3A5F;
-            /* width: 85%; */
         }
         .fullfilled_badge_card {
             background-color: #EEF2FF;
             color: #4338CA;
-            /* width: 85%; */
         }
         .cancelled_badge_card {
             color: #E02020;
             background-color: #FEF2F2;
-            /* width: 85%; */
         }
         .order_name_section {
             border-bottom: 0.5px solid rgba(128, 128, 128, 0.26);
             padding-bottom: 10px;
         }
         .detail-label {
-            color: #000000;
+            color: #94A3B8;
             font-size: 13px;
-            font-weight: 600;
         }
         .detail-value {
-            color: #999;
+            color: #475569;
             font-size: 13px;
         }
         .card_total_section {
             padding: 10px 0px;
-            /* background-color: rgba(241, 245, 249, 0.33);
-            box-shadow: 0px 4px 4px 0px #0000000D inset; */
-        }
-        .total_green_value {
-            color: #13de5e !important;
-        }
-        .total_bolt {
-            font-weight: 700!important;
+            background-color: rgba(241, 245, 249, 0.33);
+            box-shadow: 0px 4px 4px 0px #0000000D inset;
         }
         .sales-rep-row{
             padding-bottom: 5px;
@@ -955,9 +929,6 @@
             font-size: 10px;
             background-color: #11cdef;
         }
-        .mobile_top_margin {
-            margin-top: 3.5rem !important;
-        }
     }
 
      @media (max-width: 400px){
@@ -971,369 +942,8 @@
                 gap: unset !important;
         }
      }
-/* ================= MODERN DATEPICKER ================= */
-#ui-datepicker-div.ui-datepicker {
-    width: 300px !important;
-    padding: 14px !important;
-    background: #fff !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 14px !important;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18) !important;
-    font-family: 'Open Sans', sans-serif !important;
-    z-index: 99999 !important;      /* above bootstrap modals */
-}
 
-/* Header */
-#ui-datepicker-div .ui-datepicker-header {
-    position: relative !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 4px 36px 12px !important;
-    background: transparent !important;
-    border: none !important;
-}
-#ui-datepicker-div .ui-datepicker-title {
-    display: flex !important;
-    gap: 6px !important;
-    margin: 0 !important;
-    line-height: normal !important;
-}
-#ui-datepicker-div .ui-datepicker-title select {
-    height: 30px !important;
-    margin: 0 !important;
-    padding: 0 6px !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    color: #1E293B !important;
-    background: #F1F5F9 !important;
-    border: 1px solid transparent !important;
-    border-radius: 8px !important;
-    outline: none !important;
-    cursor: pointer;
-}
-#ui-datepicker-div .ui-datepicker-title select:hover {
-    background: #E2E8F0 !important;
-}
-#ui-datepicker-div .ui-datepicker-title select.ui-datepicker-month { width: 62% !important; }
-#ui-datepicker-div .ui-datepicker-title select.ui-datepicker-year  { width: 38% !important; }
 
-/* Prev / Next arrows */
-#ui-datepicker-div .ui-datepicker-prev,
-#ui-datepicker-div .ui-datepicker-next {
-    position: absolute !important;
-    top: 2px !important;
-    width: 30px !important;
-    height: 30px !important;
-    border: none !important;
-    border-radius: 50% !important;
-    background: transparent !important;
-    cursor: pointer;
-    transition: background .15s;
-}
-#ui-datepicker-div .ui-datepicker-prev { left: 0 !important; }
-#ui-datepicker-div .ui-datepicker-next { right: 0 !important; }
-#ui-datepicker-div .ui-datepicker-prev:hover,
-#ui-datepicker-div .ui-datepicker-next:hover { background: #F1F5F9 !important; }
-#ui-datepicker-div .ui-datepicker-prev span,
-#ui-datepicker-div .ui-datepicker-next span { display: none !important; }
-#ui-datepicker-div .ui-datepicker-prev::after,
-#ui-datepicker-div .ui-datepicker-next::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 7px;
-    height: 7px;
-    border-color: #475569;
-    border-style: solid;
-}
-#ui-datepicker-div .ui-datepicker-prev::after {
-    border-width: 0 0 2px 2px;
-    transform: translate(-30%, -50%) rotate(45deg);
-}
-#ui-datepicker-div .ui-datepicker-next::after {
-    border-width: 2px 2px 0 0;
-    transform: translate(-70%, -50%) rotate(45deg);
-}
-#ui-datepicker-div .ui-datepicker-prev.ui-state-disabled,
-#ui-datepicker-div .ui-datepicker-next.ui-state-disabled { opacity: .3; cursor: default; }
-
-/* Calendar grid */
-#ui-datepicker-div table.ui-datepicker-calendar {
-    width: 100% !important;
-    margin: 0 !important;
-    border-collapse: separate !important;
-    border-spacing: 2px !important;
-}
-#ui-datepicker-div .ui-datepicker-calendar th {
-    padding: 6px 0 !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    text-transform: uppercase;
-    color: #94A3B8 !important;
-    text-align: center !important;
-    border: none !important;
-    background: transparent !important;
-}
-#ui-datepicker-div .ui-datepicker-calendar th span { font-weight: 600 !important; }
-#ui-datepicker-div .ui-datepicker-calendar td {
-    padding: 0 !important;
-    border: none !important;
-    background: transparent !important;
-}
-
-/* Day cells */
-#ui-datepicker-div .ui-datepicker-calendar td a,
-#ui-datepicker-div .ui-datepicker-calendar td span {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 34px !important;
-    height: 34px !important;
-    margin: 0 auto !important;
-    padding: 0 !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
-    color: #1E293B !important;
-    text-align: center !important;
-    background: transparent !important;
-    border: none !important;
-    border-radius: 50% !important;
-    transition: background .15s, color .15s;
-}
-#ui-datepicker-div .ui-datepicker-calendar td a:hover {
-    background: #E6FAF6 !important;
-    color: #0F766E !important;
-}
-/* faded days of other months */
-#ui-datepicker-div .ui-datepicker-other-month a,
-#ui-datepicker-div .ui-datepicker-other-month span { color: #CBD5E1 !important; }
-/* today */
-#ui-datepicker-div .ui-datepicker-today a,
-#ui-datepicker-div td a.ui-state-highlight {
-    background: #F1F5F9 !important;
-    color: #0F766E !important;
-    font-weight: 700 !important;
-    box-shadow: inset 0 0 0 1.5px #47D6B6;
-}
-/* selected day */
-#ui-datepicker-div td a.ui-state-active,
-#ui-datepicker-div .ui-datepicker-current-day a {
-    background: #47D6B6 !important;
-    color: #fff !important;
-    font-weight: 700 !important;
-    box-shadow: 0 2px 6px rgba(71, 214, 182, .45);
-}
-/* disabled days */
-#ui-datepicker-div .ui-state-disabled span { color: #E2E8F0 !important; }
-
-/* Optional button panel (only visible if showButtonPanel is enabled) */
-#ui-datepicker-div .ui-datepicker-buttonpane {
-    margin: 8px 0 0 !important;
-    padding: 8px 0 0 !important;
-    border: none !important;
-    border-top: 1px solid #F1F5F9 !important;
-    background: transparent !important;
-}
-#ui-datepicker-div .ui-datepicker-buttonpane button {
-    padding: 5px 12px !important;
-    font-size: 12px !important;
-    color: #475569 !important;
-    background: #F1F5F9 !important;
-    border: none !important;
-    border-radius: 8px !important;
-    opacity: 1 !important;
-}
-
-/* Small screens */
-@media (max-width: 480px) {
-    #ui-datepicker-div.ui-datepicker { width: 280px !important; padding: 10px !important; }
-    #ui-datepicker-div .ui-datepicker-calendar td a,
-    #ui-datepicker-div .ui-datepicker-calendar td span { width: 32px !important; height: 32px !important; }
-}
-
-@media (max-width: 767.98px) {
-
-    .mobile_badge > .row {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        align-items: stretch !important;
-        gap: 8px;
-        margin: 0 !important;
-        padding-bottom: 15px !important;
-    }
-
-    .mobile_badge > .row > .col-6 {
-        flex: 1 1 0 !important;
-        width: 0 !important;
-        max-width: none !important;
-        padding: 0 !important;
-        min-width: 0 !important;
-    }
-
-    .mobile_badge .csv_btn,
-    .mobile_badge .add_ts_order_btn,
-    .mobile_badge .add_order_btn {
-        width: 100% !important;
-        height: 42px !important;
-        padding: 0 4px !important;
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        white-space: nowrap;
-        font-size: 12px;
-        box-sizing: border-box;
-    }
-
-    /* Empty second column hide කරන්න */
-    .mobile_badge > .row:first-child > .col-6:last-child {
-        display: none !important;
-    }
-
-    /* Buttons තුනම එක row එකකට ගන්න */
-    .mobile_badge > .row {
-        display: flex !important;
-    }
-
-    .mobile_badge > .row:nth-child(2) {
-        display: contents !important;
-    }
-
-    .mobile_badge > .row:nth-child(2) > .col-6 {
-        display: contents !important;
-    }
-
-    .mobile_badge {
-        display: flex !important;
-        gap: 8px;
-        align-items: stretch;
-    }
-
-    .mobile_badge > .row:first-child {
-        display: contents !important;
-    }
-}
-
-/* Desktop - existing layout එකට බලපෑමක් නැහැ */
-@media (max-width: 767.98px) {
-
-    .order-action-buttons {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        align-items: stretch !important;
-        gap: 8px;
-        width: 100%;
-        margin: 0 !important;
-        padding: 0 0 15px 0 !important;
-        box-sizing: border-box;
-    }
-
-    .order-action-buttons .order-action-item {
-        flex: 1 1 0 !important;
-        width: 0;
-        min-width: 0;
-        display: flex;
-    }
-
-    .order-action-buttons .order-action-item button {
-        width: 100% !important;
-        min-width: 0 !important;
-        height: 42px !important;
-        padding: 0 3px !important;
-        margin: 0 !important;
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        white-space: nowrap;
-        font-size: 11px !important;
-        box-sizing: border-box;
-    }
-
-    .order-action-buttons .order-action-item button i {
-        font-size: 12px !important;
-        flex-shrink: 0;
-    }
-    .order-top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    gap: 8px;
-}
-
-.order-id-section {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    flex: 1;
-}
-
-.order-id-section .edit-order {
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-.order-flag {
-    display: flex;
-    align-items: center;
-}
-
-.status-section {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 5px;
-    flex-shrink: 0;
-}
-
-.status-name,
-.payment-status {
-    display: flex;
-    align-items: center;
-}
-
-.organization-name {
-    display: block;
-    width: 100%;
-    margin-top: 8px;
-    overflow-wrap: anywhere;
-}
-
-.organization-name a {
-    display: block;
-    width: 100%;
-}
-.fa-star {
-color: #ededed !important;
-}
-}
-
-@media (max-width: 768px) {
-
-    .organization-name {
-        width: 100% !important;
-        max-width: 100% !important;
-        overflow: visible !important;
-        text-overflow: unset !important;
-        white-space: normal !important;
-        overflow-wrap: anywhere !important;
-        word-break: normal !important;
-        font-size: 0.9rem;
-        font-weight: 600;
-    }
-
-    .organization-name a {
-        display: block !important;
-        width: 100% !important;
-        overflow: visible !important;
-        text-overflow: unset !important;
-        white-space: normal !important;
-        overflow-wrap: anywhere !important;
-    }
-
-}
 </style>
 
 <div class="container-fluid mb-5">
@@ -1346,7 +956,7 @@ color: #ededed !important;
     @endsection
 
     @section('back-btn-Mobile')
-        <a href="{{ route('home') }}" class="home-btn-color-mobile" title="Back to home">< BACK</a>
+        <a href="{{ route('home') }}" class="home-btn-color-mobile" title="Back to home">< BACK TO HOME</a>
     @endsection
 
     <div class="mb-5">
@@ -1421,7 +1031,7 @@ color: #ededed !important;
             </div>
         </div>
     </div> --}}
-    <div class="col-md-12 mt-4 btm-bottom mobile_top_margin">
+    <div class="col-md-12 mt-4 btm-bottom">
         <div class="card mb-3 desktop_filter">
             <div class="row ml-4 mt-2 mb-2 align-items-center">
                 <div class="col-lg-4 ml-auto">
@@ -1459,7 +1069,7 @@ color: #ededed !important;
                 <div class="col-md-2 ml-1 form-field filter-inputs filter-field">
                     <label class="form-lable width-50" style="margin-right: 4%;color:#B3B3B3;font-weight: 700;width:50%">Sales Rep</label>
                     <select class="form-control dropdown-style-grey left-border" id="sales_rep_id" style="height: calc(1.5rem + 1px) !important;width:50%">
-                        <option value="all" selected>All</option>
+                        <option value="all" selected>all</option>
                         @foreach($sales_rep_users as $rep)
                             <option @if(request()->get('rep') == $rep->id) selected @endif value="{{$rep->id}}">{{$rep->name}}</option>
                         @endforeach
@@ -1481,9 +1091,6 @@ color: #ededed !important;
                 <div class="col-lg-1.5 row">
                     <div class="col-1">
                         <button type="button" class="filter-elements" id="filter_table" title="Filter"><i class="fas fa-solid fa-filter " style="color: #787878;"></i></button>
-                    </div>
-                    <div class="col-1">
-                        <button type="button" class="filter-elements" id="reset_filter" onclick="window.location.href='{{ route('orders') }}'"><i class="fa-solid fa fa-rotate-left"  style="color: #787878;"></i></button>
                     </div>
                     <div class="col-1">
                         <button type="button" class="filter-elements" id="filter_save_option" title="Filter & Save"><i class="fas fa-solid fa-thumbtack " style="color: #787878;"></i></button>
@@ -1544,41 +1151,37 @@ color: #ededed !important;
             </table>
         </div>
 
-        <div class="mobile_badge order-action-buttons" style="padding-bottom: unset;">
-
-            @can('view team store orders')
-                <div class="order-action-item">
-                    <button class="btn-green-outlined add_ts_order_btn"
-                            data-toggle="modal"
-                            data-target="#import_modal"
-                            title="Import Team Store Orders">
-                        <i class="fa fa-plus"></i>&nbsp;&nbsp; TS ORDER
-                    </button>
+        <div class="mobile_badge" style="padding-bottom: unset;">
+            <div class="row" style="margin: unset; padding-bottom: 15px;">
+                <div class="col-6" style="padding-left: unset;">
+                    @can('add orders')
+                        <button class="btn-grey-text csv_btn"  style="width: 100%;" href="#" id="export_csv" data-href="{{ route('orders.export_csv') }}" onclick="exportTasks(event.target);"  title="Export CSV">
+                            <i class="fa-solid fa-download"></i>&nbsp;&nbsp;CSV Export
+                        </button>
+                    @endcan
                 </div>
-            @endcan
+                <div class="col-6">
 
-            @can('create order')
-                <div class="order-action-item">
-                    <button class="btn-green-filled add_order_btn"
-                            onclick="addNewOrder()"
-                            title="Add New Orders">
-                        <i class="fa fa-plus" aria-hidden="true"></i>&nbsp;&nbsp; ORDER
-                    </button>
                 </div>
-            @endcan
 
-            @can('add orders')
-                <div class="order-action-item">
-                    <button class="btn-grey-text csv_btn"
-                            id="export_csv"
-                            data-href="{{ route('orders.export_csv') }}"
-                            onclick="exportTasks(event.target);"
-                            title="Export CSV">
-                        <i class="fa-solid fa-download"></i>&nbsp;&nbsp;CSV
-                    </button>
+            </div>
+            <div class="row" style="margin: unset; padding-bottom: 15px;">
+                <div class="col-6" style="padding-left: unset;">
+                    @can('view team store orders')
+                        <button class="btn-green-outlined add_ts_order_btn" style="" href="#" data-toggle="modal" data-target="#import_modal" title="Import Team Store Orders">
+                            <i class="fa fa-plus"></i>&nbsp;&nbsp;ADD TS ORDER
+                        </button>
+                    @endcan
                 </div>
-            @endcan
+                <div class="col-6" style="padding-right: unset;">
+                    @can('create order')
+                        <button class="btn-green-filled add_order_btn" style="" onclick="addNewOrder()" title="Add New Orders">
+                            <i class="fa fa-plus" aria-hidden="true"></i>&nbsp;&nbsp;ADD ORDER
+                        </button>
+                    @endcan
+                </div>
 
+            </div>
         </div>
 
         <div class="mobile_filters row  mt-2 mb-2 align-items-center filter-row-mobile">
@@ -1606,7 +1209,7 @@ color: #ededed !important;
             <div class="mobile_filter_item">
                 <label>Sales Rep</label>
                 <select class="form-control dropdown-style-grey left-border" id="sales_rep_id_mobile">
-                    <option value="all" selected>All</option>
+                    <option value="all" selected>all</option>
                     @foreach($sales_rep_users as $rep)
                         <option @if(request()->get('rep') == $rep->id) selected @endif value="{{$rep->id}}">{{$rep->name}}</option>
                     @endforeach
@@ -1634,9 +1237,6 @@ color: #ededed !important;
 
                 <div class="btn-group">
                     <button id="filter_table"><i class="fa fa-filter"></i></button>
-                    <button id="reset_filter" onclick="window.location.href='{{ route('orders') }}'">
-                        <i class="fa-solid fa-rotate-left"></i>
-                    </button>
                     <button id="filter_save_option"><i class="fa fa-thumbtack"></i></button>
                 </div>
             </div>
@@ -3015,7 +2615,7 @@ color: #ededed !important;
         let currentPage = Number(meta.current_page);
         let lastPage = Number(meta.last_page);
 
-        let maxVisible = window.innerWidth <= 767 ? 3 : 10;
+        let maxVisible = 10;
 
         let startPage = Math.max(currentPage - Math.floor(maxVisible / 2), 1);
         let endPage = startPage + maxVisible - 1;
@@ -3108,7 +2708,7 @@ color: #ededed !important;
         let html = '';
 
         data.forEach(item => {
-console.log(item);
+
             let payment = item.payment_status?.payment_status;
 
             let paymentStatus = '';
@@ -3136,12 +2736,9 @@ console.log(item);
 
             let factory = [];
             let est_shipping_date = 'N/A';
-            let ordertotalQty = 0;
 
             if(item.order_items){
                 item.order_items.forEach(orderItem => {
-
-                    ordertotalQty += parseFloat(orderItem.qty) || 0;
 
                     if(orderItem.factory_details){
                         factory.push(orderItem.factory_details.factory_code);
@@ -3194,9 +2791,9 @@ console.log(item);
 
             let organizationName = item.organization_details?.organization_name ?? '';
 
-            // if(organizationName.length > 60){
-            //     organizationName = organizationName.substring(0, 60) + '...';
-            // }
+            if(organizationName.length > 20){
+                organizationName = organizationName.substring(0, 20) + '...';
+            }
 
             let salesRep = item.user_details?.name ?? '';
 
@@ -3228,47 +2825,39 @@ console.log(item);
             <div class="card mb-4 order-card" data-id="${item.id}">
                 <div class="card-body">
 
-                    <div class="order_name_section">
+                    <div class="d-flex align-items-center w-100 order_name_section" style="gap: 13px;">
 
-                        <div class="order-top-row">
-
-                            <!-- Left: Order No + Star -->
-                            <div class="order-id-section">
-
-                                <a href="#"
-                                class="edit-order"
-                                data-value="${item.id}">
-                                    #${item.order_no}
-                                </a>
-
-                                <div class="order-flag">
-                                    ${color_picker}
-                                </div>
-
-                            </div>
-
-                            <!-- Right: Status + Payment in same row -->
-                            <div class="status-section">
-
-                                <div class="status-name">
-                                    ${orderStatusCard}
-                                </div>
-
-                                <div class="payment-status">
-                                    ${paymentStatus}
-                                </div>
-
-                            </div>
-
+                        <!-- Flag -->
+                        <div class="pe-2">
+                            ${color_picker}
                         </div>
 
-                        <!-- Organization Name: Full Width -->
-                        <div class="organization-name">
-                            <a href="{{ url('organizations/info') }}/${item.organization_details.id}"
-                            style="color: black; text-decoration: none;"
-                            target="_blank">
-                                ${organizationName}
-                            </a>
+                        <!-- Order No + Organization -->
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">
+                                <a href="#" class="edit-order" data-value="${item.id}">
+                                    #${item.order_no}
+                                </a>
+                            </div>
+
+                            <div class="organization-name">
+                                <a href="{{url('organizations/info/${item.organization_details.id}')}}"
+                                style="color: black; text-decoration: none;"
+                                target="_blank">
+                                    ${organizationName}
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Status + Payment -->
+                        <div class="text-end status-section">
+                            <div class="status-name">
+                                ${orderStatusCard}
+                            </div>
+
+                            <div class="payment-status">
+                                ${paymentStatus}
+                            </div>
                         </div>
 
                     </div>
@@ -3284,28 +2873,18 @@ console.log(item);
                                 </div>
 
                                 <div class="col-6 mb-2">
-                                    <div class="detail-label">IN HAND DUE</div>
+                                    <div class="detail-label">DUE DATE</div>
                                     <div class="detail-value">${item.due_date}</div>
                                 </div>
 
                                 <div class="col-6 mb-2">
-                                    <div class="detail-label">SENT TO PRODUCTION</div>
-                                    <div class="detail-value">${item.production_date ?? '-'}</div>
+                                    <div class="detail-label">OPEN DATE</div>
+                                    <div class="detail-value">${item.open_date}</div>
                                 </div>
 
                                 <div class="col-6 mb-2">
                                     <div class="detail-label">EX FACTORY</div>
                                     <div class="detail-value">${est_shipping_date}</div>
-                                </div>
-
-                                <div class="col-6 mb-2">
-                                    <div class="detail-label">FULL ITEM QTY</div>
-                                    <div class="detail-value">${ordertotalQty}</div>
-                                </div>
-
-                                <div class="col-6 mb-2">
-                                    <div class="detail-label">SUB TOTAL</div>
-                                    <div class="detail-value">$${parseFloat(item.sub_total).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
                                 </div>
 
                             </div>
@@ -3323,15 +2902,14 @@ console.log(item);
                                     <div class="detail-value">$${parseFloat(item.artwork).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
                                 </div>
 
-
                                 <div class="col-4 mb-2" style="text-align: center;">
-                                    <div class="detail-label">SALES TAX</div>
-                                    <div class="detail-value">$${parseFloat(item.sales_tax).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
+                                    <div class="detail-label"> PROCESSING</div>
+                                    <div class="detail-value">$${parseFloat(item.processing_fee).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
                                 </div>
 
                                 <div class="col-4 mb-2" style="text-align: center;">
-                                    <div class="detail-label">SHIPPING</div>
-                                    <div class="detail-value">$${parseFloat(item.shipping).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
+                                    <div class="detail-label"> TEAM STORE</div>
+                                    <div class="detail-value">${team_store_file}</div>
                                 </div>
 
                             </div>
@@ -3339,21 +2917,20 @@ console.log(item);
 
                                 <div class="col-4 mb-2" style="text-align: center;">
                                     <div class="detail-label">TOTAL</div>
-                                    <div class="detail-value total_green_value total_bolt">$${Number(item.order_total).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
+                                    <div class="detail-value">$${Number(item.order_total).toFixed(2)}</div>
                                 </div>
 
                                 <div class="col-4 mb-2" style="text-align: center;">
-                                    <div class="detail-label"> PAID $</div>
-                                    <div class="detail-value total_green_value">$${parseFloat(item.payment_status.total_payment).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
+                                    <div class="detail-label">SUB TOTAL</div>
+                                    <div class="detail-value">$${parseFloat(item.sub_total).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
                                 </div>
 
                                 <div class="col-4 mb-2" style="text-align: center;">
-                                    <div class="detail-label"> PROCESSING</div>
-                                    <div class="detail-value total_green_value">$${parseFloat(item.processing_fee).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
+                                    <div class="detail-label">TAX</div>
+                                    <div class="detail-value">$${parseFloat(item.sales_tax).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
                                 </div>
 
                             </div>
-
                         </div>
 
                     </div>

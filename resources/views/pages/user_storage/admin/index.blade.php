@@ -1,0 +1,1247 @@
+@extends('layouts.app', ['activePage' => 'user_storage_admin', 'titlePage' => __('Storage Management')])
+
+@section('order-header')
+    <span>Encore Cloud</span>
+@endsection
+
+@section('back-btn')
+    <a href="{{ route('home') }}" class="home-btn-color" title="Back to home">
+        <i class="fas fa-arrow-left mr-2"></i>{{ __('BACK TO HOME') }}
+    </a>
+@endsection
+
+@section('content')
+@php
+    $toGb = function ($bytes) {
+        return round(((int) $bytes) / 1073741824, 2);
+    };
+    $formatBytes = function ($bytes) {
+        $bytes = (int) $bytes;
+        if ($bytes >= 1099511627776) {
+            return number_format($bytes / 1099511627776, 2) . ' TB';
+        }
+        if ($bytes >= 1073741824) {
+            return number_format($bytes / 1073741824, 2) . ' GB';
+        }
+        if ($bytes >= 1048576) {
+            return number_format($bytes / 1048576, 1) . ' MB';
+        }
+        return number_format($bytes / 1024, 1) . ' KB';
+    };
+    $globalUsagePercent = $stats['quota_bytes'] > 0
+        ? min(100, round(($stats['used_bytes'] / $stats['quota_bytes']) * 100, 1))
+        : 0;
+@endphp
+
+<style>
+    .storage-admin-page,
+    .storage-admin-modal {
+        --cloud-ink: #151b2b;
+        --cloud-muted: #8991a5;
+        --cloud-border: #dfe4ef;
+        --cloud-surface: #fff;
+        --cloud-canvas: #f7f9fc;
+        --cloud-primary: #5144df;
+        --cloud-success: #18a77b;
+        --cloud-warning: #d8982d;
+        --cloud-danger: #e45361;
+    }
+
+    .storage-admin-page {
+        padding: 0 1.5rem 2rem;
+        color: var(--cloud-ink);
+    }
+
+    .storage-admin-shell {
+        min-height: calc(100vh - 145px);
+        overflow: hidden;
+        border: 1px solid var(--cloud-border);
+        border-radius: 18px;
+        background: var(--cloud-canvas);
+    }
+
+    .storage-admin-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.2rem 1.6rem;
+        border-bottom: 1px solid var(--cloud-border);
+        background: var(--cloud-surface);
+    }
+
+    .storage-search-form {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        width: min(66%, 850px);
+    }
+
+    .storage-search {
+        position: relative;
+        flex: 1;
+    }
+
+    .storage-search input,
+    .storage-filter {
+        height: 44px;
+        border: 1px solid var(--cloud-border);
+        outline: 0;
+        background: #fafbfe;
+        color: var(--cloud-ink);
+    }
+
+    .storage-search input {
+        width: 100%;
+        padding: 0 1rem 0 2.8rem;
+        border-radius: 24px;
+    }
+
+    .storage-search i {
+        position: absolute;
+        top: 50%;
+        left: 1rem;
+        transform: translateY(-50%);
+        color: #8790a4;
+    }
+
+    .storage-filter {
+        min-width: 140px;
+        padding: 0 .9rem;
+        border-radius: 22px;
+        font-size: .78rem;
+    }
+
+    .storage-api-state {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        padding: .55rem .85rem;
+        border: 1px solid #dfe4ef;
+        border-radius: 20px;
+        background: #fafbfe;
+        color: #687187;
+        font-size: .75rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .storage-api-state .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: {{ $cpanelConfigured ? '#18a77b' : '#e45361' }};
+    }
+
+    .storage-admin-content {
+        padding: 1.55rem 1.6rem 3rem;
+    }
+
+    .storage-eyebrow {
+        margin: 0 0 .2rem;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+
+    .storage-page-title {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -.03em;
+    }
+
+    .storage-page-subtitle {
+        margin: .35rem 0 1.6rem;
+        color: var(--cloud-muted);
+        font-size: .82rem;
+    }
+
+    .storage-alert {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding: .85rem 1rem;
+        border: 1px solid;
+        border-radius: 12px;
+        font-size: .8rem;
+    }
+
+    .storage-alert.success {
+        border-color: #bce9dc;
+        background: #effbf7;
+        color: #10785a;
+    }
+
+    .storage-alert.error {
+        border-color: #f4c6cb;
+        background: #fff4f5;
+        color: #b63846;
+    }
+
+    .storage-password-card {
+        margin-bottom: 1rem;
+        padding: 1rem;
+        border: 1px solid #c9c5fb;
+        border-radius: 12px;
+        background: #f3f2ff;
+    }
+
+    .storage-password-line {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        flex-wrap: wrap;
+    }
+
+    .storage-password-value {
+        padding: .55rem .75rem;
+        border: 1px dashed #aaa4ef;
+        border-radius: 8px;
+        background: #fff;
+        font-family: monospace;
+        font-size: .82rem;
+    }
+
+    .storage-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: .85rem;
+        margin-bottom: 1.35rem;
+    }
+
+    .storage-stat {
+        padding: 1rem;
+        border: 1px solid var(--cloud-border);
+        border-radius: 13px;
+        background: var(--cloud-surface);
+    }
+
+    .storage-stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #798297;
+        font-size: .72rem;
+        font-weight: 700;
+    }
+
+    .storage-stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: #f0efff;
+        color: var(--cloud-primary);
+    }
+
+    .storage-stat-value {
+        display: block;
+        margin-top: .55rem;
+        font-size: 1.45rem;
+        font-weight: 800;
+    }
+
+    .storage-stat-meta {
+        color: #a0a6b4;
+        font-size: .68rem;
+    }
+
+    .storage-progress {
+        width: 100%;
+        height: 6px;
+        margin-top: .65rem;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #edf0f6;
+    }
+
+    .storage-progress span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #5144df, #2bb7ad);
+    }
+
+    .storage-tabs {
+        display: flex;
+        gap: .45rem;
+        margin-bottom: 1rem;
+        padding: .35rem;
+        overflow-x: auto;
+        border: 1px solid var(--cloud-border);
+        border-radius: 13px;
+        background: #fff;
+    }
+
+    .storage-tab-button {
+        flex: 0 0 auto;
+        padding: .6rem .95rem;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #747d91;
+        font-size: .76rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .storage-tab-button.active {
+        background: #efeeff;
+        color: var(--cloud-primary);
+    }
+
+    .storage-panel {
+        display: none;
+    }
+
+    .storage-panel.active {
+        display: block;
+    }
+
+    .storage-card {
+        overflow: hidden;
+        border: 1px solid var(--cloud-border);
+        border-radius: 13px;
+        background: #fff;
+    }
+
+    .storage-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .95rem 1rem;
+        border-bottom: 1px solid var(--cloud-border);
+    }
+
+    .storage-card-header h2 {
+        margin: 0;
+        font-size: .92rem;
+        font-weight: 800;
+    }
+
+    .storage-table-wrap {
+        overflow-x: auto;
+    }
+
+    .storage-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .85rem 1rem;
+        border-top: 1px solid var(--cloud-border);
+        background: #fff;
+    }
+
+    .storage-pagination-summary {
+        margin: 0;
+        color: #7b8498;
+        font-size: .7rem;
+        font-weight: 600;
+    }
+
+    .storage-pagination-links {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+    }
+
+    .storage-page-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .35rem;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 .65rem;
+        border: 1px solid #dfe4ef;
+        border-radius: 9px;
+        background: #fff;
+        color: #606a80;
+        font-size: .7rem;
+        font-weight: 700;
+        line-height: 1;
+        transition: border-color .18s ease, background .18s ease, color .18s ease;
+    }
+
+    a.storage-page-link:hover {
+        border-color: #c7c2fb;
+        background: #f5f3ff;
+        color: var(--cloud-primary);
+        text-decoration: none;
+    }
+
+    .storage-page-link.active {
+        border-color: var(--cloud-primary);
+        background: var(--cloud-primary);
+        color: #fff;
+    }
+
+    .storage-page-link.disabled {
+        cursor: not-allowed;
+        opacity: .45;
+    }
+
+    .storage-page-ellipsis {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 24px;
+        height: 34px;
+        color: #9aa1b0;
+        font-size: .75rem;
+    }
+
+    @media (max-width: 640px) {
+        .storage-pagination {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .storage-pagination-links {
+            flex-wrap: wrap;
+        }
+
+        .storage-page-label {
+            display: none;
+        }
+    }
+
+    .storage-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+    }
+
+    .storage-table th,
+    .storage-table td {
+        padding: .8rem .75rem;
+        border-bottom: 1px solid #edf0f5;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .storage-table th {
+        background: #fafbfe;
+        color: #798297;
+        font-size: .66rem;
+        font-weight: 800;
+        letter-spacing: .03em;
+        text-transform: uppercase;
+    }
+
+    .storage-table td {
+        color: #394257;
+        font-size: .75rem;
+    }
+
+    .storage-user {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        min-width: 200px;
+    }
+
+    .storage-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #5144df, #7b70ef);
+        color: #fff;
+        font-size: .72rem;
+        font-weight: 800;
+    }
+
+    .storage-user strong,
+    .storage-user small {
+        display: block;
+    }
+
+    .storage-user small {
+        max-width: 190px;
+        overflow: hidden;
+        color: #9aa1b0;
+        font-size: .65rem;
+        text-overflow: ellipsis;
+    }
+
+    .storage-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: .28rem .55rem;
+        border-radius: 12px;
+        font-size: .64rem;
+        font-weight: 800;
+        text-transform: capitalize;
+    }
+
+    .storage-badge.enabled {
+        background: #e8f8f2;
+        color: #11815f;
+    }
+
+    .storage-badge.suspended {
+        background: #fff4df;
+        color: #a76d0b;
+    }
+
+    .storage-badge.disabled,
+    .storage-badge.unconfigured {
+        background: #f5f0f1;
+        color: #9a6470;
+    }
+
+    .storage-user-usage {
+        min-width: 145px;
+    }
+
+    .storage-user-usage .storage-progress {
+        margin-top: .3rem;
+    }
+
+    .storage-actions {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+    }
+
+    .storage-actions form {
+        margin: 0;
+    }
+
+    .storage-icon-btn,
+    .storage-primary-btn,
+    .storage-secondary-btn,
+    .storage-danger-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .4rem;
+        border: 1px solid;
+        cursor: pointer;
+        font-size: .7rem;
+        font-weight: 700;
+    }
+
+    .storage-icon-btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-color: #e1e5ee;
+        border-radius: 9px;
+        background: #fafbfe;
+        color: #697389;
+    }
+
+    .storage-icon-btn:hover {
+        border-color: #c9c5fb;
+        color: var(--cloud-primary);
+    }
+
+    .storage-primary-btn,
+    .storage-secondary-btn,
+    .storage-danger-btn {
+        min-height: 36px;
+        padding: .55rem .85rem;
+        border-radius: 9px;
+    }
+
+    .storage-primary-btn {
+        border-color: var(--cloud-primary);
+        background: var(--cloud-primary);
+        color: #fff;
+    }
+
+    .storage-secondary-btn {
+        border-color: #dfe4ef;
+        background: #fafbfe;
+        color: #5e687e;
+    }
+
+    .storage-danger-btn {
+        border-color: #f0c7cc;
+        background: #fff3f4;
+        color: #c34452;
+    }
+
+    .storage-settings-grid,
+    .storage-health-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .85rem;
+    }
+
+    .storage-form-card,
+    .storage-health-card {
+        padding: 1rem;
+        border: 1px solid var(--cloud-border);
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .storage-form-card h3,
+    .storage-health-card h3 {
+        margin: 0 0 1rem;
+        font-size: .86rem;
+        font-weight: 800;
+    }
+
+    .storage-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .85rem;
+    }
+
+    .storage-field {
+        margin-bottom: .85rem;
+    }
+
+    .storage-field label {
+        display: block;
+        margin-bottom: .35rem;
+        color: #657087;
+        font-size: .68rem;
+        font-weight: 800;
+    }
+
+    .storage-field input,
+    .storage-field select,
+    .storage-field textarea {
+        width: 100%;
+        min-height: 40px;
+        padding: .55rem .7rem;
+        border: 1px solid #dfe4ef;
+        border-radius: 9px;
+        outline: 0;
+        background: #fafbfe;
+        color: #30394d;
+        font-size: .75rem;
+    }
+
+    .storage-field input:focus,
+    .storage-field select:focus,
+    .storage-field textarea:focus {
+        border-color: #aaa4f5;
+        box-shadow: 0 0 0 3px rgba(81, 68, 223, .08);
+    }
+
+    .storage-checkboxes {
+        display: grid;
+        gap: .6rem;
+        margin-bottom: 1rem;
+    }
+
+    .storage-check {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        color: #59647a;
+        font-size: .74rem;
+    }
+
+    .storage-check input {
+        width: 16px;
+        height: 16px;
+    }
+
+    .storage-health-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .7rem 0;
+        border-bottom: 1px solid #edf0f5;
+        color: #5d687d;
+        font-size: .74rem;
+    }
+
+    .storage-health-row:last-child {
+        border-bottom: 0;
+    }
+
+    .storage-log-action {
+        color: var(--cloud-primary);
+        font-family: monospace;
+        font-size: .68rem;
+    }
+
+    .storage-modal-note {
+        padding: .65rem .75rem;
+        border-radius: 8px;
+        background: #f5f6fb;
+        color: #798297;
+        font-size: .7rem;
+    }
+
+    @media (max-width: 1199.98px) {
+        .storage-admin-toolbar {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .storage-search-form {
+            width: 100%;
+        }
+
+        .storage-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .storage-admin-page {
+            padding: 0 .75rem 1rem;
+        }
+
+        .storage-admin-content,
+        .storage-admin-toolbar {
+            padding-right: 1rem;
+            padding-left: 1rem;
+        }
+
+        .storage-admin-shell {
+            border-radius: 12px;
+        }
+
+        .storage-search-form,
+        .storage-settings-grid,
+        .storage-health-grid,
+        .storage-form-grid {
+            grid-template-columns: 1fr;
+            flex-direction: column;
+        }
+
+        .storage-filter {
+            width: 100%;
+        }
+
+        .storage-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="storage-admin-page" id="storageAdminPage">
+    <div class="storage-admin-shell">
+        <div class="storage-admin-toolbar">
+            <form class="storage-search-form" method="GET" action="{{ route('user-storage.admin.index') }}">
+                <label class="storage-search mb-0" for="storageUserSearch">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input id="storageUserSearch" name="search" value="{{ request('search') }}" placeholder="{{ __('Search users in Encore Cloud') }}">
+                </label>
+                <select class="storage-filter" name="status" onchange="this.form.submit()">
+                    <option value="">{{ __('All statuses') }}</option>
+                    <option value="enabled" {{ request('status') === 'enabled' ? 'selected' : '' }}>{{ __('Enabled') }}</option>
+                    <option value="suspended" {{ request('status') === 'suspended' ? 'selected' : '' }}>{{ __('Suspended') }}</option>
+                    <option value="disabled" {{ request('status') === 'disabled' ? 'selected' : '' }}>{{ __('Disabled') }}</option>
+                </select>
+            </form>
+
+            <span class="storage-api-state">
+                <span class="dot"></span>
+                {{ $cpanelConfigured ? __('cPanel connected') : __('cPanel not configured') }}
+            </span>
+        </div>
+
+        <div class="storage-admin-content">
+            <p class="storage-eyebrow">{{ __('Cloud') }}</p>
+            <h1 class="storage-page-title">{{ __('Storage Management') }}</h1>
+            <p class="storage-page-subtitle">{{ __('Control user quotas, Web Disk access, security rules and storage activity.') }}</p>
+
+            @if (session('success'))
+                <div class="storage-alert success"><span>{{ session('success') }}</span></div>
+            @endif
+
+            @if (session('error'))
+                <div class="storage-alert error"><span>{{ session('error') }}</span></div>
+            @endif
+
+            @if ($errors->any())
+                <div class="storage-alert error">
+                    <div>
+                        @foreach ($errors->all() as $error)
+                            <div>{{ $error }}</div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            @if (session('generated_web_disk_password'))
+                <div class="storage-password-card">
+                    <strong>{{ __('Temporary Web Disk credentials') }}</strong>
+                    <p class="storage-page-subtitle mb-2">{{ __('This password is shown once. Copy it before leaving the page.') }}</p>
+                    <div class="storage-password-line">
+                        <span class="storage-password-value">{{ session('generated_web_disk_user') }}</span>
+                        <span class="storage-password-value" id="generatedWebDiskPassword">{{ session('generated_web_disk_password') }}</span>
+                        <button type="button" class="storage-secondary-btn" id="copyGeneratedPassword">
+                            <i class="fas fa-copy"></i>{{ __('Copy password') }}
+                        </button>
+                    </div>
+                </div>
+            @endif
+
+            <div class="storage-stats">
+                <div class="storage-stat">
+                    <div class="storage-stat-top"><span>{{ __('System users') }}</span><span class="storage-stat-icon"><i class="fas fa-users"></i></span></div>
+                    <span class="storage-stat-value">{{ number_format($stats['users']) }}</span>
+                    <span class="storage-stat-meta">{{ __('Users available for storage') }}</span>
+                </div>
+                <div class="storage-stat">
+                    <div class="storage-stat-top"><span>{{ __('Web Disk accounts') }}</span><span class="storage-stat-icon"><i class="fas fa-hard-drive"></i></span></div>
+                    <span class="storage-stat-value">{{ number_format($stats['provisioned']) }}</span>
+                    <span class="storage-stat-meta">{{ __('Provisioned through cPanel') }}</span>
+                </div>
+                <div class="storage-stat">
+                    <div class="storage-stat-top"><span>{{ __('Enabled profiles') }}</span><span class="storage-stat-icon"><i class="fas fa-user-check"></i></span></div>
+                    <span class="storage-stat-value">{{ number_format($stats['enabled']) }}</span>
+                    <span class="storage-stat-meta">{{ __('Users allowed to access storage') }}</span>
+                </div>
+                <div class="storage-stat">
+                    <div class="storage-stat-top"><span>{{ __('Assigned storage') }}</span><span class="storage-stat-icon"><i class="fas fa-chart-pie"></i></span></div>
+                    <span class="storage-stat-value">{{ $formatBytes($stats['used_bytes']) }}</span>
+                    <span class="storage-stat-meta">{{ __('of') }} {{ $formatBytes($stats['quota_bytes']) }} {{ __('used') }}</span>
+                    <div class="storage-progress"><span style="width: {{ $globalUsagePercent }}%"></span></div>
+                </div>
+            </div>
+
+            <nav class="storage-tabs" aria-label="{{ __('Storage management sections') }}">
+                <button type="button" class="storage-tab-button active" data-storage-tab="users"><i class="fas fa-users mr-1"></i>{{ __('Users & Quotas') }}</button>
+                <button type="button" class="storage-tab-button" data-storage-tab="settings"><i class="fas fa-sliders-h mr-1"></i>{{ __('Global Settings') }}</button>
+                <button type="button" class="storage-tab-button" data-storage-tab="logs"><i class="fas fa-list-check mr-1"></i>{{ __('Activity Logs') }}</button>
+                <button type="button" class="storage-tab-button" data-storage-tab="health"><i class="fas fa-heart-pulse mr-1"></i>{{ __('System Health') }}</button>
+            </nav>
+
+            <section class="storage-panel active" data-storage-panel="users">
+                <div class="storage-card">
+                    <div class="storage-card-header">
+                        <h2>{{ __('User Storage Accounts') }}</h2>
+                        <span class="storage-page-subtitle mb-0">{{ $users->total() }} {{ __('users') }}</span>
+                    </div>
+
+                    <div class="storage-table-wrap">
+                        <table class="storage-table">
+                            <thead>
+                                <tr>
+                                    <th>{{ __('User') }}</th>
+                                    <th>{{ __('Status') }}</th>
+                                    <th>{{ __('Usage') }}</th>
+                                    <th>{{ __('Web Disk') }}</th>
+                                    <th>{{ __('Access') }}</th>
+                                    <th>{{ __('Last scan') }}</th>
+                                    <th>{{ __('Actions') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($users as $user)
+                                    @php
+                                        $profile = $profiles->get($user->id);
+                                        $quotaBytes = $profile ? $profile->quota_bytes : $settings->default_quota_bytes;
+                                        $usedBytes = $profile ? $profile->used_bytes : 0;
+                                        $usagePercent = $quotaBytes > 0 ? min(100, round(($usedBytes / $quotaBytes) * 100, 1)) : 0;
+                                        $status = $profile ? $profile->status : 'unconfigured';
+                                        $directory = $profile && $profile->web_disk_directory
+                                            ? $profile->web_disk_directory
+                                            : $settings->base_directory . '/users/user-' . $user->id;
+                                        $username = $profile && $profile->web_disk_username
+                                            ? $profile->web_disk_username
+                                            : 'ecuser' . $user->id;
+                                        $initials = strtoupper(substr($user->name ?: 'U', 0, 2));
+                                    @endphp
+                                    <tr>
+                                        <td>
+                                            <div class="storage-user">
+                                                <span class="storage-avatar">{{ $initials }}</span>
+                                                <span>
+                                                    <strong>{{ $user->name }}</strong>
+                                                    <small>{{ $user->email }}</small>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td><span class="storage-badge {{ $status }}">{{ str_replace('_', ' ', $status) }}</span></td>
+                                        <td>
+                                            <div class="storage-user-usage">
+                                                <span>{{ $formatBytes($usedBytes) }} / {{ $formatBytes($quotaBytes) }}</span>
+                                                <div class="storage-progress"><span style="width: {{ $usagePercent }}%"></span></div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @if ($profile && $profile->web_disk_enabled)
+                                                <span class="storage-badge enabled">{{ __('Connected') }}</span>
+                                                <small class="d-block text-muted mt-1">{{ $profile->web_disk_username }}</small>
+                                            @else
+                                                <span class="storage-badge unconfigured">{{ __('Not connected') }}</span>
+                                            @endif
+                                        </td>
+                                        <td>{{ $profile && $profile->web_disk_access === 'read_only' ? __('Read only') : __('Read & write') }}</td>
+                                        <td>{{ $profile && $profile->last_usage_scan_at ? $profile->last_usage_scan_at->diffForHumans() : __('Never') }}</td>
+                                        <td>
+                                            <div class="storage-actions">
+                                                <button
+                                                    type="button"
+                                                    class="storage-icon-btn edit-storage-user"
+                                                    title="{{ __('Edit storage') }}"
+                                                    data-toggle="modal"
+                                                    data-target="#editStorageModal"
+                                                    data-user="{{ $user->name }}"
+                                                    data-action="{{ route('user-storage.admin.users.update', $user) }}"
+                                                    data-quota="{{ $toGb($quotaBytes) }}"
+                                                    data-status="{{ $profile ? $profile->status : 'enabled' }}"
+                                                    data-access="{{ $profile ? $profile->web_disk_access : 'read_write' }}"
+                                                    data-enabled="{{ $profile && $profile->web_disk_enabled ? '1' : '0' }}"
+                                                    data-username="{{ $username }}"
+                                                    data-directory="{{ $directory }}"
+                                                ><i class="fas fa-pen"></i></button>
+
+                                                @if (!$profile || !$profile->web_disk_enabled)
+                                                    <button
+                                                        type="button"
+                                                        class="storage-icon-btn provision-web-disk"
+                                                        title="{{ __('Create Web Disk account') }}"
+                                                        data-toggle="modal"
+                                                        data-target="#provisionWebDiskModal"
+                                                        data-user="{{ $user->name }}"
+                                                        data-action="{{ route('user-storage.admin.users.web-disk.provision', $user) }}"
+                                                        data-username="{{ $username }}"
+                                                        data-directory="{{ $directory }}"
+                                                    ><i class="fas fa-user-plus"></i></button>
+                                                @else
+                                                    <form method="POST" action="{{ route('user-storage.admin.users.web-disk.password', $user) }}">
+                                                        @csrf
+                                                        <button type="submit" class="storage-icon-btn" title="{{ __('Reset Web Disk password') }}" onclick="return confirm('{{ __('Reset this Web Disk password?') }}')"><i class="fas fa-key"></i></button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('user-storage.admin.users.web-disk.revoke', $user) }}">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="storage-icon-btn" title="{{ __('Revoke Web Disk') }}" onclick="return confirm('{{ __('Revoke this Web Disk account and disable Encore Cloud website access? Stored files will be kept.') }}')"><i class="fas fa-user-slash"></i></button>
+                                                    </form>
+                                                @endif
+
+                                                <form method="POST" action="{{ route('user-storage.admin.users.usage', $user) }}">
+                                                    @csrf
+                                                    <button type="submit" class="storage-icon-btn" title="{{ __('Recalculate usage') }}"><i class="fas fa-rotate"></i></button>
+                                                </form>
+                                            </div>
+                                            @if ($profile && $profile->last_error)
+                                                <small class="d-block text-danger mt-1" title="{{ $profile->last_error }}">{{ strlen($profile->last_error) > 38 ? substr($profile->last_error, 0, 35) . '...' : $profile->last_error }}</small>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="7" class="text-center py-5 text-muted">{{ __('No users found.') }}</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if ($users->hasPages())
+                        @php
+                            $currentPage = $users->currentPage();
+                            $lastPage = $users->lastPage();
+                            $pageStart = max(1, $currentPage - 2);
+                            $pageEnd = min($lastPage, $currentPage + 2);
+
+                            if ($currentPage <= 3) {
+                                $pageEnd = min(5, $lastPage);
+                            }
+
+                            if ($currentPage >= $lastPage - 2) {
+                                $pageStart = max(1, $lastPage - 4);
+                            }
+                        @endphp
+                        <nav class="storage-pagination" aria-label="{{ __('User storage pagination') }}">
+                            <p class="storage-pagination-summary">
+                                {{ __('Showing') }} {{ $users->firstItem() }}–{{ $users->lastItem() }}
+                                {{ __('of') }} {{ $users->total() }} {{ __('users') }}
+                            </p>
+
+                            <div class="storage-pagination-links">
+                                @if ($users->onFirstPage())
+                                    <span class="storage-page-link disabled" aria-disabled="true">
+                                        <i class="fas fa-chevron-left"></i><span class="storage-page-label">{{ __('Previous') }}</span>
+                                    </span>
+                                @else
+                                    <a class="storage-page-link" href="{{ $users->previousPageUrl() }}#users" rel="prev">
+                                        <i class="fas fa-chevron-left"></i><span class="storage-page-label">{{ __('Previous') }}</span>
+                                    </a>
+                                @endif
+
+                                @if ($pageStart > 1)
+                                    <a class="storage-page-link" href="{{ $users->url(1) }}#users">1</a>
+                                    @if ($pageStart > 2)
+                                        <span class="storage-page-ellipsis">…</span>
+                                    @endif
+                                @endif
+
+                                @for ($page = $pageStart; $page <= $pageEnd; $page++)
+                                    @if ($page === $currentPage)
+                                        <span class="storage-page-link active" aria-current="page">{{ $page }}</span>
+                                    @else
+                                        <a class="storage-page-link" href="{{ $users->url($page) }}#users">{{ $page }}</a>
+                                    @endif
+                                @endfor
+
+                                @if ($pageEnd < $lastPage)
+                                    @if ($pageEnd < $lastPage - 1)
+                                        <span class="storage-page-ellipsis">…</span>
+                                    @endif
+                                    <a class="storage-page-link" href="{{ $users->url($lastPage) }}#users">{{ $lastPage }}</a>
+                                @endif
+
+                                @if ($users->hasMorePages())
+                                    <a class="storage-page-link" href="{{ $users->nextPageUrl() }}#users" rel="next">
+                                        <span class="storage-page-label">{{ __('Next') }}</span><i class="fas fa-chevron-right"></i>
+                                    </a>
+                                @else
+                                    <span class="storage-page-link disabled" aria-disabled="true">
+                                        <span class="storage-page-label">{{ __('Next') }}</span><i class="fas fa-chevron-right"></i>
+                                    </span>
+                                @endif
+                            </div>
+                        </nav>
+                    @endif
+                </div>
+            </section>
+
+            <section class="storage-panel" data-storage-panel="settings">
+                <form method="POST" action="{{ route('user-storage.admin.settings.update') }}">
+                    @csrf
+                    @method('PUT')
+                    <div class="storage-settings-grid">
+                        <div class="storage-form-card">
+                            <h3><i class="fas fa-gauge-high mr-2"></i>{{ __('Capacity & Limits') }}</h3>
+                            <div class="storage-form-grid">
+                                <div class="storage-field">
+                                    <label>{{ __('Default quota (GB)') }}</label>
+                                    <input type="number" name="default_quota_gb" min="0.1" step="0.1" value="{{ old('default_quota_gb', $toGb($settings->default_quota_bytes)) }}" required>
+                                </div>
+                                <div class="storage-field">
+                                    <label>{{ __('Maximum upload (GB)') }}</label>
+                                    <input type="number" name="max_upload_gb" min="0.01" step="0.01" value="{{ old('max_upload_gb', $toGb($settings->max_upload_bytes)) }}" required>
+                                </div>
+                            </div>
+                            <div class="storage-field">
+                                <label>{{ __('Blocked extensions (comma separated)') }}</label>
+                                <textarea name="blocked_extensions" rows="3">{{ old('blocked_extensions', $settings->blocked_extensions) }}</textarea>
+                            </div>
+                            <div class="storage-field">
+                                <label>{{ __('Base Web Disk directory') }}</label>
+                                <input type="text" name="base_directory" value="{{ old('base_directory', $settings->base_directory) }}" required>
+                            </div>
+                        </div>
+
+                        <div class="storage-form-card">
+                            <h3><i class="fas fa-shield-halved mr-2"></i>{{ __('Retention & Sharing') }}</h3>
+                            <div class="storage-form-grid">
+                                <div class="storage-field">
+                                    <label>{{ __('Trash retention days') }}</label>
+                                    <input type="number" name="trash_retention_days" min="1" max="3650" value="{{ old('trash_retention_days', $settings->trash_retention_days) }}" required>
+                                </div>
+                                <div class="storage-field">
+                                    <label>{{ __('Default share expiry days') }}</label>
+                                    <input type="number" name="default_share_expiry_days" min="1" max="3650" value="{{ old('default_share_expiry_days', $settings->default_share_expiry_days) }}" required>
+                                </div>
+                            </div>
+                            <div class="storage-checkboxes">
+                                <label class="storage-check"><input type="checkbox" name="allow_external_sharing" {{ old('allow_external_sharing', $settings->allow_external_sharing) ? 'checked' : '' }}> {{ __('Allow external sharing') }}</label>
+                                <label class="storage-check"><input type="checkbox" name="allow_public_links" {{ old('allow_public_links', $settings->allow_public_links) ? 'checked' : '' }}> {{ __('Allow public links') }}</label>
+                                <label class="storage-check"><input type="checkbox" name="versioning_enabled" {{ old('versioning_enabled', $settings->versioning_enabled) ? 'checked' : '' }}> {{ __('Enable file versioning') }}</label>
+                            </div>
+                        </div>
+
+                        <div class="storage-form-card">
+                            <h3><i class="fas fa-bell mr-2"></i>{{ __('Usage Warnings') }}</h3>
+                            <div class="storage-form-grid">
+                                <div class="storage-field">
+                                    <label>{{ __('First warning (%)') }}</label>
+                                    <input type="number" name="warning_threshold_one" min="1" max="100" value="{{ old('warning_threshold_one', $settings->warning_threshold_one) }}" required>
+                                </div>
+                                <div class="storage-field">
+                                    <label>{{ __('Second warning (%)') }}</label>
+                                    <input type="number" name="warning_threshold_two" min="1" max="100" value="{{ old('warning_threshold_two', $settings->warning_threshold_two) }}" required>
+                                </div>
+                            </div>
+                            <div class="storage-field">
+                                <label>{{ __('Full capacity warning (%)') }}</label>
+                                <input type="number" name="warning_threshold_three" min="1" max="100" value="{{ old('warning_threshold_three', $settings->warning_threshold_three) }}" required>
+                            </div>
+                        </div>
+
+                        <div class="storage-form-card">
+                            <h3><i class="fas fa-circle-info mr-2"></i>{{ __('Security Notes') }}</h3>
+                            <p class="storage-page-subtitle">{{ __('Passwords are never stored in the EC database. Generated passwords are displayed only once after cPanel confirms the operation.') }}</p>
+                            <p class="storage-page-subtitle">{{ __('All management actions are restricted to user ID 1 and written to the audit log.') }}</p>
+                            <button type="submit" class="storage-primary-btn"><i class="fas fa-save"></i>{{ __('Save Settings') }}</button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <section class="storage-panel" data-storage-panel="logs">
+                <div class="storage-card">
+                    <div class="storage-card-header"><h2>{{ __('Storage Activity Logs') }}</h2></div>
+                    <div class="storage-table-wrap">
+                        <table class="storage-table">
+                            <thead><tr><th>{{ __('Time') }}</th><th>{{ __('Admin') }}</th><th>{{ __('Action') }}</th><th>{{ __('User') }}</th><th>{{ __('Description') }}</th></tr></thead>
+                            <tbody>
+                                @forelse ($logs as $log)
+                                    <tr>
+                                        <td>{{ $log->created_at ? $log->created_at->format('m/d/Y h:i A') : '' }}</td>
+                                        <td>{{ optional($log->admin)->name ?: ('User #' . $log->admin_user_id) }}</td>
+                                        <td><span class="storage-log-action">{{ $log->action }}</span></td>
+                                        <td>{{ optional($log->targetUser)->name ?: '—' }}</td>
+                                        <td>{{ $log->description }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="5" class="text-center py-5 text-muted">{{ __('No storage activity recorded yet.') }}</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="storage-panel" data-storage-panel="health">
+                <div class="storage-health-grid">
+                    <div class="storage-health-card">
+                        <h3><i class="fas fa-server mr-2"></i>{{ __('cPanel Web Disk') }}</h3>
+                        <div class="storage-health-row"><span>{{ __('API configuration') }}</span><span class="storage-badge {{ $cpanelConfigured ? 'enabled' : 'disabled' }}">{{ $cpanelConfigured ? __('Ready') : __('Missing') }}</span></div>
+                        <div class="storage-health-row"><span>{{ __('SSL verification') }}</span><strong>{{ config('user_storage.cpanel.verify_ssl') ? __('Enabled') : __('Disabled') }}</strong></div>
+                        <div class="storage-health-row"><span>{{ __('API timeout') }}</span><strong>{{ config('user_storage.cpanel.timeout') }}s</strong></div>
+                        <div class="storage-health-row"><span>{{ __('Web Disk domain') }}</span><strong>{{ config('user_storage.cpanel.domain') ?: __('Not configured') }}</strong></div>
+                    </div>
+
+                    <div class="storage-health-card">
+                        <h3><i class="fas fa-database mr-2"></i>{{ __('Server Storage') }}</h3>
+                        <div class="storage-health-row"><span>{{ __('Total capacity') }}</span><strong>{{ $serverCapacity['total'] !== null ? $formatBytes($serverCapacity['total']) : __('Unavailable') }}</strong></div>
+                        <div class="storage-health-row"><span>{{ __('Used capacity') }}</span><strong>{{ $serverCapacity['used'] !== null ? $formatBytes($serverCapacity['used']) : __('Unavailable') }}</strong></div>
+                        <div class="storage-health-row"><span>{{ __('Free capacity') }}</span><strong>{{ $serverCapacity['free'] !== null ? $formatBytes($serverCapacity['free']) : __('Unavailable') }}</strong></div>
+                        <div class="storage-health-row"><span>{{ __('Profiles with errors') }}</span><strong>{{ $profilesWithErrors }}</strong></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade storage-admin-modal" id="editStorageModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <form class="modal-content" method="POST" id="editStorageForm">
+            @csrf
+            @method('PUT')
+            <div class="modal-header">
+                <h5 class="modal-title">{{ __('Edit User Storage') }} — <span id="editStorageUser"></span></h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="storage-form-grid">
+                    <div class="storage-field"><label>{{ __('Quota (GB)') }}</label><input type="number" name="quota_gb" id="editQuota" min="0.1" step="0.1" required></div>
+                    <div class="storage-field"><label>{{ __('Status') }}</label><select name="status" id="editStatus"><option value="enabled">{{ __('Enabled') }}</option><option value="suspended">{{ __('Suspended') }}</option><option value="disabled">{{ __('Disabled') }}</option></select></div>
+                    <div class="storage-field"><label>{{ __('Access') }}</label><select name="web_disk_access" id="editAccess"><option value="read_write">{{ __('Read & write') }}</option><option value="read_only">{{ __('Read only') }}</option></select></div>
+                    <div class="storage-field"><label>{{ __('Web Disk username') }}</label><input type="text" name="web_disk_username" id="editUsername"></div>
+                </div>
+                <div class="storage-field"><label>{{ __('Directory') }}</label><input type="text" name="web_disk_directory" id="editDirectory" required></div>
+                <label class="storage-check"><input type="checkbox" name="web_disk_enabled" id="editEnabled"> {{ __('Web Disk account is enabled') }}</label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="storage-secondary-btn" data-dismiss="modal">{{ __('Cancel') }}</button>
+                <button type="submit" class="storage-primary-btn">{{ __('Save Changes') }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade storage-admin-modal" id="provisionWebDiskModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <form class="modal-content" method="POST" id="provisionWebDiskForm">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title">{{ __('Create Web Disk') }} — <span id="provisionStorageUser"></span></h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="storage-form-grid">
+                    <div class="storage-field"><label>{{ __('Username') }}</label><input type="text" name="username" id="provisionUsername" required></div>
+                    <div class="storage-field"><label>{{ __('Access') }}</label><select name="access"><option value="read_write">{{ __('Read & write') }}</option><option value="read_only">{{ __('Read only') }}</option></select></div>
+                </div>
+                <div class="storage-field"><label>{{ __('Directory') }}</label><input type="text" name="directory" id="provisionDirectory" required></div>
+                <div class="storage-field"><label>{{ __('Password (optional)') }}</label><input type="password" name="password" minlength="12" autocomplete="new-password"></div>
+                <div class="storage-modal-note">{{ __('Leave password empty to generate a strong temporary password. It will be shown once after the account is created.') }}</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="storage-secondary-btn" data-dismiss="modal">{{ __('Cancel') }}</button>
+                <button type="submit" class="storage-primary-btn" title="{{ $cpanelConfigured ? __('Create the cPanel Web Disk account') : __('Configure the cPanel API before creating an account') }}"><i class="fas fa-plus"></i>{{ __('Create Account') }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var tabButtons = document.querySelectorAll('[data-storage-tab]');
+        var tabPanels = document.querySelectorAll('[data-storage-panel]');
+
+        function activateTab(name) {
+            tabButtons.forEach(function (button) {
+                button.classList.toggle('active', button.getAttribute('data-storage-tab') === name);
+            });
+            tabPanels.forEach(function (panel) {
+                panel.classList.toggle('active', panel.getAttribute('data-storage-panel') === name);
+            });
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', '#' + name);
+            }
+        }
+
+        tabButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                activateTab(button.getAttribute('data-storage-tab'));
+            });
+        });
+
+        var requestedTab = window.location.hash.replace('#', '');
+        if (requestedTab && document.querySelector('[data-storage-panel="' + requestedTab + '"]')) {
+            activateTab(requestedTab);
+        }
+
+        document.querySelectorAll('.edit-storage-user').forEach(function (button) {
+            button.addEventListener('click', function () {
+                document.getElementById('editStorageForm').action = button.getAttribute('data-action');
+                document.getElementById('editStorageUser').textContent = button.getAttribute('data-user');
+                document.getElementById('editQuota').value = button.getAttribute('data-quota');
+                document.getElementById('editStatus').value = button.getAttribute('data-status');
+                document.getElementById('editAccess').value = button.getAttribute('data-access');
+                document.getElementById('editUsername').value = button.getAttribute('data-username');
+                document.getElementById('editDirectory').value = button.getAttribute('data-directory');
+                document.getElementById('editEnabled').checked = button.getAttribute('data-enabled') === '1';
+            });
+        });
+
+        document.querySelectorAll('.provision-web-disk').forEach(function (button) {
+            button.addEventListener('click', function () {
+                document.getElementById('provisionWebDiskForm').action = button.getAttribute('data-action');
+                document.getElementById('provisionStorageUser').textContent = button.getAttribute('data-user');
+                document.getElementById('provisionUsername').value = button.getAttribute('data-username');
+                document.getElementById('provisionDirectory').value = button.getAttribute('data-directory');
+            });
+        });
+
+        var copyButton = document.getElementById('copyGeneratedPassword');
+        if (copyButton) {
+            copyButton.addEventListener('click', function () {
+                var value = document.getElementById('generatedWebDiskPassword').textContent;
+                navigator.clipboard.writeText(value).then(function () {
+                    copyButton.innerHTML = '<i class="fas fa-check"></i>{{ __('Copied') }}';
+                });
+            });
+        }
+    });
+</script>
+@endsection

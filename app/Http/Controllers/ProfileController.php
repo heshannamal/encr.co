@@ -734,62 +734,51 @@ class ProfileController extends Controller
         $userLeave->title = $request->employee_leave_title;
         $userLeave->leave_type = $request->leave_type;
 
-        $dayTypeLabels = [
-            'half_day'      => 'Half Day',
-            'one_day'       => 'One Day',
-            'multiple_days' => 'Multiple Days',
-            'short_leave'   => 'Short Leave',
-            'covering'      => 'Covering Day',
-        ];
-
-        $formatDate = fn($d) => $d ? \Carbon\Carbon::parse($d)->format('m/d/Y') : '—';
-
         if ($request->employee_leave_type == 'half_day') {
+
             $userLeave->start_date = $request->half_day_leave;
             $userLeave->day_type = $request->employee_leave_half_day_time;
-            $userLeave->type = 0;
-            $dates = $formatDate($request->half_day_leave);
+            $userLeave->type = 0; //0 means half_day
+
         } elseif ($request->employee_leave_type == 'one_day') {
+
             $userLeave->start_date = $request->one_day_leave;
-            $userLeave->type = 1;
-            $dates = $formatDate($request->one_day_leave);
+            $userLeave->type = 1; //0 means one_day
+
         } elseif ($request->employee_leave_type == 'multiple_days') {
+
             $userLeave->start_date = $request->multiple_days_leave_from;
             $userLeave->end_date = $request->multiple_days_leave_to;
-            $userLeave->type = 2;
-            $dates = $formatDate($request->multiple_days_leave_from) . ' to ' . $formatDate($request->multiple_days_leave_to);
+            $userLeave->type = 2; //0 means multiple_day
+
         } elseif ($request->employee_leave_type == 'short_leave') {
             $userLeave->start_date = $request->short_leave_date;
             $userLeave->short_from_time = $request->short_leave_from;
             $userLeave->short_to_time = $request->short_leave_to;
-            $userLeave->type = 3;
-            $dates = $formatDate($request->short_leave_date) . ' (' . $request->short_leave_from . ' - ' . $request->short_leave_to . ')';
-        } else {
-            $dates = '—';
+            $userLeave->type = 3; // 3 means short_leave
         }
-
         $userLeave->request_note = $request->employee_leave_note;
 
         // ── Covering Day ──────────────────────────────────────────
         if ($request->filled('is_covering')) {
-            $userLeave->title             = $request->covering_title;
-            $userLeave->request_note      = $request->covering_reason;
-            $userLeave->covering_leave_date = $request->covering_leave_date;
-            $userLeave->covering_cover_date = $request->covering_cover_date;
-            $userLeave->type              = 4;
-            $userLeave->leave_type        = 'covering';
+            $userLeave->title        = $request->covering_title;
+            $userLeave->request_note = $request->covering_reason;
+            $userLeave->covering_leave_date   = $request->covering_leave_date;  // day they want off
+            $userLeave->covering_cover_date     = $request->covering_cover_date;  // day they'll work instead
+            $userLeave->type         = 4;   // 4 = covering day
+            $userLeave->leave_type   = 'covering';
             $userLeave->save();
 
+            // Send email notification for covering day
             app(EmailNotificationBuilderService::class)->sendEmailFromTemplate(
                 'key_email_leave_request_admin',
                 [
                     'employeeName'  => $user->name,
                     'employeeEmail' => $user->email,
                     'title'         => $userLeave->title,
-                    'leaveType'     => 'Covering',
+                    'leaveType'     => 'Covering Day',
                     'dayType'       => 'Covering Day',
-                    'dates'         => $formatDate($request->covering_leave_date),
-                    'coveringDates' => $formatDate($request->covering_cover_date),
+                    'dates'         => $request->covering_leave_date . ' → ' . $request->covering_cover_date,
                     'requestNote'   => $userLeave->request_note,
                 ]
             );
@@ -797,8 +786,6 @@ class ProfileController extends Controller
             return redirect()->back()->with('success', 'Covering day submitted!');
         }
         // ── END Covering Day ──────────────────────────────────────
-
-        $userLeave->save();
 
         app(EmailNotificationBuilderService::class)->sendEmailFromTemplate(
             'key_email_leave_request_admin',
@@ -808,13 +795,11 @@ class ProfileController extends Controller
                 'title'         => $userLeave->title,
                 'leaveType'     => $userLeave->leave_type,
                 'dayType'       => $dayTypeLabels[$request->employee_leave_type] ?? '—',
-                'dates'         => $dates,
-                'coveringDates' => null,
+                'dates'         => $userLeave->start_date,
                 'requestNote'   => $userLeave->request_note,
             ]
         );
-
-
+        $userLeave->save();
         return redirect()->back()->with('success', 'Leave Created Successfully!');
     }
 
@@ -1024,45 +1009,20 @@ class ProfileController extends Controller
         $leaveRequest = UserLeave::find($request->leave_id);
         $statusLabel = '';
 
-        // Build dates based on leave type
-        $coveringDates = null;
-
-        if ($leaveRequest->type == 4) {
-            // Covering Day: leave date and cover date as two separate values
-            $dates = $leaveRequest->covering_leave_date
-                ? \Carbon\Carbon::parse($leaveRequest->covering_leave_date)->format('m/d/Y')
-                : '—';
-
-            $coveringDates = $leaveRequest->covering_cover_date
-                ? \Carbon\Carbon::parse($leaveRequest->covering_cover_date)->format('m/d/Y')
-                : '—';
-        } else {
-            // Normal leaves: use start_date and end_date
-            $startDate = $leaveRequest->start_date
-                ? \Carbon\Carbon::parse($leaveRequest->start_date)->format('m/d/Y')
-                : '—';
-            $endDate = $leaveRequest->end_date
-                ? \Carbon\Carbon::parse($leaveRequest->end_date)->format('m/d/Y')
-                : null;
-
-            $dates = ($endDate && $endDate !== $startDate)
-                ? "$startDate to $endDate"
-                : $startDate;
-        }
-
         if ($leaveRequest) {
             $user = Auth::user();
-
+            // Update the status based on the action (approved or rejected)
             if ($request->status === 'approved') {
-                $leaveRequest->status = 1;
+                $leaveRequest->status = 1; // Assuming 1 means approved
                 $leaveRequest->approve_by = $user->id;
                 $statusLabel = 'Approved';
             } elseif ($request->status === 'rejected') {
-                $leaveRequest->status = 2;
+                $leaveRequest->status = 2; // Assuming 2 means rejected
                 $leaveRequest->approve_by = $user->id;
                 $statusLabel = 'Rejected';
             }
 
+            // Send email only to the leave owner
             app(EmailNotificationBuilderService::class)->sendEmailFromTemplate(
                 'key_email_leave_status_update',
                 [
@@ -1072,22 +1032,24 @@ class ProfileController extends Controller
                     'title'         => $leaveRequest->title,
                     'leaveType'     => $leaveRequest->leave_type,
                     'dayType'       => $dayTypeLabels[$leaveRequest->type] ?? '—',
-                    'dates'         => $dates,
-                    'coveringDates' => $coveringDates,
+                    'dates'         => $leaveRequest->start_date . ($leaveRequest->end_date ? ' to ' . $leaveRequest->end_date : ''),
                     'requestNote'   => $leaveRequest->request_note,
                     'status'        => $statusLabel,
-                    'rejectReason'  => $request->reject_reason ?? null,
+                    'rejectReason'  => $request->reject_reason ?? null, // optional field
                 ]
             );
 
+            // Save the updated leave request
             $leaveRequest->save();
 
+            // Return a success response
             return response()->json([
                 'success' => true,
                 'message' => 'Leave request status updated successfully.',
             ]);
         }
 
+        // If leave request not found, return an error response
         return response()->json([
             'success' => false,
             'message' => 'Leave request not found.',

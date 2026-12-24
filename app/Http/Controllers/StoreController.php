@@ -62,7 +62,6 @@ use App\Models\StoreAddedTaxCategory;
 use App\Models\StoreProductExtraSize;
 use App\Models\StorePaymentLog;
 use App\Models\PaymentLog;
-use App\Services\EmailNotificationBuilderService;
 use App\Services\NotificationBuilderService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -364,15 +363,7 @@ class StoreController extends Controller
         }
 
         foreach ($originalStore->StoreAddedCoupons ?? [] as $coupon) {
-
-            $relatedCoupon = StoreCoupon::where('id', $coupon->coupon_id)->first();
-
-            $newCoupon = $relatedCoupon->replicate();
-            $newCoupon->store_id = $clonedStore->id;
-            $newCoupon->save();
-
             $clonedCoupon = $coupon->replicate();
-            $clonedCoupon->coupon_id = $newCoupon->id;
             $clonedCoupon->store_id = $clonedStore->id;
             $clonedCoupon->save();
         }
@@ -1380,7 +1371,7 @@ class StoreController extends Controller
             $store_product->product_default_name = $sub_product->product_name;
             $store_product->product_name = $store->product_prefix.' - '.($sub_product->show_in_catalog_name ?? $sub_product->product_name);
             $store_product->default_price = $sub_product->default_price;
-            $store_product->shipping_weight = round(($sub_product->weight * 16), 2);
+            $store_product->shipping_weight = $sub_product->weight;
             $store_product->size_type_id = $main_product->size_id;
             $store_product->product_id = $request->product_id;
             $store_product->category_id = $request->category_id;
@@ -1548,7 +1539,6 @@ class StoreController extends Controller
         $store_product->product_availability = $request->store_product_availability;
         // $store_product->tax_category = $request->store_product_tax_category;
         $store_product->moq = $request->store_product_moq ?? 1;
-        $store_product->maxoq = $request->store_product_maxoq ?? NULL;
         $store_product->shipping_weight = $request->store_product_shipping_weight;
         $store_product->save();
 
@@ -2109,12 +2099,14 @@ class StoreController extends Controller
     public function send_store_closed_email($id)
     {
         $store = Store::with(['StoreOrders.storeCustomer','themeDetails', 'userDetails'])->find($id);
+
         if (!$store) {
             return response()->json(['error' => 'Store not found'], 404);
         }
         if ($store->send_store_close_email == 0){
             return response()->json(['error' => 'Store close email not enabled'], 400);
         }
+
         $emailArray = [];
 
         foreach ($store->StoreOrders as $order) {
@@ -2139,33 +2131,79 @@ class StoreController extends Controller
             }
         }
 
+        config(['mail.host' => $this->smptHost]);
+        config(['mail.port' => $this->smptPort]);
+        config(['mail.encryption' => $this->smptEncryption]);
+        config(['mail.username' => $this->mailUsername]);
+        config(['mail.password' => $this->mailPassword]);
+
+        config(['mail.from' => [
+            'address' => $this->mailUsername,
+            'name' => 'Encore Custom',
+        ]]);
 
         $primary_logo = asset($store->themeDetails->primary_logo);
         $direct_access_url = makeStoreDomainRoute($store->direct_access_url.'?view-only=true');
 
-
-        app(EmailNotificationBuilderService::class)->sendEmailFromTemplate('key_send_store_closed_email', [
-            'store_id'          => $store->id,
-            'primary_logo'      => $primary_logo,
-            'store_name'        => $store->store_name,
-            'sales_rep' => optional($store->userDetails)->name ?? '—',
-            'store_link'        => $direct_access_url
-        ]);
+        if (count($emailArray)) {
 
 
+            // $data = [
+            //     'store' => $store,
+            //     'subject' => 'Your Team Store Orders Are Now in Production!',
+            // ];
 
-        app(EmailNotificationBuilderService::class)->sendEmailFromTemplate('key_send_admin_store_closed_email', [
-            'store_id' => $store->id,
-            'primary_logo' => $primary_logo,
-            'store' => $store,
-            'store_name' => $store->store_name,
-            'store_link' => $direct_access_url,
-            'closed_on' => Carbon::parse($store->close_date)->format('m/d/Y'),
-            'sales_rep' => optional($store->userDetails)->name ?? '—',
-            'order_count' => $store->StoreOrders->count(),
-            'subject' => 'Store Closed: ' . $store->store_name,
-        ]);
+            // foreach ($emailArray as $recipient) {
+            //     $data['customer_name'] = $recipient['name'];
 
+            //     Mail::send('pages.stores.email_customer.store_close_email', $data, function ($message) use ($recipient, $data) {
+            //         $message->to($recipient['email'], $recipient['name'])
+            //                 ->subject($data['subject']);
+            //     });
+            // }
+
+            foreach ($emailArray as $recipient) {
+                email_Notify()->sendEmailFromTemplate('key_send_store_closed_email', [
+                    'store_id' => $store->id,
+                    'primary_logo' => $primary_logo,
+                    'store' => $store,
+                    'customer_name' => $recipient['name'],
+                    'direct_access_url' => $direct_access_url,
+                    'custom_email' => $recipient['email'],
+                    'subject' => 'Your Team Store Orders Are Now in Production!'
+                ]);
+            }
+
+        }
+
+        // Inform store admin
+
+        $adminEmails = User::whereIn('id', [99,$store->salese_person])->pluck('email')->toArray();
+
+        // $data = [
+        //     'store' => $store,
+        //     'subject' => 'Store Closed: ' . $store->store_name,
+        // ];
+        // foreach ($adminEmails as $adminEmail) {
+        //     Mail::send('pages.stores.email_customer.store_closed_admin_notification', $data, function ($message) use ($adminEmail, $data) {
+        //         $message->to($adminEmail)
+        //                 ->subject($data['subject']);
+        //     });
+        // }
+        foreach ($adminEmails as $adminEmail) {
+
+            email_Notify()->sendEmailFromTemplate('key_send_admin_store_closed_email', [
+                'store_id' => $store->id,
+                'primary_logo' => $primary_logo,
+                'store' => $store,
+                'closed_on' => $store->close_date ? \Carbon\Carbon::parse($store->close_date)->format('F j, Y · h:i A') : now()->format('F j, Y · h:i A'),
+                'sales_rep' => optional($store->userDetails)->name ?? '—',
+                'order_count' => $store->StoreOrders->count(),
+                'direct_access_url' => $direct_access_url,
+                'subject' => 'Store Closed: ' . $store->store_name,
+                'custom_email' => $adminEmail
+            ]);
+        }
 
         return response()->json(['success' => true]);
     }
@@ -2611,12 +2649,9 @@ class StoreController extends Controller
             $totalQty = 0;
             $totalPrice = 0;
 
-            $sumOfPriceAddition = StoreProductPriceAddition::where('store_product_id', $storeProduct->id)->sum('addition_amount');
-            $unitPriceWithFees = $storeProduct->default_price + $sumOfPriceAddition;
-
             foreach ($productItemStore as $orderItemStore) {
                 $qty = $orderItemStore->qty ?? 1;
-                $price = $unitPriceWithFees;
+                $price = $storeProduct->default_price;
                 $totalQty += $qty;
                 $totalPrice += $qty * $price;
             }
@@ -2627,10 +2662,7 @@ class StoreController extends Controller
             $orderItem->product_id = $product->id;
             $orderItem->display_name = $storeProduct->product_name;
             $orderItem->organization_id = $store->organization_id;
-
-            $factory = $product->productFactories->firstWhere('product_factory_id', 1)?? $product->productFactories->first();
-            $orderItem->factory_id = $factory ? $factory->product_factory_id : NULL;
-
+            $orderItem->factory_id = ($product->productFactories->first()) ? $product->productFactories->first()->product_factory_id : NULL;
             $orderItem->support_agent_id = $contact->id;
             $orderItem->ex_factory_id = 0;
             $orderItem->open_date = Carbon::now()->format('m/d/Y');
@@ -2652,7 +2684,7 @@ class StoreController extends Controller
             $orderItem->gender = $product->gender;
 
             $orderItem->qty = $totalQty;
-            $orderItem->unit_price = $unitPriceWithFees;
+            $orderItem->unit_price = $storeProduct->default_price;
             $orderItem->total = $totalPrice;
             $orderItem->sub_product_no = $sub_product->sub_product_no;
             $orderItem->active = 1;
@@ -2699,8 +2731,6 @@ class StoreController extends Controller
                 $playerNameDetails = new OrderItemsDetailPlayerName();
                 $playerNameDetails->order_items_detail_id = $orderItemsDetails->id;
 
-                $occupiedSequences = [];
-
                 // Loop through all product item stores for this size
                 foreach ($productItemStore as $orderItemStore) {
                     // Update store order reference
@@ -2710,17 +2740,16 @@ class StoreController extends Controller
                         'system_order_item_detail_id' => $orderItemsDetails->id,
                     ]);
 
-                    $detailRecords = $orderItemStore->OrderItemDetails->where('size', $productSize);
+                    $detailRecord = $orderItemStore->OrderItemDetails->where('size', $productSize)->first();
 
-                        foreach ($detailRecords as $detailRecord) {
+                        if ($detailRecord) {
                             if ($orderItemStore->productDetails->set_individual_name == 1 && $orderItemStore->productDetails->set_individual_number == 1) {
                                 $tempKey1 = 0;
                                 foreach ($sequences as $sequence) {
-                                    if (!isset($occupiedSequences[$sequence])) {
+                                    if (empty($playerNameDetails->{'player_' . $sequence}) && empty($orderItemsDetails->{'numseq_' . $sequence})) {
                                         if ($tempKey1 < $detailRecord->qty) {
                                             $playerNameDetails->{'player_' . $sequence} = $detailRecord->player_name ?? '';
-                                            $orderItemsDetails->{'numseq_' . $sequence} = $detailRecord->player_number ?? null;
-                                            $occupiedSequences[$sequence] = true;
+                                            $orderItemsDetails->{'numseq_' . $sequence} = $detailRecord->player_number ?? 0;
 
                                             $tempKey1 ++;
                                         }else{
@@ -2742,10 +2771,9 @@ class StoreController extends Controller
                             } elseif ($orderItemStore->productDetails->set_individual_number == 1) {
                                 $tempKey2 = 0;
                                 foreach ($sequences as $sequence) {
-                                    if (!isset($occupiedSequences[$sequence])) {
+                                    if (empty($playerNameDetails->{'player_' . $sequence}) && empty($orderItemsDetails->{'numseq_' . $sequence})) {
                                         if ($tempKey2 < $detailRecord->qty) {
-                                            $orderItemsDetails->{'numseq_' . $sequence} = $detailRecord->player_number ?? null;
-                                            $occupiedSequences[$sequence] = true;
+                                            $orderItemsDetails->{'numseq_' . $sequence} = $detailRecord->player_number ?? 0;
                                             $tempKey2 ++;
                                         }else{
                                             break;
@@ -2855,12 +2883,9 @@ class StoreController extends Controller
                     $totalQty = 0;
                     $totalPrice = 0;
 
-                    $sumOfPriceAddition = StoreProductPriceAddition::where('store_product_id', $storeProduct->id)->sum('addition_amount');
-                    $unitPriceWithFees = $storeProduct->default_price + $sumOfPriceAddition;
-
                     foreach ($productItemStore as $orderItemStore) {
                         $qty = $orderItemStore->qty ?? 1;
-                        $price = $unitPriceWithFees;
+                        $price = $storeProduct->default_price;
                         $totalQty += $qty;
                         $totalPrice += $qty * $price;
                     }
@@ -2878,7 +2903,7 @@ class StoreController extends Controller
                         $orderItemIdsNotToDelete[] = $orderItem->id;
 
                         $orderItem->qty = $totalQty;
-                        $orderItem->unit_price = $unitPriceWithFees;
+                        $orderItem->unit_price = $storeProduct->default_price;
                         $orderItem->total = $totalPrice;
                         $orderItem->save();
 
@@ -2933,22 +2958,19 @@ class StoreController extends Controller
                             $orderItemsDetails->qty = NULL;
                             $orderItemsDetails->blanks = NULL;
 
-                            $occupiedSequences = [];
-
                             // Loop through all product item stores for this size
                             foreach ($productItemStore as $orderItemStore) {
 
-                                $detailRecords = $orderItemStore->OrderItemDetails->where('size', $productSize);
+                                $detailRecord = $orderItemStore->OrderItemDetails->where('size', $productSize)->first();
 
-                                    foreach ($detailRecords as $detailRecord) {
+                                    if ($detailRecord) {
                                         if ($orderItemStore->productDetails->set_individual_name == 1 && $orderItemStore->productDetails->set_individual_number == 1) {
                                             $tempKey1 = 0;
                                             foreach ($sequences as $sequence) {
-                                                if (!isset($occupiedSequences[$sequence])) {
+                                                if (empty($playerNameDetails->{'player_' . $sequence}) && empty($orderItemsDetails->{'numseq_' . $sequence})) {
                                                     if ($tempKey1 < $detailRecord->qty) {
                                                         $playerNameDetails->{'player_' . $sequence} = $detailRecord->player_name ?? '';
-                                                        $orderItemsDetails->{'numseq_' . $sequence} = $detailRecord->player_number ?? null;
-                                                        $occupiedSequences[$sequence] = true;
+                                                        $orderItemsDetails->{'numseq_' . $sequence} = $detailRecord->player_number ?? 0;
 
                                                         $tempKey1 ++;
                                                     }else{
@@ -2972,10 +2994,9 @@ class StoreController extends Controller
                                         } elseif ($orderItemStore->productDetails->set_individual_number == 1) {
                                             $tempKey2 = 0;
                                             foreach ($sequences as $sequence) {
-                                                if (!isset($occupiedSequences[$sequence])) {
+                                                if (empty($playerNameDetails->{'player_' . $sequence}) && empty($orderItemsDetails->{'numseq_' . $sequence})) {
                                                     if ($tempKey2 < $detailRecord->qty) {
-                                                        $orderItemsDetails->{'numseq_' . $sequence} = $detailRecord->player_number ?? null;
-                                                        $occupiedSequences[$sequence] = true;
+                                                        $orderItemsDetails->{'numseq_' . $sequence} = $detailRecord->player_number ?? 0;
                                                         $tempKey2 ++;
                                                     }else{
                                                         break;
@@ -3143,7 +3164,7 @@ class StoreController extends Controller
         $this->updateStoreStatus($id);
 
         $store = Store::with('StoreAddedCustomInformations', 'organizationDetails', 'StoreAddedCoupons','StoreAddedShippingMethods')->where('id' , $id)->first();
-        $orderQry = StoreOrder::with('StatusDetails', 'ShipmentDetails', 'paymentDetails', 'OrderItems', 'OrderItemsWithTrashed', 'OrderReceipts')->where('store_id', $id)->where('active', 1)->where('is_payment_success', 1);
+        $orders = StoreOrder::with('StatusDetails', 'ShipmentDetails', 'paymentDetails', 'OrderItems')->where('store_id', $id)->where('active', 1)->where('is_payment_success', 1)->get();
         $store_order_statuses = StoreOrderStatus::where('active', 1)->get();
         $attributes = Attribute::where('active', 1)->get();
         $users = User::where('active', 1)->get();
@@ -3152,28 +3173,6 @@ class StoreController extends Controller
         $tsr_order_no = NULL;
         $TSRorderCanUpdate = true;
         $TSRorderID = NULL;
-
-        if(request()->has('shipping_method') && request()->input('shipping_method') !== 'all'){
-            $orderQry->where('shipping_method', request()->input('shipping_method'));
-        }
-
-        if(request()->has('refunded_order') && request()->input('refunded_order') == 1){
-            $orderQry->where(function ($q) {
-                $q->whereHas('OrderItemsWithTrashed', function ($itemQry) {
-                    $itemQry->whereIn('id', function ($sub) {
-                        $sub->select('store_order_item_id')
-                            ->from('store_order_player_details')
-                            ->where('is_refunded', 1)
-                            ->whereNotNull('deleted_at');
-                    });
-                })->orWhereHas('paymentDetails', function ($qr) {
-                    $qr->where('is_success', 1)
-                        ->where('is_refund', 1);
-                }, '>=', 1);
-            });
-        }
-
-        $orders = $orderQry->get();
 
         if ($orders->where('system_order_no', '!=', NULL)->count() > 0) {
             $tsr_order_no = $orders->where('system_order_no', '!=', NULL)->first()->system_order_no;
@@ -3191,6 +3190,10 @@ class StoreController extends Controller
                     }
                 }
             }
+        }
+
+        if(request()->has('shipping_method')){
+            $orders = $orders->where('shipping_method', request()->input('shipping_method'));
         }
 
         $pendingOrdersCount = $orders->whereNull('system_order_no')->where('active', 1)->count();
@@ -3322,7 +3325,7 @@ class StoreController extends Controller
         $store = Store::where('id' , $order->store_id)->first();
         $sizes = Size::where('active', 1)->get();
         $store_order_statuses = StoreOrderStatus::where('active', 1)->get();
-        $storeProducts = StoreProduct::with('images','priceAdditions')->where('store_id', $order->store_id)->where('active', 1)->get();
+        $storeProducts = StoreProduct::with('images')->where('store_id', $order->store_id)->where('active', 1)->get();
         $addedShippingMethods = StoreAddedShippingMethod::where('store_id', $order->store_id)->pluck('shipping_method')->toArray();
         $shippingMethods = StoreShippingMethod::whereIn('id', $addedShippingMethods)->get();
         if (!empty($order->system_order_no)) {
@@ -3386,57 +3389,15 @@ class StoreController extends Controller
 
         return view('pages.stores.packing_slip.index', ['store'=>$store, 'order_start_date'=>$order_start_date, 'order_end_date'=>$order_end_date]);
     }
-    public function store_shipping($id)
-    {
+    public function store_shipping($id){
+
         $this->updateStoreStatus($id);
 
-        $store = Store::with('contactCoachesDetails')->where('id', $id)->first();
-        $shipments = StoreShipment::where('store_id', $id)->get();
+        $store = Store::where('id' , $id)->first();
 
-        $coachOrderList = StoreOrder::with('OrderItems')
-            ->where('store_id', $id)
-            ->where('shipping_method', 2)
-            ->where('active', 1)
-            ->where('is_payment_success', 1)
-            ->get();
+        $shipments = StoreShipment::where('store_id' , $id)->get();
 
-        $coachItemCount = $coachOrderList->sum(function ($order) {
-            return $order->OrderItems->sum('qty');
-        });
-
-        if ($coachItemCount > 70) {
-            $coachRequiredAmount = round(0.50 * $coachItemCount, 2);
-        } elseif ($coachItemCount > 0) {
-            $coachRequiredAmount = 35.00;
-        } else {
-            $coachRequiredAmount = 0.00;
-        }
-
-        $coachPaidAmount = 0.00;
-        $coachPaymentUnderReview = false;
-
-        if (\Illuminate\Support\Facades\Schema::hasTable('store_coach_payments')) {
-            $coachPaidAmount = (float) \App\Models\StoreCoachPayment::where('store_id', $id)
-                ->where('is_success', 1)
-                ->sum('payment_amount');
-
-            $coachPaymentUnderReview = \App\Models\StoreCoachPayment::where('store_id', $id)
-                ->where('is_success', 0)
-                ->whereIn('status', ['under_review', 'review_required', 'processing'])
-                ->exists();
-        }
-
-        $coachAmount = max(0, round($coachRequiredAmount - $coachPaidAmount, 2));
-
-        return view('pages.stores.shipping.index', [
-            'store' => $store,
-            'shipments' => $shipments,
-            'coachItemCount' => $coachItemCount,
-            'coachRequiredAmount' => $coachRequiredAmount,
-            'coachPaidAmount' => $coachPaidAmount,
-            'coachAmount' => $coachAmount,
-            'coachPaymentUnderReview' => $coachPaymentUnderReview,
-        ]);
+        return view('pages.stores.shipping.index', ['store'=>$store, 'shipments'=>$shipments]);
     }
     public function name_not_for_printing($id){
 
@@ -3473,7 +3434,7 @@ class StoreController extends Controller
 
         $store = Store::where('id' , $id)->first();
 
-        $store_orders = StoreOrder::with('OrderItems', 'OrderItemsWithTrashed', 'OrderReceipts', 'paymentDetails')
+        $store_orders = StoreOrder::with('OrderItems')
             ->where('store_id', $id)
             ->where('active', 1)
             ->where('is_payment_success', 1)
@@ -3502,7 +3463,7 @@ class StoreController extends Controller
 
         $totalFundraising = collect($FundraisingSumArray)->sum('total_fundraising');
 
-        return view('pages.stores.accounting_report.index', ['store' => $store, 'store_orders' => $store_orders, 'totalFundraising' => $totalFundraising]);
+        return view('pages.stores.accounting_report.index', ['store'=>$store, 'totalFundraising' => $totalFundraising,]);
     }
     public function fundraising_report($id)
     {
@@ -3512,37 +3473,21 @@ class StoreController extends Controller
             ->where('id', $id)
             ->first();
 
-        $store_orders = StoreOrder::with('OrderItemsWithTrashed')
+        $store_orders = StoreOrder::with('OrderItems')
             ->where('store_id', $id)
             ->where('active', 1)
             ->where('is_payment_success', 1)
             ->get();
 
-        $orderItems = $store_orders->pluck('OrderItemsWithTrashed')->flatten();
+        $orderItems = $store_orders->pluck('OrderItems')->flatten();
 
         $FundraisingSumArray = $orderItems->map(function ($item) {
             $fundraisingSum = 0;
-            $fundraisingRefundQty = 0;
-            $fundraisingRefundSum = 0;
 
             if (!empty($item->productDetails->priceAdditions)) {
                 foreach ($item->productDetails->priceAdditions as $addition) {
                     if (!empty($addition['is_fundraising']) && $addition['is_fundraising'] == 1) {
                         $fundraisingSum += (float)$addition['addition_amount'];
-                    }
-                }
-                foreach ($item->OrderItemDetails as $itemDetail) {
-                    if($itemDetail->is_refunded == 1){
-                        $fundraisingRefundQty += (int)$itemDetail->qty;
-                        $fundraisingRefundItem = 0;
-                        if ($itemDetail->productDetails) {
-                            foreach ($itemDetail->productDetails->priceAdditions as $addition) {
-                                if (!empty($addition['is_fundraising']) && $addition['is_fundraising'] == 1) {
-                                    $fundraisingRefundItem += (float)$addition['addition_amount'];
-                                }
-                            }
-                        }
-                        $fundraisingRefundSum += (float)$fundraisingRefundItem * $itemDetail->qty;
                     }
                 }
             }
@@ -3552,21 +3497,14 @@ class StoreController extends Controller
                 'qty'                => $item['qty'],
                 'sum_of_fundraising' => $fundraisingSum,
                 'total_fundraising' => $fundraisingSum * $item['qty'],
-                'total_fundraising_refunded_qty' => $fundraisingRefundQty,
-                'total_fundraising_refunded_amount' => $fundraisingRefundSum,
             ];
         })->toArray();
 
-        $FundraisingSumCollect = collect($FundraisingSumArray);
-        $totalFundraisingQty = $FundraisingSumCollect->sum('qty');
-        $totalFundraising = $FundraisingSumCollect->sum('total_fundraising');
-        $totalRefundedFundraising = $FundraisingSumCollect->sum('total_fundraising_refunded_amount');
+        $totalFundraising = collect($FundraisingSumArray)->sum('total_fundraising');
 
         return view('pages.stores.fundraising_report.index', [
             'store' => $store,
             'totalFundraising' => $totalFundraising,
-            'totalFundraisingQty' => $totalFundraisingQty,
-            'totalRefundedFundraising' => $totalRefundedFundraising
         ]);
     }
     public function receipts($id){
@@ -3752,13 +3690,7 @@ class StoreController extends Controller
 
         $order = StoreOrder::where('order_no',$request->order_no)->first();
 
-        $orderChangeNotes = [];
-        $itemChangeLog = []; // ==== NEW: unified list of item-level changes for the email table ====
-
         if($order){
-            $originalShipping = (float) $order->shipping;
-            $originalIsShippingRemoved = (int) $order->is_shipping_removed;
-
             $order->email= $request->email;
             $order->phone= $request->phone;
             $order->first_name= $request->first_name;
@@ -3781,67 +3713,23 @@ class StoreController extends Controller
             }
             $order->is_shipping_removed = $request->input('is_shipping_removed');
             $order->save();
-
-            $newIsShippingRemoved = (int) $order->is_shipping_removed;
-            $newShipping = (float) $order->shipping;
-
-            if ($originalIsShippingRemoved !== $newIsShippingRemoved) {
-                if ($newIsShippingRemoved === 1) {
-                    $orderChangeNotes[] = 'Shipping fee removed (was $' . number_format($originalShipping, 2) . ').';
-                } else {
-                    $orderChangeNotes[] = 'Shipping fee added ($' . number_format($newShipping, 2) . ').';
-                }
-            } elseif (round($originalShipping, 2) !== round($newShipping, 2)) {
-                $orderChangeNotes[] = 'Shipping fee changed from $' . number_format($originalShipping, 2) . ' to $' . number_format($newShipping, 2) . '.';
-            }
         }
-
-        $removedItemsLog = [];
 
         if($request->has('deleted_items') && count($request->input('deleted_items')) > 0){
 
-            $recordsForDelete = StoreOrderPlayerDetail::with('SizeDetails')->whereIn('id', $request->deleted_items)->get();
+            $recordsForDelete = StoreOrderPlayerDetail::whereIn('id', $request->deleted_items)->get();
             if ($recordsForDelete->count() > 0) {
                 foreach ($recordsForDelete as $record) {
-
-                    $storeOrderItem = StoreOrderItem::with('productDetails.images')->find($record->store_order_item_id);
-                    $product = $storeOrderItem ? $storeOrderItem->productDetails : null;
-                    $productName = $product->product_name ?? 'Unknown Product';
-
-                    $imageUrl = ($product && $product->images->first())
-                        ? asset($product->images->first()->url)
-                        : asset('public/images/default.png');
-
-                    $removedItemsLog[] = [
-                        'product_name'  => $productName,
-                        'image_url'     => $imageUrl,
-                        'size'          => optional($record->SizeDetails)->size_name,
-                        'qty'           => $record->qty,
-                        'player_name'   => $record->player_name,
-                        'player_number' => $record->player_number,
-                    ];
-
-                    // ==== NEW ====
-                    $itemChangeLog[] = [
-                        'type' => 'removed',
-                        'product_name' => $productName,
-                        'qty' => $record->qty,
-                    ];
-                    // ==== END NEW ====
-
-                    $record->update(['is_refunded'=> 1]);
                     $record->delete();
                 }
             }
         }
 
-        $changedItemIds = [];
-
         if ($request->has('players') && count($request->input('players')) > 0) {
             foreach ($request->input('players') as $key => $value) {
 
                     $player_details = StoreOrderPlayerDetail::find($key);
-                    $storeOrderItem = StoreOrderItem::with('productDetails')->where('id', $player_details->store_order_item_id)->first();
+                    $storeOrderItem = StoreOrderItem::where('id', $player_details->store_order_item_id)->first();
 
                     $tsrOrderItemFound = false;
                     if ($storeOrderItem && !empty($storeOrderItem->system_order_reference)) {
@@ -3849,10 +3737,6 @@ class StoreController extends Controller
                     }
 
                     if ($player_details) {
-
-                        // ==== NEW: snapshot the old qty before it gets overwritten ====
-                        $oldQty = (int) $player_details->qty;
-                        // ==== END NEW ====
 
                         $player_details->size = $value['size'];
                         $player_details->item_status = $value['status'];
@@ -3872,25 +3756,6 @@ class StoreController extends Controller
                         $player_details->total_amount = $value['total'];
                         $player_details->save();
 
-                        $changes = $player_details->getChanges();
-                        unset($changes['updated_at']);
-
-                        if (!empty($changes)) {
-                            $changedItemIds[$player_details->store_order_item_id] = true;
-
-                            // ==== NEW: ====
-                            $newQty = (int) $player_details->qty;
-                            if ($oldQty !== $newQty) {
-                                $itemChangeLog[] = [
-                                    'type' => 'updated',
-                                    'product_name' => $storeOrderItem->productDetails->product_name ?? 'Unknown Product',
-                                    'old_qty' => $oldQty,
-                                    'new_qty' => $newQty,
-                                ];
-                            }
-                            // ==== END NEW ====
-                        }
-
                         StoreOrderItem::where('id', $player_details->store_order_item_id)->update([
                             'store_product_id' => $value['product_id'],
                             'is_updated' => $tsrOrderItemFound ? 1 : 0,
@@ -3899,9 +3764,6 @@ class StoreController extends Controller
             }
 
         }
-
-        $addedItemIds = [];
-
         if ($request->has('new_players') && count($request->input('new_players')) > 0) {
             foreach ($request->input('new_players') as $key => $value) {
 
@@ -3911,19 +3773,6 @@ class StoreController extends Controller
                 $store_order_item->store_id = $order->store_id;
                 $store_order_item->qty = $value['qty'];
                 $store_order_item->save();
-
-                if ($store_order_item->wasRecentlyCreated) {
-                    $addedItemIds[$store_order_item->id] = true;
-
-                    // ==== NEW ====
-                    $addedProduct = StoreProduct::find($value['product_id']);
-                    $itemChangeLog[] = [
-                        'type' => 'added',
-                        'product_name' => $addedProduct->product_name ?? 'Unknown Product',
-                        'qty' => $value['qty'],
-                    ];
-                    // ==== END NEW ====
-                }
 
                 $store_order_item_id = $store_order_item->id;
 
@@ -3972,11 +3821,8 @@ class StoreController extends Controller
         foreach ($storeOrder->OrderItems as $orderItem) {
             $product = $orderItem->productDetails;
 
-            $sumOfPriceAddition = StoreProductPriceAddition::where('store_product_id', $product->id)->sum('addition_amount');
-            $unitPriceWithFees = $product->default_price + $sumOfPriceAddition;
-
             $qty = $orderItem->qty;
-            $price = $unitPriceWithFees;
+            $price = $product->default_price;
             $total_price = $qty * $price;
 
             $itemSizes = [];
@@ -4003,12 +3849,6 @@ class StoreController extends Controller
             ];
         }
 
-        $pending = $this->getPendingChanges($storeOrder->store_id, $storeOrder->order_no);
-
-        $orderChangeNotes = array_merge($pending['order_change_notes'], $orderChangeNotes);
-        $itemChangeLog    = array_merge($pending['item_change_log'], $itemChangeLog);
-        $removedItemsLog  = array_merge($pending['removed_items'], $removedItemsLog);
-
         $orderData['order_details'] = [
                 'sub_total' => $order->sub_total,
                 'shipping' => $order->shipping,
@@ -4018,10 +3858,6 @@ class StoreController extends Controller
                 'paid_invoice_amount' => $order->paid_invoice_amount,
                 'paid_processing_fee' => $order->paid_processing_fee,
                 'paid_amount' => $order->paid_amount,
-                'is_shipping_removed' => (bool) $order->is_shipping_removed,
-                'removed_items' => $removedItemsLog,
-                'order_change_notes' => $orderChangeNotes,
-                'item_change_log' => $itemChangeLog, // ==== NEW: unified add/remove/update list ====
                 'notes' => $order->notes,
                 'tracking_no' => $order->tracking_no,
                 'tracking_link' => $order->tracking_link,
@@ -4068,63 +3904,45 @@ class StoreController extends Controller
         $receipt->customer_details = isset($orderData['customer_details']) ? json_encode($orderData['customer_details']) : null;
         $receipt->save();
 
-
-        if($request->has('send_email_notification') && $request->input('send_email_notification') == 1){
-            $this->emailEditOrderReceipt([
-                'order_id' => $storeOrder->id,
-                'store_id' => $storeOrder->store_id,
-                'customer_id' => $storeOrder->CustomerDetails->id ?? null,
-                'receipt_id' => $receipt->id,
-            ]);
-        }
-
-
-        return redirect()->back();
-
-    }
-
-    public function emailEditOrderReceipt($receiptData)
-    {
-        $storeOrder = StoreOrder::find($receiptData['order_id']);
-        $store = Store::with('themeDetails')->find($receiptData['store_id']);
-        $customer = StoreCustomer::find($receiptData['customer_id']);
-
-        if (!$storeOrder || !$store || !$customer) {
-            return false;
-        }
-
-        $receipt = StoreOrderReceipt::find($receiptData['receipt_id']);
-
-        if (!$receipt) {
-            return false;
-        }
-
-        $receipt->order_items = $receipt->order_items ? json_decode($receipt->order_items, true) : [];
+        $receipt->order_items = json_decode($receipt->order_items, true);
         $receipt->order_details = json_decode($receipt->order_details, true);
         $receipt->shipping_details = json_decode($receipt->shipping_details, true);
         $receipt->customer_details = $receipt->customer_details ? json_decode($receipt->customer_details, true) : null;
 
-        $removedItems = $receipt->order_details['removed_items'] ?? [];
-        $orderChangeNotes = $receipt->order_details['order_change_notes'] ?? [];
-        $itemChangeLog = $receipt->order_details['item_change_log'] ?? [];
+        $store = Store::with('themeDetails')->where('id', $receipt->store_id)->first();
 
-        $paymentCard = StoreCardPayment::where('store_order_no', $receipt->store_order_no)->latest('id')->first();
+        if($request->has('send_email_notification') && $request->input('send_email_notification') == 1){
+            $receipt->is_sent = 1;
+            $receipt->save();
+            config(['mail.host' => $this->smptHost]);
+            config(['mail.port' => $this->smptPort]);
+            config(['mail.encryption' => $this->smptEncryption]);
+            config(['mail.username' => $this->mailUsername]);
+            config(['mail.password' => $this->mailPassword]);
 
-        app(EmailNotificationBuilderService::class)->sendEmailFromTemplate('key_email_edit_order_receipt', [
-            'custom_email' => $customer->email,
-            'store' => $store,
-            'order_no' => $receipt->store_order_no,
-            'receipt' => $receipt,
-            'removed_items' => $removedItems,
-            'paymentCard' => $paymentCard,
-            'order_change_notes' => $orderChangeNotes,
-            'item_change_log' => $itemChangeLog,
-        ]);
+            config(['mail.from' => [
+                'address' => $this->mailUsername,
+                'name' => 'Encore Custom',
+            ]]);
 
+            $emailUsers = User::whereIn('id', [$store->salese_person, 99])->pluck('email')->filter()->unique()->values()->toArray();
 
-        StoreOrderReceipt::where('id', $receipt->id)->update(['is_sent' => 1]);
+            $data['receipt'] = $receipt;
+            $data['store'] = $store;
+            $data['subject'] = 'Your Edited Receipt for Order #' . $receipt->store_order_no;
 
-        return true;
+            Mail::send('pages.stores.player_report.order_receipt', $data, function ($message) use ($data, $receipt) {
+                $message->to($receipt->customer_details['email']);
+                $message->subject($data['subject']);
+                if (!empty($emailUsers)) {
+                    $message->cc($emailUsers);
+                }
+            });
+
+        }
+
+        return redirect()->back();
+
     }
 
     public function download_order_receipt(Request $request)
@@ -4146,16 +3964,9 @@ class StoreController extends Controller
         $receipt->shipping_details = json_decode($receipt->shipping_details, true);
         $receipt->customer_details = $receipt->customer_details ? json_decode($receipt->customer_details, true) : null;
 
-        // ==== NEW: attach the payment card that was current for this receipt, matching the email templates ====
-        $receipt->paymentCard = StoreCardPayment::where('store_order_no', $receipt->store_order_no)
-            ->where('created_at', '<=', $receipt->created_at)
-            ->latest('id')
-            ->first();
-        // ==== END NEW ====
-
         $receipts[] = $receipt;
 
-        $store = Store::with('themeDetails', 'StoreOrders.OrderItems.OrderItemDetails.SizeDetails.storeExtraSizeDetails', 'StoreOrders.OrderItems.productDetails.images')
+        $store = Store::with('StoreOrders.OrderItems.OrderItemDetails.SizeDetails.storeExtraSizeDetails', 'StoreOrders.OrderItems.productDetails.images')
             ->where('id', $request->store_id)
             ->first();
 
@@ -4246,18 +4057,11 @@ class StoreController extends Controller
                 $receipt->shipping_details = json_decode($receipt->shipping_details, true);
                 $receipt->customer_details = $receipt->customer_details ? json_decode($receipt->customer_details, true) : null;
 
-                // ==== NEW: ====
-                $receipt->paymentCard = StoreCardPayment::where('store_order_no', $receipt->store_order_no)
-                    ->where('created_at', '<=', $receipt->created_at)
-                    ->latest('id')
-                    ->first();
-                // ==== END NEW ====
-
                 $receipts[] = $receipt;
             }
         }
 
-        $store = Store::with('themeDetails', 'StoreOrders.OrderItems.OrderItemDetails.SizeDetails.storeExtraSizeDetails', 'StoreOrders.OrderItems.productDetails.images')
+        $store = Store::with('StoreOrders.OrderItems.OrderItemDetails.SizeDetails.storeExtraSizeDetails', 'StoreOrders.OrderItems.productDetails.images')
             ->where('id', $request->store_id)
             ->first();
 
@@ -4382,19 +4186,34 @@ class StoreController extends Controller
     }
     public function sendMailForManageGroup($email, $token, $store_name)
     {
-        if (empty($email) || empty($token)) {
-            return false;
+        if (!empty($email) && !empty($token)) {
+            config(['mail.host' => $this->smptHost]);
+            config(['mail.port' => $this->smptPort]);
+            config(['mail.encryption' => $this->smptEncryption]);
+            config(['mail.username' => $this->mailUsername]);
+            config(['mail.password' => $this->mailPassword]);
+
+            config(['mail.from' => [
+                'address' => $this->mailUsername,
+                'name' => 'Encore Custom',
+            ]]);
+
+            $data = [
+                'email'      => $email,
+                'token'      => $token,
+                'store_name' => $store_name,
+                'subject'    => 'Manage Your Group',
+            ];
+
+            Mail::send('pages.stores.manage_group.email_template', $data, function ($message) use ($data) {
+                $message->to($data['email'])
+                        ->subject($data['subject']);
+            });
+
+            return true;
         }
 
-
-        app(EmailNotificationBuilderService::class)->sendEmailFromTemplate('key_email_manage_group_access', [
-            'custom_email' => $email,
-            'store_name'   => $store_name,
-            'manage_link'  => route('store.manage_your_group', ['token' => $token]) . '#orders',
-        ]);
-
-        return true;
-
+        return false;
     }
 
     public function get_coupon_details(Request $request)
@@ -4902,7 +4721,7 @@ class StoreController extends Controller
                 $updated++;
             }
 
-            if($product->set_individual_number == 1 && $playerNumber !== ''){
+            if($product->set_individual_number == 1 && !empty($playerNumber)){
                 $detail->player_number = $playerNumber ?? NULL;
                 $detail->is_number_available = 1;
                 $detail->save();
@@ -5157,8 +4976,6 @@ class StoreController extends Controller
                 }
             }
 
-            $totalWeightLb = floor($totalWeightOz / 16);
-
             $rows[] = [
                 $order->order_no,
                 '',
@@ -5206,7 +5023,7 @@ class StoreController extends Controller
                 'USPS Ground Advantage',
                 'my own package',
                 1,
-                $totalWeightLb,
+                5,
                 10,
                 10,
                 1,
@@ -5358,32 +5175,5 @@ class StoreController extends Controller
         ];
 
         return response($csvContent, 200, $headers);
-    }
-
-    private function getPendingChanges($storeId, $orderNo)
-    {
-        $empty = [
-            'order_change_notes' => [],
-            'item_change_log'    => [],
-            'removed_items'      => [],
-        ];
-
-        $lastReceipt = StoreOrderReceipt::where('store_id', $storeId)
-            ->where('store_order_no', $orderNo)
-            ->latest('id')
-            ->first();
-
-        // No receipt, or the last one was already emailed → nothing pending
-        if (!$lastReceipt || (int) $lastReceipt->is_sent === 1) {
-            return $empty;
-        }
-
-        $details = json_decode($lastReceipt->getRawOriginal('order_details'), true) ?: [];
-
-        return [
-            'order_change_notes' => $details['order_change_notes'] ?? [],
-            'item_change_log'    => $details['item_change_log'] ?? [],
-            'removed_items'      => $details['removed_items'] ?? [],
-        ];
     }
 }

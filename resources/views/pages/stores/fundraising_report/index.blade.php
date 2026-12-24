@@ -75,67 +75,11 @@
     }
     .account_summary_div {
         padding-bottom: 5px;
-        width: 19rem;
+        width: 11rem;
     }
     .account_summary_details_div {
         width: 5rem;
         text-align: right;
-    }
-
-    .refund-info-wrapper {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        margin-left: 8px;
-    }
-
-    .refund-info-icon {
-        color: #eb7b1a;
-        font-size: 13px;
-        cursor: pointer;
-        transition: color 0.15s ease;
-    }
-
-    .refund-info-icon:hover,
-    .refund-info-wrapper.active .refund-info-icon {
-        color: #d34646;
-    }
-
-    .refund-tooltip-text {
-        visibility: hidden;
-        opacity: 0;
-        position: absolute;
-        left: calc(100% + 8px);
-        top: 50%;
-        transform: translateY(-50%);
-        background-color: #32325d;
-        color: #fff;
-        font-size: 11px;
-        font-weight: 500;
-        padding: 5px 10px;
-        border-radius: 4px;
-        white-space: nowrap;
-        z-index: 1050;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-        transition: opacity 0.15s ease, visibility 0.15s ease;
-        pointer-events: none;
-    }
-
-    .refund-tooltip-text::after {
-        content: "";
-        position: absolute;
-        right: 100%;
-        top: 50%;
-        margin-top: -5px;
-        border-width: 5px;
-        border-style: solid;
-        border-color: transparent #32325d transparent transparent;
-    }
-
-    .refund-info-wrapper:hover .refund-tooltip-text,
-    .refund-info-wrapper.active .refund-tooltip-text {
-        visibility: visible;
-        opacity: 1;
     }
 
     @media (max-width: 767px) {
@@ -181,6 +125,20 @@
 <div class="container-fluid mb-5" style="background-color: transparent;padding: 0 !important;">
     <div class="se-pre-con"></div>
 
+    <!-- Mobile Header -->
+    <div class="d-block d-md-none" style="position: relative; background-color: #ffffff; border-bottom: 1px solid #e8e8e8; padding: 1rem 10px; margin: 0 -10px 1rem -10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); min-height: auto; z-index: 10;">
+        <!-- Back button -->
+        <a href="{{ route('store.overview', ['id' => $store->id]) }}" 
+        style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); color: #555; font-size: 1.25rem; padding: 1rem 10px; z-index: 2; text-decoration: none;">
+            <i class="fa fa-arrow-left"></i>
+        </a>
+        <!-- Centered title -->
+        <h2 class="font-weight-bold text-center m-0" 
+            style="color: #333; font-size: 1.25rem; padding: 0 2rem; line-height: 1.6rem;">
+            Fundraising Report
+        </h2>
+    </div>
+
     @include('pages.stores.layouts.top_header')
 
     @yield('stores_header')
@@ -195,52 +153,20 @@
             </div>
             <div class="col-lg-12">
                     <div class="" style="padding-top: 5px; padding-bottom: 5px;">
-                        {{-- <p>You are currently collected a total fundraising amount of ${{number_format($totalFundraising,2)}} from all {{$store->StoreOrders->where('is_payment_success', 1)->where('active', 1)->count()}} order(s) to-date. <br>
-                        Your net fundraising is ${{number_format($totalFundraising * 97/100,2)}}</p> --}}
-                        <p>Your current fundraising total is detailed below.</p>
+                        <p>You are currently collected a total fundraising amount of ${{number_format($totalFundraising,2)}} from all {{$store->StoreOrders->where('is_payment_success', 1)->where('active', 1)->count()}} order(s) to-date. <br>
+                        Your net fundraising is ${{number_format($totalFundraising * 97/100,2)}}</p>
                     </div>
 
-                    <div class="row timeline_row p-1">
+                    <div class="row timeline_row">
                         <div class="account_summary_div" >
-                            <p class="timeline_topic">Total Fundraising Items</p>
-                        </div>
-                        <div class="account_summary_details_div">
-                            <p class="timeline_details">{{$totalFundraisingQty}}</p>
-                        </div>
-                    </div>
-
-                    <div class="row timeline_row p-1">
-                        <div class="account_summary_div" >
-                            <p class="timeline_topic">Total Fundraising Collected ($)</p>
-                        </div>
-                        <div class="account_summary_details_div">
-                            <p class="timeline_details">{{number_format($totalFundraising + $totalRefundedFundraising,2)}}</p>
-                        </div>
-                    </div>
-
-                    <div class="row timeline_row p-1">
-                        <div class="account_summary_div" >
-                            <p class="timeline_topic">Fundraising Refunded ($)</p>
-                        </div>
-                        <div class="account_summary_details_div">
-                            <p class="timeline_details">{{number_format($totalRefundedFundraising,2)}}</p>
-                        </div>
-                        <div class="refund-info-wrapper" id="refund_info_tooltip">
-                            <i class="fa fa-info-circle refund-info-icon" aria-label="Due to cancelled & refunded orders"></i>
-                            <span class="refund-tooltip-text">Due to cancelled &amp; refunded orders</span>
-                        </div>
-                    </div>
-
-                    <div class="row timeline_row p-1">
-                        <div class="account_summary_div" >
-                            <p class="account_topic">Current Fundraising Amount ($) </p>
+                            <p class="account_topic">Fundraising Collected ($) </p>
                         </div>
                         <div class="account_summary_details_div">
                             <p class="account_details">{{number_format($totalFundraising,2)}}</p>
                         </div>
                     </div>
 
-                    <div class="row timeline_row p-1">
+                    <div class="row timeline_row">
                         <div class="account_summary_div" >
                             <p class="timeline_topic">Card Processing Fees ($)</p>
                         </div>
@@ -249,7 +175,7 @@
                         </div>
                     </div>
 
-                    <div class="row timeline_row p-1">
+                    <div class="row timeline_row">
                         <div class="account_summary_div" >
                             <p class="account_topic" style="font-size: 17px">Net Fundraising ($)</p>
                         </div>
@@ -310,15 +236,6 @@
 
 <script>
     $(document).ready(function() {
-    $(document).on('click', '#refund_info_tooltip', function(e) {
-        e.stopPropagation();
-        $(this).toggleClass('active');
-    });
-
-    $(document).on('click', function() {
-        $('#refund_info_tooltip').removeClass('active');
-    });
-
     $('#export_fundraising').on('click', function() {
         $('#exportModal').modal('show');
     });

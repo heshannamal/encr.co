@@ -13,7 +13,6 @@ use App\Models\PmTaskAssignee;
 use App\Models\ProductTemp;
 use App\Models\ProjectIcon;
 use App\Models\SubProductTemp;
-use App\Models\TempPmDiscussionComment;
 use App\Models\User;
 use App\Services\NotificationBuilderService;
 use Carbon\Carbon;
@@ -35,7 +34,6 @@ class ProjectService
     protected $pm_inbox;
     protected $pm_task_assignee;
     protected $commentReaction;
-    protected $temp_pm_section_discussion_comment;
 
     public function __construct()
     {
@@ -51,7 +49,6 @@ class ProjectService
         $this->pm_inbox = new PmInbox();
         $this->pm_task_assignee = new PmTaskAssignee();
         $this->commentReaction = new CommentReaction();
-        $this->temp_pm_section_discussion_comment = new TempPmDiscussionComment();
     }
 
     public function project_delete($id)
@@ -520,7 +517,7 @@ class ProjectService
 
 
 
-        if(!auth()->user()->hasAnyRole(['Super Admin'])){
+        if(!auth()->user()->hasAnyRole(['Super Admin', 'Admin'])){
             $projectQry->whereRaw("FIND_IN_SET(?, project_assignee)", [auth()->user()->id])
                         ->orWhere('created_by', auth()->user()->id);
 
@@ -1436,15 +1433,13 @@ public function newGetPaginatedMyTasks(array $filters = [], int $perPage = 20)
 
             // discussion permission
             $discussion->can_delete_discussion =
-                auth()->user()->can('delete-discussion', $discussion)
-                && !$this->isStudioTask($discussion);
+                auth()->user()->can('delete-discussion', $discussion);
 
             foreach ($discussion->subDiscussions as $subDiscussion) {
 
                 // sub discussion permission
                 $subDiscussion->can_delete_sub_discussion =
-                    auth()->user()->can('delete-sub-discussion', $subDiscussion)
-                    && !$this->isStudioTask($subDiscussion);
+                    auth()->user()->can('delete-sub-discussion', $subDiscussion);
             }
         }
 
@@ -1501,14 +1496,10 @@ public function newGetPaginatedMyTasks(array $filters = [], int $perPage = 20)
             ])
             ->find($id);
 
-        if (!$discussionData) {
-            abort(404, 'This task no longer exists.');
-        }
-
         foreach ($discussionData->comments as $comment) {
 
             $comment->can_delete_comment = auth()->user()->can('delete-comment', $comment);
-            $comment->can_edit_comment = auth()->user()->can('edit-comment', $comment) || auth()->id() == $comment->user_id;
+            $comment->can_edit_comment = auth()->user()->can('edit-comment', $comment);
             $comment->reactions_grouped = $comment->reactions_grouped;
             $comment->user_reaction = $comment->user_reaction;
         }
@@ -1571,8 +1562,7 @@ public function newGetPaginatedMyTasks(array $filters = [], int $perPage = 20)
         foreach ($discussion->subDiscussions as $subDiscussion) {
 
             $subDiscussion->can_delete_sub_discussion =
-                auth()->user()->can('delete-sub-discussion', $subDiscussion)
-                && !$this->isStudioTask($subDiscussion);
+                auth()->user()->can('delete-sub-discussion', $subDiscussion);
         }
 
         return $discussion;
@@ -1612,8 +1602,7 @@ public function newGetPaginatedMyTasks(array $filters = [], int $perPage = 20)
                 auth()->user()->can('delete-comment', $comment);
 
             $comment->can_edit_comment =
-                auth()->user()->can('edit-comment', $comment)
-                || auth()->id() == $comment->user_id;
+                auth()->user()->can('edit-comment', $comment);
 
             $comment->reactions_grouped =
                 $comment->reactions_grouped;
@@ -1709,99 +1698,7 @@ public function newGetPaginatedMyTasks(array $filters = [], int $perPage = 20)
             auth()->user()->can('edit-comment', $commentData) ||
             auth()->id() == $commentData->user_id;
 
-        // Clear draft comment if it exists
-        if (isset($data['discussion_type']) && $data['discussion_type'] == 'sub_discussion') {
-            $subSectionDiscussionId = $data['sub_section_discussion_id'] ?? ($data['section_discussion_id'] ?? null);
-            $this->temp_pm_section_discussion_comment
-                ->where('user_id', $data['user_id'])
-                ->where('sub_section_discussion_id', $subSectionDiscussionId)
-                ->delete();
-        } else {
-            $sectionDiscussionId = $data['section_discussion_id'] ?? null;
-            $this->temp_pm_section_discussion_comment
-                ->where('user_id', $data['user_id'])
-                ->where('section_discussion_id', $sectionDiscussionId)
-                ->delete();
-        }
-
         return $commentData;
-    }
-
-    public function projectManagementSectionDiscussionCommentSaveDraft($data)
-    {
-        $userId = auth()->id();
-        $data['user_id'] = $userId;
-        $data['date'] = Carbon::now()->toDateTimeString();
-
-        $discussionType = $data['discussion_type'] ?? 'discussion';
-
-        if ($discussionType == 'sub_discussion') {
-            $subSectionDiscussionId = $data['sub_section_discussion_id'] ?? ($data['section_discussion_id'] ?? null);
-
-            $existingDraft = $this->temp_pm_section_discussion_comment
-                ->where('user_id', $userId)
-                ->where('sub_section_discussion_id', $subSectionDiscussionId)
-                ->first();
-
-            $saveData = [
-                'project_id' => $data['project_id'] ?? null,
-                'section_id' => $data['section_id'] ?? null,
-                'section_discussion_id' => null,
-                'is_sub_discussion' => 1,
-                'sub_section_discussion_id' => $subSectionDiscussionId,
-                'comment' => $data['comment'] ?? '',
-                'date' => $data['date'],
-                'mentioned_groups' => $data['mentioned_groups'] ?? null,
-                'mentioned_users' => $data['mentioned_users'] ?? null,
-                'user_id' => $userId,
-            ];
-        } else {
-            $sectionDiscussionId = $data['section_discussion_id'] ?? null;
-
-            $existingDraft = $this->temp_pm_section_discussion_comment
-                ->where('user_id', $userId)
-                ->where('section_discussion_id', $sectionDiscussionId)
-                ->first();
-
-            $saveData = [
-                'project_id' => $data['project_id'] ?? null,
-                'section_id' => $data['section_id'] ?? null,
-                'section_discussion_id' => $sectionDiscussionId,
-                'is_sub_discussion' => 0,
-                'sub_section_discussion_id' => null,
-                'comment' => $data['comment'] ?? '',
-                'date' => $data['date'],
-                'mentioned_groups' => $data['mentioned_groups'] ?? null,
-                'mentioned_users' => $data['mentioned_users'] ?? null,
-                'user_id' => $userId,
-            ];
-        }
-
-        if ($existingDraft) {
-            $existingDraft->update($saveData);
-            return $existingDraft;
-        } else {
-            return $this->temp_pm_section_discussion_comment->create($saveData);
-        }
-    }
-
-    public function projectManagementSectionDiscussionCommentGetDraft($discussion_id, $discussion_type)
-    {
-        $userId = auth()->id();
-
-        if ($discussion_type == 'sub_discussion') {
-            $draft = $this->temp_pm_section_discussion_comment
-                ->where('user_id', $userId)
-                ->where('sub_section_discussion_id', $discussion_id)
-                ->first();
-        } else {
-            $draft = $this->temp_pm_section_discussion_comment
-                ->where('user_id', $userId)
-                ->where('section_discussion_id', $discussion_id)
-                ->first();
-        }
-
-        return $draft;
     }
 
     // public function projectManagementSectionDiscussionCommentUpdate($data, $id)
@@ -2043,7 +1940,7 @@ public function newGetPaginatedMyTasks(array $filters = [], int $perPage = 20)
             '{openTaskLink}' => url('/projects/my_tasks') .'?open_chat=true&type=' . urlencode('"discussion"') .'&discussion_id=' . $data->id,
             '{openProjectLink}' =>  url('/projects/view-temp').'/'. $data->project_id,
             '{comments_html}'  => $commentsHtml,
-
+            
 
         ], [
             // 'project_id' => $data->project_id,
@@ -2761,12 +2658,6 @@ public function newGetPaginatedMyTasks(array $filters = [], int $perPage = 20)
 
         return $html;
     }
-
-    private function isStudioTask($task)
-    {
-        return $task && (int) ($task->studio_status ?? 0) === 1;
-    }
-
 
 
 

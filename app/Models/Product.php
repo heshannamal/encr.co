@@ -73,8 +73,4 @@ class Product extends Model implements Auditable
         return $this->hasMany(StoreProduct::class, 'product_id');
     }
 
-    public function productManufacturePrice()
-    {
-        return $this->hasOne(Price::class, 'product_id')->where('price_type', 5)->where('active', 1);
-    }
 }

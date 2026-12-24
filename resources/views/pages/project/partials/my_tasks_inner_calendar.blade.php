@@ -4,14 +4,6 @@
         border-radius: 8px;
         padding: 20px;
         box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        isolation: isolate;
-        position: relative;
-        z-index: 0;
-    }
-
-    /* Ensure sticky navbar always sits above FullCalendar on mobile scroll */
-    .fix-nav.header-layout {
-        z-index: 1000 !important;
     }
 
     .calendar-header {
@@ -179,62 +171,6 @@
     }
     .modal-backdrop {
         z-index: 1990;
-    }
-
-    @media (max-width: 767.98px) {
-        .fc-header-toolbar {
-            display: grid !important;
-            grid-template-columns: 1fr 1fr !important;
-            grid-template-rows: auto auto !important;
-            gap: 12px !important;
-            align-items: center !important;
-            margin-bottom: 15px !important;
-            position: relative !important;
-            z-index: 0 !important;
-        }
-        
-        .fc-header-toolbar .fc-toolbar-chunk:nth-child(2) {
-            grid-column: 1 / span 2 !important;
-            grid-row: 1 !important;
-            display: flex !important;
-            justify-content: center !important;
-            order: 1 !important;
-            z-index: 0 !important;
-        }
-        
-        .fc-header-toolbar .fc-toolbar-chunk:nth-child(1) {
-            grid-column: 1 !important;
-            grid-row: 2 !important;
-            display: flex !important;
-            justify-content: flex-start !important;
-            order: 2 !important;
-            z-index: 0 !important;
-        }
-        
-        .fc-header-toolbar .fc-toolbar-chunk:nth-child(3) {
-            grid-column: 2 !important;
-            grid-row: 2 !important;
-            display: flex !important;
-            justify-content: flex-end !important;
-            order: 3 !important;
-            z-index: 0 !important;
-        }
-
-        .fc-header-toolbar .fc-toolbar-title {
-            font-size: 1.3rem !important;
-            font-weight: 700 !important;
-            text-align: center !important;
-            margin: 0 !important;
-        }
-
-        .fc-header-toolbar .fc-button,
-        .fc-header-toolbar .fc-button-group {
-            padding: 6px 10px !important;
-            font-size: 12px !important;
-            line-height: 1.5 !important;
-            position: relative !important;
-            z-index: 0 !important;
-        }
     }
 </style>
 

@@ -149,27 +149,27 @@
                     @endphp
 
                     @foreach ($sequences2 as $sequence)
-                        @if (($orderItemDetail->{'numseq_'.$sequence} !== null && $orderItemDetail->{'numseq_'.$sequence} !== ''))
+                        @if (!empty($orderItemDetail->{'numseq_'.$sequence}))
                             @php $display2 = true; @endphp
                         @endif
                     @endforeach
                     @foreach ($sequences3 as $sequence)
-                        @if (($orderItemDetail->{'numseq_'.$sequence} !== null && $orderItemDetail->{'numseq_'.$sequence} !== ''))
+                        @if (!empty($orderItemDetail->{'numseq_'.$sequence}))
                             @php $display3 = true; @endphp
                         @endif
                     @endforeach
                     @foreach ($sequences4 as $sequence)
-                        @if (($orderItemDetail->{'numseq_'.$sequence} !== null && $orderItemDetail->{'numseq_'.$sequence} !== ''))
+                        @if (!empty($orderItemDetail->{'numseq_'.$sequence}))
                             @php $display4 = true; @endphp
                         @endif
                     @endforeach
                     @foreach ($sequences5 as $sequence)
-                        @if (($orderItemDetail->{'numseq_'.$sequence} !== null && $orderItemDetail->{'numseq_'.$sequence} !== ''))
+                        @if (!empty($orderItemDetail->{'numseq_'.$sequence}))
                             @php $display5 = true; @endphp
                         @endif
                     @endforeach
                     @foreach ($sequences6 as $sequence)
-                        @if (($orderItemDetail->{'numseq_'.$sequence} !== null && $orderItemDetail->{'numseq_'.$sequence} !== ''))
+                        @if (!empty($orderItemDetail->{'numseq_'.$sequence}))
                             @php $display6 = true; @endphp
                         @endif
                     @endforeach

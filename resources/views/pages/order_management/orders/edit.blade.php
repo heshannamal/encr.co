@@ -347,7 +347,7 @@ tr .select2-selection__rendered {
         }
 
 .remake_items_bg{
-        background-color: #f8ff90 !important;
+        background-color: #f8ff90
     }
 .select2-container--default .select2-selection--single{
     background-color: unset;
@@ -605,24 +605,14 @@ body {
     .ui-datepicker,
     .datepicker-dropdown {
         z-index: 999999 !important;
-        /* top: 55% !important; */
+        top: 55% !important;
         right: 10% !important;
         transform: translateY(5px) !important;
     }
     .datepicker-dropdown {
-        /* top: auto !important; */
+        top: auto !important;
         left: 0 !important;
         transform: translateY(5px) !important;
-    }
-    .mobile_12_col_3 {
-        padding: 0px 13px;
-    }
-    .visit-button .visit-text {
-        display: none;
-    }
-
-    .visit-button {
-        padding: 6px 10px;
     }
 }
 
@@ -665,165 +655,6 @@ body {
     margin: 2px 0;
     border-radius: 999px;
     background: #47D6B6;
-}
-.toggle-studio-items-btn {
-    background-color: #67cce3 !important;
-    border-color: #67cce3 !important;
-    margin-right: 8px;
- }
-
-</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-
-<style>
-@media (max-width:768px){
-    .flatpickr-calendar {
-        border-radius: 15px;
-        box-shadow: 0 10px 30px rgba(0,0,0,.15);
-        border: none;
-    }
-
-    .flatpickr-months {
-        padding: 10px;
-    }
-
-    .flatpickr-weekday {
-        font-weight: 600;
-    }
-
-    .flatpickr-day {
-        border-radius: 50%;
-    }
-
-    .flatpickr-day.selected {
-        background: #2563eb;
-        border-color: #2563eb;
-    }
-
-    .flatpickr-day:hover {
-        background: #e8f0ff;
-    }
-
-    /* @media(max-width:576px){ */
-        .flatpickr-calendar {
-            width: 320px;
-            /* left: 2.5% !important; */
-        /* top: 55% !important; */
-        }
-    /* } */
-}
-@media (max-width: 767.98px) { .mobile-order-cards .mobile-item-card.studio-item-row { background-color: #d4e9ff !important; border: 1px solid #b5d7f5 !important; border-radius: 8px !important; } .mobile-order-cards .mobile-item-card.studio-item-row .mobile-item-header, .mobile-order-cards .mobile-item-card.studio-item-row .mobile-item-body { background-color: transparent !important; } }
-
-
-@media (max-width: 767.98px) {
-
-    .mobile-action-buttons {
-        /* padding: 0 10px !important; */
-        margin-bottom: 12px !important;
-    }
-
-    .mobile-action-buttons .mobile_card_div {
-        background: #ffffff !important;
-        /* border-radius: 14px !important; */
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06) !important;
-        overflow: hidden;
-    }
-
-    .mobile-action-buttons-row {
-        padding: 12px !important;
-        margin: 0 !important;
-    }
-
-    .mobile-action-buttons-container {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 10px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        text-align: left !important;
-    }
-
-    .mobile-action-buttons-container .toggle-studio-items-btn,
-    .mobile-action-buttons-container #add_item {
-        width: 100% !important;
-        min-height: 46px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 9px !important;
-        padding: 12px 16px !important;
-        margin: 0 !important;
-        border-radius: 10px !important;
-        font-size: 14px !important;
-        font-weight: 600 !important;
-        line-height: 1.3 !important;
-        box-sizing: border-box !important;
-        cursor: pointer;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    /* Studio toggle button */
-    .mobile-action-buttons-container .toggle-studio-items-btn {
-
-        box-shadow: none !important;
-    }
-
-    /* Add Item primary button */
-    .mobile-action-buttons-container #add_item {
-        box-shadow: 0 4px 9px rgba(37, 99, 235, 0.20) !important;
-    }
-
-    .mobile-action-buttons-container .toggle-studio-items-btn i,
-    .mobile-action-buttons-container #add_item i {
-        font-size: 15px !important;
-    }
-
-    .mobile-action-buttons-container .toggle-studio-items-btn:active,
-    .mobile-action-buttons-container #add_item:active {
-        transform: scale(0.98);
-    }
-}
-
-@media (max-width: 767.98px) {
-
-    /* Order card එක positioning reference එක කරගන්න */
-    .mobile_card_div {
-        position: relative;
-    }
-
-    /* Order heading එක */
-    .mobile_card_header {
-        position: relative;
-        padding-right: 150px !important;
-    }
-
-    /* Action row එකේ elements සඳහා positioning */
-    .mobile-action-row {
-        position: relative;
-    }
-
-    /* Show as Upcoming label */
-    .mobile-action-row > div:first-child {
-        position: absolute;
-        top: 110px;
-        left: 160%;
-        margin: 0 !important;
-        z-index: 5;
-    }
-
-    /* Upcoming switch */
-    .mobile-action-row > div:nth-child(2) {
-        position: absolute;
-        top: 103px;
-        right: 10%;
-        margin: 0 !important;
-        z-index: 5;
-    }
-
-    .mobile-action-row .p-tag-clz {
-        white-space: nowrap;
-        font-size: 11px;
-    }
 }
 
 </style>
@@ -954,15 +785,9 @@ body {
                                                     {{ $organization->organization_name }}</option>
                                             @endforeach
                                         </select>
-                                        @include('pages.order_management.organization_address_warning')
                                     </div>
                                     <div class="col-2 col-md-2" style="padding:0px">
-                                        {{-- <button class="visit-button" type="button" onclick="window.open('{{ route('organizations.info', ['id' => $order->organizationDetails['id']]) }}', '_blank');">VISIT <i class="fa fa-external-link" aria-hidden="true"></i></button> --}}
-                                        <button class="visit-button" type="button"
-                                            onclick="window.open('{{ route('organizations.info', ['id' => $order->organizationDetails['id']]) }}', '_blank');">
-                                            <span class="visit-text">VISIT</span>
-                                            <i class="fa fa-external-link" aria-hidden="true"></i>
-                                        </button>
+                                        <button class="visit-button" type="button" onclick="window.open('{{ route('organizations.info', ['id' => $order->organizationDetails['id']]) }}', '_blank');">VISIT <i class="fa fa-external-link" aria-hidden="true"></i></button>
                                         {{-- <a style="color: #909090" href="{{ route('organizations.info', ['id' => $order->organizationDetails['id']]) }}" target="_blank"><i class="fa fa-external-link mt-1" aria-hidden="true"></i></a> --}}
                                     </div>
                                 </div>
@@ -1092,9 +917,7 @@ body {
                                             </select>
                                         </div>
                                         <div class="col-2 col-md-2" style="padding: 0px">
-                                            <button class="visit-button" type="button" onclick="window.open('{{ route('people.info', ['id' => $order->contactDetails->id]) }}', '_blank');">
-                                                <span class="visit-text">VISIT</span>
-                                                &nbsp;<i class="fa fa-external-link" aria-hidden="true"></i></button>
+                                            <button class="visit-button" type="button" onclick="window.open('{{ route('people.info', ['id' => $order->contactDetails->id]) }}', '_blank');">VISIT&nbsp;<i class="fa fa-external-link" aria-hidden="true"></i></button>
                                         </div>
                                 </div>
                                 <div class="col-md-5 form-label mt-2">
@@ -1160,46 +983,17 @@ body {
                                     <i class="fa fa-envelope-o" aria-hidden="true"></i>&nbsp;&nbsp;<span id="email_text_1"></span>
                                 </div> --}}
 
-                                            {{-- Default address --}}
-
-                                @php
-                                    $defaultReceiverName = html_entity_decode(
-                                        trim(($order->contactDetails->first_name ?? '') . ' ' . ($order->contactDetails->last_name ?? '')),
-                                        ENT_QUOTES | ENT_HTML5,
-                                        'UTF-8'
-                                    );
-
-                                    $primaryReceiverName = !empty(trim($order->contactDetails->receiver_name ?? ''))
-                                        ? $order->contactDetails->receiver_name
-                                        : $defaultReceiverName;
-
-                                    $secondaryReceiverName = !empty(trim($order->contactDetails->receiver_name2 ?? ''))
-                                        ? $order->contactDetails->receiver_name2
-                                        : $defaultReceiverName;
-
-                                    $primaryReceiverName = preg_replace(
-                                        '/\s+/',
-                                        ' ',
-                                        trim(html_entity_decode((string) $primaryReceiverName, ENT_QUOTES | ENT_HTML5, 'UTF-8'))
-                                    );
-
-                                    $secondaryReceiverName = preg_replace(
-                                        '/\s+/',
-                                        ' ',
-                                        trim(html_entity_decode((string) $secondaryReceiverName, ENT_QUOTES | ENT_HTML5, 'UTF-8'))
-                                    );
-                                @endphp
+                                            {{-- Defaul address --}}
 
                                 <div class="col-md-12 default-address">
-                                    <label for="receiver_name_display" class="form-label ml-1">Receiver name</label>
-                                    <input
-                                        class="invoice-inputs light-border light-font border-style"
-                                        id="receiver_name_display"
-                                        type="text"
-                                        value="{{ $order->is_new_shipping_address == 3 ? $secondaryReceiverName : $primaryReceiverName }}"
-                                        readonly
-                                        style="border: none !important"
-                                    />
+                                    <label for="receiver_name" class="form-label ml-1">Receiver name</label>
+                                    <input class="invoice-inputs light-border light-font border-style" id="receiver_name" type='text'
+                                            @if ($order->is_new_shipping_address == 3)
+                                                value="{{ !empty(trim($order->contactDetails->receiver_name2 ?? '')) ? $order->contactDetails->receiver_name2 : trim(($order->contactDetails->first_name ?? '') . ' ' . ($order->contactDetails->last_name ?? '')) }}"
+                                            @else
+                                                value="{{ !empty(trim($order->contactDetails->receiver_name ?? '')) ? $order->contactDetails->receiver_name : trim(($order->contactDetails->first_name ?? '') . ' ' . ($order->contactDetails->last_name ?? '')) }}"
+                                            @endif
+                                            readonly style="border: none !important" />
                                 </div>
                                 <div class="col-md-12 default-address">
                                     <input class="invoice-inputs light-border light-font border-style" id="shipping_address1" type='text'
@@ -1267,21 +1061,17 @@ body {
                                 <div class="col-md-12 new-address">
                                     <label for="receiver_name" class="form-label ml-1">Receiver name</label>
                                     @php
+                                        $defaultReceiverName = trim(($order->contactDetails->first_name ?? '') . ' ' . ($order->contactDetails->last_name ?? ''));
                                         if ($order->is_new_shipping_address == 1 && !empty(trim($order->receiver_name ?? ''))) {
                                             $receiverNameVal = $order->receiver_name;
-                                        } elseif ($order->is_new_shipping_address == 3) {
-                                            $receiverNameVal = $secondaryReceiverName;
-                                        } elseif ($order->is_new_shipping_address == 2) {
-                                            $receiverNameVal = $primaryReceiverName;
+                                        } elseif ($order->is_new_shipping_address == 3 && !empty(trim($order->contactDetails->receiver_name2 ?? ''))) {
+                                            $receiverNameVal = $order->contactDetails->receiver_name2;
+                                        } elseif ($order->is_new_shipping_address == 2 && !empty(trim($order->contactDetails->receiver_name ?? ''))) {
+                                            $receiverNameVal = $order->contactDetails->receiver_name;
                                         } else {
                                             $receiverNameVal = $defaultReceiverName;
                                         }
-
-                                        $receiverNameVal = preg_replace(
-                                            '/\s+/',
-                                            ' ',
-                                            trim(html_entity_decode((string) $receiverNameVal, ENT_QUOTES | ENT_HTML5, 'UTF-8'))
-                                        );
+                                        $receiverNameVal = preg_replace('/\s+/', ' ', trim($receiverNameVal));
                                     @endphp
                                     <input class="invoice-inputs light-border light-font placeholder-color border-style" id="receiver_name" name="receiver_name" type='text'
                                         value="{{ $receiverNameVal }}"
@@ -1428,15 +1218,10 @@ body {
                         </div>
                     </div>
 
-                    <div class="col-lg-12 mb-2 mobile_add_item_btn mobile-action-buttons" style="padding: 0px;">
+                    <div class="col-lg-12 mb-2 mobile_add_item_btn" style="padding: 0px;">
                         <div class="card-updated card mobile_card_div mobile_description_div" style="border-radius: 0rem; border:none">
-                            <div class="row mobile-action-buttons-row" style="padding: 1rem;">
-                                <div class="col-md-12 mb-2 text-right mobile-action-buttons-container">
-                                    @can('view studio item')
-                                        <button type="button" class="swal2-confirm toggle-studio-items-btn" onclick="toggleStudioItems()">
-                                            <i class="fa fa-eye-slash toggle-studio-icon" aria-hidden="true"></i>&nbsp;&nbsp;<span class="toggle-studio-text">Hide Studio Items</span>
-                                        </button>
-                                    @endcan
+                            <div class="row" style="padding: 1rem;">
+                                <div class="col-md-12 mb-2 text-right">
                                     @can('add item to order')
                                         <!-- <button type="button" class="swal2-confirm" id="add_item" onclick="modalShow()"><i class="fa fa-plus" aria-hidden="true"></i>&nbsp;&nbsp; Add Item</button> -->
                                         <button type="button" class="swal2-confirm" id="add_item" data-target="#add_item_modal"><i class="fa fa-plus" aria-hidden="true"></i>&nbsp;&nbsp; Add Item</button>
@@ -1447,39 +1232,10 @@ body {
                         </div>
                     </div>
 
-                    {{-- <div class="col-lg-12 mb-2 mobile_add_item_btn mobile-action-buttons" style="padding: 0px;">
-                        <div class="card-updated card mobile_card_div mobile_description_div" style="border-radius: 0rem; border:none">
-                            <div class="row mobile-action-buttons-row" style="padding: 1rem;">
-                                <div class="col-md-12 mb-2 text-right mobile-action-buttons-container">
-
-                                    @can('view studio item')
-                                        <button type="button" class="swal2-confirm toggle-studio-items-btn">
-                                            <i class="fa fa-eye-slash toggle-studio-icon" aria-hidden="true"></i>
-                                            <span class="toggle-studio-text">Hide Studio Items</span>
-                                        </button>
-                                    @endcan
-
-                                    @can('add item to order')
-                                        <button type="button" class="swal2-confirm" id="add_item" data-target="#add_item_modal">
-                                            <i class="fa fa-plus" aria-hidden="true"></i>
-                                            <span>Add Item</span>
-                                        </button>
-                                    @endcan
-
-                                </div>
-                            </div>
-                        </div>
-                    </div> --}}
-
                     <div class="col-lg-12 mb-2" style="padding: 0px;">
                         <div class="card-updated card mobile_card_div mobile_description_div" style="border-radius: 0rem; border:none">
                             <div class="row" style="padding: 1rem;">
                                 <div class="col-md-12 mb-2 text-right desktop_add_item_btn">
-                                    @can('view studio item')
-                                        <button type="button" class="swal2-confirm toggle-studio-items-btn" onclick="toggleStudioItems()">
-                                            <i class="fa fa-eye-slash toggle-studio-icon" aria-hidden="true"></i>&nbsp;&nbsp;<span class="toggle-studio-text">Hide Studio Items</span>
-                                        </button>
-                                    @endcan
                                     @can('add item to order')
                                         <!-- <button type="button" class="swal2-confirm" id="add_item" onclick="modalShow()"><i class="fa fa-plus" aria-hidden="true"></i>&nbsp;&nbsp; Add Item</button> -->
                                         <button type="button" class="swal2-confirm" id="mobile_add_item" data-target="#add_item_modal"><i class="fa fa-plus" aria-hidden="true"></i>&nbsp;&nbsp; Add Item</button>
@@ -1523,7 +1279,6 @@ body {
                                         </tr>
                                     </thead>
                                     @php $totalItemQty = 0; @endphp
-                                    @php $totalStudioItemQty = 0; @endphp
 
                                     <!-- <tbody id="product_table_body"> -->
                                     <tbody id="product_table_body" data-order-id="{{ $order->id }}">
@@ -1533,13 +1288,7 @@ body {
                                             @foreach ($orderDetails as $orderDetail)
                                                 @foreach ($orderDetail->orderItems as $key=>$orderItem1)
                                                     @if ($orderItem1->id == $orderItem->id)
-                                                        @php
-                                                            if($orderItem->is_studio_item == 0){
-                                                                $totalItemQty = $totalItemQty + $orderItem->qty;
-                                                            }elseif($orderItem->is_studio_item == 1){
-                                                                $totalStudioItemQty = $totalStudioItemQty + $orderItem->qty;
-                                                            }
-                                                        @endphp
+                                                        @php $totalItemQty = $totalItemQty + $orderItem->qty; @endphp
 
                                                         @php
                                                             $item_attributes = "";
@@ -1571,7 +1320,7 @@ body {
                                                         @endphp
                                                         <!-- <tr class="{{$class_remake}} @if ($user && $user->user_role_id == 6 && $orderItem1->has_remake_item == 1) hidden @endif " @if($orderItem->active == 0) style="background-color: #f3efef;" @endif> -->
 
-                                                        <tr class="order-item-row {{$class_remake}} @if(isset($orderItem->is_studio_item) && $orderItem->is_studio_item == 1) studio-item-row @endif @if ($user && $user->user_role_id == 6 && $orderItem1->has_remake_item == 1) hidden @endif " data-item-id="{{ $orderItem->id }}" draggable="true" @if(isset($orderItem->is_studio_item) && $orderItem->is_studio_item == 1) style="background-color: #d4e9ff;" @elseif($orderItem->active == 0) style="background-color: #f3efef;" @endif>
+                                                        <tr class="order-item-row {{$class_remake}} @if ($user && $user->user_role_id == 6 && $orderItem1->has_remake_item == 1) hidden @endif " data-item-id="{{ $orderItem->id }}" draggable="true" @if($orderItem->active == 0) style="background-color: #f3efef;" @endif>
                                                             <td class="item-reorder-cell">
                                                                 <span class="item-reorder-handle" title="Drag to reorder">⋮⋮</span>
                                                             </td>
@@ -1724,14 +1473,14 @@ body {
 
 
 
-                                                            <td><input type="text" style="padding-right: 0px !important;min-width: 30px;background-color: transparent;" class="invoice-inputs text-right {{ $orderItem->is_studio_item == 1 ? 'studio-item-qty' : 'item-qty' }} item-table-border {{$class_remake}}"
+                                                            <td><input type="text" style="padding-right: 0px !important;min-width: 30px;background-color: transparent;" class="invoice-inputs text-right item-qty item-table-border {{$class_remake}}"
                                                                     name="product[{{ $orderItem->id }}][qty]"
                                                                     value="{{ $orderItem->qty }}" readonly /></td>
 
 
                                                             @if ($orderTrait->isNotInventoryOrder($order->organization_id))
                                                                 @can('show order price')
-                                                                    <td><input type="text" class="invoice-inputs text-right {{ $orderItem->is_studio_item == 1 ? 'studio-item-price' : 'item-price' }} item-table-border {{$class_remake}}"  style="width: 100px;padding-right: 0px !important;min-width: 100px;background-color: transparent;"
+                                                                    <td><input type="text" class="invoice-inputs text-right item-price item-table-border {{$class_remake}}"  style="width: 100px;padding-right: 0px !important;min-width: 100px;background-color: transparent;"
                                                                             name="product[{{ $orderItem->id }}][unit_price]"
                                                                             value="{{ $orderItem->unit_price }}" readonly /></td>
                                                                 @endcan
@@ -1744,7 +1493,6 @@ body {
 
                                                             <td>
                                                                 <button type="button" @if($Order_item_product) onclick="edit_saved_items('{{$Order_item_product->id}}' , {{$orderItem}})" @endif title="Edit" @if(auth()->user()->can('edit_saved_item_directly'))  style="border: none;color: black;background-color: transparent;outline: unset;cursor:pointer" @else  style="border: none;color: #e3e1e1;background-color: transparent;outline: unset;cursor:pointer" disabled  @endif><i class="fas fa-edit"></i></button>
-                                                                <button type="button" title="Remake as Studio Item" onclick="remake_as_studio_item({{$orderItem->id}})" class="no-disable" @if(auth()->user()->can('create studio item')) style="border: none;color: #17a2b8;background-color: transparent;outline: unset;cursor:pointer" @else style="border: none;color: #e3e1e1;background-color: transparent;outline: unset;cursor:pointer" disabled @endif><i class="fas fa-store"></i></button>
                                                                 <button type="button" title="Delete" onclick="delete_saved_item({{$orderItem}})" @if(auth()->user()->can('edit_saved_item_directly'))  style="border: none;color: black;background-color: transparent;outline: unset;cursor:pointer" @else  style="border: none;color: #e3e1e1;background-color: transparent;outline: unset;cursor:pointer" disabled  @endif><i class="fas fa-trash-alt"></i></button>
                                                             </td>
 
@@ -1791,271 +1539,6 @@ body {
                                                 @endforeach
                                             @endforeach
                                         @endforeach
-                                        @if (!empty($order->studioOrderItems))
-                                            @foreach ($order->studioOrderItems as $orderItem)
-
-                                                @foreach ($orderDetails as $orderDetail)
-                                                    @foreach ($orderDetail->studioOrderItems as $key=>$orderItem1)
-                                                        @if ($orderItem1->id == $orderItem->id)
-                                                            @php
-                                                                if($orderItem->is_studio_item == 0){
-                                                                    $totalItemQty = $totalItemQty + $orderItem->qty;
-                                                                }elseif($orderItem->is_studio_item == 1){
-                                                                    $totalStudioItemQty = $totalStudioItemQty + $orderItem->qty;
-                                                                }
-                                                            @endphp
-
-                                                            @php
-                                                                $item_attributes = "";
-
-                                                                if(isset($orderItem->orderItemAttributes)){
-                                                                    foreach ($orderItem->orderItemAttributes as $attribute) {
-                                                                        if($item_attributes == ""){
-                                                                            $item_attributes = $attribute['attribute']['attribute_name'];
-                                                                        }else{
-                                                                            $item_attributes = $item_attributes.", ".$attribute['attribute']['attribute_name'];
-                                                                        }
-                                                                    }
-                                                                }
-
-                                                            @endphp
-                                                            @php
-                                                                    $Order_item_product = $subProducts->where('sub_product_no', $orderItem->sub_product_no)->first();
-                                                                    @endphp
-                                                            @php
-                                                            $product_name = empty($orderItem->display_name) ?
-                                                                ($Order_item_product ? $Order_item_product->product_name : $orderItem->productDetails['product_name']) :
-                                                                $orderItem->display_name;
-
-                                                            $class_remake = str_ends_with($product_name, '- Remake') ? 'remake_items_bg' : '';
-                                                            @endphp
-                                                            @php
-                                                                $user = auth()->user();
-
-                                                            @endphp
-                                                            <!-- <tr class="{{$class_remake}} @if ($user && $user->user_role_id == 6 && $orderItem1->has_remake_item == 1) hidden @endif " @if($orderItem->active == 0) style="background-color: #f3efef;" @endif> -->
-
-                                                            <tr class="order-item-row {{$class_remake}} @if(isset($orderItem->is_studio_item) && $orderItem->is_studio_item == 1) studio-item-row @endif @if ($user && $user->user_role_id == 6 && $orderItem1->has_remake_item == 1) hidden @endif " data-item-id="{{ $orderItem->id }}" draggable="true" @if(isset($orderItem->is_studio_item) && $orderItem->is_studio_item == 1) style="background-color: #d4e9ff;" @elseif($orderItem->active == 0) style="background-color: #f3efef;" @endif>
-                                                                <td class="item-reorder-cell">
-                                                                    <span class="item-reorder-handle" title="Drag to reorder">⋮⋮</span>
-                                                                </td>
-                                                                <input type="hidden" name="orderItems[{{ $orderItem->id }}][item_id]" value="{{ $orderItem->id }}" />
-
-                                                                <td style="margin:0px;box-sizing:border-box;color:rgba(22, 22, 23, 1) !important;display:none" class="item-view-icon">
-                                                                    @can('view order items')
-                                                                                @if (request()->get('item') != null && $key == request()->get('item'))
-                                                                                <a href="http://" ></a>
-                                                                                    {{-- <button type="button" class="icon-button" data-toggle="modal" data-target="#item_view"> --}}
-                                                                                        <a class="eye-btn nav-item nav-link   @if(Gate::check('view order items') && request()->get('item') != null && $key == request()->get('item')) active @endif nav-tab-item" id="tab_{{ $orderItem1->id }}_link" data-toggle="tab" formID="{{ $orderItem1->id }}"
-                                                                                            href="#tab_{{ $orderItem1->id }}" role="tab" aria-controls="tab_{{ $orderItem1->product_id }}" data-RosterForm="orderRoster_{{ $orderItem1->id }}" aria-selected="true"
-                                                                                            target="_blank" rel="noopener noreferrer"
-                                                                                            onclick="itemTabClick({{ $orderItem1->id }});"
-                                                                                            id="eyeIconFunc_{{ $orderItem1->id }}"
-                                                                                            style="background-color: #909090;
-                                                                                                border-radius: 5px;
-                                                                                                top: 7px;
-                                                                                                width: 30px;
-                                                                                                height: 19px;" >
-                                                                                            <i class="fas fa-solid fa-eye view-icon" style="color: #ffffff;
-                                                                                                position: relative;
-                                                                                                top: -2px;
-                                                                                                left: -4px;"></i>
-                                                                                        </a>
-                                                                                    {{-- </button> --}}
-
-                                                                                @else
-                                                                                {{-- <button type="button" class="icon-button" data-toggle="modal" data-target="#item_view"> --}}
-                                                                                    <a class="eye-btn nav-item nav-link nav-tab-item" formID="{{ $orderItem1->id }}"
-                                                                                        target="_blank" rel="noopener noreferrer"
-                                                                                        href="{{ url()->current().'?item='.$key.'&iid='.$orderItem1->id }}" role="tab" aria-controls="tab_{{ $orderItem1->product_id }}" aria-selected="true"
-                                                                                        id="eyeIconFunc_{{ $orderItem1->id }}"
-                                                                                        style="background-color: #909090;
-                                                                                                border-radius: 5px;
-                                                                                                top: 7px;
-                                                                                                width: 30px;
-                                                                                                height: 19px;" >
-                                                                                        <i class="fas fa-solid fa-eye view-icon" style="color: #ffffff;
-                                                                                            position: relative;
-                                                                                            top: -2px;
-                                                                                            left: -4px;"></i>
-                                                                                    </a>
-                                                                                {{-- </button> --}}
-
-                                                                                @endif
-
-                                                                                <input type="hidden" id="productID_{{ $orderItem1->id }}" value="{{$orderItem1->product_id}}"/>
-                                                                                <input type="hidden" id="sub_roductID{{ $orderItem1->id }}" value="{{$orderItem1->sub_product_no}}"/>
-                                                                                <input type="hidden" id="selectedFabricID_{{ $orderItem1->id }}" value="{{$orderItem1->fabric_id}}"/>
-                                                                                <input type="hidden" id="selectedEmbellishmentID_{{ $orderItem1->id }}" value="{{$orderItem1->embellishment_type_id}}"/>
-                                                                                <input type="hidden" id="selectedAttributeIDs_{{ $orderItem1->id }}" value="{{$orderItem1->orderItemAttributes}}"/>
-
-                                                                    @endcan
-
-                                                                </td>
-
-                                                                <td style="padding:6px !important;margin:0px;box-sizing:border-box;color: rgba(22, 22, 23, 1) !important;">
-
-                                                                    <input
-                                                                        style="width: auto"
-                                                                        type="hidden" class="invoice-inputs item-table-border"
-                                                                        name="product[{{ $orderItem->id }}][item_name]"
-                                                                        value="{{ $orderItem->productDetails['product_name'] }}@if (isset($orderItem->item_description) && ($orderItem->item_description != null || $orderItem->item_description != '')) {{ '- ' . $orderItem->item_description}} @endif"
-                                                                        readonly
-                                                                    />
-
-                                                                    @if ($orderItem->active == 1)
-                                                                        <a href="{{ route('orderitem.info', ['orderid' => $orderItem->order_id, 'orderItemId' => $orderItem->id]) }}" target="_blank" style="background-color: transparent;border:none;outline:unset;cursor: pointer;color:rgba(22, 22, 23, 1) !important;" ><span style="color: #4E4C4C;" class="onclickAncTag">@if(empty($orderItem->display_name)) @if($Order_item_product) {{$Order_item_product->product_name}} @else {{$orderItem->productDetails['product_name']}} @endif @else {{$orderItem->display_name}} @endif</span></a> @if (isset($orderItem->item_description) && ($orderItem->item_description != null || $orderItem->item_description != '')) {{ '- ' . $orderItem->item_description }} @endif
-                                                                    @else
-                                                                    <a href="{{ route('missing.products', ['item_ids' => json_encode([$orderItem->id]),'order_id' => json_encode([$orderItem->order_id])]) }}" style="background-color: transparent;border:none;outline:unset;cursor: pointer;color:rgba(22, 22, 23, 1) !important;"><span style="color: #4E4C4C;">@if(empty($orderItem->display_name)) @if($Order_item_product) {{$Order_item_product->product_name}} @else {{$orderItem->productDetails['product_name']}} @endif @else {{$orderItem->display_name}} @endif</span></a> @if (isset($orderItem->item_description) && ($orderItem->item_description != null || $orderItem->item_description != '')) {{ '- ' . $orderItem->item_description }} @endif
-                                                                    @endif
-
-
-                                                                </td>
-
-
-
-
-                                                                <td style="width: 80px;">
-                                                                    @php
-                                                                        $statusValue = isset($orderItem->statusDetails['status_name']) ? $orderItem->statusDetails['status_name'] : '';
-
-                                                                        $bgColor = '';
-                                                                        $textColor = '';
-
-                                                                        switch ($statusValue) {
-                                                                            case 'Quote':
-                                                                                $textColor = '#FFB916';
-                                                                                $bgColor = '#ffffcc';
-                                                                                break;
-                                                                            case 'Production':
-                                                                                $textColor = '#47D6B6';
-                                                                                $bgColor = '#d7ffcc';
-                                                                                break;
-                                                                            case 'Fulfilled':
-                                                                                $textColor = '#717070';
-                                                                                $bgColor = '#f8f8f8';
-                                                                                break;
-                                                                            case 'Canceled':
-                                                                                $textColor = '#d65a47';
-                                                                                $bgColor = '#ffcccc';
-                                                                                break;
-                                                                        }
-                                                                    @endphp
-                                                                    <input type="text" class="invoice-inputs text-left item-table-border status-lable" style="width: 100px;padding-left: 0px !important; color: {{ $textColor }} !important;background-color:{{$bgColor}} !important;"
-                                                                        name="product[{{ $orderItem->id }}][status]"
-                                                                        value="@if (isset($orderItem->statusDetails['status_name'])){{ $orderItem->statusDetails['status_name'] }}@endif" readonly />
-                                                                </td>
-                                                                <td ><input type="text" class="invoice-inputs est-delivery-date item-table-border {{$class_remake}}" style="background-color: transparent;"
-                                                                        name="product[{{ $orderItem->id }}][est_delivery_date]"
-                                                                        value="{{ $orderItem->est_delivery_date }}" style="text-align: left;padding-left: 0px !important;color: rgba(22, 22, 23, 1) !important;" readonly /></td>
-                                                                <td class="{{$class_test_print}}"><input type="text" class="invoice-inputs test_print_due_date item-table-border  {{$class_remake}}"
-                                                                            name="product[{{ $orderItem->id }}][test_print_due_date]"
-                                                                            value="{{ $orderItem->test_print_due_date }}" style="text-align: left;padding-left: 0px !important;color: rgba(22, 22, 23, 1) !important;" readonly /></td>
-                                                                <td style="min-width: 30px;padding-left: .39rem;">
-                                                                    @php
-                                                                        // Extract factory codes from $orderItem->productDetails->factory
-                                                                        $product_factory = $orderItem->productDetails->productFactories;
-                                                                        $product_factory_ids = [];
-
-                                                                        foreach ($orderItem->productDetails->productFactories as $productFactory) {
-                                                                            $product_factory_ids[] = $productFactory->product_factory_id;
-                                                                        }
-                                                                        // Convert $factories collection to array
-                                                                        $factories_array = $factories->toArray();
-
-                                                                        // Filter factories based on $product_factory_codes
-                                                                        $filtered_factories = array_filter($factories_array, function ($factory) use ($product_factory_ids) {
-                                                                            return in_array($factory['id'], $product_factory_ids);
-                                                                        });
-                                                                    @endphp
-                                                                    <select class="invoice-inputs select2-edit-order item-table-border item-factory" data-AlradySaved="{{ $orderItem->factory_id }}"
-                                                                        name="orderItems[{{ $orderItem->id }}][factory_id]">
-                                                                        <option value="">Select Factory</option>
-                                                                        @foreach ($filtered_factories as $factory)
-                                                                            <option value="{{ $factory['id'] }}" @if ($factory['id'] == $orderItem->factory_id) selected @endif>{{ $factory['factory_code'] }}</option>
-                                                                        @endforeach
-                                                                    </select>
-                                                                </td>
-
-                                                                <td>
-
-                                                                    <input type="text" class="invoice-inputs text-left item-fabric item-table-border {{$class_remake}}" name="product[{{ $orderItem->id }}][fabric]" style="width: fit-content;background-color: transparent;padding-left: 0px !important;color: rgba(22, 22, 23, 1) !important;" value="{{($orderItem->fabricDetails==null)?'':$orderItem->fabricDetails['fabric_name']}}" readonly />
-                                                                </td>
-                                                                <td>
-                                                                    <input type="text" class="invoice-inputs text-left item-embellishment item-table-border {{$class_remake}}" style="padding-left: 0px !important;background-color: transparent;color: rgba(22, 22, 23, 1) !important;width:8rem" name="product[{{ $orderItem->id }}][embellishment]" value="{{($orderItem->embellishmentDetails==null)?'':$orderItem->embellishmentDetails['embellishment_name']}}" readonly />
-
-                                                                </td>
-
-
-
-                                                                <td><input type="text" style="padding-right: 0px !important;min-width: 30px;background-color: transparent;" class="invoice-inputs text-right {{ $orderItem->is_studio_item == 1 ? 'studio-item-qty' : 'item-qty' }} item-table-border {{$class_remake}}"
-                                                                        name="product[{{ $orderItem->id }}][qty]"
-                                                                        value="{{ $orderItem->qty }}" readonly /></td>
-
-
-                                                                @if ($orderTrait->isNotInventoryOrder($order->organization_id))
-                                                                    @can('show order price')
-                                                                        <td><input type="text" class="invoice-inputs text-right {{ $orderItem->is_studio_item == 1 ? 'studio-item-price' : 'item-price' }} item-table-border {{$class_remake}}"  style="width: 100px;padding-right: 0px !important;min-width: 100px;background-color: transparent;"
-                                                                                name="product[{{ $orderItem->id }}][unit_price]"
-                                                                                value="{{ $orderItem->unit_price }}" readonly /></td>
-                                                                    @endcan
-                                                                    @can('show order price')
-                                                                        <td><input type="text" class="invoice-inputs text-right item-total item-table-border {{$class_remake}}"  style="width: 100px;padding-right: 0px !important;background-color: transparent;"
-                                                                                name="product[{{ $orderItem->id }}][total]"
-                                                                                value="{{ $orderItem->total }}" readonly /></td>
-                                                                    @endcan
-                                                                @endif
-
-                                                                <td>
-                                                                    <button type="button" @if($Order_item_product) onclick="edit_saved_items('{{$Order_item_product->id}}' , {{$orderItem}})" @endif title="Edit" @if(auth()->user()->can('edit_saved_item_directly'))  style="border: none;color: black;background-color: transparent;outline: unset;cursor:pointer" @else  style="border: none;color: #e3e1e1;background-color: transparent;outline: unset;cursor:pointer" disabled  @endif><i class="fas fa-edit"></i></button>
-                                                                    <button type="button" title="Remake as Studio Item" onclick="remake_as_studio_item({{$orderItem->id}})" class="no-disable" @if(auth()->user()->can('create studio item')) style="border: none;color: #17a2b8;background-color: transparent;outline: unset;cursor:pointer" @else style="border: none;color: #e3e1e1;background-color: transparent;outline: unset;cursor:pointer" disabled @endif><i class="fas fa-store"></i></button>
-                                                                    <button type="button" title="Delete" onclick="delete_saved_item({{$orderItem}})" @if(auth()->user()->can('edit_saved_item_directly'))  style="border: none;color: black;background-color: transparent;outline: unset;cursor:pointer" @else  style="border: none;color: #e3e1e1;background-color: transparent;outline: unset;cursor:pointer" disabled  @endif><i class="fas fa-trash-alt"></i></button>
-                                                                </td>
-
-                                                                <input type="hidden"
-                                                                    name="product[{{ $orderItem->id }}][organization_id]"
-                                                                    value="{{ $orderItem->organization_id }}" />
-                                                                <input type="hidden"
-                                                                    name="product[{{ $orderItem->id }}][support_agent_id]"
-                                                                    value="{{ $orderItem->support_agent_id }}" />
-                                                                <input type="hidden"
-                                                                    name="product[{{ $orderItem->id }}][designer_id]"
-                                                                    value="{{ $orderItem->designer_id }}" />
-                                                                <input type="hidden"
-                                                                    name="product[{{ $orderItem->id }}][shipping_method]"
-                                                                    value="{{ $orderItem->shipping_method }}" />
-                                                                <input type="hidden"
-                                                                    name="product[{{ $orderItem->id }}][ex_factory_id]"
-                                                                    value="{{ $orderItem->ex_factory_id }}" />
-                                                                <input type="hidden" name="product[{{ $orderItem->id }}][item_no]"
-                                                                    value="{{ $orderItem->item_no }}" />
-                                                                <input type="hidden" name="product[{{ $orderItem->id }}][order_id]"
-                                                                    value="{{ $orderItem->order_id }}" />
-                                                                <input type="hidden"
-                                                                    name="product[{{ $orderItem->id }}][in_hand_due_date]"
-                                                                    value="{{ $orderItem->in_hand_due_date }}" />
-                                                                <input type="hidden" name="product[{{ $orderItem->id }}][status_id]"
-                                                                    value="{{ $orderItem->order_status_id }}" />
-                                                                <input type="hidden" name="product[{{ $orderItem->id }}][product_id]"
-                                                                    value="{{ $orderItem->product_id }}" />
-                                                                <input type="hidden" name="product[{{ $orderItem->id }}][fabric_id]"
-                                                                    value="{{ $orderItem->fabric_id }}" />
-                                                                <input type="hidden"
-                                                                    name="product[{{ $orderItem->id }}][embellishment_id]"
-                                                                    value="{{ $orderItem->embellishment_type_id }}" />
-                                                                <input type="hidden" name="product[{{ $orderItem->id }}][sport]"
-                                                                    value="{{ $orderItem->sport }}" />
-                                                                <input type="hidden" name="product[{{ $orderItem->id }}][gender]"
-                                                                    value="{{ $orderItem->gender }}" />
-                                                                <input type="hidden" name="product[{{ $orderItem->id }}][factory_id]"
-                                                                    value="{{ $orderItem->factory_id }}" />
-                                                            </tr>
-                                                        @endif
-
-                                                    @endforeach
-                                                @endforeach
-                                            @endforeach
-                                        @endif
                                     </tbody>
                                 </table>
                                 </div>
@@ -2102,18 +1585,8 @@ body {
 
                                         @endphp
 
-                                        {{-- <div class="mobile-item-card @if(isset($orderItem->is_studio_item) && $orderItem->is_studio_item == 1) studio-item-row @endif" @if(isset($orderItem->is_studio_item) && $orderItem->is_studio_item == 1) style="display: none;" @endif> --}}
+                                        <div class="mobile-item-card">
 
-                                            @php
-                                                $class_remake = str_ends_with($product_name, '- Remake')
-                                                    ? 'remake_items_bg'
-                                                    : '';
-                                            @endphp
-
-                                            <div class="mobile-item-card {{ $class_remake }} @if(isset($orderItem->is_studio_item) && $orderItem->is_studio_item == 1) studio-item-row @endif"
-                                                @if(isset($orderItem->is_studio_item) && $orderItem->is_studio_item == 1)
-                                                    style="display: none;"
-                                                @endif>
                                             <div class="mobile-item-header">
                                                 <div>
                                                     @can('view order items')
@@ -2150,13 +1623,6 @@ body {
                                                                 <i class="fas fa-edit"></i>
                                                             </button>
                                                         @endif
-
-                                                        <button type="button"
-                                                            title="Remake as Studio Item"
-                                                            onclick="remake_as_studio_item({{ $orderItem->id }})"
-                                                            style="color: #17a2b8;">
-                                                            <i class="fas fa-store"></i>
-                                                        </button>
 
                                                         <button type="button"
                                                             onclick="delete_saved_item({{ $orderItem }})">
@@ -2277,212 +1743,6 @@ body {
 
                                     @endforeach
 
-                                    @if (!empty($orders->studioOrderItems))
-                                        @foreach ($order->studioOrderItems as $orderItem)
-
-                                            @php
-
-                                                $Order_item_product = $subProducts
-                                                    ->where('sub_product_no', $orderItem->sub_product_no)
-                                                    ->first();
-
-                                                $product_name = empty($orderItem->display_name)
-                                                    ? ($Order_item_product
-                                                        ? $Order_item_product->product_name
-                                                        : $orderItem->productDetails['product_name'])
-                                                    : $orderItem->display_name;
-
-                                                $statusValue = $orderItem->statusDetails['status_name'] ?? '';
-
-                                                $bgColor = '';
-                                                $textColor = '';
-
-                                                switch ($statusValue) {
-                                                    case 'Quote':
-                                                        $textColor = '#FFB916';
-                                                        $bgColor = '#ffffcc';
-                                                        break;
-                                                    case 'Production':
-                                                        $textColor = '#47D6B6';
-                                                        $bgColor = '#d7ffcc';
-                                                        break;
-                                                    case 'Fulfilled':
-                                                        $textColor = '#717070';
-                                                        $bgColor = '#f8f8f8';
-                                                        break;
-                                                    case 'Canceled':
-                                                        $textColor = '#d65a47';
-                                                        $bgColor = '#ffcccc';
-                                                        break;
-                                                }
-
-                                            @endphp
-
-                                            <div class="mobile-item-card @if(isset($orderItem->is_studio_item) && $orderItem->is_studio_item == 1) studio-item-row @endif" @if(isset($orderItem->is_studio_item) && $orderItem->is_studio_item == 1) style="display: none;" @endif>
-
-                                                <div class="mobile-item-header">
-                                                    <div>
-                                                        @can('view order items')
-                                                            <a href="{{ route('orderitem.info',
-                                                                ['orderid' => $orderItem->order_id,
-                                                                'orderItemId' => $orderItem->id]) }}"
-                                                                target="_blank"
-                                                                class="mobile_product_link">
-
-                                                                <h6 class="mb-1 mobile_product_name">
-                                                                    {{ $product_name }}
-                                                                </h6>
-
-                                                            </a>
-                                                        @else
-                                                            <h6 class="mb-1 mobile_product_name">
-                                                                {{ $product_name }}
-                                                            </h6>
-                                                        @endcan
-
-                                                        @if($orderItem->item_description)
-                                                            <small class="mobile_product_color">
-                                                                {{ $orderItem->item_description }}
-                                                            </small>
-                                                        @endif
-                                                    </div>
-
-                                                    <div class="mobile-item-actions">
-
-                                                        @can('edit_saved_item_directly')
-                                                            @if($Order_item_product)
-                                                                <button type="button"
-                                                                    onclick="edit_saved_items('{{ $Order_item_product->id }}', {{ $orderItem }})">
-                                                                    <i class="fas fa-edit"></i>
-                                                                </button>
-                                                            @endif
-
-                                                            <button type="button"
-                                                                title="Remake as Studio Item"
-                                                                onclick="remake_as_studio_item({{ $orderItem->id }})">
-                                                                <i class="fas fa-store"></i>
-                                                            </button>
-
-                                                            <button type="button"
-                                                                onclick="delete_saved_item({{ $orderItem }})">
-                                                                <i class="fas fa-trash-alt"></i>
-                                                            </button>
-                                                        @endcan
-
-                                                    </div>
-
-                                                </div>
-
-                                                <div class="mobile-item-body">
-
-                                                    <div class="row">
-
-                                                        <div class="col-6 mb-3">
-                                                            <label class="mobile-label">Status</label>
-                                                            <div class="mobile-value">
-                                                                <span class="mobile-status" style="color:{{$textColor}}">
-                                                                    {{ $statusValue }}
-                                                                </span>
-                                                            </div>
-                                                        </div>
-
-                                                        <div class="col-6 mb-3">
-                                                            <label class="mobile-label">Est Delivery</label>
-                                                            <div class="mobile-value">
-                                                                {{ $orderItem->est_delivery_date ?: '-' }}
-                                                            </div>
-                                                        </div>
-
-                                                        <div class="col-6 mb-3">
-                                                            <label class="mobile-label">Factory</label>
-                                                            <div class="mobile-value">
-                                                                {{ optional($orderItem->factoryDetails)->factory_code ?? '-' }}
-                                                            </div>
-                                                        </div>
-
-                                                        <div class="col-6 mb-3">
-                                                            <label class="mobile-label">Fabric</label>
-                                                            <div class="mobile-value">
-                                                                {{ optional($orderItem->fabricDetails)->fabric_name ?? '-' }}
-                                                            </div>
-                                                        </div>
-
-                                                        <div class="col-6 mb-3">
-                                                            <label class="mobile-label">Embellishment</label>
-                                                            <div class="mobile-value">
-                                                                {{ optional($orderItem->embellishmentDetails)->embellishment_name ?? '-' }}
-                                                            </div>
-                                                        </div>
-
-                                                        <div class="col-6 mb-3">
-                                                            <label class="mobile-label">Qty</label>
-                                                            <div class="mobile-value">
-                                                                {{ $orderItem->qty }}
-                                                            </div>
-                                                        </div>
-
-                                                        @if (Gate::check('show order price')
-                                                            && $orderTrait->isNotInventoryOrder($orders[0]->organization_id))
-
-                                                            <div class="col-6 mb-3">
-                                                                <label class="mobile-label">Unit Price</label>
-                                                                <div class="mobile-value">
-                                                                    ${{ number_format($orderItem->unit_price,2) }}
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="col-12">
-
-                                                                <div class="d-flex justify-content-between align-items-center mobile_total_price">
-
-                                                                    <label class="mobile-label mb-0">Total</label>
-
-                                                                    <div class="mobile-value">
-                                                                        ${{ number_format($orderItem->total,2) }}
-                                                                    </div>
-
-                                                                </div>
-
-                                                            </div>
-
-                                                        @endif
-
-                                                    </div>
-
-                                                </div>
-
-                                                {{-- <div class="mobile-item-actions">
-
-                                                    @can('view order items')
-                                                        <a href="{{ route('orderitem.info',
-                                                            ['orderid' => $orderItem->order_id,
-                                                            'orderItemId' => $orderItem->id]) }}"
-                                                            target="_blank">
-                                                            <i class="fas fa-eye"></i>
-                                                        </a>
-                                                    @endcan
-
-                                                    @can('edit_saved_item_directly')
-                                                        @if($Order_item_product)
-                                                            <button type="button"
-                                                                onclick="edit_saved_items('{{ $Order_item_product->id }}', {{ $orderItem }})">
-                                                                <i class="fas fa-edit"></i>
-                                                            </button>
-                                                        @endif
-
-                                                        <button type="button"
-                                                            onclick="delete_saved_item({{ $orderItem }})">
-                                                            <i class="fas fa-trash-alt"></i>
-                                                        </button>
-                                                    @endcan
-
-                                                </div> --}}
-
-                                            </div>
-
-                                        @endforeach
-                                    @endif
-
                                 </div>
                             </div>
                         </div>
@@ -2518,7 +1778,6 @@ body {
                         @endif
                     @endcan
 
-                    @can('show order price')
                     <div class="col-lg-12 mb-3" style="padding: 0px;">
                         <div class="card-updated mobile_card_div mobile_description_div">
                             <div class="row" style="padding: 1rem;">
@@ -2590,12 +1849,6 @@ body {
                                                         <tr>
                                                             <td class="header-style mb-4">Payment</td>
                                                         </tr>
-                                                        <tr id="studio_item_summery_qty_tr">
-                                                            <th style="color: #717070">Total Studio Item Qty </th>
-                                                            <th><input class="invoice-inputs text-right item-table-border invoicein0001" type='text'
-                                                                    id="studio_item_summery_qty" style="color: #717070" value='{{ $totalStudioItemQty }}'
-                                                                    readonly /></th>
-                                                        </tr>
                                                         <tr>
                                                             <th style="color: #717070">Total Item Qty </th>
                                                             <th><input class="invoice-inputs text-right item-table-border invoicein0001" type='text'
@@ -2658,10 +1911,10 @@ body {
                                                             </td>
                                                         </tr>
                                                         <tr style="color: #717070;font-weight:100">
-                                                            <th style="font-weight: 100">Sales Tax ($) <span id="sales_tax_display">{{ $order->sales_tax_rate ?? 0 }}</span>%  RATE </th>
+                                                            <th style="font-weight: 100">Sales Tax ($) <span id="sales_tax_display">{{ $order->organizationDetails['sales_tax'] }}</span>%  RATE </th>
                                                             <td>
                                                                 <input type="hidden" id="sales_tax_percentage"
-                                                                    value="{{ $order->sales_tax_rate ?? 0 }}" />
+                                                                    value="{{ $order->organizationDetails['sales_tax'] }}" />
                                                                 <input class="invoice-inputs text-right item-table-border invoicein0001" type='text' name="sales_tax"
                                                                     id="sales_tax" style="color: #717070" value='{{ number_format($order->sales_tax, 2) }}'
                                                                      />
@@ -2755,7 +2008,6 @@ body {
                             </div>
                         </div>
                     </div>
-                    @endcan
                 </div>
 
 
@@ -3354,58 +2606,6 @@ body {
 
 @include('pages.order_management.orders.edit_item_modal')
 {{-- @include('pages.order_management.orders.invoices.create') --}}
-@include('pages.order_management.orders.add_item_modal')
-
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    flatpickr("#due_date", {
-        dateFormat: "m/d/Y",
-        defaultDate: "{{ $order->due_date }}",
-        altInput: true,
-        altFormat: "m/d/Y",
-        allowInput: true,
-        monthSelectorType: "dropdown"
-    });
-    flatpickr("#est_delivery_date", {
-        dateFormat: "m/d/Y",
-        defaultDate: "{{ $order->est_delivery_date }}",
-        altInput: true,
-        altFormat: "m/d/Y",
-        allowInput: true,
-        monthSelectorType: "dropdown"
-    });
-    flatpickr("#ex_factory_date", {
-        dateFormat: "m/d/Y",
-        defaultDate: "{{ $order->ex_factory_date }}",
-        altInput: true,
-        altFormat: "m/d/Y",
-        allowInput: true,
-        monthSelectorType: "dropdown"
-    });
-
-});
-document.addEventListener('change', function (e) {
-    const fp = e.target._flatpickr;
-
-    // Only run for Flatpickr inputs
-    if (!fp) {
-        return;
-    }
-
-    fp.close();
-
-    // Remove focus from original input
-    fp.input.blur();
-
-    // Remove focus from visible altInput
-    if (fp.altInput) {
-        fp.altInput.blur();
-    }
-}, true);
-</script>
 
 <script>
     // $('.cancel-btn-action').on('click', function (event) {
@@ -3530,7 +2730,7 @@ document.addEventListener('change', function (e) {
         $('#customer_address_type').change(function () {
             var addressType = $(this).val();
             if (addressType == 2) {
-                $('#receiver_name_display').val(@json($primaryReceiverName));
+                $('#receiver_name').val('{{ !empty(trim($order->contactDetails->receiver_name ?? '')) ? $order->contactDetails->receiver_name : trim(($order->contactDetails->first_name ?? '') . ' ' . ($order->contactDetails->last_name ?? '')) }}');
                 $('#shipping_address2').val('{{ $order->contactDetails['shipping_street'] ?? '--' }}');
                 $('#shipping_address1').val('{{ $order->contactDetails['apartment'] ?? '--' }}');
                 $('#shipping_address3').val('{{ $order->contactDetails['shipping_city'] ?? '' }} {{ $order->contactDetails['shipping_state'] ?? '' }} {{ $order->contactDetails['shipping_zip'] ?? '' }}');
@@ -3540,7 +2740,7 @@ document.addEventListener('change', function (e) {
                 // $('#shipping_address3').val('{{ trim(($order->contactDetails->shipping_city ?? '') . ' ' . ($order->contactDetails->shipping_state ?? '') . ' ' . ($order->contactDetails->shipping_zip ?? '')) }}');
                 // $('#shipping_address4').val('{{ $order->contactDetails->shipping_country ?? '--' }}');
             } else if (addressType == 3) {
-                $('#receiver_name_display').val(@json($secondaryReceiverName));
+                $('#receiver_name').val('{{ !empty(trim($order->contactDetails->receiver_name2 ?? '')) ? $order->contactDetails->receiver_name2 : trim(($order->contactDetails->first_name ?? '') . ' ' . ($order->contactDetails->last_name ?? '')) }}');
                 $('#shipping_address2').val('{{ $order->contactDetails['shipping_street_2'] ?? '--' }}');
                 $('#shipping_address1').val('{{ $order->contactDetails['apartment2'] ?? '--' }}');
                 $('#shipping_address3').val('{{ $order->contactDetails['shipping_city_2'] ?? '' }} {{ $order->contactDetails['shipping_state_2'] ?? '' }} {{ $order->contactDetails['shipping_zip_2'] ?? '' }}');
@@ -3613,68 +2813,6 @@ document.addEventListener('change', function (e) {
                 }
             });
         };
-
-        function remake_as_studio_item(orderItem) {
-            var itemId = orderItem;
-
-            swal({
-                title: "Add as Studio Item?",
-                text: "Are you sure you want to add this item as a Studio Item? It will be delivered to the studio and billed separately as an inventory order.",
-                type: "info",
-                showCancelButton: true,
-                confirmButtonColor: '#17a2b8',
-                confirmButtonText: 'Yes, Add as Studio Item',
-                closeOnConfirm: false,
-                closeOnCancel: true
-            })
-            .then(function(result){
-                if (result.value) {
-                    $.ajax({
-                        url: "{{ route('order.remake_studio_item') }}",
-                        type: "POST",
-                        data: {
-                            _token: "{{ csrf_token() }}",
-                            order_item_id: itemId
-                        },
-                        success: function(response) {
-                            if (response.success) {
-                                swal({
-                                    title: "Success!",
-                                    text: response.message,
-                                    type: "success"
-                                }).then(function() {
-                                    location.reload();
-                                });
-                            } else {
-                                swal("Error", response.message || "Failed to remake item.", "error");
-                            }
-                        },
-                        error: function(xhr) {
-                            var errMsg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : "An error occurred while creating studio remake item.";
-                            swal("Error", errMsg, "error");
-                        }
-                    });
-                }
-            });
-        }
-
-        function toggleStudioItems() {
-            var $studioRows = $('.studio-item-row');
-            var $icons = $('.toggle-studio-icon');
-            var $texts = $('.toggle-studio-text');
-
-            if ($studioRows.is(':visible')) {
-                $studioRows.hide();
-                $icons.removeClass('fa-eye-slash').addClass('fa-eye');
-                $texts.text('Show Studio Items');
-                $('#studio_item_summery_qty_tr').hide(200);
-            } else {
-                $studioRows.show();
-                $icons.removeClass('fa-eye').addClass('fa-eye-slash');
-                $texts.text('Hide Studio Items');
-                $('#studio_item_summery_qty_tr').show(200);
-            }
-        }
 
 </script>
 
@@ -4024,7 +3162,6 @@ document.addEventListener('change', function (e) {
         }
 
         $('#organization_id').on('change', function() {
-            showOrderOrganizationAddressWarning(null, true);
             var organizationId = $(this).val();
             var selectedOption = $('#organization_id option:selected');
             var plstatus = selectedOption.data('plstatus'); // Retrieve the plstatus attribute
@@ -4086,19 +3223,8 @@ document.addEventListener('change', function (e) {
         });
 
         // Remove Item
-        // $('#order_item_table').on('click', '.remove-item', function() {
-        //     $(this).closest('tr').remove();
-        // });
-        $(document).on('click', '.remove-item', function () {
-
-            var itemNo = $(this).val();
-
-            // Remove desktop row
-            $('tr[data-item-no="' + itemNo + '"]').remove();
-
-            // Remove mobile card
-            $('.mobile-item-card[data-item-no="' + itemNo + '"]').remove();
-
+        $('#order_item_table').on('click', '.remove-item', function() {
+            $(this).closest('tr').remove();
         });
 
         // Calculate Order Amount
@@ -4268,6 +3394,7 @@ document.addEventListener('change', function (e) {
                 $('#customer_address_type').attr('disabled', 'disabled');
                 $('.default-address').hide();
                 $('.new-address').show();
+                $('#receiver_name').removeAttr('readonly');
                 var button = document.getElementById("address_save_btn");
                 button.style.display = "block";
                 //mynewscripy();
@@ -4288,6 +3415,7 @@ document.addEventListener('change', function (e) {
                 $('#customer_address_type').removeAttr('disabled');
                 $('.default-address').show();
                 $('.new-address').hide();
+                $('#receiver_name').attr('readonly', true);
                 var button = document.getElementById("address_save_btn");
                 button.style.display = "none";
             }
@@ -4689,15 +3817,6 @@ document.addEventListener('change', function (e) {
         });
     });
 
-    function setOrderTimelineDate($input, date) {
-        const picker = $input[0]._flatpickr;
-        if (picker) {
-            picker.setDate(date, false);
-        } else {
-            $input.val(date);
-        }
-    }
-
     $('body').on('change', '#due_date', function () {
         var atrDeuDate = $(this);
         var new_due_date = $(this).val();
@@ -4750,26 +3869,24 @@ document.addEventListener('change', function (e) {
                                     title: 'Apologies',
                                     text: 'The email address you entered is not correct. Please check your email address!'
                                 });
-                                setOrderTimelineDate(atrDeuDate, pre_due_date);
+                                atrDeuDate.val(pre_due_date);
                             } else if(authresponse == 'user_error'){
                                 Swal.fire({
                                     type: 'error',
                                     title: 'Apologies',
                                     text: 'You do not possess the required authorization to carry out this action.'
                                 });
-                                setOrderTimelineDate(atrDeuDate, pre_due_date);
+                                atrDeuDate.val(pre_due_date);
                             } else if(authresponse == 'password_error'){
                                 Swal.fire({
                                     type: 'error',
                                     title: 'Apologies',
                                     text: 'The password you entered is not correct!'
                                 });
-                                setOrderTimelineDate(atrDeuDate, pre_due_date);
+                                atrDeuDate.val(pre_due_date);
                             }
                         }
                     });
-                } else {
-                    setOrderTimelineDate(atrDeuDate, pre_due_date);
                 }
             })()
         }
@@ -4812,12 +3929,9 @@ document.addEventListener('change', function (e) {
                                     title: 'Apologies',
                                     text: 'You do not possess the required authorization to carry out this action.'
                                 });
-                            setOrderTimelineDate(atrDeuDate, pre_due_date);
+                            atrDeuDate.val(pre_due_date);
                             return;
                         }
-
-                        atrDeuDate.attr('data-AlradySaved', new_due_date);
-                        $('#ex_factory_date').attr('data-AlradySaved', data[0]);
 
                         Swal.fire({
                             title: "Done!",
@@ -4827,18 +3941,18 @@ document.addEventListener('change', function (e) {
                         })
 
                         if(order_type == 0 || (order_type == 1 && address_type == 2)){
-                            setOrderTimelineDate($('#ex_factory_date'), data[0]);
-                            setOrderTimelineDate($('#due_date'), new_due_date);
-                            setOrderTimelineDate($('#est_delivery_date'), data[1]);
+                            $('#ex_factory_date').val(data[0]);
+                            $('#due_date').val(new_due_date);
+                            $('#est_delivery_date').val(data[1]);
 
                             $('.item-ex-factory-date').val(data[0]);
                             $('.item-in-hand-due-date').val(new_due_date);
                             $('.est-delivery-date').val(new_due_date);
                         }else if(order_type == 1){
-                            setOrderTimelineDate($('#ex_factory_date'), data[0]);
-                            setOrderTimelineDate($('#est_delivery_date'), data[1]);
+                            $('#ex_factory_date').val(data[0]);
+                            $('#est_delivery_date').val(data[1]);
                             $('#encore_packing_date').val(data[2]);
-                            setOrderTimelineDate($('#due_date'), new_due_date);
+                            $('#due_date').val(new_due_date);
 
                             $('.item-ex-factory-date').val(data[0]);
                             $('.item-encore-packing-date').val(data[2]);
@@ -4870,12 +3984,9 @@ document.addEventListener('change', function (e) {
                                     title: 'Apologies',
                                     text: 'You do not possess the required authorization to carry out this action.'
                                 });
-                            setOrderTimelineDate(atrDeuDate, pre_due_date);
+                            atrDeuDate.val(pre_due_date);
                             return;
                         }
-
-                        atrDeuDate.attr('data-AlradySaved', new_due_date);
-                        $('#ex_factory_date').attr('data-AlradySaved', data[0]);
 
                         Swal.fire({
                             title: "Done!",
@@ -4884,14 +3995,14 @@ document.addEventListener('change', function (e) {
                             allowOutsideClick: false,
                         })
                         if(order_type == 0 || (order_type == 1 && address_type == 2)){
-                            setOrderTimelineDate($('#ex_factory_date'), data[0]);
-                            setOrderTimelineDate($('#est_delivery_date'), data[1]);
-                            setOrderTimelineDate($('#due_date'), new_due_date);
+                            $('#ex_factory_date').val(data[0]);
+                            $('#est_delivery_date').val(data[1]);
+                            $('#due_date').val(new_due_date);
                         }else if(order_type == 1){
-                            setOrderTimelineDate($('#ex_factory_date'), data[0]);
-                            setOrderTimelineDate($('#est_delivery_date'), data[1]);
+                            $('#ex_factory_date').val(data[0]);
+                            $('#est_delivery_date').val(data[1]);
                             $('#encore_packing_date').val(data[2]);
-                            setOrderTimelineDate($('#due_date'), new_due_date);
+                            $('#due_date').val(new_due_date);
                         }
                     },
                     complete: function () {
@@ -5008,12 +4119,6 @@ document.addEventListener('change', function (e) {
         }
     });
 
-    function decodeHtml(value) {
-        const textarea = document.createElement('textarea');
-        textarea.innerHTML = value ?? '';
-        return textarea.value;
-    }
-
     function getCustomerAddress(customerId) {
         $.ajax({
             url: "{{ url('new_orders/address') }}/" + customerId,
@@ -5033,7 +4138,7 @@ document.addEventListener('change', function (e) {
                 $('#shipping_address4').val(data.shipping_country);
                 $('#shipping_address5').val(data.phone_no);
                 $('#shipping_address6').val(data.email);
-                $('#receiver_name_display').val(decodeHtml(data.first_name + ' ' + data.last_name).replace(/\s+/g, ' ').trim());
+                $('#receiver_name').val((data.first_name + ' ' + data.last_name).replace(/\s+/g, ' ').trim());
             },
             complete: function () {
                 $(".se-pre-con").fadeOut('slow');
@@ -5064,7 +4169,7 @@ document.addEventListener('change', function (e) {
                 $('#shipping_address4').val(data.shipping_country);
                 $('#shipping_address5').val(data.phone_no);
                 $('#shipping_address6').val(data.email);
-                $('#receiver_name_display').val(decodeHtml(data.first_name + ' ' + data.last_name).replace(/\s+/g, ' ').trim());
+                $('#receiver_name').val((data.first_name + ' ' + data.last_name).replace(/\s+/g, ' ').trim());
             },
             complete: function () {
                 $(".se-pre-con").fadeOut('slow');
@@ -5086,20 +4191,7 @@ document.addEventListener('change', function (e) {
             },
             success: function(data, textStatus, jqXHR) {
                 console.log(data);
-                if (!data || String($('#organization_id').val()) !== String(organizationId)) {
-                    return;
-                }
-                var rate = String(organizationId) === String(@json($order->organization_id))
-                    ? @json($order->sales_tax_rate ?? 0)
-                    : (data.sales_tax_active == 1 ? (data.sales_tax ?? 0) : 0);
-                $('#sales_tax_display').text(rate);
-                $('#sales_tax_percentage').val(rate);
                 var contactList = data.contact_organizations;
-                var organizationSelect = $('#organization_id');
-                if (String(organizationSelect.val()) === String(organizationId)) {
-                    var changedOrganization = String(organizationId) !== organizationSelect.attr('data-AlradySaved').trim();
-                    showOrderOrganizationAddressWarning(organizationId, !changedOrganization || data.has_shipping_address);
-                }
                 if (contactList.length > 0) {
                     var organization = data.contact_organizations[0].organizations[0];
 
@@ -5151,14 +4243,20 @@ document.addEventListener('change', function (e) {
 
 
 
-
+                    if (organization.sales_tax_active == 1) {
+                        $('#sales_tax_display').html(organization.sales_tax);
+                        $('#sales_tax_percentage').val(organization.sales_tax);
+                    } else {
+                        $('#sales_tax_display').html(0);
+                        $('#sales_tax_percentage').val(0);
+                    }
 
                 } else {
                     $('#customer_id').html('');
                     $('<option value="">No Customers</option>').appendTo($('#customer_id'));
                 }
 
-                $('#receiver_name_display').val('');
+                $('#receiver_name').val('');
                 $('#shipping_address2').val('');
                 $('#shipping_address1').val('');
                 $('#shipping_address3').val('');

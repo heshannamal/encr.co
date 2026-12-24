@@ -213,7 +213,7 @@
     }
 
 </style>
-        <div class="card-body py-2 px-4 mobile_section_padding_reduce">
+        <div class="card-body py-2 px-4">
             <div class="tab-content" id="projectTabContent">
                 <!-- List Tab -->
                 <div class="tab-pane fade show active" id="list" role="tabpanel" aria-labelledby="list-tab">

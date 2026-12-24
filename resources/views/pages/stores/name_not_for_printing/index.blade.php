@@ -328,6 +328,20 @@
 <div class="container-fluid mb-5" style="background-color: transparent;padding: 0 !important;">
     <div class="se-pre-con"></div>
 
+    <!-- Mobile Header -->
+    <div class="d-block d-md-none" style="position: relative; background-color: #ffffff; border-bottom: 1px solid #e8e8e8; padding: 1rem 10px; margin: 0 -10px 1rem -10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); min-height: auto; z-index: 10;">
+        <!-- Back button -->
+        <a href="{{ route('store.overview', ['id' => $store->id]) }}" 
+        style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); color: #555; font-size: 1.25rem; padding: 1rem 10px; z-index: 2; text-decoration: none;">
+            <i class="fa fa-arrow-left"></i>
+        </a>
+        <!-- Centered title -->
+        <h2 class="font-weight-bold text-center m-0" 
+            style="color: #333; font-size: 1.25rem; padding: 0 2rem; line-height: 1.6rem;">
+            Names Not For Printing
+        </h2>
+    </div>
+
     @include('pages.stores.layouts.top_header')
 
     @yield('stores_header')

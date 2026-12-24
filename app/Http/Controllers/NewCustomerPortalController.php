@@ -63,6 +63,11 @@ use App\Models\ShippingOrderDetails;
 
 class NewCustomerPortalController extends Controller
 {
+    private $smtpEncryption = 'SSL';
+    private $smtpPort = '465';
+    private $smtpHost = 'server.encr.co';
+    private $mailUsername = 'info@encr.co';
+    private $mailPassword = 'Encr.co@ec123';
 
     public function common(){
 
@@ -88,14 +93,20 @@ class NewCustomerPortalController extends Controller
                     foreach ($organizations as $organization) {
                         $passwordMatch = Hash::check($request->password, $organization->unique_password);
                         if ($passwordMatch) {
-                            $portal = app(\App\Services\Auth\PortalSession::class);
-                            $intendedUrl = $request->session()->get(\App\Services\Auth\PortalSession::INTENDED, route('customer_portal.orders'));
-                            $portal->clear($request);
-                            $request->session()->regenerate(true);
+                            // Normal customer login: clear any previous system-user portal context.
+                            Session::forget([
+                                'customer_portal_admin',
+                                'portal_notice_acknowledged',
+                            ]);
 
-                            Session::put('customer_portal_user', [$contact->id, $organization->id]);
+                            Auth::logout();
+
+                            Session::put('customer_portal_user', [$contact->id , $organization->id]);
                             Session::put('customer_portal_org_image', [$organization->organization_logo]);
                             Session::put('customer_portal_org_name', [$organization->organization_name]);
+                            // return redirect()->route('customer_portal.orders');
+                            // return redirect()->intended(route('customer_portal.orders'));
+                            $intendedUrl = session()->get('url.intended', route('customer_portal.orders'));
                             return redirect()->to($intendedUrl);
                         }
                     }
@@ -120,20 +131,73 @@ class NewCustomerPortalController extends Controller
 
     public function auth_check()
     {
-        return app(\App\Services\Auth\PortalSession::class)->authenticated(request());
+        /*
+        |--------------------------------------------------------------------------
+        | Normal customer
+        |--------------------------------------------------------------------------
+        */
+        if (Session::has('customer_portal_user')) {
+            return true;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | System/Admin user
+        |--------------------------------------------------------------------------
+        */
+        if (Auth::check() && Session::has('customer_portal_admin')) {
+            $portalAdmin = Session::get('customer_portal_admin');
+
+            if (
+                isset($portalAdmin['user_id'], $portalAdmin['organization_id']) &&
+                (int) $portalAdmin['user_id'] === (int) Auth::id() &&
+                !empty($portalAdmin['organization_id'])
+            ) {
+                return true;
+            }
+
+            // Stale or invalid system-user portal context.
+            Session::forget('customer_portal_admin');
+        }
+
+        return false;
     }
 
     public function logout()
     {
-        $portal = app(\App\Services\Auth\PortalSession::class);
-        $admin = $portal->isAdmin(request());
-        $orgId = $admin ? $this->portalOrganizationId() : null;
-        $portal->clear(request());
-        request()->session()->regenerate(true);
+        /*
+        |--------------------------------------------------------------------------
+        | System/Admin user exits portal but stays logged into back office
+        |--------------------------------------------------------------------------
+        */
+        if ($this->portalIsAdmin()) {
+            $orgId = $this->portalOrganizationId();
 
-        if ($admin) {
-            return $orgId ? redirect()->route('organizations.info', $orgId) : redirect()->route('home');
+            Session::forget([
+                'customer_portal_admin',
+                'customer_portal_org_image',
+                'customer_portal_org_name',
+                'portal_notice_acknowledged',
+            ]);
+
+            if ($orgId) {
+                return redirect()->route('organizations.info', $orgId);
+            }
+
+            return redirect()->route('home');
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Normal customer logout
+        |--------------------------------------------------------------------------
+        */
+        Session::forget([
+            'customer_portal_user',
+            'customer_portal_org_image',
+            'customer_portal_org_name',
+            'portal_notice_acknowledged',
+        ]);
 
         return redirect()->route('customer_portal.login');
     }
@@ -764,7 +828,6 @@ public function getOrderSummaryChart(Request $request)
                         'orderItems' => function ($query) {
                             // $query->select('id', 'order_id', 'sub_product_no','display_name', 'item_description','order_status_id','qty')
                             $query->select('id', 'order_id', 'sub_product_no', 'display_name', 'item_description', 'order_status_id', 'qty', 'sort_order', 'item_no')
-                                ->where('is_studio_item', 0)
                                 ->ordered()
                                 ->with([
                                     'subProduct' => function ($subQuery) {
@@ -1262,8 +1325,13 @@ public function getOrderSummaryChart(Request $request)
                 }
             // }
 
+            $organization = Organization::find($order->organization_id);
             $orderSubTotal = OrderItem::where('order_id', $orderID)->sum('total');
-            $salesTax = $order->sales_tax_rate ?? 0;
+            if ($organization->sales_tax_active == 1) {
+                $salesTax = $organization->sales_tax;
+            } else {
+                $salesTax = 0;
+            }
             $orderSalesTax = ($orderSubTotal / 100) * $salesTax;
             $orderShipping = $order->shipping ?? '';
             $orderArtwork = $order->artwork ?? '';
@@ -1284,7 +1352,12 @@ public function getOrderSummaryChart(Request $request)
         $subtotal = $order_update->sub_total;
         $orderSalesTax = $order_update->sales_tax ?? 0.00;
 
-        $salesTax = $order_update->sales_tax_rate ?? 0;
+        $organization = Organization::find($order_update->organization_id);
+        if ($organization->sales_tax_active == 1) {
+            $salesTax = $organization->sales_tax;
+        } else {
+            $salesTax = 0;
+        }
 
         $orderShipping = $order_update->shipping ?? 0.00;
         $orderArtwork = $order_update->artwork ?? 0.00;
@@ -1415,6 +1488,12 @@ public function getOrderSummaryChart(Request $request)
         //     foreach ($users as $user) {
 
         //         config([
+        //             'mail.mailers.smtp.host' => $this->smtpHost,
+        //             'mail.mailers.smtp.port' => $this->smtpPort,
+        //             'mail.mailers.smtp.encryption' => $this->smtpEncryption,
+        //             'mail.mailers.smtp.username' => $this->mailUsername,
+        //             'mail.mailers.smtp.password' => $this->mailPassword,
+        //             'mail.from.address' => $this->mailUsername,
         //             'mail.from.name' => 'Encore Custom',
         //         ]);
 
@@ -1848,16 +1927,19 @@ public function getOrderSummaryChart(Request $request)
             return $order->payment_status['balance_to_be_paid'] ?? 0;
         });
         $months = array(1 => '01', 2 => '02', 3 => '03', 4 => '04', 5 => '05', 6 => '06', 7 => '07', 8 => '08', 9 => '09', 10 => '10', 11 => '11', 12 => '12');
-        return view('pages.customer_portal.payments.bulk_payment',compact('orders', 'totalAmountToPay','contact','organization','months'));
+        return view(
+            'pages.customer_portal.payments.bulk_payment',
+            compact('orders', 'totalAmountToPay','contact','organization','months')
+        );
     }
 
     public function techpackCheck($orderId)
     {
         $order = Order::with([
             'contactDetails',
-            'orderItems' => function ($query) {
-                $query->with(['subProduct', 'statusDetails', 'orderItemFiles'])->where('is_studio_item', 0);
-            }
+            'orderItems.subProduct',
+            'orderItems.statusDetails',
+            'orderItems.orderItemFiles',
         ])->findOrFail($orderId);
 
         if ($order->is_new_shipping_address == 1) {
@@ -2284,13 +2366,23 @@ public function adminOpenCustomerPortal($organizationId)
 
 private function portalIsAdmin()
 {
-    return app(\App\Services\Auth\PortalSession::class)->isAdmin(request());
+    if (!Auth::check() || !Session::has('customer_portal_admin')) {
+        return false;
+    }
+
+    $portalAdmin = Session::get('customer_portal_admin');
+
+    return isset($portalAdmin['user_id'], $portalAdmin['organization_id'])
+        && (int) $portalAdmin['user_id'] === (int) Auth::id()
+        && !empty($portalAdmin['organization_id']);
 }
+
 
 private function portalIsCustomer()
 {
-    return app(\App\Services\Auth\PortalSession::class)->isCustomer(request());
+    return Session::has('customer_portal_user');
 }
+
 
 private function portalOrganizationId()
 {

@@ -25,22 +25,23 @@
         border-bottom: 2px solid #e0e0e0;
     }
 
-   .nav-tabs .nav-link {
-        border-radius: 8px;
-        background: #FFFFFF;
-        border: 1px solid #D1D5DB !important;
-        padding: 8px 16px;
-        white-space: nowrap;
-        color: #374151;
-        text-transform: none;
-        letter-spacing: normal;
+    .nav-tabs .nav-link {
+        color: #9e9e9e;
+        font-size: 0.78rem;
         font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 10px 18px;
+        margin-bottom: -2px;
+        background: none;
     }
 
     .nav-tabs .nav-link.active {
-        background: #000000;
-        color: #fff !important;
-        border: 1px solid #D1D5DB !important;
+        color: #111;
+        border-bottom: 2px solid #111;
+        background: none;
     }
 
     .nav-tabs .nav-link:hover {
@@ -279,401 +280,6 @@
     .edit-groups-link:hover {
         color: #555;
     }
-
-    /* ═══════════════════════════════════════════
-    MOBILE RESPONSIVE — Employee Edit Page
-    ═══════════════════════════════════════════ */
-    .mobile-upload-hint {
-        display: none;
-    }
-
-    @media (max-width: 767.98px) {
-
-        .main-content {
-            background-color: #F9FAFB !important;
-        }
-
-        /* ── Profile header: avatar + title centered, fields stacked ── */
-        .profile-header-card {
-            padding: 20px 16px;
-        }
-
-        .profile-header-card > .d-flex {
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .dp-wrapper {
-            margin: 0 auto 6px auto !important;
-        }
-
-        .user_dp {
-            width: 120px;
-            height: 120px;
-        }
-
-        .dp-edit-icon {
-            width: 30px;
-            height: 30px;
-            background: #3da087;
-            color: #fff;
-            bottom: 0;
-            right: 0;
-        }
-
-        .mobile-upload-hint {
-            display: block;
-            font-size: 0.78rem;
-            color: #888;
-            margin: 6px 0 14px 0;
-            text-align: center;
-        }
-
-        .profile-header-card .flex-grow-1::before {
-            content: "Employee Information";
-            display: block;
-            font-size: 1rem;
-            font-weight: 700;
-            color: #111;
-            text-align: center;
-            margin-bottom: 16px;
-        }
-
-        .profile-header-card .row > div[class^="col-"] {
-            flex: 0 0 100% !important;
-            max-width: 100% !important;
-            margin-bottom: 4px;
-        }
-
-        .profile-header-card .row > div[class^="col-"]:nth-last-child(2),
-        .profile-header-card .row > div[class^="col-"]:last-child {
-            flex: 0 0 48% !important;
-            max-width: 48% !important;
-            display: inline-block;
-        }
-
-        /* ── Tabs become rounded pill buttons that scroll horizontally ── */
-        .nav-tabs {
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            gap: 8px;
-            border-bottom: none;
-            padding-bottom: 4px;
-            scrollbar-width: none;
-        }
-
-        .nav-tabs .nav-link {
-            border-radius: 8px;
-            background: #ffffff !important;
-            border-bottom: none !important;
-            padding: 8px 16px;
-            white-space: nowrap;
-        }
-
-        .nav-tabs .nav-link.active {
-            background: #111 !important;
-            color: #fff !important;
-            border-bottom: none !important;
-        }
-
-        /* ── Section cards: stack full width ── */
-        .cards-equal-row {
-            flex-direction: column;
-        }
-
-        .cards-equal-row > .col-6 {
-            flex: 0 0 100%;
-            max-width: 100%;
-        }
-
-        .section-card {
-            padding: 16px;
-            margin-bottom: 14px;
-        }
-
-        .section-card .row > div[class^="col-"] {
-            flex: 0 0 100% !important;
-            max-width: 100% !important;
-        }
-
-        /* ── Card header: icon + title + chevron, same style as the Add Employee page ── */
-        .section-card > h3 {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            position: relative;
-            padding-right: 24px;
-            font-size: 0.9rem;
-            margin-bottom: 14px !important;
-        }
-
-        .section-card > h3::before {
-            width: 34px;
-            height: 34px;
-            min-width: 34px;
-            border-radius: 8px;
-            background: #e8f5f1;
-            color: #3da087;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: "Font Awesome 5 Free";
-            font-weight: 900;
-            font-size: 0.9rem;
-        }
-
-        .section-card > h3::after {
-            content: "\f078"; /* chevron-down */
-            position: absolute;
-            right: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #9ca3af;
-            font-family: "Font Awesome 5 Free";
-            font-weight: 900;
-            font-size: 0.8rem;
-        }
-
-        /* Icon per card on the Basic Information tab, matched by position */
-        .cards-equal-row:nth-of-type(1) > .col-6:nth-of-type(1) .section-card > h3::before {
-            content: "\f007"; /* user → Personal Details */
-        }
-        .cards-equal-row:nth-of-type(1) > .col-6:nth-of-type(2) .section-card > h3::before {
-            content: "\f3c5"; /* map pin → Contact Details */
-        }
-        .cards-equal-row:nth-of-type(2) > .col-6:nth-of-type(1) .section-card > h3::before {
-            content: "\f0b1"; /* briefcase → Job Details */
-        }
-        .cards-equal-row:nth-of-type(2) > .col-6:nth-of-type(2) .section-card > h3::before {
-            content: "\f023"; /* lock → Login Information */
-        }
-
-        /* Icon per card on the document tabs */
-        #verification-docs .section-card > h3::before { content: "\f15c"; } /* file-alt */
-        #appointment-letter .section-card > h3::before { content: "\f573"; } /* file-signature */
-        #contract .section-card > h3::before { content: "\f56c"; } /* file-contract */
-        #nda .section-card > h3::before { content: "\f3ed"; } /* shield-alt */
-
-        /* ── Form fields: bold labels, taller rounded inputs ── */
-        .section-card .field-group label,
-        .profile-header-card .field-group label {
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: #6b7280;
-            margin-bottom: 6px;
-        }
-
-        .section-card .field-input,
-        .profile-header-card .field-input,
-        .section-card .select2-container .select2-selection--single,
-        .profile-header-card .select2-container .select2-selection--single,
-        .section-card .select2-container .select2-selection--multiple {
-            border: 1px solid #e5e7eb !important;
-            border-radius: 8px !important;
-            height: 44px !important;
-            font-size: 0.9rem !important;
-        }
-
-        .section-card .select2-container .select2-selection--single .select2-selection__rendered,
-        .profile-header-card .select2-container .select2-selection--single .select2-selection__rendered {
-            line-height: 42px !important;
-        }
-
-        .section-card .row[style*="row-gap"],
-        .profile-header-card .row[style*="row-gap"] {
-            row-gap: 18px !important;
-        }
-
-        /* ── Document tabs: upload box stacked above the uploaded-files list ── */
-        #verification-docs .row,
-        #appointment-letter .row,
-        #contract .row,
-        #nda .row {
-            flex-direction: column;
-        }
-
-        #verification-docs .col-6,
-        #appointment-letter .col-6,
-        #contract .col-6,
-        #nda .col-6 {
-            flex: 0 0 100%;
-            max-width: 100%;
-            margin-bottom: 16px;
-        }
-
-        /* "Attribute Image *" label above the drop zone (injected, since no HTML label exists) */
-        .tab-pane .file-drop-zone {
-            position: relative;
-            margin-top: 28px;
-            border: 2px dashed #d8dadf !important;
-            border-radius: 12px !important;
-            background: #fafafa;
-            padding: 34px 16px 24px 16px !important;
-            text-align: center;
-        }
-
-        .tab-pane .file-drop-zone::before {
-            content: "Attribute Image *";
-            position: absolute;
-            top: -26px;
-            left: 0;
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: #374151;
-        }
-
-        /* Circle icon above the drag-drop text */
-        .tab-pane .file-drop-zone-title {
-            color: #555;
-            font-size: 0.85rem;
-            line-height: 1.5;
-            padding-top: 54px;
-            position: relative;
-        }
-
-        .tab-pane .file-drop-zone-title::before {
-            content: "\f15c"; /* file icon */
-            font-family: "Font Awesome 5 Free";
-            font-weight: 900;
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #f1f2f4;
-            color: #555;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-        }
-
-        /* Decorative "Upload" button under the text (the drop zone already opens the file picker on any click) */
-        .tab-pane .file-drop-zone-title::after {
-            content: "Upload";
-            display: block;
-            width: fit-content;
-            margin: 14px auto 0 auto;
-            padding: 6px 22px;
-            border: 1px solid #3da087;
-            border-radius: 6px;
-            color: #3da087;
-            font-size: 0.8rem;
-            font-weight: 600;
-        }
-
-        /* "Uploaded Documents" → "Uploaded Attribute Images" (text swap via CSS, real text hidden) */
-        .tab-pane h4.mb-2 {
-            font-size: 0 !important; /* hide the real "Uploaded Documents" text */
-            margin-bottom: 10px !important;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #ececec;
-        }
-
-        .tab-pane h4.mb-2::before {
-            content: "Uploaded Attribute Images";
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #111;
-        }
-
-        /* Uploaded documents table → stacked rows with rounded icon buttons */
-        .tab-pane .table thead {
-            display: none;
-        }
-
-        .tab-pane .table,
-        .tab-pane .table tbody {
-            display: block;
-            width: 100%;
-        }
-
-        .tab-pane .table tr {
-            display: grid !important;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: center;
-            column-gap: 10px;
-            width: 100%;
-            padding: 10px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .tab-pane .table tr:has(td[colspan]) {
-            display: block !important;
-            text-align: center;
-            padding: 16px 0;
-        }
-
-        .tab-pane .table td {
-            display: block;
-            min-width: 0;
-        }
-
-        .tab-pane .table td:first-child {
-            font-size: 0.8rem;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .tab-pane .table td:last-child {
-            display: flex;
-            gap: 6px;
-            justify-content: flex-end;
-        }
-
-        /* Base button shape for the 3 icon buttons */
-        .tab-pane .table td a {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 30px;
-            height: 30px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            color: #666 !important;
-            margin-right: 0 !important;
-            flex-shrink: 0;
-        }
-
-        /* View (eye) button — blue */
-        .tab-pane .table td a.btn-view-doc {
-            border-color: #bcd9f3;
-            color: #2563eb !important;
-        }
-
-        /* Download button — identified by its "download" attribute */
-        .tab-pane .table td a[download] {
-            border-color: #ddd;
-            color: #555 !important;
-        }
-
-        /* Delete button — identified by its onclick="deleteFile(...)" */
-        .tab-pane .table td a[onclick^="deleteFile"] {
-            border-color: #f3c6c6;
-            color: #dc3545 !important;
-        }
-
-        ul#employeeTab {
-            padding-top: 10px;
-            padding-bottom: 16px;
-        }
-
-        .back_home_mobile {
-            padding-left: 2px;
-            padding-bottom: 10px;
-        }
-
-        
-    }
-
-    @media (min-width: 768px) {
-        .back_home_mobile {
-            display: none;
-        }
-    }
 </style>
 
 @if ($errors->any())
@@ -688,19 +294,6 @@
     @section('back-btn')
     <a href="{{ route('HR.employee_view', ['id' => $user->id]) }}" class="home-btn-color" title="Back">BACK</a>
     @endsection
-
-        
-    @section('back-btn-Mobile')
-    <a href="javascript:void(0);" onclick="goBackOnePage()" class="home-btn-color-mobile" title="Back">
-        < BACK
-    </a>
-    @endsection
-
-    <div class="back_home_mobile">
-        <strong>
-            @yield('back-btn-Mobile')
-        </strong>
-    </div>
 
     <input type="hidden" id="user_id" value="{{ $user->id }}">
 
@@ -1019,11 +612,11 @@
                                     <select class="field-select2" name="department" id="employee_Department_select">
                                         <option value="">Select Department</option>
 
-                                        @foreach ($departmentsNames as $dept)
-                                            <option value="{{ $dept }}"
-                                                {{ ($user->userDetails->Department ?? '') == $dept ? 'selected' : '' }}>
-                                                {{ $dept }}
-                                            </option>
+                                        @foreach ($departments ?? [] as $dept)
+                                        <option value="{{ $dept }}"
+                                            {{ (old('department', $user->userDetails->Department) == $dept) ? 'selected' : '' }}>
+                                            {{ $dept }}
+                                        </option>
                                         @endforeach
 
                                     </select>
@@ -1796,16 +1389,6 @@
                 }
             }
         });
-    }
-
-    function goBackOnePage() {
-        // If there's a previous page in this tab's history, go back to it
-        if (document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
-            window.history.back();
-        } else {
-            // No real previous page (e.g. opened in a new tab/direct link) — fall back to home
-            window.location.href = "{{ route('home') }}";
-        }
     }
 </script>
 @endcan

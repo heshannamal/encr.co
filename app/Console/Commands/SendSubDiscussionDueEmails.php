@@ -48,41 +48,70 @@ class SendSubDiscussionDueEmails extends Command
         $today = Carbon::today();
 
         $subDiscussions = PmSectionSubDiscussion::whereDate('due_date', '<', $today)
-            ->whereNull('deleted_at')
             ->where('is_completed', 0)
             ->get();
 
         foreach ($subDiscussions as $sub) {
 
             $assignee = User::find($sub->assignee_id);
-            $creator  = User::find($sub->assigned_by ?? $sub->user_id);
+            $creator  = User::find($sub->user_id);
 
-            if (!$assignee || !$assignee->email) {
-                continue;
+            $assigneeName = $assignee ? $assignee->name : 'N/A';
+
+            if ($assignee) {
+                // Mail::mailer('smtp')
+                //     ->to($assignee->email)
+                //     ->later(
+                //         now()->addSeconds(2),
+                //         new \App\Mail\DiscussionDueMail(
+                //             'emails.subdiscussion_overdue_assignee',
+                //             [
+                //                 'subject' => 'Overdue Task – Action Required',
+                //                 'assigneeName' => $assignee->name,
+                //                 'AssignedBy' => $creator->name,
+                //                 'discussionName' => $sub->discussion_name,
+                //                 'description' => $sub->discussion_description,
+                //                 'dueDate' => $sub->due_date,
+                //                 'projectId' => $sub->project_id
+                //             ]
+                //         )
+                //     );
+                $section = $sub->section;
+                if ($section && is_null($section->order_id)) {
+                    app(EmailNotificationBuilderService::class)->sendEmailFromTemplate(
+                        'key_email_subdiscussion_overdue_assignee',
+                        [
+                            'subject' => 'Overdue Task – Action Required',
+                            'assigneeName' => $assignee->name,
+                            'AssignedBy' => $creator->name,
+                            'discussionName' => $sub->discussion_name,
+                            'description' => $sub->discussion_description,
+                            'dueDate' => $sub->due_date,
+                            'projectId' => $sub->project_id,
+                            'subDiscussionId' => $sub->id
+
+                        ]
+                    );
+                }
             }
 
-            $section = $sub->section;
-            if ($section && is_null($section->order_id)) {
-
-                $project = $sub->projectDetail;
-
-                app(EmailNotificationBuilderService::class)->sendEmailFromTemplate(
-                    'key_email_subdiscussion_overdue_assignee',
-                    [
-                        'assigneeName'          => $assignee->name,
-                        'AssignedBy'            => $creator->name ?? 'A team member',
-                        'assignedByProfilePic'  => optional($creator)->profile_pic ?? null,
-                        'discussionName'        => $sub->discussion_name,
-                        'description'           => $sub->discussion_description,
-                        'dueDate'               => $sub->due_date,
-                        'priority'              => $sub->priority,
-                        'projectName'           => $project->project_name ?? 'Encore Cloud',
-                        'projectId'             => $sub->project_id,
-                        'subDiscussionId'       => $sub->id,
-                    ]
-                );
-                Log::info('Sub discussion overdue email sent to: ' . $assignee->email);
-            }
+            // if ($creator) {
+            //     Mail::mailer('smtp')
+            //         ->to($creator->email)
+            //         ->later(
+            //             now()->addSeconds(4),
+            //             new \App\Mail\DiscussionDueMail(
+            //                 'emails.subdiscussion_overdue_creator',
+            //                 [
+            //                     'subject' => '⚠️ Assigned Sub Discussion Overdue',
+            //                     'creatorName' => $creator->name,
+            //                     'subDiscussionName' => $sub->discussion_name,
+            //                     'assigneeName' => $assigneeName,
+            //                     'dueDate' => $sub->due_date,
+            //                 ]
+            //             )
+            //         );
+            // }
         }
 
         Log::info('Cron finished: subdiscussion:due-email');

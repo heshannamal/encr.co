@@ -234,6 +234,7 @@ class TeamStoreController extends Controller{
     public function TotalCalPart(Request $request){
 
         $totalQty = $request->totalQty;
+        $organization = Organization::find($request->organization_id);
         $totalAmount = $request->totalAmount;
         $teamStore_id = $request->teamStore_id;
         $newOrder_id = $request->newOrderId;
@@ -246,10 +247,14 @@ class TeamStoreController extends Controller{
             $shippingFee = 35;
         }
 
-        $existingOrder = Order::find($newOrder_id);
-        $salesTax = $existingOrder->sales_tax_rate ?? 0;
+        if ($organization->sales_tax_active == 1) {
+            $salesTax = $organization->sales_tax;
+        } else {
+            $salesTax = 0;
+        }
         $orderSalesTax = ($totalAmount / 100) * $salesTax;
 
+        $existingOrder = Order::find($newOrder_id);
         $existingOrder->sub_total = $totalAmount;
         $existingOrder->sales_tax = $orderSalesTax;
         $existingOrder->shipping = $shippingFee;
@@ -439,7 +444,7 @@ class TeamStoreController extends Controller{
                             for ($i = 0; $i < $playerReport->quantity; $i++) {
                                 for ($j = $player_number_point; $j < 150; $j++) {
                                     $property = "numseq_" . $this->numberToWord($j);
-                                    if ($itemsDetails->$property === null || $itemsDetails->$property === '') {
+                                    if ($itemsDetails->$property == null) {
                                         $itemsDetails->$property = $playerReport->player_no;
                                         $player_number_point = ($j + 1);
                                         break;
@@ -855,8 +860,13 @@ class TeamStoreController extends Controller{
 
         }
         $order = Order::find($orderNo);
+        $organization = Organization::find($order->organization_id);
         $orderSubTotal = OrderItem::where('order_id', $orderNo)->sum('total');
-        $salesTax = $order->sales_tax_rate ?? 0;
+        if ($organization->sales_tax_active == 1) {
+            $salesTax = $organization->sales_tax;
+        } else {
+            $salesTax = 0;
+        }
         $orderSalesTax = ($orderSubTotal / 100) * $salesTax;
         $orderShipping = $order->shipping ?? 0;
 

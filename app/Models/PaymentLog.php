@@ -11,7 +11,7 @@ class PaymentLog extends Model implements Auditable
     use AuditableTrait;
 
     protected $fillable = [
-        'amount','response_code','transaction_id', 'auth_id','quantity','message_code','name_on_card', 'card_last_digits'
+        'amount','response_code','transaction_id', 'auth_id','quantity','message_code','name_on_card'
     ];
 
     public function transformAudit(array $auditData): array

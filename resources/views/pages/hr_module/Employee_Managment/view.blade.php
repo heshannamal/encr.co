@@ -278,321 +278,6 @@
     .icon-generic {
         background: #7f8c8d;
     }
-
-    /* ═══════════════════════════════════════════
-    MOBILE RESPONSIVE — Employee Profile
-    ═══════════════════════════════════════════ */
-    .mobile-role-subtitle,
-    .btn-edit-profile-mobile {
-        display: none;
-    }
-
-    @media (max-width: 767.98px) {
-
-        /* Hide the desktop "edit" text link, we use the button instead */
-        .editbtn_row .edit_account {
-            display: none !important;
-        }
-
-        /* Profile card: avatar + name centered, stacked */
-        .card > .row[style*="padding: 15px"] {
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .card .col-2.d-flex.align-items-center {
-            display: block !important;
-            width: 100%;
-            text-align: center;
-            margin-bottom: 12px;
-            padding-left: 0;
-            padding-right: 0;
-        }
-
-        .card .col-2.d-flex.align-items-center + .col {
-            width: 100%;
-            max-width: 100%;
-            flex: 0 0 100%;
-        }
-
-        .user_dp {
-            width: 90px;
-            height: 90px;
-            display: block;
-            margin: 0 auto;
-        }
-
-        /* Name row: centered */
-        .empDetailsTable tr:nth-of-type(1) td {
-            display: block !important;
-            width: 100% !important;
-            text-align: center;
-            padding: 4px 0 !important;
-        }
-
-        .empDetailsTable tr:nth-of-type(1) h1 {
-            font-size: 1.05rem;
-            white-space: nowrap;
-            margin-bottom: 2px;
-        }
-
-        .mobile-role-subtitle {
-            display: block;
-            color: #9ca3af;
-            font-size: 0.82rem;
-            margin: 0 0 14px 0;
-            text-align: center;
-        }
-
-        /* Turn the 3-column detail table into a single vertical list */
-        .empDetailsTable,
-        .empDetailsTable tbody,
-        .empDetailsTable tr {
-            display: block;
-            width: 100%;
-        }
-
-        .empDetailsTable tr:nth-of-type(2) td,
-        .empDetailsTable tr:nth-of-type(3) td {
-            display: grid !important;
-            grid-template-columns: 26px 1fr;
-            column-gap: 12px;
-            align-items: start;
-            width: 100% !important;
-            padding: 10px 0 !important;
-            border-bottom: 1px solid #f3f4f6;
-        }
-
-        .empDetailsTable tr:nth-of-type(2) td i,
-        .empDetailsTable tr:nth-of-type(3) td i {
-            grid-row: 1 / 3;
-            grid-column: 1;
-            align-self: center;
-            font-size: 1rem !important;
-            margin: 0 !important;
-        }
-
-        .empDetailsTable tr:nth-of-type(2) td h3,
-        .empDetailsTable tr:nth-of-type(3) td h3 {
-            grid-column: 2;
-            font-size: 0.7rem;
-            color: #9ca3af;
-            font-weight: 500;
-            margin: 0 0 2px 0 !important;
-        }
-
-        .empDetailsTable tr:nth-of-type(2) td p,
-        .empDetailsTable tr:nth-of-type(3) td p {
-            grid-column: 2;
-            font-weight: 600;
-            color: #111;
-            margin: 0 !important;
-            font-size: 0.88rem !important;
-        }
-
-        /* Phone and Official Email cells have no <h3> label in the HTML —
-        add one here so they match the other rows */
-        .empDetailsTable tr:nth-of-type(2) td:nth-of-type(1)::before {
-            content: "Phone";
-            grid-column: 2;
-            font-size: 0.7rem;
-            color: #9ca3af;
-            font-weight: 500;
-        }
-
-        .empDetailsTable tr:nth-of-type(3) td:nth-of-type(1)::before {
-            content: "Official Email";
-            grid-column: 2;
-            font-size: 0.7rem;
-            color: #9ca3af;
-            font-weight: 500;
-        }
-
-        /* Full-width gray Edit profile button */
-        .btn-edit-profile-mobile {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            background: #d9d9d9;
-            color: #555;
-            border: none;
-            border-radius: 8px;
-            padding: 12px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            margin-top: 16px;
-            cursor: pointer;
-        }
-
-        /* ── Tabs: scroll horizontally, hidden scrollbar, white/black pill colors ── */
-        .nav-tabs {
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            gap: 8px;
-            padding-bottom: 4px;
-            scrollbar-width: none;
-        }
-
-        .nav-tabs .nav-link {
-            border-radius: 8px;
-            background: #FFFFFF;
-            border: 1px solid #D1D5DB !important;
-            padding: 8px 16px;
-            white-space: nowrap;
-        }
-
-        .nav-tabs .nav-link.active {
-            background: #000000;
-            border: 1px solid #D1D5DB !important;
-        }
-
-        .nav-tabs .nav-link.active p {
-            color: #fff !important;
-        }
-
-        .nav-tabs .nav-link p {
-            margin: 0;
-            font-size: 0.72rem;
-        }
-
-        /* Document thumbnails: center them under the "Verification Documents" title */
-        .doc-thumb-grid {
-            justify-content: center;
-        }
-
-        #basic-info .row .col-6 {
-            flex: 0 0 100%;
-            max-width: 100%;
-        }
-
-        /* ── Card shell + header: icon badge + title + chevron ── */
-        #basic-info .card {
-            border-radius: 12px;
-            border: 1px solid #ebebeb;
-            box-shadow: none;
-            margin-bottom: 12px;
-        }
-
-        #basic-info .card > .d-flex.align-items-baseline {
-            align-items: center !important;
-            position: relative;
-            padding-right: 28px;
-            margin-bottom: 10px !important;
-        }
-
-        #basic-info .card > .d-flex.align-items-baseline i {
-            width: 34px;
-            height: 34px;
-            min-width: 34px;
-            border-radius: 8px;
-            background: #e8f5f1;
-            color: #3da087 !important;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.95rem !important;
-            margin-right: 10px !important;
-        }
-
-        #basic-info h2 {
-            font-size: 1rem;
-            margin-bottom: 0;
-        }
-
-        #basic-info .card > .d-flex.align-items-baseline h2 {
-            font-size: 0.95rem;
-            font-weight: 700;
-        }
-
-        #basic-info .card > .d-flex.align-items-baseline::after {
-            content: "\f077"; /* chevron-up — content is shown, not collapsed */
-            position: absolute;
-            right: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #9ca3af;
-            font-family: "Font Awesome 5 Free";
-            font-weight: 900;
-            font-size: 0.8rem;
-        }
-
-        #basic-info .fa-2x {
-            font-size: 1.3em !important;
-        }
-
-        /* ── Label / value rows: divider lines, bold right-aligned values ── */
-        #basic-info .table {
-            margin-bottom: 0;
-        }
-
-        #basic-info .table td {
-            word-break: break-word;
-            white-space: normal;
-            vertical-align: top;
-            border: none !important;
-            padding: 12px 0 !important;
-        }
-
-        #basic-info .table tbody tr {
-            border-bottom: 1px solid #f3f4f6;
-        }
-
-        #basic-info .table tbody tr:last-child {
-            border-bottom: none;
-        }
-
-        #basic-info .table td.wi-40 {
-            width: 42% !important;
-        }
-
-        #basic-info .table td.wi-40 p {
-            color: #9ca3af !important;
-            font-size: 0.82rem;
-            margin: 0;
-        }
-
-        #basic-info .table td:not(.wi-40) {
-            text-align: right;
-        }
-
-        #basic-info .table td:not(.wi-40) p {
-            font-weight: 700;
-            color: #111;
-            font-size: 0.88rem;
-            margin: 0;
-        }
-
-        h1.profile-title {
-            padding-left: 16px;
-        }
-
-        .btn-edit-profile-mobile {
-            width: 76%
-        }
-
-        ul#employeeTab {
-            padding-top: 13px;
-            padding-bottom: 10px;
-        }
-
-        .back_home_mobile {
-            padding-left: 3px;
-            padding-bottom: 10px;
-        }
-
-        h1.profile-title {
-            display: none;
-        }
-    }
-
-    @media (min-width: 768px) {
-        .back_home_mobile {
-            display: none;
-        }
-    }
-
 </style>
 
 <script>
@@ -638,30 +323,17 @@
     <a href="{{ route('HR.Employee_Managment') }}" class="home-btn-color" title="Back to Employee Managment">BACK</a>
     @endsection
 
-    @section('back-btn-Mobile')
-        <a href="javascript:void(0);" onclick="goBackOnePage()" class="home-btn-color-mobile" title="Back">
-            < BACK
-        </a>
-    @endsection
-    
-
     <input type="hidden" id="user_id" value="{{$user->id }}">
     <div class="col-md-12">
         @can('edit employee')
         <div class="row editbtn_row">
-            <h1 class="profile-title">Employee Profile</h1>
+            <h1>Employee Profile</h1>
             <span class="d-flex align-items-center edit_account" data-uid="{{$user->id}}" style="color:#a7a7a7">
                 <i class=" fa fa-pen-to-square fa-lg" style="cursor: pointer;"></i>
                 <h4 class="mx-2 " style="margin-bottom: unset;color:#a7a7a7;cursor: pointer;">EDIT PROFILE</h4>
             </span>
         </div>
         @endcan
-        <div class="back_home_mobile">
-            <strong>
-                @yield('back-btn-Mobile')
-            </strong>
-        </div>
-
         <div class="card">
             <div class="row" style="padding: 15px">
                 <div class="col-2 d-flex align-items-center">
@@ -674,9 +346,8 @@
                 <div class="col">
                     <table class="empDetailsTable">
                         <tr>
-                            <td class="empDetailsTabletd name" colspan="3">
+                            <td class="empDetailsTabletd" colspan="3">
                                 <h1>{{$user->name}}</h1>
-                                <p class="mobile-role-subtitle">{{$user->userDetails->job_title ?? ''}}</p>
                             </td>
                         </tr>
                         <tr>
@@ -708,12 +379,6 @@
                         </tr>
                     </table>
                 </div>
-
-                @can('edit employee')
-                <button type="button" class="btn-edit-profile-mobile edit_account" data-uid="{{$user->id}}">
-                    <i class="fa fa-pen-to-square mr-2"></i> Edit profile
-                </button>
-                @endcan
 
             </div>
         </div>
@@ -1206,15 +871,6 @@
         });
 
     });
-
-    function goBackOnePage() {
-        if (document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
-            window.history.back();
-        } else {
-            window.location.href = "{{ route('home') }}";
-        }
-    }
-
 </script>
 
 @endsection

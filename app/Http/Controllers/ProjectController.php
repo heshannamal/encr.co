@@ -983,39 +983,6 @@ class ProjectController extends Controller
         }
     }
 
-    public function projectManagementSectionDiscussionCommentSaveDraft(Request $request)
-    {
-        try {
-            $draft = ProjectFacade::projectManagementSectionDiscussionCommentSaveDraft($request->all());
-            return response()->json([
-                'success' => true,
-                'message' => 'Draft comment saved successfully',
-                'data' => $draft
-            ]);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'success' => false,
-                'message' => $th->getMessage()
-            ], 500);
-        }
-    }
-
-    public function projectManagementSectionDiscussionCommentGetDraft($discussion_id, $discussion_type)
-    {
-        try {
-            $draft = ProjectFacade::projectManagementSectionDiscussionCommentGetDraft($discussion_id, $discussion_type);
-            return response()->json([
-                'success' => true,
-                'data' => $draft
-            ]);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'success' => false,
-                'message' => $th->getMessage()
-            ], 500);
-        }
-    }
-
 
     public function projectManagementSectionDiscussionCommentTogglePin($comment_id)
     {

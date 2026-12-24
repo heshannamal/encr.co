@@ -247,2056 +247,6 @@
         margin: 2px 0;
     }
 
-    @media (max-width: 767.98px) {
-
-        .content_position {
-            padding-right: 20px;
-            padding-left: 20px;
-        }
-
-        /* Equal height for all dashboard cards */
-        .detail_card_padding {
-            padding: 5px !important;
-        }
-
-        .detail_card_padding > .card {
-            height: 100% !important;
-            min-height: 105px !important;
-            margin-bottom: 0 !important;
-        }
-
-        /* Main card content */
-        .total_sales {
-            min-height: 105px !important;
-            height: 100% !important;
-
-            display: flex !important;
-            align-items: center !important;
-
-            margin: 0 !important;
-            padding: 12px !important;
-
-            flex-wrap: nowrap !important;
-        }
-
-        /* Image section */
-        .total_sales > div:first-child {
-            flex: 0 0 45px !important;
-            width: 45px !important;
-            height: 45px !important;
-
-            display: flex !important;
-            justify-content: center !important;
-            align-items: center !important;
-        }
-
-        .total_sale_img_size {
-            width: 40px !important;
-            height: 40px !important;
-            object-fit: contain !important;
-        }
-
-        /* Details section */
-        .total_sales > div:last-child {
-            flex: 1 !important;
-            min-width: 0 !important;
-
-            padding-left: 8px !important;
-        }
-
-        .total_sale_p1 {
-            margin: 0 0 5px 0 !important;
-
-            font-size: 13px !important;
-            line-height: 16px !important;
-
-            white-space: normal !important;
-        }
-
-        .total_sale_b {
-            font-size: 13px !important;
-            line-height: 16px !important;
-        }
-
-        .total_sale_p2 {
-            margin: 4px 0 0 0 !important;
-
-            font-size: 12px !important;
-            line-height: 15px !important;
-        }
-    }
-
-    @media (max-width: 767.98px) {
-
-    .recent_order {
-        padding: 10px 8px 15px !important;
-        overflow-x: hidden !important;
-    }
-
-    #order_table {
-        width: 100% !important;
-        min-width: 0 !important;
-        border-collapse: separate !important;
-        border-spacing: 0 !important;
-    }
-
-    #order_table thead {
-        display: none !important;
-    }
-
-    #order_table tbody {
-        display: block !important;
-        width: 100% !important;
-    }
-
-    /* =====================================================
-       ORDER CARD
-       8 TDs -> 4 rows x 2 columns
-       ===================================================== */
-
-    #order_table tbody tr {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        gap: 0 !important;
-
-        width: 100% !important;
-
-        margin: 0 0 12px 0 !important;
-        padding: 12px !important;
-
-        background: #fff !important;
-
-        border: 1px solid #e8eaed !important;
-        border-radius: 14px !important;
-
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06) !important;
-
-        box-sizing: border-box !important;
-    }
-
-    /* =====================================================
-       EACH FIELD = 50%
-       LABEL ABOVE VALUE
-       ===================================================== */
-
-    #order_table tbody td {
-        display: flex !important;
-        flex-direction: column !important;
-
-        width: auto !important;
-        min-width: 0 !important;
-
-        padding: 8px 7px !important;
-        margin: 0 !important;
-
-        border: 0 !important;
-
-        text-align: left !important;
-
-        word-break: break-word !important;
-        overflow-wrap: anywhere !important;
-
-        box-sizing: border-box !important;
-    }
-
-    /* Vertical separator between left/right columns */
-    #order_table tbody td:nth-child(odd) {
-        border-right: 1px solid #eeeeee !important;
-        padding-right: 10px !important;
-    }
-
-    #order_table tbody td:nth-child(even) {
-        padding-left: 10px !important;
-    }
-
-    /* Horizontal separators */
-    #order_table tbody td:nth-child(1),
-    #order_table tbody td:nth-child(2),
-    #order_table tbody td:nth-child(3),
-    #order_table tbody td:nth-child(4),
-    #order_table tbody td:nth-child(5),
-    #order_table tbody td:nth-child(6) {
-        border-bottom: 1px solid #eeeeee !important;
-    }
-
-    /* =====================================================
-       LABELS
-       ===================================================== */
-
-    #order_table tbody td::before {
-        display: block !important;
-
-        margin-bottom: 4px !important;
-
-        font-size: 9px !important;
-        line-height: 12px !important;
-
-        font-weight: 700 !important;
-        letter-spacing: 0.6px !important;
-
-        color: #9298a1 !important;
-    }
-
-    #order_table tbody td:nth-child(1)::before {
-        content: "ORDER ID";
-    }
-
-    #order_table tbody td:nth-child(2)::before {
-        content: "ORGANIZATION";
-    }
-
-    #order_table tbody td:nth-child(3)::before {
-        content: "FACTORY";
-    }
-
-    #order_table tbody td:nth-child(4)::before {
-        content: "DESCRIPTION";
-    }
-
-    #order_table tbody td:nth-child(5)::before {
-        content: "EX FACTORY DATE";
-    }
-
-    #order_table tbody td:nth-child(6)::before {
-        content: "IN-HAND DATE";
-    }
-
-    #order_table tbody td:nth-child(7)::before {
-        content: "TEST PRINT DUE";
-    }
-
-    #order_table tbody td:nth-child(8)::before {
-        content: "ORDERED QTY";
-    }
-
-    /* =====================================================
-       VALUES
-       ===================================================== */
-
-    #order_table tbody td {
-        font-size: 12px !important;
-        line-height: 16px !important;
-
-        font-weight: 500 !important;
-        color: #343a40 !important;
-        overflow-x: hidden;
-    }
-
-    /* Order ID */
-    #order_table tbody td:first-child a {
-        font-size: 13px !important;
-        font-weight: 700 !important;
-
-        color: #343a40 !important;
-        text-decoration: none !important;
-    }
-
-    /* Quantity */
-    #order_table tbody td:nth-child(8) {
-        font-weight: 700 !important;
-    }
-
-    /* Last row has no bottom border */
-    #order_table tbody td:nth-child(7),
-    #order_table tbody td:nth-child(8) {
-        border-bottom: 0 !important;
-    }
-
-    /* =====================================================
-       PAGINATION
-       ===================================================== */
-
-    #paginationbarUrgent {
-        width: 100% !important;
-
-        margin-top: 10px !important;
-
-        display: flex !important;
-        justify-content: center !important;
-    }
-
-    #paginationbarUrgent .pagination {
-        margin: 0 !important;
-
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
-
-        gap: 3px !important;
-    }
-
-    #paginationbarUrgent .page-link {
-        min-width: 34px !important;
-        height: 34px !important;
-
-        padding: 6px 9px !important;
-
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-
-        border: 0 !important;
-        border-radius: 8px !important;
-
-        background: transparent !important;
-
-        font-size: 12px !important;
-        font-weight: 600 !important;
-
-        color: #555 !important;
-    }
-
-    #paginationbarUrgent .page-item.active .page-link {
-        background: #717070 !important;
-        color: #fff !important;
-    }
-
-    #paginationbarUrgent .page-link:hover {
-        background: #f1f2f4 !important;
-    }
-
-    /* =====================================================
-       IMPORTANT:
-       Pagination visibility classes
-       ===================================================== */
-
-    #order_table tbody tr.mobile-order-hidden {
-        display: none !important;
-    }
-
-    #order_table tbody tr.mobile-order-visible {
-        display: grid !important;
-    }
-}
-
-/* =========================================================
-   PAYMENT TABLE - MOBILE CARD VIEW
-   HTML CHANGE NOT REQUIRED
-   ========================================================= */
-
-@media (max-width: 767.98px) {
-
-    #payment_table {
-        width: 100% !important;
-        min-width: 0 !important;
-        margin: 0 !important;
-        border-collapse: separate !important;
-        border-spacing: 0 !important;
-    }
-
-    #payment_table thead {
-        display: none !important;
-    }
-
-    #payment_table tbody {
-        display: block !important;
-        width: 100% !important;
-    }
-
-    /* CARD */
-    #payment_table tbody tr {
-        display: grid !important;
-
-        grid-template-columns: 50% 50% !important;
-
-        grid-template-areas:
-            "payment_id order_id"
-            "organization organization"
-            "payment_type status"
-            "amount payment_date" !important;
-
-        width: 100% !important;
-
-        margin: 0 0 12px 0 !important;
-        padding: 8px !important;
-
-        background: #fff !important;
-
-        border: 1px solid #e5e7eb !important;
-        border-radius: 14px !important;
-
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06) !important;
-
-        box-sizing: border-box !important;
-    }
-
-    /* ALL TD */
-    #payment_table tbody tr td {
-        display: flex !important;
-        flex-direction: column !important;
-
-        width: 100% !important;
-        min-width: 0 !important;
-        min-height: 48px !important;
-
-        margin: 0 !important;
-        padding: 8px 7px !important;
-
-        border: 0 !important;
-
-        box-sizing: border-box !important;
-
-        text-align: left !important;
-
-        overflow-wrap: anywhere !important;
-        word-break: break-word !important;
-
-        font-size: 12px !important;
-        line-height: 16px !important;
-
-        color: #343a40 !important;
-    }
-
-    /* =========================================
-       GRID ORDER
-       ========================================= */
-
-    /* 1 - Payment ID */
-    #payment_table tbody tr td:nth-child(1) {
-        grid-area: payment_id !important;
-
-        border-right: 1px solid #eeeeee !important;
-        border-bottom: 1px solid #eeeeee !important;
-
-        padding-right: 10px !important;
-    }
-
-    /* 2 - Order ID */
-    #payment_table tbody tr td:nth-child(2) {
-        grid-area: order_id !important;
-
-        border-bottom: 1px solid #eeeeee !important;
-
-        padding-left: 10px !important;
-    }
-
-    /* 4 - Organization */
-    #payment_table tbody tr td:nth-child(4) {
-        grid-area: organization !important;
-
-        border-bottom: 1px solid #eeeeee !important;
-
-        padding-left: 7px !important;
-        padding-right: 7px !important;
-    }
-
-    /* 3 - Payment Type */
-    #payment_table tbody tr td:nth-child(3) {
-        grid-area: payment_type !important;
-
-        border-right: 1px solid #eeeeee !important;
-        border-bottom: 1px solid #eeeeee !important;
-
-        padding-right: 10px !important;
-    }
-
-    /* 5 - Status */
-    #payment_table tbody tr td:nth-child(5) {
-        grid-area: status !important;
-
-        border-bottom: 1px solid #eeeeee !important;
-
-        padding-left: 10px !important;
-    }
-
-    /* 6 - Amount */
-    #payment_table tbody tr td:nth-child(6) {
-        grid-area: amount !important;
-
-        border-right: 1px solid #eeeeee !important;
-
-        padding-right: 10px !important;
-    }
-
-    /* 7 - Payment Date */
-    #payment_table tbody tr td:nth-child(7) {
-        grid-area: payment_date !important;
-
-        padding-left: 10px !important;
-    }
-
-
-    /* =========================================
-       LABELS
-       ========================================= */
-
-    #payment_table tbody td::before {
-        display: block !important;
-
-        margin-bottom: 4px !important;
-
-        font-size: 9px !important;
-        line-height: 12px !important;
-
-        font-weight: 700 !important;
-        letter-spacing: 0.55px !important;
-
-        color: #9298a1 !important;
-    }
-
-    #payment_table tbody td:nth-child(1)::before {
-        content: "PAYMENT ID";
-    }
-
-    #payment_table tbody td:nth-child(2)::before {
-        content: "ORDER ID";
-    }
-
-    #payment_table tbody td:nth-child(3)::before {
-        content: "PAYMENT TYPE";
-    }
-
-    #payment_table tbody td:nth-child(4)::before {
-        content: "ORGANIZATION";
-    }
-
-    #payment_table tbody td:nth-child(5)::before {
-        content: "STATUS";
-    }
-
-    #payment_table tbody td:nth-child(6)::before {
-        content: "AMOUNT";
-    }
-
-    #payment_table tbody td:nth-child(7)::before {
-        content: "PAYMENT DATE";
-    }
-
-
-    /* =========================================
-       LINKS
-       ========================================= */
-
-    #payment_table tbody td:nth-child(1) a,
-    #payment_table tbody td:nth-child(2) a {
-        font-size: 12px !important;
-        font-weight: 700 !important;
-
-        color: #343a40 !important;
-
-        text-decoration: none !important;
-    }
-
-
-    /* =========================================
-       STATUS BADGE
-       ========================================= */
-
-    #payment_table tbody td:nth-child(5) .badge {
-        width: auto !important;
-        min-width: 70px !important;
-        max-width: 100px !important;
-
-        align-self: flex-start !important;
-
-        padding: 4px 8px !important;
-
-        font-size: 9px !important;
-        line-height: 13px !important;
-
-        text-align: center !important;
-    }
-
-
-    /* =========================================
-       PAGINATION
-       ========================================= */
-
-    #paginationbarPayment {
-        width: 100% !important;
-
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
-
-        margin-top: 8px !important;
-        margin-bottom: 5px !important;
-    }
-
-    #paginationbarPayment .pagination {
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
-
-        gap: 3px !important;
-
-        margin: 0 !important;
-    }
-
-    #paginationbarPayment .page-link {
-        width: 34px !important;
-        height: 34px !important;
-
-        padding: 0 !important;
-
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-
-        border: 0 !important;
-        border-radius: 8px !important;
-
-        background: transparent !important;
-
-        color: #555 !important;
-
-        font-size: 12px !important;
-        font-weight: 600 !important;
-    }
-
-    #paginationbarPayment .page-item.active .page-link {
-        background-color: #717070 !important;
-        color: #fff !important;
-    }
-
-    #paginationbarPayment .page-item.disabled .page-link {
-        opacity: 0.35 !important;
-        pointer-events: none !important;
-    }
-}
-
-@media (max-width: 767.98px) {
-
-    /* =========================================
-       TODAY'S ACTIVITIES - MOBILE CARD
-       ========================================= */
-
-    #activity_dashboard_table {
-        width: 100% !important;
-        min-width: 0 !important;
-        margin: 0 !important;
-        border-collapse: separate !important;
-        border-spacing: 0 !important;
-    }
-
-    #activity_table_dashboard_salesRep {
-        display: block !important;
-        width: 100% !important;
-    }
-
-
-    /* =========================================
-       ACTIVITY CARD
-       ========================================= */
-
-    #activity_table_dashboard_salesRep tr {
-        display: grid !important;
-
-        grid-template-columns: 38px 1fr !important;
-        grid-template-areas:
-            "icon subject"
-            "icon organization" !important;
-
-        width: 100% !important;
-
-        margin: 0 0 10px 0 !important;
-        padding: 8px !important;
-
-        background: #ffffff !important;
-
-        border: 1px solid #e6e8eb !important;
-        border-radius: 12px !important;
-
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
-
-        box-sizing: border-box !important;
-    }
-
-
-    /* =========================================
-       ALL CELLS
-       ========================================= */
-
-    #activity_table_dashboard_salesRep tr th,
-    #activity_table_dashboard_salesRep tr td {
-
-        width: auto !important;
-        min-width: 0 !important;
-
-        margin: 0 !important;
-
-        padding: 5px 7px !important;
-
-        border: unset !important;
-
-        box-sizing: border-box !important;
-
-        vertical-align: middle !important;
-
-        overflow-wrap: anywhere !important;
-        word-break: break-word !important;
-    }
-
-
-    /* =========================================
-       VIEW ICON
-       ========================================= */
-
-    #activity_table_dashboard_salesRep tr th:nth-child(1) {
-
-        grid-area: icon !important;
-
-        display: flex !important;
-
-        align-items: flex-start !important;
-        justify-content: center !important;
-
-        padding: 7px 4px !important;
-    }
-
-
-    #activity_table_dashboard_salesRep tr th:nth-child(1) a {
-
-        width: 30px !important;
-        height: 30px !important;
-
-        display: flex !important;
-
-        align-items: center !important;
-        justify-content: center !important;
-
-        border-radius: 9px !important;
-
-        background: #f1f3f5 !important;
-
-        color: #555 !important;
-
-        text-decoration: none !important;
-
-        font-size: 12px !important;
-
-        transition: all 0.2s ease !important;
-    }
-
-
-    #activity_table_dashboard_salesRep tr th:nth-child(1) a:active {
-        transform: scale(0.94) !important;
-    }
-
-
-    /* =========================================
-       ACTIVITY SUBJECT
-       ========================================= */
-
-    #activity_table_dashboard_salesRep tr th:nth-child(2) {
-
-        grid-area: subject !important;
-
-        display: flex !important;
-
-        align-items: center !important;
-
-        padding-left: 7px !important;
-        padding-right: 5px !important;
-    }
-
-
-    #activity_table_dashboard_salesRep tr th:nth-child(2) a {
-
-        display: block !important;
-
-        width: 100% !important;
-
-        font-size: 12px !important;
-
-        line-height: 17px !important;
-
-        font-weight: 700 !important;
-
-        color: #343a40 !important;
-
-        text-decoration: none !important;
-
-        overflow: hidden !important;
-
-        text-overflow: ellipsis !important;
-
-        white-space: nowrap !important;
-    }
-
-
-    /* =========================================
-       ORGANIZATION
-       ========================================= */
-
-    #activity_table_dashboard_salesRep tr td:nth-child(1) {
-
-        grid-area: organization !important;
-
-        display: flex !important;
-
-        flex-direction: column !important;
-
-        padding-left: 7px !important;
-        padding-top: 0 !important;
-
-        font-size: 11px !important;
-
-        line-height: 16px !important;
-
-        color: #6c757d !important;
-    }
-
-
-    #activity_table_dashboard_salesRep tr td:nth-child(1)::before {
-
-        content: "ORGANIZATION" !important;
-
-        display: block !important;
-
-        margin-bottom: 2px !important;
-
-        font-size: 8px !important;
-
-        line-height: 11px !important;
-
-        font-weight: 700 !important;
-
-        letter-spacing: 0.6px !important;
-
-        color: #9aa0a6 !important;
-    }
-
-
-    /* =========================================
-       REMOVE EXTRA TABLE STYLING
-       ========================================= */
-
-    #activity_dashboard_table tbody tr:hover {
-        background: transparent !important;
-    }
-
-}
-
-/* =========================================================
-   CALENDAR - MOBILE RESPONSIVE
-   CSS ONLY
-   ========================================================= */
-
-@media (max-width: 767.98px) {
-
-    /* =====================================================
-       MAIN TAB CONTAINER
-       ===================================================== */
-
-    #myTab {
-        display: flex !important;
-        width: 100% !important;
-
-        margin: 0 0 10px 0 !important;
-        padding: 4px !important;
-
-        border: 1px solid #e5e7eb !important;
-        border-radius: 12px !important;
-
-        background: #f5f6f8 !important;
-
-        box-sizing: border-box !important;
-    }
-
-
-    /* =====================================================
-       TAB ITEMS
-       ===================================================== */
-
-    #myTab .nav-item {
-        flex: 1 1 50% !important;
-        width: 50% !important;
-
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-
-    /* =====================================================
-       TAB BUTTON
-       ===================================================== */
-
-    #myTab .nav-link {
-        display: flex !important;
-
-        align-items: center !important;
-        justify-content: center !important;
-
-        width: 100% !important;
-        min-height: 38px !important;
-
-        margin: 0 !important;
-        padding: 7px 5px !important;
-
-        border: 0 !important;
-        border-radius: 9px !important;
-
-        background: transparent !important;
-
-        color: #73777d !important;
-
-        font-size: 9px !important;
-        font-weight: 700 !important;
-
-        letter-spacing: .35px !important;
-
-        line-height: 13px !important;
-
-        white-space: nowrap !important;
-
-        transition: all .2s ease !important;
-    }
-
-
-    /* =====================================================
-       ACTIVE TAB
-       ===================================================== */
-
-    #myTab .nav-link.active {
-        background: #ffffff !important;
-
-        color: #343a40 !important;
-
-        box-shadow:
-            0 2px 7px rgba(0, 0, 0, .08) !important;
-    }
-
-
-    /* =====================================================
-       TAB CONTENT
-       ===================================================== */
-
-    #myTabContent {
-        width: 100% !important;
-
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-
-    /* =====================================================
-       TAB PANE
-       ===================================================== */
-
-    #myTabContent .tab-pane {
-        width: 100% !important;
-
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-
-    /* =====================================================
-       CALENDAR CARD
-       ===================================================== */
-
-    .card-calendar {
-        width: 100% !important;
-
-        margin: 0 !important;
-        padding: 0 !important;
-
-        border: 0 !important;
-
-        border-radius: 14px !important;
-
-        background: #ffffff !important;
-
-        overflow: hidden !important;
-    }
-
-
-    .card-calendar .card-body {
-        width: 100% !important;
-
-        margin: 0 !important;
-
-        padding: 8px !important;
-
-        box-sizing: border-box !important;
-    }
-
-
-    /* =====================================================
-       FULL CALENDAR
-       ===================================================== */
-
-    #calendar,
-    #calendarMeeting {
-        width: 100% !important;
-
-        max-width: 100% !important;
-
-        font-size: 10px !important;
-
-        overflow: hidden !important;
-    }
-
-
-    /* =====================================================
-       CALENDAR TOOLBAR
-       ===================================================== */
-
-    #calendar .fc-header-toolbar,
-    #calendarMeeting .fc-header-toolbar {
-
-        display: flex !important;
-
-        align-items: center !important;
-
-        justify-content: space-between !important;
-
-        width: 100% !important;
-
-        margin-bottom: 8px !important;
-
-        gap: 5px !important;
-    }
-
-
-    /* Toolbar chunks */
-    #calendar .fc-toolbar-chunk,
-    #calendarMeeting .fc-toolbar-chunk {
-
-        display: flex !important;
-
-        align-items: center !important;
-
-        min-width: 0 !important;
-    }
-
-
-    /* =====================================================
-       CALENDAR TITLE
-       ===================================================== */
-
-    #calendar .fc-toolbar-title,
-    #calendarMeeting .fc-toolbar-title {
-
-        font-size: 15px !important;
-
-        font-weight: 700 !important;
-
-        line-height: 20px !important;
-
-        color: #343a40 !important;
-
-        white-space: nowrap !important;
-    }
-
-
-    /* =====================================================
-       CALENDAR BUTTONS
-       ===================================================== */
-
-    #calendar .fc-button,
-    #calendarMeeting .fc-button {
-
-        min-width: 30px !important;
-        height: 30px !important;
-
-        padding: 0 8px !important;
-
-        border: 0 !important;
-
-        border-radius: 8px !important;
-
-        background: #f1f3f5 !important;
-
-        color: #555 !important;
-
-        box-shadow: none !important;
-
-        font-size: 10px !important;
-
-        font-weight: 600 !important;
-    }
-
-
-    #calendar .fc-button:hover,
-    #calendarMeeting .fc-button:hover {
-
-        background: #e9ecef !important;
-    }
-
-
-    #calendar .fc-button:focus,
-    #calendarMeeting .fc-button:focus {
-
-        box-shadow: none !important;
-    }
-
-
-    /* Today button */
-    #calendar .fc-today-button,
-    #calendarMeeting .fc-today-button {
-
-        font-size: 9px !important;
-
-        padding: 0 7px !important;
-    }
-
-
-    /* =====================================================
-       WEEK HEADER
-       ===================================================== */
-
-    #calendar .fc-col-header-cell,
-    #calendarMeeting .fc-col-header-cell {
-
-        padding: 5px 0 !important;
-
-        background: #f7f8fa !important;
-
-        border-color: #eeeeee !important;
-    }
-
-
-    #calendar .fc-col-header-cell-cushion,
-    #calendarMeeting .fc-col-header-cell-cushion {
-
-        font-size: 8px !important;
-
-        font-weight: 700 !important;
-
-        letter-spacing: .3px !important;
-
-        color: #858a91 !important;
-
-        text-decoration: none !important;
-    }
-
-
-    /* =====================================================
-       CALENDAR DAY CELLS
-       ===================================================== */
-
-    #calendar .fc-daygrid-day,
-    #calendarMeeting .fc-daygrid-day {
-
-        min-height: 58px !important;
-
-        border-color: #eeeeee !important;
-    }
-
-
-    #calendar .fc-daygrid-day-frame,
-    #calendarMeeting .fc-daygrid-day-frame {
-
-        min-height: 58px !important;
-
-        padding: 2px !important;
-    }
-
-
-    /* =====================================================
-       DAY NUMBER
-       ===================================================== */
-
-    #calendar .fc-daygrid-day-number,
-    #calendarMeeting .fc-daygrid-day-number {
-
-        padding: 3px 4px !important;
-
-        /* font-size: 9px !important; */
-
-        font-weight: 600 !important;
-
-        color: #62676d !important;
-
-        text-decoration: none !important;
-    }
-
-
-    /* =====================================================
-       TODAY CELL
-       ===================================================== */
-
-    #calendar .fc-day-today,
-    #calendarMeeting .fc-day-today {
-
-        background: rgba(113, 112, 112, .06) !important;
-    }
-
-
-    #calendar .fc-day-today .fc-daygrid-day-number,
-    #calendarMeeting .fc-day-today .fc-daygrid-day-number {
-
-        font-weight: 800 !important;
-    }
-
-
-    /* =====================================================
-       EVENTS
-       ===================================================== */
-
-    #calendar .fc-daygrid-event,
-    #calendarMeeting .fc-daygrid-event {
-
-        margin: 1px 2px !important;
-
-        padding: 2px 4px !important;
-
-        border: 0 !important;
-
-        border-radius: 5px !important;
-
-        min-height: 16px !important;
-
-        line-height: 12px !important;
-
-        overflow: hidden !important;
-    }
-
-
-    #calendar .fc-event-title,
-    #calendarMeeting .fc-event-title {
-
-        font-size: 8px !important;
-
-        font-weight: 600 !important;
-
-        line-height: 11px !important;
-
-        overflow: hidden !important;
-
-        text-overflow: ellipsis !important;
-
-        white-space: nowrap !important;
-    }
-
-
-    /* =====================================================
-       MEETING + BUTTON
-       ===================================================== */
-
-    #calendarMeeting .add-button {
-
-        display: flex !important;
-
-        align-items: center !important;
-        justify-content: center !important;
-
-        width: 17px !important;
-        height: 17px !important;
-
-        padding: 0 !important;
-
-        /* top: -1px !important;
-        right: 2px !important; */
-
-        border: 0 !important;
-
-        border-radius: 50% !important;
-
-        background: #717070 !important;
-
-        color: #ffffff !important;
-
-        font-size: 12px !important;
-
-        line-height: 17px !important;
-
-        font-weight: 500 !important;
-
-        box-shadow: 0 2px 5px rgba(0, 0, 0, .15) !important;
-
-        z-index: 5 !important;
-    }
-
-
-    #calendarMeeting .add-button:active {
-
-        transform: scale(.9) !important;
-    }
-
-
-    /* =====================================================
-       EVENT MORE LINK
-       ===================================================== */
-
-    #calendar .fc-daygrid-more-link,
-    #calendarMeeting .fc-daygrid-more-link {
-
-        font-size: 8px !important;
-
-        font-weight: 700 !important;
-
-        color: #666 !important;
-    }
-
-
-    /* =====================================================
-       PRODUCTION COLOR LEGEND
-       ===================================================== */
-
-    #color-legend {
-
-        /* display: none !important; */
-    }
-
-
-    /* =====================================================
-       HIDE EXCESS CALENDAR EVENTS ON VERY SMALL SCREENS
-       ===================================================== */
-
-    #calendar .fc-daygrid-day-events,
-    #calendarMeeting .fc-daygrid-day-events {
-
-        margin-top: 1px !important;
-    }
-
-}
-
-/* =========================================================
-   MOBILE - CALENDAR TOOLBAR + LEGEND SEPARATE ROWS
-   ========================================================= */
-
-@media (max-width: 767.98px) {
-
-    /* -----------------------------------------------------
-       CALENDAR HEADER AREA
-       ----------------------------------------------------- */
-
-    #calendar .fc-header-toolbar,
-    #calendarMeeting .fc-header-toolbar {
-
-        display: flex !important;
-
-        flex-wrap: wrap !important;
-
-        width: 100% !important;
-
-        margin-bottom: 8px !important;
-
-        gap: 0 !important;
-    }
-
-
-    /* -----------------------------------------------------
-       MONTH TITLE
-       ----------------------------------------------------- */
-
-    #calendar .fc-toolbar-chunk:first-child,
-    #calendarMeeting .fc-toolbar-chunk:first-child {
-
-        flex: 1 1 auto !important;
-
-        display: flex !important;
-
-        align-items: center !important;
-
-        justify-content: flex-start !important;
-
-        min-width: 0 !important;
-
-        order: 1 !important;
-    }
-
-
-    #calendar .fc-toolbar-title,
-    #calendarMeeting .fc-toolbar-title {
-
-        margin: 0 !important;
-
-        font-size: 15px !important;
-
-        font-weight: 700 !important;
-
-        white-space: nowrap !important;
-    }
-
-
-    /* -----------------------------------------------------
-       PREVIOUS / TODAY / NEXT
-       ----------------------------------------------------- */
-
-    #calendar .fc-toolbar-chunk:last-child,
-    #calendarMeeting .fc-toolbar-chunk:last-child {
-
-        flex: 0 0 auto !important;
-
-        display: flex !important;
-
-        align-items: center !important;
-
-        justify-content: flex-end !important;
-
-        order: 2 !important;
-
-        gap: 3px !important;
-    }
-
-
-    #calendar .fc-button,
-    #calendarMeeting .fc-button {
-
-        height: 30px !important;
-
-        min-width: 30px !important;
-
-        margin: 0 !important;
-
-        padding: 0 7px !important;
-
-        border: 0 !important;
-
-        border-radius: 8px !important;
-
-        font-size: 9px !important;
-
-        box-shadow: none !important;
-    }
-
-
-    #calendar .fc-prev-button,
-    #calendar .fc-next-button,
-    #calendarMeeting .fc-prev-button,
-    #calendarMeeting .fc-next-button {
-
-        width: 30px !important;
-
-        min-width: 30px !important;
-
-        padding: 0 !important;
-    }
-
-
-    #calendar .fc-today-button,
-    #calendarMeeting .fc-today-button {
-
-        min-width: 48px !important;
-
-        padding: 0 7px !important;
-
-        font-size: 9px !important;
-    }
-
-
-    /* =====================================================
-       COLOR LEGEND
-       FORCE IT TO A SEPARATE ROW
-       ===================================================== */
-
-    #color-legend {
-
-        display: flex !important;
-
-        flex-basis: 100% !important;
-
-        width: 100% !important;
-
-        flex: 0 0 100% !important;
-
-        clear: both !important;
-
-        order: 3 !important;
-
-        box-sizing: border-box !important;
-
-        align-items: center !important;
-
-        justify-content: flex-start !important;
-
-        margin: 8px 0 0 0 !important;
-
-        padding: 6px 8px !important;
-
-        background: #f8f9fa !important;
-
-        border: 1px solid #eeeeee !important;
-
-        border-radius: 8px !important;
-
-        overflow-x: auto !important;
-
-        overflow-y: hidden !important;
-
-        white-space: nowrap !important;
-
-        scrollbar-width: none !important;
-    }
-
-
-    #color-legend::-webkit-scrollbar {
-        display: none !important;
-    }
-
-
-    /* -----------------------------------------------------
-       KEEP ORIGINAL LEGEND COLORS
-       ----------------------------------------------------- */
-
-    #color-legend > * {
-
-        flex: 0 0 auto !important;
-
-        margin-top: 0 !important;
-
-        margin-bottom: 0 !important;
-    }
-}
-
-
-/* =========================================================
-   EXTRA SMALL MOBILE
-   ========================================================= */
-
-@media (max-width: 380px) {
-
-    #calendar .fc-toolbar-title,
-    #calendarMeeting .fc-toolbar-title {
-        font-size: 13px !important;
-    }
-
-
-    #calendar .fc-button,
-    #calendarMeeting .fc-button {
-        height: 28px !important;
-
-        min-width: 27px !important;
-
-        padding: 0 5px !important;
-
-        font-size: 8px !important;
-    }
-
-
-    #calendar .fc-prev-button,
-    #calendar .fc-next-button,
-    #calendarMeeting .fc-prev-button,
-    #calendarMeeting .fc-next-button {
-
-        width: 27px !important;
-
-        min-width: 27px !important;
-    }
-
-
-    #calendar .fc-today-button,
-    #calendarMeeting .fc-today-button {
-
-        min-width: 43px !important;
-    }
-
-
-    #color-legend {
-
-        margin-top: 7px !important;
-
-        padding: 5px 7px !important;
-    }
-}
-/* =========================================================
-   EXTRA SMALL MOBILE
-   ========================================================= */
-
-@media (max-width: 380px) {
-
-    #myTab .nav-link {
-
-        font-size: 8px !important;
-
-        letter-spacing: .15px !important;
-    }
-
-
-    #calendar .fc-toolbar-title,
-    #calendarMeeting .fc-toolbar-title {
-
-        font-size: 13px !important;
-    }
-
-
-    #calendar .fc-button,
-    #calendarMeeting .fc-button {
-
-        min-width: 27px !important;
-
-        height: 28px !important;
-
-        padding: 0 6px !important;
-
-        font-size: 8px !important;
-    }
-
-
-    #calendar .fc-daygrid-day,
-    #calendarMeeting .fc-daygrid-day {
-
-        min-height: 52px !important;
-    }
-
-
-    #calendar .fc-daygrid-day-frame,
-    #calendarMeeting .fc-daygrid-day-frame {
-
-        min-height: 52px !important;
-    }
-
-
-    #calendar .fc-event-title,
-    #calendarMeeting .fc-event-title {
-
-        font-size: 7px !important;
-    }
-}
-
-/* =========================================================
-   MOBILE SEARCH DROPDOWN
-   IMPORTANT:
-   - Original dropdown position is NOT changed
-   - No position: fixed
-   - No top / left / right changes
-   - Tabs = TOP
-   - Results = BELOW TABS
-   ========================================================= */
-
-@media (max-width: 767.98px) {
-
-    /* -----------------------------------------------------
-       DROPDOWN
-       Keep its ORIGINAL Bootstrap/dropdown position
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom {
-        width: calc(100vw - 45px) !important;
-        max-width: calc(100vw - 20px) !important;
-
-        /* DO NOT change its position */
-        position: absolute !important;
-
-        /* Override your inline desktop transform ONLY */
-        transform: none !important;
-
-        padding: 0 !important;
-
-        overflow: hidden;
-
-        border-radius: 14px;
-        left: 50% !important;
-    }
-
-
-    /* -----------------------------------------------------
-       MAIN CONTAINER
-       Tabs first, results second
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom .custom-tabs {
-        display: flex !important;
-        flex-direction: column !important;
-
-        width: 100% !important;
-        height: auto !important;
-        min-height: 0 !important;
-
-        overflow: hidden;
-    }
-
-
-    /* -----------------------------------------------------
-       TABS
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom .custom-tab-bar {
-        order: 1;
-
-        width: 100% !important;
-        height: 50px !important;
-
-        flex: 0 0 auto !important;
-
-        /* display: flex !important; */
-        flex-direction: row !important;
-
-        align-items: center;
-
-        padding: 8px 8px;
-
-        gap: 5px;
-
-        overflow-x: auto !important;
-        overflow-y: hidden !important;
-
-        background: #f8fafc;
-
-        border-right: 0 !important;
-        border-bottom: 1px solid #e5e7eb;
-
-        white-space: nowrap;
-
-        scrollbar-width: none;
-
-        -webkit-overflow-scrolling: touch;
-        min-height: 50px;
-    }
-
-    .dropdown-menu-custom .custom-tab-bar::-webkit-scrollbar {
-        display: none;
-    }
-
-
-    /* -----------------------------------------------------
-       INDIVIDUAL TAB
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom .custom-tab {
-        position: relative;
-
-        flex: 0 0 auto !important;
-
-        width: auto !important;
-        min-width: max-content !important;
-
-        height: 38px;
-        min-height: 38px;
-
-        display: inline-flex !important;
-        align-items: center;
-        justify-content: center;
-
-        padding: 7px 12px;
-
-        margin: 0 !important;
-
-        border-radius: 8px;
-
-        font-size: 11px;
-        font-weight: 500;
-
-        white-space: nowrap;
-
-        transform: none !important;
-    }
-
-
-    .dropdown-menu-custom .custom-tab i {
-        width: auto !important;
-
-        margin-right: 4px;
-
-        font-size: 11px;
-    }
-
-
-    /* -----------------------------------------------------
-       ACTIVE TAB
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom .custom-tab.active {
-        background: #ffffff;
-
-        color: #111827;
-
-        font-weight: 600;
-
-        box-shadow: 0 2px 7px rgba(0, 0, 0, 0.07);
-    }
-
-
-    .dropdown-menu-custom .custom-tab.active::before {
-        content: "";
-
-        position: absolute;
-
-        left: 10px;
-        right: 10px;
-
-        top: auto;
-        bottom: 0;
-
-        width: auto;
-        height: 2px;
-
-        border-radius: 4px 4px 0 0;
-
-        background: #111827;
-    }
-
-
-    /* -----------------------------------------------------
-       RESULTS CONTAINER
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom .custom-tab-content {
-        order: 2;
-
-        width: 100% !important;
-
-        flex: 0 0 auto !important;
-
-        min-width: 0 !important;
-        min-height: 0 !important;
-
-        height: auto !important;
-
-        overflow: hidden;
-    }
-
-
-    /* -----------------------------------------------------
-       TAB PANE
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom .custom-tab-pane {
-        width: 100% !important;
-
-        height: auto !important;
-        min-height: 0 !important;
-
-        overflow: hidden;
-    }
-
-
-    /* -----------------------------------------------------
-       RESULT SCROLL AREA
-
-       This is the important part.
-       Results get their own scroll area instead of
-       occupying the whole dropdown height.
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom .custom-tab-pane > .list-group {
-        width: 100% !important;
-
-        height: auto !important;
-
-        max-height: 55vh !important;
-
-        overflow-x: hidden !important;
-        overflow-y: auto !important;
-
-        padding: 5px 0;
-
-        margin: 0 !important;
-    }
-
-
-    /* -----------------------------------------------------
-       RESULT CARD
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom .custom-tab-pane .list-group-item {
-        display: flex !important;
-        align-items: center !important;
-
-        width: calc(100% - 12px);
-
-        min-height: 65px;
-
-        margin: 5px 6px;
-
-        padding: 10px !important;
-
-        border: 1px solid #edf0f4 !important;
-
-        border-radius: 11px;
-
-        background: #ffffff;
-
-        box-shadow:
-            0 2px 7px rgba(15, 23, 42, 0.04);
-
-        transition:
-            box-shadow 0.2s ease,
-            transform 0.2s ease;
-    }
-
-
-    .dropdown-menu-custom .custom-tab-pane
-    .list-group-item:hover {
-
-        padding-left: 10px !important;
-
-        transform: translateY(-1px);
-
-        box-shadow:
-            0 4px 12px rgba(15, 23, 42, 0.08);
-    }
-
-
-    /* -----------------------------------------------------
-       RESULT ICON
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom .custom-tab-pane
-    .list-group-item > div > i {
-
-        width: 38px !important;
-        height: 38px !important;
-
-        flex: 0 0 38px;
-
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-
-        margin-right: 9px !important;
-
-        border-radius: 10px;
-
-        background: #f1f5f9;
-
-        color: #334155 !important;
-
-        font-size: 14px !important;
-    }
-
-
-    /* -----------------------------------------------------
-       RESULT TEXT
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom .custom-tab-pane
-    .list-group-item > div {
-
-        min-width: 0;
-    }
-
-
-    .dropdown-menu-custom .custom-tab-pane
-    .list-group-item > div > div {
-
-        min-width: 0;
-
-        overflow: hidden;
-    }
-
-
-    .dropdown-menu-custom .custom-tab-pane
-    .list-group-item a {
-
-        display: inline-block;
-
-        max-width: 100%;
-
-        font-size: 12px !important;
-        line-height: 1.35;
-
-        font-weight: 600 !important;
-
-        white-space: normal;
-
-        overflow-wrap: anywhere;
-    }
-
-
-    .dropdown-menu-custom .custom-tab-pane
-    .list-group-item small {
-
-        display: block;
-
-        max-width: 100%;
-
-        margin-top: 2px;
-
-        font-size: 10px;
-
-        line-height: 1.4;
-
-        color: #64748b;
-
-        white-space: normal;
-
-        overflow-wrap: anywhere;
-    }
-
-
-    /* -----------------------------------------------------
-       SEARCH HIGHLIGHT
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom .highlight {
-        padding: 1px 3px;
-
-        border-radius: 3px;
-
-        background: #fef3c7;
-
-        color: #92400e;
-
-        font-weight: 600;
-    }
-
-
-    /* -----------------------------------------------------
-       LOADING / NO RESULT AREA
-       ----------------------------------------------------- */
-
-    .dropdown-menu-custom .custom-tab-pane
-    .d-flex.justify-content-center {
-
-        min-height: 120px;
-
-        padding: 20px 10px;
-    }
-
-    .dropdown-menu-custom .spinner-border span {
-
-        font-size: 10px;
-    }
-}
-
-
-/* =========================================================
-   VERY SMALL MOBILE
-   ========================================================= */
-
-@media (max-width: 420px) {
-
-    .dropdown-menu-custom {
-        width: calc(100vw - 12px) !important;
-        max-width: calc(100vw - 12px) !important;
-    }
-
-    .dropdown-menu-custom .custom-tab-bar {
-        padding: 7px 6px;
-    }
-
-    .dropdown-menu-custom .custom-tab {
-        height: 36px;
-        min-height: 36px;
-
-        padding: 6px 9px;
-
-        font-size: 10px;
-    }
-
-    .dropdown-menu-custom .custom-tab i {
-        font-size: 10px;
-    }
-
-    .dropdown-menu-custom .custom-tab-pane > .list-group {
-        max-height: 52vh !important;
-    }
-}
-
-/* =========================================================
-   DESKTOP PAGINATION
-   ========================================================= */
-
-#orders_body tr.mobile-order-hidden {
-    display: none !important;
-}
-
-#orders_body tr.mobile-order-visible {
-    display: table-row !important;
-}
-
-
-/* =========================================================
-   MOBILE PAGINATION
-   ========================================================= */
-
-@media (max-width: 767.98px) {
-
-    /* Hidden rows */
-    #orders_body tr.mobile-order-hidden {
-        display: none !important;
-    }
-
-    /* Visible rows */
-    #orders_body tr.mobile-order-visible {
-        display: block !important;
-    }
-}
 
 </style>
 
@@ -2425,7 +375,7 @@
 
             <div class="row" id="dataContainer">
 
-                <div class="col-lg-3 col-md-6 col-sm-6 detail_card_padding col-6">
+                <div class="col-lg-3 col-md-6 col-sm-12 detail_card_padding">
                     <div class="card" style="border: unset; cursor: pointer;">
                         <div class="row total_sales" id="new_orders">
                             <div style="display: flex; justify-content: center; align-items: center;;">
@@ -2445,7 +395,7 @@
                     </div>
                 </div>
 
-                <div class="col-lg-3 col-md-6 col-sm-6 detail_card_padding col-6">
+                <div class="col-lg-3 col-md-6 col-sm-12 detail_card_padding">
                     <div class="card" style="border: unset; cursor: pointer;">
                         <div class="row total_sales"  id="production_orders">
                             <div style="display: flex; justify-content: center; align-items: center;;">
@@ -2465,7 +415,7 @@
                     </div>
                 </div>
 
-                <div class="col-lg-3 col-md-6 col-sm-6 detail_card_padding col-6">
+                <div class="col-lg-3 col-md-6 col-sm-12 detail_card_padding">
                     <div class="card" style="border: unset; cursor: pointer;">
                         <div class="row total_sales" id="pending_shipment">
                             <div style="display: flex; justify-content: center; align-items: center;;">
@@ -2485,7 +435,7 @@
                     </div>
                 </div>
 
-                <div class="col-lg-3 col-md-6 col-sm-6 detail_card_padding col-6">
+                <div class="col-lg-3 col-md-6 col-sm-12 detail_card_padding">
                     <div class="card" style="border: unset; cursor: pointer;">
                         <div class="row total_sales"  id="fulfilled_orders">
                             <div style="display: flex; justify-content: center; align-items: center;;">
@@ -4000,27 +1950,12 @@ console.log(activity_id);
     {{-- orders table --}}
     <script>
 
-
         var ordersPerPage = 10;
-        var currentPage = 1;
         var maxPaginationLinks = 10;
-
-        function updatePaginationSettings() {
-            if (window.innerWidth <= 767.98) {
-                ordersPerPage = 5;
-                maxPaginationLinks = 5;
-            } else {
-                ordersPerPage = 10;
-                maxPaginationLinks = 10;
-            }
-        }
-
-        updatePaginationSettings();
+        var currentPage = 1;
 
         var urgentOrders = @json($urgentOrders);
-
-        console.log('ordersPerPage', ordersPerPage);
-        console.log('maxPaginationLinks', maxPaginationLinks);
+        console.log(urgentOrders);
 
         function renderUrgentTable(data, labelText = 'Your Orders') {
             var tableBody = document.getElementById('orders_body');
@@ -4218,204 +2153,114 @@ console.log(activity_id);
         });
 
         function setupPaginationUrgent(data) {
-
             var totalPages = Math.ceil(data.length / ordersPerPage);
 
-            console.log('Total Records:', data.length);
-            console.log('Orders Per Page:', ordersPerPage);
-            console.log('Total Pages:', totalPages);
+            if (totalPages >= 1) {
+                var pagination = '<nav aria-label="Page navigation"><ul class="pagination">';
+                pagination += '<li class="page-item"><a class="page-link" href="#" data-page="prev" style="border-radius: unset; background-color:transparent; border:unset;">&laquo;</a></li>';
 
-            var paginationBar = $('#paginationbarUrgent');
+                if (totalPages <= maxPaginationLinks) {
+                    for (var i = 1; i <= totalPages; i++) {
+                        pagination += '<li class="page-item"><a class="page-link" href="#" data-page="' + i + '"  style="border-radius: unset; background-color:transparent; border:unset;">' + i + '</a></li>';
+                    }
+                } else {
+                    var displayPaginationLinks = Math.min(maxPaginationLinks, totalPages);
+                    var startPagination = 1;
+                    var endPagination = displayPaginationLinks;
 
-            if (totalPages <= 1) {
-                paginationBar.empty();
+                    if (currentPage > Math.floor(maxPaginationLinks / 2)) {
+                        startPagination = currentPage - Math.floor(maxPaginationLinks / 2);
+                        endPagination = currentPage + Math.ceil(maxPaginationLinks / 2) - 1;
 
-                showPageUrgent(1, data);
+                        if (endPagination > totalPages) {
+                            endPagination = totalPages;
+                            startPagination = endPagination - maxPaginationLinks + 1;
+                        }
+                    }
 
-                return;
-            }
+                    for (var i = startPagination; i <= endPagination; i++) {
+                        pagination += '<li class="page-item"><a class="page-link" href="#" data-page="' + i + '"  style="border-radius: unset; background-color:transparent; border:unset;">' + i + '</a></li>';
+                    }
+                }
 
-            function renderPagination() {
+                pagination += '<li class="page-item"><a class="page-link" href="#" data-page="next"  style="border-radius: unset; background-color:transparent; border:unset;">&raquo;</a></li>';
+                pagination += '</ul></nav>';
 
-                var pagination = `
-                    <nav aria-label="Page navigation">
-                        <ul class="pagination">
-                `;
+                $('#paginationbarUrgent').empty().append(pagination);
 
-                // Previous
-                pagination += `
-                    <li class="page-item">
-                        <a class="page-link"
-                        href="#"
-                        data-page="prev"
-                        style="border-radius:unset;background-color:transparent;border:unset;">
-                            &laquo;
-                        </a>
-                    </li>
-                `;
+                // Show the initial page
+                showPageUrgent(currentPage, data);
 
-                var startPagination = 1;
-                var endPagination = Math.min(maxPaginationLinks, totalPages);
+                // Pagination click event
+                $('#paginationbarUrgent').on('click', '.page-link', function(e) {
+                    e.preventDefault();
 
-                if (totalPages > maxPaginationLinks) {
+                    var page = $(this).data('page');
 
-                    startPagination =
-                        currentPage - Math.floor(maxPaginationLinks / 2);
+                    if (page === 'prev') {
+                        currentPage = Math.max(1, currentPage - 1);
+                    } else if (page === 'next') {
+                        currentPage = Math.min(totalPages, currentPage + 1);
+                    } else {
+                        currentPage = page;
+                    }
 
-                    endPagination =
-                        currentPage + Math.ceil(maxPaginationLinks / 2) - 1;
+                    // Update pagination visibility
+                    var startPagination = 1;
+                    var endPagination = startPagination + maxPaginationLinks - 1;
 
-                    if (startPagination < 1) {
-                        startPagination = 1;
-                        endPagination = maxPaginationLinks;
+                    if (currentPage > maxPaginationLinks) {
+                        startPagination = currentPage - Math.floor(maxPaginationLinks / 2);
+                        endPagination = currentPage + Math.ceil(maxPaginationLinks / 2) - 1;
                     }
 
                     if (endPagination > totalPages) {
                         endPagination = totalPages;
-                        startPagination =
-                            Math.max(1, totalPages - maxPaginationLinks + 1);
+                        startPagination = endPagination - maxPaginationLinks + 1;
                     }
-                }
 
-                // Page numbers
-                for (var i = startPagination; i <= endPagination; i++) {
+                    if (startPagination < 1) {
+                        startPagination = 1;
+                    }
 
-                    pagination += `
-                        <li class="page-item ${i === currentPage ? 'active' : ''}">
-                            <a class="page-link"
-                            href="#"
-                            data-page="${i}"
-                            style="border-radius:unset;background-color:transparent;border:unset;">
-                                ${i}
-                            </a>
-                        </li>
-                    `;
-                }
+                    pagination = '<nav aria-label="Page navigation"><ul class="pagination">';
+                    pagination += '<li class="page-item"><a class="page-link" href="#" data-page="prev"  style="border-radius: unset; background-color:transparent; border:unset;">&laquo;</a></li>';
 
-                // Next
-                pagination += `
-                    <li class="page-item">
-                        <a class="page-link"
-                        href="#"
-                        data-page="next"
-                        style="border-radius:unset;background-color:transparent;border:unset;">
-                            &raquo;
-                        </a>
-                    </li>
-                `;
+                    for (var i = startPagination; i <= endPagination; i++) {
+                        pagination += '<li class="page-item"><a class="page-link" href="#" data-page="' + i + '" style="border-radius: unset; background-color:transparent; border:unset;">' + i + '</a></li>';
+                    }
 
-                pagination += `
-                        </ul>
-                    </nav>
-                `;
+                    pagination += '<li class="page-item"><a class="page-link" href="#" data-page="next" style="border-radius: unset; background-color:transparent; border:unset;">&raquo;</a></li>';
+                    pagination += '</ul></nav>';
 
-                paginationBar.html(pagination);
+                    $('#paginationbarUrgent').empty().append(pagination);
+
+                    showPageUrgent(currentPage, data);
+                });
+
+                // Always show the previous and next link buttons
+                $('#paginationbarUrgent .page-item:first-child').removeClass('d-none');
+                $('#paginationbarUrgent .page-item:last-child').removeClass('d-none');
             }
-
-            // First render
-            renderPagination();
-
-            // Show current page
-            showPageUrgent(currentPage, data);
-
-            /*
-            * Important:
-            * Remove previous click event before adding new one.
-            */
-            paginationBar.off('click', '.page-link');
-
-            paginationBar.on('click', '.page-link', function(e) {
-
-                e.preventDefault();
-
-                var page = $(this).data('page');
-
-                if (page === 'prev') {
-
-                    currentPage = Math.max(1, currentPage - 1);
-
-                } else if (page === 'next') {
-
-                    currentPage = Math.min(totalPages, currentPage + 1);
-
-                } else {
-
-                    currentPage = parseInt(page);
-                }
-
-                renderPagination();
-
-                showPageUrgent(currentPage, data);
-            });
         }
 
-        // function showPageUrgent(pageNum, data) {
-        //     var startIndex = (pageNum - 1) * ordersPerPage;
-        //     var endIndex = startIndex + ordersPerPage;
-
-        //     // Hide all rows
-        //     $('#orders_body tr').hide();
-
-        //     // Show only the relevant rows
-        //     $('#orders_body tr').slice(startIndex, endIndex).show();
-
-        //     // Update active page in pagination bar
-        //     $('#paginationbarUrgent .page-item').removeClass('active');
-        //     $('#paginationbarUrgent .page-link[data-page="' + pageNum + '"]').parent().addClass('active');
-        // }
-
         function showPageUrgent(pageNum, data) {
-
             var startIndex = (pageNum - 1) * ordersPerPage;
             var endIndex = startIndex + ordersPerPage;
 
-            var rows = $('#orders_body tr');
+            // Hide all rows
+            $('#orders_body tr').hide();
 
-            rows.each(function(index) {
+            // Show only the relevant rows
+            $('#orders_body tr').slice(startIndex, endIndex).show();
 
-                if (index >= startIndex && index < endIndex) {
-
-                    $(this)
-                        .removeClass('mobile-order-hidden')
-                        .addClass('mobile-order-visible');
-
-                } else {
-
-                    $(this)
-                        .removeClass('mobile-order-visible')
-                        .addClass('mobile-order-hidden');
-                }
-            });
-
-            // Active page
-            $('#paginationbarUrgent .page-item')
-                .removeClass('active');
-
-            $('#paginationbarUrgent .page-link[data-page="' + pageNum + '"]')
-                .parent()
-                .addClass('active');
+            // Update active page in pagination bar
+            $('#paginationbarUrgent .page-item').removeClass('active');
+            $('#paginationbarUrgent .page-link[data-page="' + pageNum + '"]').parent().addClass('active');
         }
 
         $(document).ready(function(){
             $(".se-pre-con").fadeOut('slow');
-        });
-
-        var lastIsMobile = window.innerWidth <= 767.98;
-
-        $(window).on('resize', function() {
-
-            var isMobile = window.innerWidth <= 767.98;
-
-            if (isMobile !== lastIsMobile) {
-
-                lastIsMobile = isMobile;
-
-                updatePaginationSettings();
-
-                currentPage = 1;
-
-                renderUrgentTable(urgentOrders);
-            }
         });
 
     </script>
@@ -4429,21 +2274,6 @@ console.log(activity_id);
         var maxPaginationLinks = 10;
         var currentPage = 1;
 
-        function updatePaymentPaginationSettings() {
-            if (window.innerWidth <= 767.98) {
-                ordersPerPage = 5;
-                maxPaginationLinks = 5;
-            } else {
-                ordersPerPage = 10;
-                maxPaginationLinks = 10;
-            }
-
-            console.log('Screen Width:', window.innerWidth);
-            console.log('ordersPerPage:', ordersPerPage);
-            console.log('maxPaginationLinks:', maxPaginationLinks);
-        }
-
-        updatePaymentPaginationSettings();
         var TrasnsactionsArray = @json($TrasnsactionsArray);
 
         console.log(TrasnsactionsArray);
@@ -4533,101 +2363,94 @@ console.log(activity_id);
         renderPaymentTable(TrasnsactionsArray);
 
         function setupPaginationPayment(data) {
-
             var totalPages = Math.ceil(data.length / ordersPerPage);
             var paginationBar = document.getElementById('paginationbarPayment');
 
-            if (totalPages <= 1) {
-                paginationBar.innerHTML = '';
-                showPagePayment(1, data);
-                return;
-            }
-
-            function renderPagination() {
-
+            if (totalPages >= 1) {
                 var pagination = '<nav aria-label="Page navigation"><ul class="pagination">';
+                pagination += '<li class="page-item"><a class="page-link" href="#" data-page="prev">&laquo;</a></li>';
 
-                pagination += `
-                    <li class="page-item">
-                        <a class="page-link" href="#" data-page="prev">&laquo;</a>
-                    </li>
-                `;
+                if (totalPages <= maxPaginationLinks) {
+                    for (var i = 1; i <= totalPages; i++) {
+                        pagination += '<li class="page-item"><a class="page-link" href="#" data-page="' + i + '">' + i + '</a></li>';
+                    }
+                } else {
+                    var displayPaginationLinks = Math.min(maxPaginationLinks, totalPages);
+                    var startPagination = 1;
+                    var endPagination = displayPaginationLinks;
 
-                var startPagination = 1;
-                var endPagination = Math.min(maxPaginationLinks, totalPages);
+                    if (currentPage > Math.floor(maxPaginationLinks / 2)) {
+                        startPagination = currentPage - Math.floor(maxPaginationLinks / 2);
+                        endPagination = currentPage + Math.ceil(maxPaginationLinks / 2) - 1;
 
-                if (totalPages > maxPaginationLinks) {
+                        if (endPagination > totalPages) {
+                            endPagination = totalPages;
+                            startPagination = endPagination - maxPaginationLinks + 1;
+                        }
+                    }
 
-                    startPagination =
-                        Math.max(
-                            1,
-                            currentPage - Math.floor(maxPaginationLinks / 2)
-                        );
-
-                    endPagination =
-                        startPagination + maxPaginationLinks - 1;
-
-                    if (endPagination > totalPages) {
-                        endPagination = totalPages;
-                        startPagination =
-                            Math.max(1, endPagination - maxPaginationLinks + 1);
+                    for (var i = startPagination; i <= endPagination; i++) {
+                        pagination += '<li class="page-item"><a class="page-link" href="#" data-page="' + i + '">' + i + '</a></li>';
                     }
                 }
 
-                for (var i = startPagination; i <= endPagination; i++) {
-
-                    pagination += `
-                        <li class="page-item ${i === currentPage ? 'active' : ''}">
-                            <a class="page-link" href="#" data-page="${i}">
-                                ${i}
-                            </a>
-                        </li>
-                    `;
-                }
-
-                pagination += `
-                    <li class="page-item">
-                        <a class="page-link" href="#" data-page="next">&raquo;</a>
-                    </li>
-                `;
-
+                pagination += '<li class="page-item"><a class="page-link" href="#" data-page="next">&raquo;</a></li>';
                 pagination += '</ul></nav>';
 
                 paginationBar.innerHTML = pagination;
-            }
 
-            renderPagination();
-
-            showPagePayment(currentPage, data);
-
-            paginationBar.onclick = function(e) {
-
-                var link = e.target.closest('.page-link');
-
-                if (!link) {
-                    return;
-                }
-
-                e.preventDefault();
-
-                var page = link.getAttribute('data-page');
-
-                if (page === 'prev') {
-
-                    currentPage = Math.max(1, currentPage - 1);
-
-                } else if (page === 'next') {
-
-                    currentPage = Math.min(totalPages, currentPage + 1);
-
-                } else {
-
-                    currentPage = parseInt(page);
-                }
-
-                renderPagination();
+                // Show the initial page
                 showPagePayment(currentPage, data);
-            };
+
+                // Pagination click event
+                paginationBar.addEventListener('click', function(e) {
+                    if (e.target.classList.contains('page-link')) {
+                        e.preventDefault();
+
+                        var page = e.target.getAttribute('data-page');
+
+                        if (page === 'prev') {
+                            currentPage = Math.max(1, currentPage - 1);
+                        } else if (page === 'next') {
+                            currentPage = Math.min(totalPages, currentPage + 1);
+                        } else {
+                            currentPage = parseInt(page);
+                        }
+
+                        // Update pagination visibility
+                        var startPagination = 1;
+                        var endPagination = startPagination + maxPaginationLinks - 1;
+
+                        if (currentPage > maxPaginationLinks) {
+                            startPagination = currentPage - Math.floor(maxPaginationLinks / 2);
+                            endPagination = currentPage + Math.ceil(maxPaginationLinks / 2) - 1;
+                        }
+
+                        if (endPagination > totalPages) {
+                            endPagination = totalPages;
+                            startPagination = endPagination - maxPaginationLinks + 1;
+                        }
+
+                        if (startPagination < 1) {
+                            startPagination = 1;
+                        }
+
+                        pagination = '<nav aria-label="Page navigation"><ul class="pagination">';
+                        pagination += '<li class="page-item"><a class="page-link" href="#" data-page="prev">&laquo;</a></li>';
+
+                        for (var i = startPagination; i <= endPagination; i++) {
+                            pagination += '<li class="page-item"><a class="page-link" href="#" data-page="' + i + '">' + i + '</a></li>';
+                        }
+
+                        pagination += '<li class="page-item"><a class="page-link" href="#" data-page="next">&raquo;</a></li>';
+                        pagination += '</ul></nav>';
+
+                        paginationBar.innerHTML = pagination;
+
+                        showPagePayment(currentPage, data);
+                    }
+                });
+            }
         }
 
         function showPagePayment(pageNum, data) {
@@ -4775,26 +2598,6 @@ console.log(activity_id);
             }
         });
 
-        window.addEventListener('resize', function () {
-
-            var isMobile = window.innerWidth <= 767.98;
-
-            var newOrdersPerPage = isMobile ? 5 : 10;
-            var newMaxPaginationLinks = isMobile ? 5 : 10;
-
-            if (
-                ordersPerPage !== newOrdersPerPage ||
-                maxPaginationLinks !== newMaxPaginationLinks
-            ) {
-
-                ordersPerPage = newOrdersPerPage;
-                maxPaginationLinks = newMaxPaginationLinks;
-
-                currentPage = 1;
-
-                renderPaymentTable(TrasnsactionsArray);
-            }
-        });
 
     </script>
     {{-- END payment details table --}}

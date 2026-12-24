@@ -128,13 +128,9 @@ class OrderItem extends Model implements Auditable
         return $this->hasMany('App\Models\ProductEmbellishmentType', 'product_id', 'product_id');
     }
     public function subProduct()
-    {
-        return $this->belongsTo(\App\Models\SubProduct::class, 'sub_product_no', 'sub_product_no');
-    }
-
-    public function product() {
-        return $this->belongsTo(\App\Models\Product::class, 'product_id', 'id');
-    }
+{
+    return $this->belongsTo(\App\Models\SubProduct::class, 'sub_product_no', 'sub_product_no');
+}
 
     public function orderItemProductDetails()
     {
@@ -157,7 +153,7 @@ class OrderItem extends Model implements Auditable
         'item_no', 'sort_order', 'order_id', 'product_id','sub_product_no','display_name', 'organization_id', 'factory_id', 'support_agent_id', 'designer_id', 'shipping_method', 'ex_factory_id', 'ex_factory_date',
         'in_hand_due_date', 'est_delivery_date', 'order_status_id', 'fabric_id', 'secondary_fabric_id', 'embellishment_type_id', 'sport', 'gender', 'qty', 'unit_price', 'total',
         'extra_size', 'extra_size_two', 'extra_size_three', 'double_sided', 'individual_name', 'pockets', 'zipper_pockets', 'dynamic_details',
-        'contrast_stratching', 'printing_over_sems', 'tracking_no', 'tracking_link','individual_no', 'is_studio_item', 'remake_status', 'has_remake_item'
+        'contrast_stratching', 'printing_over_sems', 'tracking_no', 'tracking_link','individual_no'
     ];
 
     protected $appends = ['pattern_code', 'manufacture_price'];
@@ -187,9 +183,5 @@ class OrderItem extends Model implements Auditable
         }
 
         return '0.00';
-    }
-
-    public function organization() {
-        return $this->belongsTo(\App\Models\Organization::class, 'organization_id', 'id');
     }
 }

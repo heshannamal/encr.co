@@ -485,297 +485,6 @@
         font-weight: bold !important;
         text-align: left !important;
     }
-
-    .desktop_filter_div {
-        border-radius: 1rem !important;
-    }
-    /* .mobile_all_select {
-        display: none;
-    }
-    .mobile_all_select_div {
-        display: none;
-    } */
-    @media (min-width: 769px){
-        .back_home_mobile {
-            display:none !important;
-        }
-    }
-    @media (max-width: 768px){
-        .back_home_mobile {
-            padding-bottom: 20px;
-        }
-        .home-btn-color-mobile {
-            color: #475569 !important;
-            font-size: 11px;
-        }
-        .home-btn-color-mobile:hover {
-            color: #777777 !important;
-        }
-        .header-layout {
-            margin-bottom: 20px !important;
-        }
-        .second-nav-place {
-            margin-top: 30px;
-        }
-        .tab_bar_mobile {
-            width: 100% !important;
-        }
-        .btn-place {
-            top: unset;
-        }
-        .nav-btn {
-            left: unset;
-        }
-        .second-nav-place .row.col-md-7.btn-place{
-            width: 100% !important;
-            max-width: 100% !important;
-            flex: 0 0 100% !important;
-            justify-content: center;
-            margin: 0 auto;
-        }
-        .tab_bar_mobile{
-            width: 100% !important;
-            margin: 0 auto;
-        }
-        .tab_bar_mobile .nav-link{
-            flex: 1 1 0;
-            text-align: center;
-            font-size: 11px !important;
-        }
-        .nav-btn{
-            width: 100%;
-            left: 0;
-        }
-        .mobile_nav_tab {
-            background-color: white;
-            border-radius: 4px;
-            box-shadow: 0 4px 12px 0 #0000001a;
-        }
-        .nav-tabs .nav-link.active, .nav-tabs .nav-item.show .nav-link {
-            border: unset;
-            border-bottom: 1px solid black !important;
-        }
-        .tab_bar_mobile .nav-link {
-            border-bottom: unset !important;
-            font-size: 9px !important;
-        }
-        .shipping-details-section {
-            order: 2;
-            margin-bottom: 15px;
-            padding: 0px 30px;
-        }
-        .shipping-actions-section {
-            order: 1;
-            margin-top: 0 !important;
-            margin-bottom: 15px;
-            padding: 0px 30px;
-        }
-        .mobile_buttons_div_1 {
-            /* padding: 0px 30px; */
-            padding-bottom: 10px;
-        }
-        .mobile_buttons_div_2 {
-            padding: 0px 30px;
-            padding-bottom: 10px;
-        }
-        .mobile_buttons {
-            padding: 5px;
-            background-color: white !important;
-            border-radius: 5px;
-            border: unset !important;
-            text-align: center !important;
-            /* width: 100%; */
-            height: 93%;
-        }
-        .mobile_right_padding {
-            padding-right: 5px;
-        }
-        .mobile_left_padding {
-            padding-left: 5px;
-        }
-        .mobile_reorder_btn {
-            border: unset !important;
-        }
-        .mobile_dropdown {
-            width: 100%;
-        }
-        .mobile_mt_unset {
-            margin-top: unset !important;
-        }
-        .mobile_width_100 {
-            width: 100% !important;
-            padding-left: unset !important;
-        }
-        .mobile_filter_div_1 {
-            margin-left: unset !important;
-        }
-        .mobile_filter_div_2 {
-            border: unset !important;
-            border-radius: 5px !important;
-            width: 100% !important;
-            margin-left: unset !important;
-            margin-right: unset !important;
-            background-color: white !important;
-            padding: 5px !important;
-        }
-        .mobile_filter_div_3 {
-            margin-bottom: unset !important;
-            border-right: unset !important;
-            margin-top: unset !important;
-        }
-        .scheduler-border{
-            background-color: transparent !important;
-            padding: 15px !important;
-            border-radius: 8px;
-        }
-        .scheduler-border legend{
-            background-color: transparent !important;
-            padding: unset !important;
-        }
-        .mobile_shipping_address {
-            background-color: white;
-            padding: 10px;
-            border-radius: 5px;
-            box-shadow: 0px 1px 2px 0px #14141E0A;
-        }
-        fieldset.scheduler-border {
-            border: unset !important;
-            background-color: transparent !important;
-            padding: 0 0.4em 0.4em 0.4em !important;
-        }
-        .mobile_pending_shipment_btn {
-            margin-left: 10% !important;
-        }
-        .shipping-contact-table {
-            width: 100% !important;
-            background: #f8f9fa;
-            border-radius: 12px;
-            overflow: hidden;
-            margin-top: 10px !important;
-        }
-        .shipping-contact-table tr {
-            display: block;
-            padding: 10px 15px;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .shipping-contact-table tr:last-child {
-            border-bottom: none;
-        }
-        .shipping-contact-table td {
-            display: block;
-            width: 100% !important;
-            font-size: 14px;
-            color: #495057;
-            padding: 0;
-            word-break: break-word;
-        }
-        .name_padding_mobile {
-            padding-right: 35px;
-        }
-        .phone_padding_mobile {
-            padding-right: 10px;
-        }
-        .email_padding_mobile {
-            padding-right: 40px;
-        }
-        .name_font_weight_mobile {
-            font-weight: 600;
-        }
-        .shipping-address-table {
-            width: 100% !important;
-            background: #f8f9fa;
-            border-radius: 12px;
-            padding: 10px 12px;
-        }
-        .shipping-address-table tr {
-            display: flex;
-            flex-direction: column;
-            padding: 8px 15px;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .shipping-address-table tr:last-child {
-            border-bottom: none;
-        }
-        .shipping-address-table td {
-            width: 100% !important;
-            display: block;
-            padding: 0;
-            font-size: 14px;
-            color: #495057;
-        }
-        /* Address label line (first td) */
-        .shipping-address-table tr:first-child td:first-child {
-            font-weight: 600;
-            color: #212529;
-            margin-bottom: 4px;
-        }
-        /* keep Address : aligned left same level look */
-        .shipping-address-table td:first-child {
-            text-align: left;
-        }
-        .mobile_item_table_div_1 {
-            margin-left: unset !important;
-        }
-        .mobile_item_table_div_2 {
-            padding: 13px;
-        }
-        .mobile_item_table_padding_unset {
-            padding: unset !important;
-        }
-        .mobile_margin_unset {
-            margin-top: unset !important;
-        }
-        .div-right-position {
-            right: unset !important;
-            padding-left: unset !important;
-            padding-right: unset !important;
-            padding-top: unset !important;
-            padding-bottom: unset !important;
-        }
-        .table-card-body {
-            left: unset !important;
-        }
-        .mobile_all_select {
-            background-color: transparent;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            margin-bottom: unset;
-            display: block;
-        }
-        .mobile_all_select_div {
-            padding: 0px 30px;
-            top: -22px;
-            position: relative;
-            display: block;
-        }
-        .mobile_padding_u_top_2 {
-            padding: unset !important;
-            padding-top: 2rem !important;
-        }
-        .mobile_padding_unset {
-            padding: unset !important;
-        }
-        .mobile_margin_left_unset {
-            margin-left: unset !important;
-        }
-    }
-    @media (max-width:400px){
-        .tab_bar_mobile .nav-link {
-            border-bottom: unset !important;
-            font-size: 8px !important;
-        }
-        .mobile_buttons,
-        .mobile_reorder_btn,
-        .dropdown-toggle,
-        #copy_link_btn {
-            font-size: 10px !important;
-            font-weight: 600;
-        }
-        #shipment_status {
-            width: 100%;
-        }
-    }
-
 </style>
 
 @section('back-btn')
@@ -785,25 +494,6 @@
         <a href="{{route('orders')}}" class="home-btn-color unsave_event_class" title="Back to Orders">BACK TO ORDERS</a>
     @endif
 @endsection
-
-@section('back-btn-Mobile')
-    {{-- <a href="{{ route('home') }}" class="home-btn-color-mobile" title="Back to home">< BACK TO HOME</a> --}}
-    @if ($orderTrait->isInventoryOrder($orders[0]->organization_id))
-        <a href="{{route('inventory_orders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK</a>
-    @else
-        @if($orders[0]->plorder == 1)
-            <a href="{{route('plorders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK</a>
-        @else
-        <a href="{{route('orders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK</a>
-        @endif
-    @endif
-@endsection
-
-<div class="col-md-12 back_home_mobile">
-    <strong>
-        @yield('back-btn-Mobile')
-    </strong>
-</div>
 
 <div class="second-nav-place">
     <div class="col-md-12">
@@ -825,9 +515,9 @@
                             </span>
                         </div> --}}
                         <div class="col-md-12">
-                            <section id="tabs" class="mobile_nav_tab">
+                            <section id="tabs">
                                 <nav>
-                                    <div class="nav nav-btn nav-tabs nav-fill wrapper002 tab_bar_mobile" id="nav-tab" role="tablist" style="width: 65%;">
+                                    <div class="nav nav-btn nav-tabs nav-fill wrapper002" id="nav-tab" role="tablist" style="width: 65%;">
                                         @if (request()->has('active_tab')) <input type="hidden" value="{{ request()->get('active_tab') }}" id="active_tab_id" /> @endif
 
                                         @if (request()->has('notify_field')) <input type="hidden" value="{{ request()->get('notify_field') }}" id="notify_field_id" /> @endif
@@ -871,55 +561,45 @@
 
 <div class="col-md-12 btn-top btn-z container-fluid">
     <div class="row">
-        <div class="col-md-8 shipping-details-section">
-            <div class="mobile_shipping_address">
-                <fieldset class="scheduler-border" style="margin: 0rem !important">
-                    <legend class="scheduler-border">&nbsp;&nbsp;Shipping Details
-                        <button
-                        type="button"
-                        class="btn-custom mobile_pending_shipment_btn"
-                        id="shipping_pending"
-                        style="color: #ffbf49;background-color: #fff7e9; font-size: 0.7rem; border: 1px solid transparent;border-radius: 1rem !important;"
-                        disabled>Pending Shipments</button>
-                    </legend>
-                    <div class="control-group">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <table style="width: 100%" class="mt-2 shipping-contact-table">
-                                    <tr>
-                                        <td style="width: 100%">
-                                            <span class="name_padding_mobile">Name :</span>
-                                            <span class="name_font_weight_mobile">
-                                                @foreach ($orders[0]->contactOrganizations as $contactOrgs)
-                                                    @foreach ($contactOrgs->contacts as $contact)
-                                                        @if ($contact->id == $orders[0]->contactDetails->id)
-                                                            {{ $contact->first_name ?? '' }}
-                                                            {{ $contact->last_name ?? '' }}
-                                                        @endif
-                                                    @endforeach
-                                                @endforeach
-                                            </span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="width: 100%">
-                                            <span class="phone_padding_mobile">Phone No :</span>
-                                            <span class="name_font_weight_mobile">{{ $orders[0]->contactDetails['phone_no'] ?? '--' }}</span>
-                                        </td>
+        <div class="col-md-8">
+            <fieldset class="scheduler-border" style="margin: 0rem !important">
+                <legend class="scheduler-border">&nbsp;&nbsp;Shipping Details
+                    <button
+                    type="button"
+                    class="btn-custom"
+                    id="shipping_pending"
+                    style="color: #ffbf49;background-color: #fff7e9; font-size: 0.7rem; border: 1px solid transparent;border-radius: 1rem !important;"
+                    disabled>Pending Shipments</button>
+                </legend>
+                <div class="control-group">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table style="width: 100%" class="mt-2">
+                                <tr>
+                                    <td style="width: 100%">Name :
+                                        @foreach ($orders[0]->contactOrganizations as $contactOrgs)
+                                            @foreach ($contactOrgs->contacts as $contact)
+                                                @if ($contact->id == $orders[0]->contactDetails->id)
+                                                    {{ $contact->first_name ?? '' }}
+                                                    {{ $contact->last_name ?? '' }}
+                                                @endif
+                                            @endforeach
+                                        @endforeach
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 100%">Phone No : {{ $orders[0]->contactDetails['phone_no'] ?? '--' }}</td>
 
-                                    </tr>
+                                </tr>
 
-                                    <tr>
-                                        <td style="width: 100%">
-                                            <span class="email_padding_mobile">Email :</span>
-                                            <span class="name_font_weight_mobile">{{ $orders[0]->contactDetails['email'] ?? '--' }}</span>
-                                        </td>
-                                    </tr>
-                                </table>
+                                <tr>
+                                    <td style="width: 100%">Email : {{ $orders[0]->contactDetails['email'] ?? '--' }}</td>
+                                </tr>
+                            </table>
 
                         </div>
                         <div class="col-md-6">
-                            <table style="width: 100%" class="mt-2 shipping-address-table">
+                            <table style="width: 100%" class="mt-2">
                                 <tr>
                                     <td style="width: 18%">Address :
                                         {{-- @if ($orders[0]->is_new_shipping_address == 3)
@@ -959,13 +639,13 @@
                             </table>
                         </div>
                     </div>
-                </fieldset>
-            </div>
+                </div>
+            </fieldset>
         </div>
-        <div class="col-md-4  shipping-actions-section" style="margin-top: 1.5%;">
+        <div class="col-md-4" style="margin-top: 1.5%;">
             <div class="row">
-                <div class="col-md-4 mobile_buttons_div_1">
-                    <div style="border-right: 1px solid #b2b2b2;" class="mobile_buttons">
+                <div class="col-md-4">
+                    <div style="border-right: 1px solid #b2b2b2;">
                         @can('generate url order detail')
                             <button class="btns-text btns-style btns-card generate_link_btn btnor001 functionalityBtn" id="copy_link_btn" value="{{ $orderDetail->id }}"title="Copy URL" style="outline: unset;color: #b2b2b2;background: none;font-size: 0.7rem; cursor:pointer">
                                 <i class="fa fa-clone" aria-hidden="true"></i>&nbsp;&nbsp;COPY URL
@@ -974,9 +654,9 @@
 
                     </div>
                 </div>
-                <div class="col-md-4 col-6 mobile_buttons_div_1 mobile_right_padding">
-                    <div style="border-right: 1px solid #b2b2b2" class="mobile_buttons">
-                        <div class="dropdown dropdown_mobile" style="position: unset;">
+                <div class="col-md-4">
+                    <div style="border-right: 1px solid #b2b2b2">
+                        <div class="dropdown" style="position: unset;">
                             <button class="btns-text btns-style btns-card dropdown-toggle functionalityBtn" type="button" id="generateDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size: 0.7rem;color: #b2b2b2;background: none;outline:unset; cursor:pointer;" title="Export">
                                 EXPORT
                             </button>
@@ -1002,10 +682,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4 col-6  mobile_buttons_div_1 mobile_left_padding">
-                    <div style="margin-left: 1%;" class="mobile_buttons">
+                <div class="col-md-4">
+                    <div style="margin-left: 1%;">
                         @can('re order')
-                            <button class="btns-text btns-style btns-card btnor001 functionalityBtn mobile_reorder_btn" title="Re-order" data-toggle="modal" data-target="#re_order_modal" title="Re Order" style="position: relative; z-index: 0; outline: unset; color: #b2b2b2; background: none; font-size: 0.7rem; border: 1px solid #b2b2b2; cursor: pointer;">
+                            <button class="btns-text btns-style btns-card btnor001 functionalityBtn" title="Re-order" data-toggle="modal" data-target="#re_order_modal" title="Re Order" style="position: relative; z-index: 0; outline: unset; color: #b2b2b2; background: none; font-size: 0.7rem; border: 1px solid #b2b2b2; cursor: pointer;">
                                 RE-ORDER
                             </button>
                         @endcan
@@ -1013,23 +693,23 @@
                     </div>
                 </div>
             </div>
-            <div class="row mt-3 mobile_mt_unset">
-                <div class="col-md-6 col-6 text-left align-self-center mobile_buttons_div_1 mobile_right_padding">
+            <div class="row mt-3">
+                <div class="col-md-6 text-left align-self-center">
                     <input type="checkbox" id="edit_sent_shipments" style="display: none">
-                    <label class="mobile_buttons mobile_width_100" for="edit_sent_shipments" style="margin-bottom: 0px;color: #b3b3b3;margin-top: 1%;padding-left: 10%;"><i class="fa fa-square-o" id="edit_sent_shipments_icon" aria-hidden="true"></i>&nbsp;&nbsp;Edit Shipments</label>
+                    <label for="edit_sent_shipments" style="margin-bottom: 0px;color: #b3b3b3;margin-top: 1%;padding-left: 10%;"><i class="fa fa-square-o" id="edit_sent_shipments_icon" aria-hidden="true"></i>&nbsp;&nbsp;Edit Shipments</label>
                 </div>
-                <div class="col-lg-6 col-6 mobile_buttons_div_1 mobile_left_padding" style="text-align: right;">
-                    <button class="btns-text functionalityBtn mobile_buttons" title="Summery" id="shipment_summery" style="outline: unset;margin-top: 1%;width: 100%;color: #b2b2b2;background: none;font-size: 0.7rem; cursor:pointer;border:unset;text-align: right;padding-right: 0px;">
+                <div class="col-lg-6" style="text-align: right;">
+                    <button class="btns-text functionalityBtn" title="Summery" id="shipment_summery" style="outline: unset;margin-top: 1%;width: 100%;color: #b2b2b2;background: none;font-size: 0.7rem; cursor:pointer;border:unset;text-align: right;padding-right: 0px;">
                         <i class="fa fa-address-card-o" aria-hidden="true"></i>&nbsp;&nbsp;SHIPMENT SUMMERY
                     </button>
 
                 </div>
             </div>
-            <div class="row mt-3 mobile_mt_unset">
-                <div class="col-lg-12 ml-2 mt-1 mobile_filter_div_1 d-flex justify-content-center">
-                    <div class="ml-2 row mobile_filter_div_2 desktop_filter_div"style="color: #b2b2b2;background-color: transparent; border: 1px solid #b2b2b2; width: 96%;">
-                        <div class="col-lg-4 col-6 mobile_filter_div_3" style="font-size:0.7rem;margin-bottom: 1.5%;border-right:1px solid;margin-top: 0.45rem;">Filter Items</div>
-                        <div class="col-lg-8 col-6">
+            <div class="row mt-3">
+                <div class="col-lg-12 ml-2 mt-1">
+                    <div class="ml-2 row"style="color: #b2b2b2;background-color: transparent; border: 1px solid #b2b2b2;border-radius: 1rem !important;width: 96%;">
+                        <div class="col-lg-4 " style="font-size:0.7rem;margin-bottom: 1.5%;border-right:1px solid;margin-top: 0.45rem;">Filter Items</div>
+                        <div class="col-lg-8">
                             <select id="shipment_status">
                                 <option>All</option>
                                 <option>Pending shipment</option>
@@ -1056,7 +736,7 @@
     </div>
 </div>
 
-    <div class="container-fluid mb-5 ml-2 btn-top mobile_margin_left_unset">
+    <div class="container-fluid mb-5 ml-2 btn-top">
         <div class="se-pre-con"></div>
 
         @if($emptyInvoice != 0)
@@ -1064,9 +744,9 @@
             <div class="col-md-12">
                 <div class="">
 
-                    <div class="card-body mobile_padding_u_top_2" style="margin-top: 0rem;">
+                    <div class="card-body" style="margin-top: 0rem;">
                         <section id="tabs">
-                            <div class="  col-md-12 mobile_padding_unset">
+                            <div class="  col-md-12">
                                 <div class="row mt-4 ordetails001">
                                     <div class="col-md-12 ">
                                             {{-- <div class="nav nav-tabs nav-fill" id="nav-tab" role="tablist">
@@ -1520,7 +1200,7 @@
                 var orderId = $(this).val();
 
                 $('#link_container').html('');
-                $('#link_container').html('<input type="text" id="customer_roster_link" class="invoice-inputs" value="https://encr.co/customer_portal/order_view/'+orderId+'" style="width: 80%; background-color: white;" />');
+                $('#link_container').html('<input type="text" id="customer_roster_link" class="invoice-inputs" value="https://encr.co/roster/'+orderId+'" style="width: 80%; background-color: white;" />');
                 // $('#link_container').html('<input type="text" class="invoice-inputs" value="http://localhost/roster/'+orderId+'" style="width: 50%;" />');
                 //$('#copy_link_btn').show();
                 // $('html, body').animate({ scrollTop: $('#link_container').offset().top }, 'slow');

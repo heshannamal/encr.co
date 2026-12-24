@@ -1304,7 +1304,7 @@
                         <th>
 
                             SALES TAX ($)
-                            {{ $order->sales_tax_rate ?? 0 }}%
+                            {{ optional($order->organizationDetails)['sales_tax'] }}%
                             RATE :
 
                         </th>

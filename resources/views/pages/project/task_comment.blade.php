@@ -71,24 +71,6 @@
         background: #e0e3ff;
         color: #4c63d4 !important;
     }
-    .attachment-delete-btn {
-        margin-left: 0;
-        padding: 4px 8px;
-        border-radius: 4px;
-        background: #ffebee;
-        color: #c62828 !important;
-        transition: all 0.2s;
-        border: none;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 0.85rem;
-    }
-    .attachment-delete-btn:hover {
-        background: #ffcdd2;
-        color: #b71c1c !important;
-    }
 
     /* Priority Dropdown Styling */
     #discussion_priority {
@@ -571,10 +553,7 @@
     padding: 0.5rem 1rem;
 
     background: #fff;
-    overflow-y: hidden !important;
-    overflow-x: hidden !important;
-    touch-action: pan-y !important;
-    -webkit-overflow-scrolling: touch;
+    overflow-y: auto;
 
     z-index: 9999;
 
@@ -592,68 +571,9 @@ div#inbox-right.modal {
     margin: 0 !important;
     padding: 0.5rem 1rem !important;
     background: #fff !important;
-    overflow: hidden !important;
-    overflow-y: hidden !important;
-    overflow-x: hidden !important;
-    touch-action: pan-y !important;
-    -webkit-overflow-scrolling: touch;
+    overflow-y: auto !important;
     z-index: 9999 !important;
     box-shadow: -6px 0 10px -8px rgba(0,0,0,0.2) !important;
-}
-
-@media (max-width: 767px) {
-    div#inbox-right.modal {
-        position: fixed !important;
-        top: 65px !important;
-        top: var(--mobile-nav-top, 65px) !important;
-        bottom: 0 !important;
-        right: 0 !important;
-        left: auto !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow: hidden !important;
-        overflow-y: hidden !important;
-        overflow-x: hidden !important;
-        touch-action: pan-y !important;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none !important;
-        -ms-overflow-style: none !important;
-    }
-    div#inbox-right.modal::-webkit-scrollbar {
-        display: none !important;
-        width: 0 !important;
-        height: 0 !important;
-    }
-    
-    input[type="text"],
-    input[type="number"],
-    input[type="email"],
-    input[type="password"],
-    input[type="search"],
-    input[type="tel"],
-    input[type="url"],
-    input[type="date"],
-    input[type="datetime-local"],
-    input[type="time"],
-    select,
-    textarea,
-    .form-control,
-    .form-select,
-    .select2-container .select2-selection--single,
-    .select2-container .select2-selection--multiple,
-    .selectize-input input,
-    .Editor-editor,
-    .chat-input,
-    [contenteditable="true"] {
-        font-size: 16px !important;
-    }
-
-    /* Shift bottom-fixed container up on mobile so submit/update button is fully visible */
-    .bottom-fixed {
-        position: relative !important;
-        bottom: 25px !important;
-        margin-bottom: 25px !important;
-    }
 }
 
     .bottom-fixed{
@@ -714,87 +634,19 @@ div#inbox-right.modal {
     #inbox-right .modal-content {
         display: flex;
         flex-direction: column;
-        height: 100% !important;
-        max-height: 100% !important;
-        overflow-x: hidden !important;
-        overflow-y: hidden !important;
-        touch-action: pan-y !important;
-        -webkit-overflow-scrolling: touch;
+        height: 100vh; /* full viewport height */
     }
 
     #inbox-right .modal-content .scrollable-section {
         flex: 1;
         overflow-y: auto;
-        overflow-x: hidden !important;
-        touch-action: pan-y !important;
-        -webkit-overflow-scrolling: touch;
         margin-top: 10px;
         padding-top: 10px;
-        /* padding-right: 6px; */
-        cursor: grab;
-        /* Ensure Firefox & standard scrollbar is styled & clearly visible */
-        scrollbar-width: thin;
-        scrollbar-color: #8898aa #e9ecef;
-    }
-
-    #inbox-right .modal-content .scrollable-section.is-dragging {
-        cursor: grabbing !important;
-        user-select: none !important;
-    }
-
-    /* Prominent, easy-to-see and easy-to-drag vertical scrollbar for Webkit/Blink */
-    .scrollable-section::-webkit-scrollbar {
-        width: 12px !important;
-        display: block !important;
-    }
-
-    .scrollable-section::-webkit-scrollbar-track {
-        background: #f1f3f5 !important;
-        border-radius: 6px !important;
-    }
-
-    .scrollable-section::-webkit-scrollbar-thumb {
-        background: #a0aec0 !important;
-        border-radius: 6px !important;
-        border: 2px solid #f1f3f5 !important;
-        min-height: 35px !important;
-        transition: background 0.2s ease;
-    }
-
-    .scrollable-section::-webkit-scrollbar-thumb:hover {
-        background: #718096 !important;
-    }
-
-    .scrollable-section::-webkit-scrollbar-thumb:active {
-        background: #4a5568 !important;
-    }
-
-    /* Preserve interactive cursors inside scrollable section */
-    .scrollable-section input,
-    .scrollable-section textarea,
-    .scrollable-section select,
-    .scrollable-section button,
-    .scrollable-section a,
-    .scrollable-section label,
-    .scrollable-section .btn {
-        cursor: auto;
-    }
-
-    .scrollable-section textarea,
-    .scrollable-section input {
-        cursor: text;
-    }
-
-    .scrollable-section button,
-    .scrollable-section a,
-    .scrollable-section select,
-    .scrollable-section .btn {
-        cursor: pointer;
     }
 
     #inbox-right .modal-content .top-fixed {
-        position: relative;
-        flex-shrink: 0;
+        position: sticky;
+        top: 0;
         background: white;
         z-index: 10;
         padding-bottom: 10px;
@@ -802,8 +654,8 @@ div#inbox-right.modal {
     }
 
     #inbox-right .modal-content .bottom-fixed {
-        position: relative;
-        flex-shrink: 0;
+        position: sticky;
+        bottom: -14px;
         background: white;
         z-index: 10;
         padding-bottom: 10px;
@@ -993,107 +845,19 @@ a[title="Insert Image"] {
     top: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0,0,0,0.88);
+    background: rgba(0,0,0,0.85);
 
     justify-content: center;
     align-items: center;
-    overflow: hidden;
 
     animation: fadeIn 0.2s ease;
 }
 
-/* Zoom controls toolbar */
-.image-zoom-controls {
-    position: absolute;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(20, 20, 20, 0.75);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-radius: 30px;
-    padding: 6px 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    z-index: 100001;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-}
-
-.zoom-btn {
-    background: rgba(255, 255, 255, 0.15);
-    border: none;
-    color: #ffffff;
-    font-size: 14px;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    outline: none !important;
-}
-
-.zoom-btn:hover {
-    background: rgba(255, 255, 255, 0.35);
-    transform: scale(1.1);
-    color: #ffffff;
-}
-
-.zoom-btn.image-zoom-reset {
-    width: auto;
-    border-radius: 20px;
-    padding: 0 12px;
-    font-size: 12px;
-    font-weight: 600;
-    gap: 5px;
-}
-
-.zoom-level-text {
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 600;
-    min-width: 42px;
-    text-align: center;
-    user-select: none;
-}
-
-.image-preview-wrapper {
-    position: relative;
-    max-width: 88vw;
-    max-height: 85vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: visible;
-    user-select: none;
-    cursor: grab;
-}
-
-.image-preview-wrapper.is-zoomed {
-    cursor: grab;
-}
-
-.image-preview-wrapper.is-panning {
-    cursor: grabbing !important;
-}
-
 .image-preview-content {
-    max-width: 88vw;
-    max-height: 85vh;
-    object-fit: contain;
-    border-radius: 8px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-    transform-origin: center center;
-    transition: transform 0.15s ease-out;
-    will-change: transform;
-}
-
-.image-preview-wrapper.is-panning .image-preview-content {
-    transition: none !important;
+    max-width: 90%;
+    max-height: 90%;
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
 }
 
 .image-preview-close {
@@ -1484,37 +1248,6 @@ a[title="Insert Image"] {
     display: none;
 }
 
-@media (max-width: 767px) {
-    .attachment-footer,
-    .attachment-file-row {
-        flex-wrap: wrap !important;
-        gap: 6px !important;
-        align-items: center !important;
-    }
-    .attachment-footer .attachment-file-name,
-    .attachment-file-row .attachment-file-name {
-        width: 100% !important;
-        word-break: break-all !important;
-        white-space: normal !important;
-        margin-bottom: 2px !important;
-    }
-    .attachment-footer .attachment-download-btn,
-    .attachment-footer .attachment-delete-btn,
-    .attachment-footer .attachment-view-btn,
-    .attachment-file-row .attachment-download-btn,
-    .attachment-file-row .attachment-delete-btn,
-    .attachment-file-row .attachment-view-btn {
-        flex: 1 1 auto !important;
-        justify-content: center !important;
-        text-align: center !important;
-        padding: 5px 8px !important;
-        font-size: 0.8rem !important;
-        margin: 0 !important;
-        max-width: fit-content !important;
-        height: auto !important;
-    }
-}
-
 </style>
 
 <!-- Right Side (Initially Hidden) -->
@@ -1616,7 +1349,7 @@ a[title="Insert Image"] {
                     <div id="discussion_description_display"
                         style="display:none; width:100%; min-height:60px; padding:6px 12px;
                                 border:1px solid #ced4da; border-radius:4px; font-size:14px;
-                                line-height:1.6; cursor:text; word-break:break-all; color:#333; white-space: pre-wrap;"></div>
+                                line-height:1.6; cursor:text; word-break:break-all; color:#333;"></div>
                 </div>
 
                 <div class="project_details_div row">
@@ -1753,29 +1486,13 @@ a[title="Insert Image"] {
     <!-- CLOSE -->
     <span class="image-preview-close">&times;</span>
 
-    <!-- ZOOM CONTROLS -->
-    <div class="image-zoom-controls">
-        <button type="button" class="zoom-btn image-zoom-out" id="btnZoomOut" title="Zoom Out (-)">
-            <i class="fa fa-minus"></i>
-        </button>
-        <span class="zoom-level-text" id="zoomLevelText">100%</span>
-        <button type="button" class="zoom-btn image-zoom-in" id="btnZoomIn" title="Zoom In (+)">
-            <i class="fa fa-plus"></i>
-        </button>
-        <button type="button" class="zoom-btn image-zoom-reset" id="btnZoomReset" title="Reset Zoom (100%)">
-            <i class="fa fa-undo"></i> Reset
-        </button>
-    </div>
-
     <!-- PREVIOUS -->
     <button type="button" class="image-nav-btn image-prev-btn">
         &#10094;
     </button>
 
-    <!-- IMAGE WRAPPER FOR ZOOM & PAN -->
-    <div class="image-preview-wrapper" id="previewImageWrapper">
-        <img class="image-preview-content" id="previewImage" alt="Preview Image">
-    </div>
+    <!-- IMAGE -->
+    <img class="image-preview-content" id="previewImage">
 
     <!-- NEXT -->
     <button type="button" class="image-nav-btn image-next-btn">
@@ -2171,120 +1888,6 @@ a[title="Insert Image"] {
 
     });
 
-    // Image Zoom & Pan Logic
-    let currentZoomScale = 1;
-    let currentPanX = 0;
-    let currentPanY = 0;
-    let isImagePanning = false;
-    let panStartX = 0;
-    let panStartY = 0;
-
-    function applyImageTransform(animate) {
-        const $img = $('#previewImage');
-        const $wrapper = $('#previewImageWrapper');
-        if (!$img.length) return;
-
-        if (animate === false) {
-            $img.css('transition', 'none');
-        } else {
-            $img.css('transition', 'transform 0.15s ease-out');
-        }
-
-        $img.css('transform', `translate(${currentPanX}px, ${currentPanY}px) scale(${currentZoomScale})`);
-        $('#zoomLevelText').text(Math.round(currentZoomScale * 100) + '%');
-
-        if (currentZoomScale > 1) {
-            $wrapper.addClass('is-zoomed');
-        } else {
-            $wrapper.removeClass('is-zoomed is-panning');
-        }
-    }
-
-    function resetImageZoom() {
-        currentZoomScale = 1;
-        currentPanX = 0;
-        currentPanY = 0;
-        isImagePanning = false;
-        applyImageTransform(true);
-    }
-
-    function setZoomScale(newScale, animate) {
-        currentZoomScale = Math.min(5, Math.max(1, newScale));
-        if (currentZoomScale === 1) {
-            currentPanX = 0;
-            currentPanY = 0;
-        }
-        applyImageTransform(animate);
-    }
-
-    // Zoom In
-    $('body').on('click', '#btnZoomIn, .image-zoom-in', function(e) {
-        e.stopPropagation();
-        setZoomScale(currentZoomScale + 0.3, true);
-    });
-
-    // Zoom Out
-    $('body').on('click', '#btnZoomOut, .image-zoom-out', function(e) {
-        e.stopPropagation();
-        setZoomScale(currentZoomScale - 0.3, true);
-    });
-
-    // Reset Zoom
-    $('body').on('click', '#btnZoomReset, .image-zoom-reset', function(e) {
-        e.stopPropagation();
-        resetImageZoom();
-    });
-
-    // Double-click image to toggle zoom (100% <-> 200%)
-    $('body').on('dblclick', '#previewImage, #previewImageWrapper', function(e) {
-        e.stopPropagation();
-        if (currentZoomScale > 1) {
-            resetImageZoom();
-        } else {
-            setZoomScale(2, true);
-        }
-    });
-
-    // Mouse Wheel Zoom
-    $(document).on('wheel', '#imagePreviewModal', function(e) {
-        if (!$('#imagePreviewModal').is(':visible')) return;
-        e.preventDefault();
-
-        const delta = e.originalEvent.deltaY;
-        const zoomFactor = delta < 0 ? 0.2 : -0.2;
-        setZoomScale(currentZoomScale + zoomFactor, false);
-    });
-
-    // Drag to Pan when Zoomed In
-    $(document).on('mousedown', '#previewImageWrapper, #previewImage', function(e) {
-        if (currentZoomScale <= 1 || e.button !== 0) return;
-        e.preventDefault();
-        e.stopPropagation();
-
-        isImagePanning = true;
-        panStartX = e.clientX - currentPanX;
-        panStartY = e.clientY - currentPanY;
-
-        $('#previewImageWrapper').addClass('is-panning');
-    });
-
-    $(document).on('mousemove', function(e) {
-        if (!isImagePanning) return;
-        e.preventDefault();
-
-        currentPanX = e.clientX - panStartX;
-        currentPanY = e.clientY - panStartY;
-
-        applyImageTransform(false);
-    });
-
-    $(document).on('mouseup mouseleave', function() {
-        if (isImagePanning) {
-            isImagePanning = false;
-            $('#previewImageWrapper').removeClass('is-panning');
-        }
-    });
-
     // SHOW IMAGE
     function showPreviewImage(index){
 
@@ -2301,8 +1904,6 @@ a[title="Insert Image"] {
         }
 
         currentPreviewIndex = index;
-
-        resetImageZoom();
 
         $('#previewImage').attr(
             'src',
@@ -2370,7 +1971,6 @@ a[title="Insert Image"] {
 
         e.stopPropagation();
 
-        resetImageZoom();
         $('#imagePreviewModal').hide();
 
     });
@@ -2378,9 +1978,8 @@ a[title="Insert Image"] {
     // CLICK OUTSIDE
     $('body').on('click', '#imagePreviewModal', function (e) {
 
-        if (e.target.id === 'imagePreviewModal' || e.target.id === 'previewImageWrapper') {
+        if (e.target.id === 'imagePreviewModal') {
 
-            resetImageZoom();
             $('#imagePreviewModal').hide();
 
         }
@@ -2394,14 +1993,14 @@ a[title="Insert Image"] {
             return;
         }
 
-        // LEFT ARROW
+        // LEFT
         if(e.keyCode == 37){
 
             showPreviewImage(currentPreviewIndex - 1);
 
         }
 
-        // RIGHT ARROW
+        // RIGHT
         if(e.keyCode == 39){
 
             showPreviewImage(currentPreviewIndex + 1);
@@ -2411,20 +2010,8 @@ a[title="Insert Image"] {
         // ESC
         if(e.keyCode == 27){
 
-            resetImageZoom();
             $('#imagePreviewModal').hide();
 
-        }
-
-        // KEYBOARD ZOOM SHORTCUTS (+ / - / R)
-        if (e.keyCode == 187 || e.keyCode == 107) { // +
-            setZoomScale(currentZoomScale + 0.3, true);
-        }
-        if (e.keyCode == 189 || e.keyCode == 109) { // -
-            setZoomScale(currentZoomScale - 0.3, true);
-        }
-        if (e.keyCode == 82 || e.keyCode == 48) { // R or 0
-            resetImageZoom();
         }
 
     });
@@ -3451,8 +3038,6 @@ a[title="Insert Image"] {
         $('#chat_discussion_type').val(discussion_type);
         $('#chat_discussion_id').val(discussion_id);
 
-        loadDraftComment(discussion_id, discussion_type);
-
         $.ajax({
             url: discussionGetUrl[discussion_type]+discussion_id,
             method: 'GET',
@@ -4144,45 +3729,6 @@ a[title="Insert Image"] {
         $('.comment-text').each(function(){
 
             let container = $(this);
-            let commentIdAttr = container.attr('id');
-            let commentId = commentIdAttr ? commentIdAttr.replace('discussion_comment_', '') : '';
-
-            // Heal existing footers
-            container.find('.attachment-footer').each(function() {
-                let $footer = $(this);
-                if ($footer.find('.delete-task-attachment-btn').length === 0) {
-                    let $dlBtn = $footer.find('.attachment-download-btn, a[download]');
-                    let src = $dlBtn.attr('href');
-                    if (src && commentId) {
-                        let deleteBtn = '<button type="button" class="attachment-delete-btn delete-task-attachment-btn" ' +
-                                        'data-url="' + src + '" ' +
-                                        'data-source="comment" ' +
-                                        'data-comment-id="' + commentId + '" ' +
-                                        'title="Delete Attachment">' +
-                                        '<i class="fa fa-trash"></i> Delete' +
-                                        '</button>';
-                        $footer.append(deleteBtn);
-                    }
-                }
-            });
-
-            container.find('.attachment-file-row').each(function() {
-                let $row = $(this);
-                if ($row.find('.delete-task-attachment-btn').length === 0) {
-                    let $dlBtn = $row.find('.attachment-download-btn, a[download]');
-                    let href = $dlBtn.attr('href');
-                    if (href && commentId) {
-                        let deleteBtn = '<button type="button" class="attachment-delete-btn delete-task-attachment-btn" ' +
-                                        'data-url="' + href + '" ' +
-                                        'data-source="comment" ' +
-                                        'data-comment-id="' + commentId + '" ' +
-                                        'title="Delete Attachment">' +
-                                        '<i class="fa fa-trash"></i> Delete' +
-                                        '</button>';
-                        $row.append(deleteBtn);
-                    }
-                }
-            });
 
             /* Skip if this container is inside a mention tag to avoid false positives */
             if($(this).closest('.mention-tag, .mention-user-tag, .mention-group').length){
@@ -4212,14 +3758,6 @@ a[title="Insert Image"] {
 
                 let fileName = src.split('/').pop();
 
-                let deleteBtn = commentId ? '<button type="button" class="attachment-delete-btn delete-task-attachment-btn" ' +
-                                            'data-url="' + src + '" ' +
-                                            'data-source="comment" ' +
-                                            'data-comment-id="' + commentId + '" ' +
-                                            'title="Delete Attachment">' +
-                                            '<i class="fa fa-trash"></i> Delete' +
-                                            '</button>' : '';
-
                 img.wrap('<div class="attachment-wrapper"></div>');
 
                 img.after(
@@ -4231,7 +3769,6 @@ a[title="Insert Image"] {
                         '<a href="'+src+'" target="_blank" download="'+fileName+'" class="attachment-download-btn">'+
                             'Download'+
                         '</a>'+
-                        deleteBtn +
 
                     '</div>'
 
@@ -4276,21 +3813,12 @@ a[title="Insert Image"] {
 
                 let viewBtn = canView ? '<a href="'+href+'" '+(isPdf ? 'class="attachment-download-btn attachment-view-btn pdf-view"' : 'target="_blank" class="attachment-download-btn attachment-view-btn"')+'>View</a>' : '';
 
-                let deleteBtn = commentId ? '<button type="button" class="attachment-delete-btn delete-task-attachment-btn" ' +
-                                            'data-url="' + href + '" ' +
-                                            'data-source="comment" ' +
-                                            'data-comment-id="' + commentId + '" ' +
-                                            'title="Delete Attachment">' +
-                                            '<i class="fa fa-trash"></i> Delete' +
-                                            '</button>' : '';
-
                 link.replaceWith(
                     '<div class="attachment-file-row">'+
                         '<span class="attachment-file-name">'+fileName+'</span>'+ viewBtn +
                         '<a href="'+href+'" target="_blank" download="'+fileName+'" class="attachment-download-btn">'+
                             'Download'+
                         '</a>'+
-                        deleteBtn +
                     '</div>'
                 );
 
@@ -4571,7 +4099,6 @@ a[title="Insert Image"] {
         }
 
         $btn.prop('disabled', true);
-        clearTimeout(commentDraftTimer);
         let originalBtn = $btn.html();
         $btn.html('<i class="fas fa-spinner fa-spin"></i> Saving...');
 
@@ -4814,107 +4341,6 @@ a[title="Insert Image"] {
         });
         $('#chat-input-div').css('min-height', '50px');
     });
-
-    // =====================================
-    // COMMENT DRAFT SAVE (5s after edit)
-    // =====================================
-    let commentDraftTimer = null;
-
-    $(document).on('input keyup', '.Editor-editor', function () {
-        clearTimeout(commentDraftTimer);
-        commentDraftTimer = setTimeout(function () {
-            saveDraftComment();
-        }, 5000);
-    });
-
-    async function saveDraftComment() {
-        try {
-            let project_id = $('#discussion_project_id').val();
-            let section_id = $('#chat_section_id').val();
-            let discussion_id = $('#chat_discussion_id').val();
-            let discussion_type = $('#chat_discussion_type').val();
-            let mentionedUsers = getMentionedUsers();
-            let mentioned_users = mentionedUsers.join(',');
-            let mentioned_groups = $('#mentioned_groups').val();
-
-            // Get editor content
-            let originalHtml = $('.Editor-editor').html();
-
-            // Do not save empty content as draft
-            if (!originalHtml || originalHtml.trim() === '' || originalHtml === '<br>' || originalHtml === '<div><br></div>') {
-                return;
-            }
-
-            let tempDiv = $('<div></div>');
-            tempDiv[0].innerHTML = originalHtml;
-
-            let editorHtml = tempDiv[0].innerHTML;
-
-            // Process mentions if needed
-            let mentionMap = new Map();
-            if (mentioned_users && mentioned_users != '') {
-                let userIds = mentioned_users.toString().split(',');
-                @foreach($activeUsers as $user)
-                    for (let idx = 0; idx < userIds.length; idx++) {
-                        if (userIds[idx].trim() == {{ $user->id }}) {
-                            mentionMap.set('{{ $user->name }}', {{ $user->id }});
-                        }
-                    }
-                @endforeach
-            }
-
-            if (!editorHtml.includes('mention-user-tag') && mentionMap.size > 0) {
-                editorHtml = safelyReplaceMentions(editorHtml, mentionMap);
-            }
-
-            await $.ajax({
-                url: '{{ route("project_management_section_discussion_comment.save_draft") }}',
-                method: 'POST',
-                data: {
-                    project_id: project_id,
-                    section_id: section_id,
-                    section_discussion_id: discussion_id,
-                    discussion_type: discussion_type,
-                    comment: editorHtml,
-                    mentioned_users: mentioned_users,
-                    mentioned_groups: mentioned_groups,
-                    '_token': '{{ csrf_token() }}'
-                }
-            });
-        } catch (error) {
-            console.error('Save draft error:', error);
-        }
-    }
-
-    function loadDraftComment(discussion_id, discussion_type) {
-        if (!discussion_id || !discussion_type) return;
-
-        if (typeof commentDraftTimer !== 'undefined' && commentDraftTimer) {
-            clearTimeout(commentDraftTimer);
-        }
-
-        $.ajax({
-            url: '{{ url("project_management_section_discussion_comment/get_draft") }}/' + discussion_id + '/' + discussion_type,
-            method: 'GET',
-            dataType: 'json',
-            success: function(response) {
-                if (response && response.success && response.data && response.data.comment) {
-                    $('.Editor-editor').html(response.data.comment);
-                    $('#mentioned_users').val(response.data.mentioned_users || '');
-                    $('#mentioned_groups').val(response.data.mentioned_groups || '');
-                } else {
-                    $('.Editor-editor').html('');
-                    $('#mentioned_users').val('');
-                    $('#mentioned_groups').val('');
-                }
-            },
-            error: function() {
-                $('.Editor-editor').html('');
-                $('#mentioned_users').val('');
-                $('#mentioned_groups').val('');
-            }
-        });
-    }
 
 // OPEN PDF PREVIEW
 $('body').on('click', '.attachment-view-btn.pdf-view', function(e){
@@ -5595,43 +5021,9 @@ $(document).on('keydown', function(e){
         let attachments = [];
         let seenUrls = new Set();
 
-        // Scan Description display
-        let $descDisplay = $('#discussion_description_display');
-        if ($descDisplay.length) {
-            $descDisplay.find('img').each(function() {
-                let src = $(this).attr('src');
-                if (!src || src.startsWith('blob:') || src.startsWith('data:')) return;
-                if (!seenUrls.has(src)) {
-                    seenUrls.add(src);
-                    let name = src.split('/').pop();
-                    attachments.push({
-                        name: name,
-                        url: src,
-                        ext: (name.split('.').pop() || '').toLowerCase(),
-                        source: 'description'
-                    });
-                }
-            });
-            $descDisplay.find('a').each(function() {
-                let href = $(this).attr('href');
-                if (!href || href.startsWith('javascript:') || href.startsWith('#')) return;
-                if (!seenUrls.has(href)) {
-                    seenUrls.add(href);
-                    let name = $(this).text().trim() || href.split('/').pop();
-                    attachments.push({
-                        name: name,
-                        url: href,
-                        ext: (name.split('.').pop() || '').toLowerCase(),
-                        source: 'description'
-                    });
-                }
-            });
-        }
-
         $('.previous-chats-tbody .comment-text').each(function() {
 
             let $comment = $(this);
-            let commentId = $comment.attr('id') ? $comment.attr('id').replace('discussion_comment_', '') : null;
 
             $comment.find('img').each(function() {
 
@@ -5656,9 +5048,7 @@ $(document).on('keydown', function(e){
                     attachments.push({
                         name: name,
                         url: src,
-                        ext: (name.split('.').pop() || '').toLowerCase(),
-                        source: 'comment',
-                        commentId: commentId
+                        ext: (name.split('.').pop() || '').toLowerCase()
                     });
                 }
             });
@@ -5687,28 +5077,7 @@ $(document).on('keydown', function(e){
                 attachments.push({
                     name: fileName,
                     url: href,
-                    ext: (fileName.split('.').pop() || '').toLowerCase(),
-                    source: 'comment',
-                    commentId: commentId
-                });
-            });
-
-            $comment.find('a').each(function() {
-                if ($(this).closest('.attachment-file-row').length) {
-                    return;
-                }
-                let href = $(this).attr('href');
-                if (!href || href.startsWith('javascript:') || href.startsWith('#')) return;
-                if (seenUrls.has(href)) return;
-
-                seenUrls.add(href);
-                let name = $(this).text().trim() || href.split('/').pop();
-                attachments.push({
-                    name: name,
-                    url: href,
-                    ext: (name.split('.').pop() || '').toLowerCase(),
-                    source: 'comment',
-                    commentId: commentId
+                    ext: (fileName.split('.').pop() || '').toLowerCase()
                 });
             });
 
@@ -5753,14 +5122,6 @@ $(document).on('keydown', function(e){
             }
         }
 
-        let deleteBtn = '<button type="button" class="attachment-delete-btn delete-task-attachment-btn" ' +
-                        'data-url="' + file.url + '" ' +
-                        'data-source="' + file.source + '" ' +
-                        (file.commentId ? 'data-comment-id="' + file.commentId + '" ' : '') +
-                        'title="Delete Attachment">' +
-                        '<i class="fa fa-trash"></i> Delete' +
-                        '</button>';
-
         $('#task_attachments_list').append(
             '<div class="task-attachment-item">' +
                 '<i class="' + iconClass + ' task-attachment-icon"></i>' +
@@ -5774,138 +5135,12 @@ $(document).on('keydown', function(e){
                     'download>' +
                     '<i class="fa fa-download"></i> Download' +
                 '</a>' +
-                deleteBtn +
             '</div>'
         );
 
     });
 
     }
-
-    // Handle delete task attachment action
-    $('body').on('click', '.delete-task-attachment-btn', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        let url = $(this).attr('data-url');
-        let source = $(this).attr('data-source');
-        let commentId = $(this).attr('data-comment-id');
-
-        Swal.fire({
-            title: "Confirm Delete?",
-            text: "Do you want to delete this attachment?",
-            type: "warning",
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!'
-        }).then(function(result) {
-            if (result.value == true) {
-                if (source === 'comment') {
-                    let $commentDiv = $('#discussion_comment_' + commentId);
-                    if ($commentDiv.length) {
-                        let found = false;
-
-                        // 1. Remove standard images or wrapped comment images
-                        $commentDiv.find('img').each(function() {
-                            if ($(this).attr('src') === url) {
-                                let $parent = $(this).closest('.comment-attachment');
-                                if ($parent.length) {
-                                    $parent.remove();
-                                } else {
-                                    $(this).remove();
-                                }
-                                found = true;
-                            }
-                        });
-
-                        // 2. Remove standard attachment rows
-                        $commentDiv.find('.attachment-file-row').each(function() {
-                            let href = $(this).find('.attachment-download-btn').attr('href');
-                            if (href === url) {
-                                $(this).remove();
-                                found = true;
-                            }
-                        });
-
-                        // 3. Remove inline links
-                        $commentDiv.find('a').each(function() {
-                            let href = $(this).attr('href');
-                            if (href === url) {
-                                $(this).remove();
-                                found = true;
-                            }
-                        });
-
-                        if (found) {
-                            let updatedHtml = $commentDiv.html();
-                            $.ajax({
-                                url: '{{ url("project_management_section_discussion_comment/update") }}/' + commentId,
-                                method: 'POST',
-                                data: {
-                                    comment: updatedHtml,
-                                    '_token': '{{ csrf_token() }}'
-                                },
-                                success: function(data) {
-                                    swal({
-                                        title: "Deleted!",
-                                        text: "Attachment has been deleted.",
-                                        type: "success",
-                                        timer: 1500,
-                                        showConfirmButton: false
-                                    });
-                                    updateTaskAttachmentsList();
-                                },
-                                error: function(xhr, status, error) {
-                                    swal({
-                                        title: "Error!",
-                                        text: error,
-                                        type: "warning",
-                                        confirmButtonColor: '#5fb644',
-                                    });
-                                }
-                            });
-                        }
-                    }
-                } else if (source === 'description') {
-                    let descVal = $('#discussion_description').val();
-                    let newDescVal = descVal.replace(url, '').trim();
-
-                    let discussion_id = $('#chat_discussion_id').val();
-                    let discussion_type = $('#chat_discussion_type').val();
-
-                    $.ajax({
-                        url: discussionUpdateUrl[discussion_type] + discussion_id,
-                        method: 'POST',
-                        data: {
-                            discussion_description: newDescVal,
-                            '_token': '{{ csrf_token() }}'
-                        },
-                        success: function(data) {
-                            $('#discussion_description').val(newDescVal);
-                            showDescriptionDisplay(newDescVal);
-                            swal({
-                                title: "Deleted!",
-                                text: "Attachment has been deleted from description.",
-                                type: "success",
-                                timer: 1500,
-                                showConfirmButton: false
-                            });
-                            updateTaskAttachmentsList();
-                        },
-                        error: function(xhr, status, error) {
-                            swal({
-                                title: "Error!",
-                                text: error,
-                                type: "warning",
-                                confirmButtonColor: '#5fb644',
-                            });
-                        }
-                    });
-                }
-            }
-        });
-    });
 
     // ATTACHMENT LIST - IMAGE VIEW
     $('body').on('click', '.task-attachment-view-img', function(e){
@@ -6519,45 +5754,6 @@ function formatAttachmentFooters() {
     $('.comment-text').each(function () {
 
         let container = $(this);
-        let commentIdAttr = container.attr('id');
-        let commentId = commentIdAttr ? commentIdAttr.replace('discussion_comment_', '') : '';
-
-        // Heal existing footers
-        container.find('.attachment-footer').each(function() {
-            let $footer = $(this);
-            if ($footer.find('.delete-task-attachment-btn').length === 0) {
-                let $dlBtn = $footer.find('.attachment-download-btn, a[download]');
-                let src = $dlBtn.attr('href');
-                if (src && commentId) {
-                    let deleteBtn = '<button type="button" class="attachment-delete-btn delete-task-attachment-btn" ' +
-                                    'data-url="' + src + '" ' +
-                                    'data-source="comment" ' +
-                                    'data-comment-id="' + commentId + '" ' +
-                                    'title="Delete Attachment">' +
-                                    '<i class="fa fa-trash"></i> Delete' +
-                                    '</button>';
-                    $footer.append(deleteBtn);
-                }
-            }
-        });
-
-        container.find('.attachment-file-row').each(function() {
-            let $row = $(this);
-            if ($row.find('.delete-task-attachment-btn').length === 0) {
-                let $dlBtn = $row.find('.attachment-download-btn, a[download]');
-                let href = $dlBtn.attr('href');
-                if (href && commentId) {
-                    let deleteBtn = '<button type="button" class="attachment-delete-btn delete-task-attachment-btn" ' +
-                                    'data-url="' + href + '" ' +
-                                    'data-source="comment" ' +
-                                    'data-comment-id="' + commentId + '" ' +
-                                    'title="Delete Attachment">' +
-                                    '<i class="fa fa-trash"></i> Delete' +
-                                    '</button>';
-                    $row.append(deleteBtn);
-                }
-            }
-        });
 
         /*
          * Normal hyperlinks
@@ -6607,21 +5803,12 @@ function formatAttachmentFooters() {
 
             let fileName = src.split('/').pop();
 
-            let deleteBtn = commentId ? '<button type="button" class="attachment-delete-btn delete-task-attachment-btn" ' +
-                                        'data-url="' + src + '" ' +
-                                        'data-source="comment" ' +
-                                        'data-comment-id="' + commentId + '" ' +
-                                        'title="Delete Attachment">' +
-                                        '<i class="fa fa-trash"></i> Delete' +
-                                        '</button>' : '';
-
             img.wrap('<div class="attachment-wrapper"></div>');
 
             img.after(
                 '<div class="attachment-footer">' +
                     '<span class="attachment-file-name">' + fileName + '</span>' +
                     '<a href="' + src + '" target="_blank" download="' + fileName + '" class="attachment-download-btn">Download</a>' +
-                    deleteBtn +
                 '</div>'
             );
         });
@@ -6645,19 +5832,10 @@ function formatAttachmentFooters() {
                 fileName = href.split('/').pop();
             }
 
-            let deleteBtn = commentId ? '<button type="button" class="attachment-delete-btn delete-task-attachment-btn" ' +
-                                        'data-url="' + href + '" ' +
-                                        'data-source="comment" ' +
-                                        'data-comment-id="' + commentId + '" ' +
-                                        'title="Delete Attachment">' +
-                                        '<i class="fa fa-trash"></i> Delete' +
-                                        '</button>' : '';
-
             link.replaceWith(
                 '<div class="attachment-file-row">' +
                     '<span class="attachment-file-name">' + fileName + '</span>' +
                     '<a href="' + href + '" target="_blank" download="' + fileName + '" class="attachment-download-btn">Download</a>' +
-                    deleteBtn +
                 '</div>'
             );
         });
@@ -6729,105 +5907,4 @@ function keepCommentEditorOpen() {
         'min-height': '250px'
     });
 }
-
-/* Drag-to-scroll functionality for .scrollable-section */
-(function() {
-    let isMouseDown = false;
-    let startY = 0;
-    let startScrollTop = 0;
-    let isDragging = false;
-    let justDragged = false;
-    let activeContainer = null;
-    const dragThreshold = 4;
-
-    document.addEventListener('mousedown', function(e) {
-        if (e.button !== 0) return;
-
-        const container = e.target.closest('.scrollable-section');
-        if (!container) return;
-
-        // Check if user clicked directly on the vertical scrollbar track/thumb on the right edge
-        const rect = container.getBoundingClientRect();
-        if (e.clientX >= rect.left + container.clientWidth) {
-            return; // Let native browser scrollbar drag work seamlessly
-        }
-
-        // Skip drag-scrolling when clicking interactive elements (form fields, buttons, links, dropdowns)
-        if (e.target.closest('input, textarea, select, button, a, .btn, .mention-user-tag, .mention-tag, .like-btn, .reaction-bubble, .reaction-picker-btn, .comment-dropbtn, [contenteditable="true"]')) {
-            return;
-        }
-
-        isMouseDown = true;
-        isDragging = false;
-        activeContainer = container;
-        startY = e.pageY;
-        startScrollTop = container.scrollTop;
-    });
-
-    document.addEventListener('mousemove', function(e) {
-        if (!isMouseDown || !activeContainer) return;
-
-        const deltaY = e.pageY - startY;
-
-        if (!isDragging && Math.abs(deltaY) > dragThreshold) {
-            isDragging = true;
-            activeContainer.classList.add('is-dragging');
-            // Clear text selection range so blue highlight doesn't linger during drag-scroll
-            if (window.getSelection) {
-                window.getSelection().removeAllRanges();
-            }
-        }
-
-        if (isDragging) {
-            e.preventDefault();
-            activeContainer.scrollTop = startScrollTop - deltaY;
-        }
-    });
-
-    function endDrag() {
-        if (isMouseDown) {
-            isMouseDown = false;
-            if (isDragging) {
-                justDragged = true;
-                setTimeout(function() {
-                    justDragged = false;
-                }, 100);
-            }
-            if (activeContainer) {
-                activeContainer.classList.remove('is-dragging');
-                activeContainer = null;
-            }
-            isDragging = false;
-        }
-    }
-
-    document.addEventListener('mouseup', endDrag);
-    window.addEventListener('blur', endDrag);
-
-    // Dynamically align sideview modal top with navbar bottom on mobile screens (iOS & Android)
-    function updateMobileNavTop() {
-        if (window.innerWidth > 767) return;
-        var nav = document.getElementById('sidenav-main') || document.querySelector('.responsive_top_bar') || document.querySelector('.navbar');
-        if (nav) {
-            var rect = nav.getBoundingClientRect();
-            var navH = nav.offsetHeight || 65;
-            var bottom = rect.bottom > 0 ? Math.max(rect.bottom, navH) : navH;
-            if (bottom > 0) {
-                document.documentElement.style.setProperty('--mobile-nav-top', Math.round(bottom) + 'px');
-            }
-        }
-    }
-
-    window.addEventListener('resize', updateMobileNavTop);
-    window.addEventListener('orientationchange', updateMobileNavTop);
-    document.addEventListener('DOMContentLoaded', updateMobileNavTop);
-    setTimeout(updateMobileNavTop, 100);
-    setTimeout(updateMobileNavTop, 500);
-
-    if (typeof jQuery !== 'undefined') {
-        jQuery(document).on('show.bs.modal shown.bs.modal', '#inbox-right', function() {
-            updateMobileNavTop();
-        });
-    }
-})();
 </script>
