@@ -39,6 +39,22 @@
         if (count($parts) > 1) $value .= substr($parts[count($parts) - 1], 0, 1);
         return strtoupper($value);
     };
+    $shareLabel = function ($item) use ($sharesByItem) {
+        if ((int) $item->owner_id !== (int) auth()->id()) {
+            return __('Shared by :name', ['name' => optional($item->owner)->name ?: __('Unknown user')]);
+        }
+
+        $recipients = $sharesByItem->get($item->id, collect())->map(function ($share) {
+            return $share->public_token ? __('Public link') : (optional($share->recipient)->name ?: __('Unknown user'));
+        })->unique()->values();
+
+        if ($recipients->isEmpty()) {
+            return __('Owned by me');
+        }
+
+        return __('Shared with :name', ['name' => $recipients->first()])
+            . ($recipients->count() > 1 ? ' +' . ($recipients->count() - 1) : '');
+    };
     $fileIcon = function ($item) {
         if ($item->is_directory) return 'fa-folder';
         if (strpos((string) $item->mime_type, 'image/') === 0) return 'fa-file-image';
@@ -53,13 +69,16 @@
 @endphp
 
 <style>
-    .encore-drive {
+    .encore-drive,
+    .cloud-modal {
         --cloud-primary: #5144df;
         --cloud-primary-soft: #efedff;
         --cloud-ink: #151b2b;
         --cloud-muted: #7d879c;
         --cloud-border: #e0e5ef;
         --cloud-canvas: #f7f9fc;
+    }
+    .encore-drive {
         padding: 0 1.5rem 2rem;
         color: var(--cloud-ink);
     }
@@ -1025,7 +1044,41 @@
     .cloud-upload-action:disabled { opacity: .45; cursor: wait; }
     .encore-drive.is-list #pendingUploadsGrid { display: grid !important; }
     .encore-drive.is-list .cloud-upload-card { display: block; }
+    /* Keep filters and the search field in distinct tracks, even with the sidebar open. */
+    .encore-drive .cloud-toolbar {
+        grid-template-columns: auto minmax(0, 1fr) max-content;
+        padding: .65rem 1.25rem;
+    }
+    .encore-drive .cloud-toolbar.without-new { grid-template-columns: minmax(0, 1fr) max-content; }
+    .encore-drive .cloud-toolbar:not(.without-new) > .dropdown {
+        position: relative !important;
+        inset: auto !important;
+        transform: none !important;
+    }
+    .encore-drive .cloud-filters { flex-wrap: wrap; justify-content: flex-end; margin: 0; }
+    .encore-drive .cloud-search { min-width: 0; max-width: none; }
+    .encore-drive .cloud-search input { box-sizing: border-box; }
+    .encore-drive .cloud-filters { max-width: 100%; }
+    .cloud-share-caption { overflow: hidden; display: block; text-overflow: ellipsis; white-space: nowrap; color: #5144df; font-size: .7rem; font-weight: 700; }
+    .cloud-card-meta.cloud-share-caption { margin-top: .25rem; }
+    @media (max-width: 1200px) {
+        .encore-drive .cloud-toolbar { grid-template-columns: auto minmax(0, 1fr); }
+        .encore-drive .cloud-toolbar.without-new { grid-template-columns: minmax(0, 1fr); }
+        .encore-drive .cloud-search { grid-column: 1 / -1; grid-row: 2; }
+        .encore-drive .cloud-toolbar.without-new .cloud-search { grid-row: 1; }
+        .encore-drive .cloud-filters { grid-column: 2; grid-row: 1; }
+        .encore-drive .cloud-toolbar.without-new .cloud-filters { grid-column: 1; grid-row: 2; }
+    }
+    @media (max-width: 650px) {
+        .encore-drive .cloud-toolbar, .encore-drive .cloud-toolbar.without-new { grid-template-columns: minmax(0, 1fr); padding: .75rem; }
+        .encore-drive .cloud-search, .encore-drive .cloud-filters, .encore-drive .cloud-toolbar.without-new .cloud-search, .encore-drive .cloud-toolbar.without-new .cloud-filters {
+            grid-column: 1; grid-row: auto; width: 100%; justify-content: flex-start;
+        }
+        .encore-drive .cloud-toolbar:not(.without-new) > .dropdown { width: 100%; }
+        .encore-drive .cloud-filters { justify-self: stretch; overflow: visible; }
+    }
     </style>
+@include('pages.user_storage.partials.modal_styles')
 
 <div class="encore-drive" id="encoreDrive">
     <div class="cloud-shell">
@@ -1071,12 +1124,18 @@
                 @if ($folder)
                     <input type="hidden" name="folder" value="{{ $folder->id }}">
                 @endif
-                <select class="cloud-select cloud-people-select" name="people" onchange="this.form.submit()">
-                    <option value="all">{{ __('People') }}</option>
-                    <option value="owned-by-me" {{ request('people') === 'owned-by-me' ? 'selected' : '' }}>{{ __('Owned by me') }}</option>
-                    <option value="shared-by-me" {{ request('people') === 'shared-by-me' ? 'selected' : '' }}>{{ __('Shared by me') }}</option>
-                    <option value="shared-with-me" {{ request('people') === 'shared-with-me' ? 'selected' : '' }}>{{ __('Shared with me') }}</option>
-                </select>
+                @if ($section === 'shared' && $folder)
+                    @if (request('people'))<input type="hidden" name="people" value="{{ request('people') }}">@endif
+                @else
+                    <select class="cloud-select cloud-people-select" name="people" aria-label="{{ __('Sharing filter') }}" onchange="this.form.submit()">
+                        <option value="all">{{ $section === 'shared' ? __('All shares') : __('People') }}</option>
+                        @if ($section !== 'shared')
+                            <option value="owned-by-me" {{ request('people') === 'owned-by-me' ? 'selected' : '' }}>{{ __('Owned by me') }}</option>
+                        @endif
+                        <option value="shared-by-me" {{ request('people') === 'shared-by-me' || ($section === 'shared' && request('people') === 'owned-by-me') ? 'selected' : '' }}>{{ __('Shared by me') }}</option>
+                        <option value="shared-with-me" {{ request('people') === 'shared-with-me' ? 'selected' : '' }}>{{ __('Shared with me') }}</option>
+                    </select>
+                @endif
                 <select class="cloud-select" name="type" onchange="this.form.submit()">
                     <option value="all">{{ __('All types') }}</option>
                     <option value="folder" {{ request('type') === 'folder' ? 'selected' : '' }}>{{ __('Folders') }}</option>
@@ -1152,12 +1211,12 @@
 
             @if (in_array($section, ['my-drive', 'shared'], true) && $folder)
                 <div class="cloud-breadcrumbs">
-                    <a href="{{ route('user-storage.index', ['section' => $section]) }}">
+                    <a href="{{ route('user-storage.index', array_filter(['section' => $section, 'people' => $section === 'shared' ? request('people') : null])) }}">
                         <i class="fas {{ $section === 'shared' ? 'fa-user-group' : 'fa-hard-drive' }} mr-1"></i>{{ $sectionNames[$section] }}
                     </a>
                     @foreach ($breadcrumbs as $crumb)
                         <i class="fas fa-chevron-right"></i>
-                        <a href="{{ route('user-storage.index', ['section' => $section, 'folder' => $crumb->id]) }}">{{ $crumb->name }}</a>
+                        <a href="{{ route('user-storage.index', array_filter(['section' => $section, 'folder' => $crumb->id, 'people' => $section === 'shared' ? request('people') : null])) }}">{{ $crumb->name }}</a>
                     @endforeach
                 </div>
             @endif
@@ -1204,7 +1263,7 @@
                             <article class="cloud-card cloud-folder-card" data-cloud-item="{{ strtolower($item->name) }}">
                                 @if ($item->is_starred)<i class="fas fa-star cloud-star"></i>@endif
                                 @if ($section !== 'trash')
-                                    <a class="cloud-folder-link" href="{{ route('user-storage.index', ['section' => $section === 'shared' ? 'shared' : 'my-drive', 'folder' => $item->id]) }}">
+                                    <a class="cloud-folder-link" href="{{ route('user-storage.index', array_filter(['section' => $section === 'shared' ? 'shared' : 'my-drive', 'folder' => $item->id, 'people' => $section === 'shared' ? request('people') : null])) }}">
                                 @else
                                     <span class="cloud-folder-link">
                                 @endif
@@ -1212,7 +1271,7 @@
                                     <span class="cloud-card-copy">
                                         <span class="cloud-card-name">{{ $item->name }}</span>
                                         <span class="cloud-card-meta">
-                                            {{ $section === 'shared' ? optional($item->owner)->name : $formatBytes($item->size) }}
+                                            {{ $section === 'shared' ? $shareLabel($item) : $formatBytes($item->size) }}
                                             · {{ optional($item->updated_at)->diffForHumans() }}
                                         </span>
                                     </span>
@@ -1226,7 +1285,7 @@
                         <div class="cloud-list-header">
                             <div class="cloud-list-cell"><label class="cloud-list-check"><input class="cloud-list-select-all" type="checkbox" aria-label="{{ __('Select all folders') }}"></label></div>
                             <div class="cloud-list-cell">{{ __('Name') }}</div>
-                            <div class="cloud-list-cell">{{ __('Shared') }}</div>
+                            <div class="cloud-list-cell">{{ $section === 'shared' && !$folder ? __('Shared') : __('Owner') }}</div>
                             <div class="cloud-list-cell">{{ __('Modified') }}</div>
                             <div class="cloud-list-cell">{{ __('Size') }}</div>
                             <div class="cloud-list-cell">{{ __('Type') }}</div>
@@ -1243,7 +1302,7 @@
                                 <div class="cloud-list-cell"><label class="cloud-list-check"><input class="cloud-list-checkbox" type="checkbox" value="{{ $item->id }}" aria-label="{{ __('Select') }} {{ $item->name }}"></label></div>
                                 <div class="cloud-list-cell">
                                     @if ($section !== 'trash')
-                                        <a class="cloud-list-name" href="{{ route('user-storage.index', ['section' => $section === 'shared' ? 'shared' : 'my-drive', 'folder' => $item->id]) }}">
+                                        <a class="cloud-list-name" href="{{ route('user-storage.index', array_filter(['section' => $section === 'shared' ? 'shared' : 'my-drive', 'folder' => $item->id, 'people' => $section === 'shared' ? request('people') : null])) }}">
                                             <span class="cloud-list-icon"><i class="fas fa-folder"></i></span>
                                             <span class="cloud-list-filename">{{ $item->name }}</span>
                                         </a>
@@ -1254,7 +1313,13 @@
                                         </span>
                                     @endif
                                 </div>
-                                <div class="cloud-list-cell"><span class="cloud-owner-avatar" title="{{ $ownerName }}">{{ $initials($ownerName) }}</span></div>
+                                <div class="cloud-list-cell">
+                                    @if ($section === 'shared' && !$folder)
+                                        <span class="cloud-share-caption" title="{{ $shareLabel($item) }}">{{ $shareLabel($item) }}</span>
+                                    @else
+                                        <span class="cloud-owner-avatar" title="{{ $ownerName }}">{{ $initials($ownerName) }}</span>
+                                    @endif
+                                </div>
                                 <div class="cloud-list-cell cloud-list-muted">{{ optional($item->updated_at)->format('M j, Y') }} {{ (int) $item->owner_id === (int) auth()->id() ? __('me') : '' }}</div>
                                 <div class="cloud-list-cell cloud-list-muted">{{ $formatBytes($item->size) }}</div>
                                 <div class="cloud-list-cell cloud-list-muted">{{ __('Folder') }}</div>
@@ -1316,6 +1381,9 @@
                                     <span class="cloud-card-copy">
                                         <span class="cloud-card-name" title="{{ $item->name }}">{{ $item->name }}</span>
                                         <span class="cloud-card-meta">{{ strtoupper($item->extension ?: __('File')) }} · {{ $formatBytes($item->size) }} · {{ optional($item->updated_at)->diffForHumans() }}</span>
+                                        @if ($section === 'shared' && !$folder)
+                                            <span class="cloud-card-meta cloud-share-caption" title="{{ $shareLabel($item) }}">{{ $shareLabel($item) }}</span>
+                                        @endif
                                     </span>
                                     @include('pages.user_storage.partials.item_menu', compact('item', 'section', 'canModify', 'itemShares'))
                                 </div>
@@ -1327,7 +1395,7 @@
                         <div class="cloud-list-header">
                             <div class="cloud-list-cell"><label class="cloud-list-check"><input class="cloud-list-select-all" type="checkbox" aria-label="{{ __('Select all files') }}"></label></div>
                             <div class="cloud-list-cell">{{ __('Name') }}</div>
-                            <div class="cloud-list-cell">{{ __('Shared') }}</div>
+                            <div class="cloud-list-cell">{{ $section === 'shared' && !$folder ? __('Shared') : __('Owner') }}</div>
                             <div class="cloud-list-cell">{{ __('Modified') }}</div>
                             <div class="cloud-list-cell">{{ __('Size') }}</div>
                             <div class="cloud-list-cell">{{ __('Type') }}</div>
@@ -1369,7 +1437,13 @@
                                         <span class="cloud-list-filename">{{ $item->name }}</span>
                                     @if ($inlinePreview)</button>@else</a>@endif
                                 </div>
-                                <div class="cloud-list-cell"><span class="cloud-owner-avatar" title="{{ $ownerName }}">{{ $initials($ownerName) }}</span></div>
+                                <div class="cloud-list-cell">
+                                    @if ($section === 'shared' && !$folder)
+                                        <span class="cloud-share-caption" title="{{ $shareLabel($item) }}">{{ $shareLabel($item) }}</span>
+                                    @else
+                                        <span class="cloud-owner-avatar" title="{{ $ownerName }}">{{ $initials($ownerName) }}</span>
+                                    @endif
+                                </div>
                                 <div class="cloud-list-cell cloud-list-muted">{{ optional($item->updated_at)->format('M j, Y') }} {{ (int) $item->owner_id === (int) auth()->id() ? __('me') : '' }}</div>
                                 <div class="cloud-list-cell cloud-list-muted">{{ $formatBytes($item->size) }}</div>
                                 <div class="cloud-list-cell cloud-list-muted">{{ strtoupper($item->extension ?: __('File')) }}</div>
@@ -1394,7 +1468,15 @@
                 <div class="cloud-empty">
                     <i class="far fa-folder-open"></i>
                     <strong>{{ request('search') ? __('No matching files or folders') : __('This section is empty') }}</strong>
-                    <div>{{ $section === 'my-drive' ? __('Create a folder or upload your first file.') : __('Items will appear here when available.') }}</div>
+                    <div>
+                        @if ($section === 'shared' && !$folder && in_array(request('people'), ['shared-by-me', 'owned-by-me'], true))
+                            {{ __('Files and folders you share with others will appear here.') }}
+                        @elseif ($section === 'shared' && !$folder && request('people') === 'shared-with-me')
+                            {{ __('Files and folders shared with you will appear here.') }}
+                        @else
+                            {{ $section === 'my-drive' ? __('Create a folder or upload your first file.') : __('Items will appear here when available.') }}
+                        @endif
+                    </div>
                 </div>
             @endif
         </div>
@@ -1427,12 +1509,12 @@
 </div>
 
 @if ($section === 'my-drive')
-<div class="modal fade cloud-modal" id="newFolderModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade cloud-modal encore-storage-modal" id="newFolderModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" action="{{ route('user-storage.folders.store') }}">
             @csrf
             <input type="hidden" name="parent_id" value="{{ $folder ? $folder->id : '' }}">
-            <div class="modal-header"><h5 class="modal-title">{{ __('New folder') }}</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-header"><h5 class="modal-title">{{ __('New folder') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
             <div class="modal-body"><div class="cloud-field"><label>{{ __('Folder name') }}</label><input name="name" maxlength="240" required autofocus></div></div>
             <div class="modal-footer"><button type="button" class="cloud-secondary" data-dismiss="modal">{{ __('Cancel') }}</button><button class="cloud-primary" type="submit">{{ __('Create folder') }}</button></div>
         </form>
@@ -1440,10 +1522,10 @@
 </div>
 @endif
 
-<div class="modal fade cloud-modal" id="storageInfoModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade cloud-modal encore-storage-modal" id="storageInfoModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
-            <div class="modal-header"><h5 class="modal-title">{{ __('Encore Cloud storage') }}</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-header"><h5 class="modal-title">{{ __('Encore Cloud storage') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
             <div class="modal-body">
                 <div class="cloud-usage" style="width:100%">
                     <div class="cloud-usage-copy">
@@ -1461,44 +1543,44 @@
     </div>
 </div>
 
-<div class="modal fade cloud-modal" id="renameItemModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade cloud-modal encore-storage-modal" id="renameItemModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" id="renameItemForm">
             @csrf @method('PUT')
-            <div class="modal-header"><h5 class="modal-title">{{ __('Rename item') }}</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-header"><h5 class="modal-title">{{ __('Rename item') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
             <div class="modal-body"><div class="cloud-field"><label>{{ __('New name') }}</label><input name="name" id="renameItemName" maxlength="240" required></div></div>
             <div class="modal-footer"><button type="button" class="cloud-secondary" data-dismiss="modal">{{ __('Cancel') }}</button><button class="cloud-primary" type="submit">{{ __('Rename') }}</button></div>
         </form>
     </div>
 </div>
 
-<div class="modal fade cloud-modal" id="moveItemModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade cloud-modal encore-storage-modal" id="moveItemModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" id="moveItemForm">
             @csrf @method('PUT')
-            <div class="modal-header"><h5 class="modal-title">{{ __('Move item') }}</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-header"><h5 class="modal-title">{{ __('Move item') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
             <div class="modal-body"><div class="cloud-field"><label>{{ __('Destination') }}</label><select name="destination_id"><option value="">{{ __('My Drive root') }}</option>@foreach($allFolders as $target)<option value="{{ $target->id }}">{{ $target->relative_path }}</option>@endforeach</select></div></div>
             <div class="modal-footer"><button type="button" class="cloud-secondary" data-dismiss="modal">{{ __('Cancel') }}</button><button class="cloud-primary" type="submit">{{ __('Move') }}</button></div>
         </form>
     </div>
 </div>
 
-<div class="modal fade cloud-modal" id="copyItemModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade cloud-modal encore-storage-modal" id="copyItemModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" id="copyItemForm">
             @csrf
-            <div class="modal-header"><h5 class="modal-title">{{ __('Copy item') }}</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-header"><h5 class="modal-title">{{ __('Copy item') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
             <div class="modal-body"><div class="cloud-field"><label>{{ __('Destination') }}</label><select name="destination_id"><option value="">{{ __('My Drive root') }}</option>@foreach($allFolders as $target)<option value="{{ $target->id }}">{{ $target->relative_path }}</option>@endforeach</select></div></div>
             <div class="modal-footer"><button type="button" class="cloud-secondary" data-dismiss="modal">{{ __('Cancel') }}</button><button class="cloud-primary" type="submit">{{ __('Copy') }}</button></div>
         </form>
     </div>
 </div>
 
-<div class="modal fade cloud-modal" id="shareItemModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade cloud-modal encore-storage-modal" id="shareItemModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" id="shareItemForm">
             @csrf
-            <div class="modal-header"><h5 class="modal-title">{{ __('Share item') }}</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-header"><h5 class="modal-title">{{ __('Share item') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
             <div class="modal-body">
                 <div class="cloud-field"><label>{{ __('Share type') }}</label><select name="share_type" id="shareType"><option value="internal">{{ __('EC user') }}</option>@if($settings && $settings->allow_public_links)<option value="public">{{ __('Public link') }}</option>@endif</select></div>
                 <div id="internalShareFields">
@@ -1515,10 +1597,10 @@
     </div>
 </div>
 
-<div class="modal fade cloud-modal" id="itemDetailsModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade cloud-modal encore-storage-modal" id="itemDetailsModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
-            <div class="modal-header"><h5 class="modal-title">{{ __('Item details') }}</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-header"><h5 class="modal-title">{{ __('Item details') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
             <div class="modal-body">
                 <div class="cloud-field"><label>{{ __('Name') }}</label><div id="detailName"></div></div>
                 <div class="cloud-field"><label>{{ __('Type') }}</label><div id="detailType"></div></div>
@@ -1532,10 +1614,10 @@
     </div>
 </div>
 
-<div class="modal fade cloud-modal" id="versionsModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade cloud-modal encore-storage-modal" id="versionsModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
-            <div class="modal-header"><h5 class="modal-title">{{ __('Version history') }}</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-header"><h5 class="modal-title">{{ __('Version history') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
             <div class="modal-body" id="versionsContent">{{ __('Loading versions...') }}</div>
             <div class="modal-footer"><button type="button" class="cloud-secondary" data-dismiss="modal">{{ __('Close') }}</button></div>
         </div>

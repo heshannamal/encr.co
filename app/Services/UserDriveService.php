@@ -1138,6 +1138,34 @@ class UserDriveService
         }
     }
 
+    /**
+     * Direct shares visible on the Shared landing page. Incoming shares never
+     * include other recipients' grants; outgoing shares include public links.
+     */
+    public function sharedEntries(User $user, $people = 'all')
+    {
+        $query = UserStorageShare::with(['item.owner', 'recipient'])
+            ->available()
+            ->whereHas('item', function ($items) {
+                $items->whereNull('trashed_at')
+                    ->whereColumn('user_storage_items.owner_id', 'user_storage_shares.owner_id');
+            });
+
+        if (in_array($people, ['shared-by-me', 'owned-by-me'], true)) {
+            $query->where('owner_id', $user->id);
+        } elseif ($people === 'shared-with-me') {
+            $query->where('shared_with_user_id', $user->id)
+                ->where('owner_id', '<>', $user->id);
+        } else {
+            $query->where(function ($involving) use ($user) {
+                $involving->where('owner_id', $user->id)
+                    ->orWhere('shared_with_user_id', $user->id);
+            });
+        }
+
+        return $query->orderByDesc('updated_at')->get();
+    }
+
     public function canView(User $user, UserStorageItem $item)
     {
         if ((int) $item->owner_id === (int) $user->id) {

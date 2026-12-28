@@ -340,6 +340,7 @@
         .media-checks { grid-template-columns: 1fr; }
     }
 </style>
+@include('pages.user_storage.partials.modal_styles')
 
 <div class="media-library">
     <div class="media-shell">
@@ -528,24 +529,24 @@
 </div>
 
 @if ($abilities['edit'])
-<div class="modal fade" id="mediaNewFolderModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade encore-storage-modal" id="mediaNewFolderModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" action="{{ route('user-storage.encore-media.folders.store') }}">
             @csrf
             <input type="hidden" name="path" value="{{ $path }}">
-            <div class="modal-header"><h5 class="modal-title">{{ __('New folder in Encore Media') }}</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-header"><h5 class="modal-title">{{ __('New folder in Encore Media') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
             <div class="modal-body"><label>{{ __('Folder name') }}</label><input class="form-control" name="name" maxlength="240" required></div>
             <div class="modal-footer"><button class="btn btn-secondary" type="button" data-dismiss="modal">{{ __('Cancel') }}</button><button class="btn btn-primary" type="submit">{{ __('Create') }}</button></div>
         </form>
     </div>
 </div>
 
-<div class="modal fade" id="mediaUploadModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade encore-storage-modal" id="mediaUploadModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" enctype="multipart/form-data" action="{{ route('user-storage.encore-media.uploads.store') }}">
             @csrf
             <input type="hidden" name="path" value="{{ $path }}">
-            <div class="modal-header"><h5 class="modal-title">{{ __('Upload to Encore Media') }}</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-header"><h5 class="modal-title">{{ __('Upload to Encore Media') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
             <div class="modal-body">
                 <input class="form-control-file" type="file" name="files[]" multiple required>
                 <p class="media-modal-note mt-3 mb-0">{{ __('Files are uploaded directly to this shared folder. Server PHP upload limits still apply.') }}</p>
@@ -556,13 +557,13 @@
 </div>
 @endif
 
-<div class="modal fade" id="mediaRenameModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade encore-storage-modal" id="mediaRenameModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" action="{{ route('user-storage.encore-media.rename') }}">
             @csrf @method('PUT')
             <input type="hidden" name="path" id="mediaRenamePath">
             <input type="hidden" name="current_path" value="{{ $path }}">
-            <div class="modal-header"><h5 class="modal-title">{{ __('Rename Encore Media item') }}</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-header"><h5 class="modal-title">{{ __('Rename Encore Media item') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
             <div class="modal-body"><label>{{ __('New name') }}</label><input class="form-control" name="name" id="mediaRenameName" maxlength="240" required></div>
             <div class="modal-footer"><button class="btn btn-secondary" type="button" data-dismiss="modal">{{ __('Cancel') }}</button><button class="btn btn-primary" type="submit">{{ __('Rename') }}</button></div>
         </form>
@@ -570,12 +571,12 @@
 </div>
 
 @if ($isMediaAdmin)
-<div class="modal fade" id="mediaAccessModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade encore-storage-modal" id="mediaAccessModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" action="{{ route('user-storage.encore-media.permissions.store') }}">
             @csrf
             <input type="hidden" name="path" id="mediaAccessPath" value="{{ $path }}">
-            <div class="modal-header"><h5 class="modal-title">{{ __('Manage access') }}: <span id="mediaAccessName">{{ $path ? basename($path) : __('Encore Media') }}</span></h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-header"><h5 class="modal-title">{{ __('Manage access') }}: <span id="mediaAccessName">{{ $path ? basename($path) : __('Encore Media') }}</span></h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
             <div class="modal-body">
                 <div class="form-group">
                     <label>{{ __('User') }}</label>
