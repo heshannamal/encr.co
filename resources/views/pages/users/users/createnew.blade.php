@@ -292,6 +292,241 @@
         margin-top: 4px;
         display: none;
     }
+
+    /* ═══════════════════════════════════════════
+    MOBILE RESPONSIVE — matches Figma mobile view
+    ═══════════════════════════════════════════ */
+    @media (max-width: 767.98px) {
+
+        /* Tighten page padding */
+        .container-fluid.content-position {
+            padding-left: 10px !important;
+            padding-right: 10px !important;
+        }
+
+        /* ── Profile header card: centered avatar + title above fields ── */
+        .profile-header-card {
+            padding: 20px 16px 90px 16px; /* extra bottom padding so sticky footer doesn't cover fields */
+            position: relative;
+        }
+
+        .profile-header-card > .d-flex {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .dp-wrapper {
+            margin: 0 auto 6px auto !important;
+        }
+
+        .user_dp {
+            width: 90px;
+            height: 90px;
+        }
+
+        .mobile-upload-hint {
+            display: block;
+            font-size: 0.78rem;
+            color: #888;
+            margin: 6px 0 14px 0;
+            text-align: center;
+        }
+
+        /* Insert "Employee Information" title above the fields */
+        .profile-header-card .flex-grow-1::before {
+            content: "Employee Information";
+            display: block;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #111;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        /* Keep field labels/inputs left-aligned inside the centered card */
+        .profile-header-card .field-group {
+            text-align: left;
+        }
+
+        /* All header fields stack full width */
+        .profile-header-card .row > div[class^="col-"] {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+            margin-bottom: 4px;
+        }
+
+        /* Exception: Date + Current Time stay side by side (2 columns) like Figma */
+        .profile-header-card .row > div[class^="col-"]:nth-last-child(2),
+        .profile-header-card .row > div[class^="col-"]:last-child {
+            flex: 0 0 48% !important;
+            max-width: 48% !important;
+            display: inline-block;
+        }
+
+        /* ── Sticky Cancel / Save bar, floats above content while scrolling ── */
+        .create-footer-bar.mobile-inline-footer {
+            position: sticky;
+            bottom: 10px;
+            margin: 14px auto 0 auto;
+            max-width: 92%;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+            z-index: 20;
+        }
+
+        .btn-create-cancel,
+        .btn-create-save {
+            flex: 1;
+            text-align: center;
+        }
+
+        /* ── Tabs become rounded pill buttons ── */
+        .nav-tabs {
+            border-bottom: none;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 8px;
+            padding-bottom: 4px;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            border-radius: 20px;
+            background: #f3f4f6;
+            color: #6b7280;
+            padding: 8px 16px;
+            white-space: nowrap;
+            font-size: 0.72rem;
+        }
+
+        .nav-tabs .nav-link.active {
+            background: #111;
+            color: #fff;
+            border-bottom: none;
+        }
+
+        /* ── Section cards: all fields inside become full width, stacked ── */
+        .cards-equal-row {
+            flex-direction: column;
+        }
+
+        .cards-equal-row > .col-6 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+
+        .section-card {
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .section-card .row > div[class^="col-"] {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+        }
+
+        /* Exception: Postal Code + Phone Number stay side by side */
+        .section-card .row > div[class^="col-"]:has(input[name="postal_code"]),
+        .section-card .row > div[class^="col-"]:has(input[name="phone_number"]) {
+            flex: 0 0 48% !important;
+            max-width: 48% !important;
+            display: inline-block;
+        }
+
+        /* ── Card header: icon + title + chevron, built from the plain <h3> using ::before/::after (no HTML needed) ── */
+        .section-card > h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            padding-right: 24px; /* room for the chevron on the right */
+            font-size: 0.9rem;
+        }
+
+        .section-card > h3::before {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 8px;
+            background: #e8f5f1;
+            color: #3da087;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            font-size: 0.9rem;
+        }
+
+        .section-card > h3::after {
+            content: "\f078"; /* chevron-down */
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            font-size: 0.8rem;
+        }
+
+        /* Give each card its own icon, matched by its position in the page */
+        .cards-equal-row:nth-of-type(1) > .col-6:nth-of-type(1) .section-card > h3::before {
+            content: "\f007"; /* user icon → Personal Details */
+        }
+        .cards-equal-row:nth-of-type(1) > .col-6:nth-of-type(2) .section-card > h3::before {
+            content: "\f3c5"; /* map pin icon → Contact Details */
+        }
+        .cards-equal-row:nth-of-type(2) > .col-6:nth-of-type(1) .section-card > h3::before {
+            content: "\f0b1"; /* briefcase icon → Job Details */
+        }
+        .cards-equal-row:nth-of-type(2) > .col-6:nth-of-type(2) .section-card > h3::before {
+            content: "\f023"; /* lock icon → Login Information */
+        }
+
+        /* ── Form fields: match Figma look, applied to BOTH the top header card and the 4 section cards ── */
+        .section-card .field-group label,
+        .profile-header-card .field-group label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 6px;
+        }
+
+        .section-card .field-input,
+        .profile-header-card .field-input,
+        .section-card .select2-container .select2-selection--single,
+        .profile-header-card .select2-container .select2-selection--single,
+        .section-card .select2-container .select2-selection--multiple {
+            border: 1px solid #e5e7eb !important;
+            border-radius: 8px !important;
+            height: 44px !important;
+            font-size: 0.9rem !important;
+        }
+
+        .section-card .select2-container .select2-selection--single .select2-selection__rendered,
+        .profile-header-card .select2-container .select2-selection--single .select2-selection__rendered {
+            line-height: 42px !important;
+        }
+
+        .section-card .row[style*="row-gap"],
+        .profile-header-card .row[style*="row-gap"] {
+            row-gap: 18px !important;
+        }
+
+    } /* ── end mobile media query ── */
+
+
+    /* ── "Back to home" strip: visible by default (mobile), hidden on desktop ── */
+    .back_home_mobile {
+        padding-left: 5px;
+        padding-bottom: 10px;
+    }
+
+    @media (min-width: 768px) {
+        .back_home_mobile { display: none; }
+        .mobile-upload-hint { display: none; }
+    }
+
 </style>
 
 @if ($errors->any())
@@ -306,6 +541,17 @@
     @section('back-btn')
     <a href="{{ route('home') }}" class="home-btn-color" title="Back">BACK</a>
     @endsection
+
+    
+    @section('back-btn-Mobile')
+    <a href="{{ route('HR.Employee_Managment') }}" class="home-btn-color-mobile" title="Back to home">< BACK</a>
+    @endsection
+
+    <div class="back_home_mobile">
+        <strong>
+            @yield('back-btn-Mobile')
+        </strong>
+    </div>
 
     <form action="{{ route('HR.employee_store') }}" method="POST" enctype="multipart/form-data" id="createEmployeeForm">
         <!-- <form action="{{ route('users.create') }}" method="POST" enctype="multipart/form-data" id="createEmployeeForm"> -->
@@ -412,9 +658,9 @@
              TABS
         ══════════════════════════════════════════ --}}
         <ul class="nav nav-tabs mb-3" id="employeeTab" role="tablist">
-            <li>
+            {{-- <li>
                 <a class="nav-link active" data-toggle="tab" href="#basic-info" role="tab">Basic Information</a>
-            </li>
+            </li> --}}
             <!-- <li>
                 <a class="nav-link" data-toggle="tab" href="#verification-docs" role="tab">Verification Documents</a>
             </li>
@@ -602,8 +848,8 @@
                                         <label>Department</label>
                                         <select class="field-select2" name="department">
                                             <option value="">Select Department</option>
-                                            @foreach ($departments ?? [] as $dept)
-                                            <option value="{{ $dept }}" {{ old('department') == $dept ? 'selected' : '' }}>{{ $dept }}</option>
+                                            @foreach ($departmentsNames as $dept)
+                                            <option value="{{ $dept }}" >{{ $dept }}</option>
                                             @endforeach
                                         </select>
                                     </div>

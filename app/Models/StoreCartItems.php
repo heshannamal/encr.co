@@ -17,6 +17,12 @@ class StoreCartItems extends Model implements Auditable
 
     protected $appends = ['resolved_size_name'];
 
+    public function setCustomNumberAttribute($value)
+    {
+        $value = is_string($value) ? trim($value) : $value;
+        $this->attributes['custom_number'] = ($value === '' || $value === 'null') ? null : $value;
+    }
+
     public function StoreCartItemsNameNumber()
     {
         return $this->hasMany(StoreCartItemNameNumber::class, 'id', 'store_cart_item_id');

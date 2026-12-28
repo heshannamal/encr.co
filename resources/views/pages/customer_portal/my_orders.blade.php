@@ -69,6 +69,695 @@
         content: none !important;
     }
 }
+
+/* =========================================================
+   MOBILE - MY ORDERS RESPONSIVE LAYOUT
+   No HTML structure / ID / JS changes required
+========================================================= */
+
+@media (max-width: 768px) {
+
+    /* =====================================================
+       1. BREADCRUMB
+    ===================================================== */
+
+    .page-breadcrumb {
+        display: flex !important;
+        width: 100% !important;
+        margin-bottom: 12px !important;
+        align-items: center !important;
+        overflow: hidden !important;
+    }
+
+    .page-breadcrumb .breadcrumb-title {
+        padding-right: 8px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+    }
+
+    .page-breadcrumb .ps-3 {
+        padding-left: 8px !important;
+        min-width: 0 !important;
+    }
+
+    .page-breadcrumb .breadcrumb {
+        font-size: 12px !important;
+        white-space: nowrap !important;
+    }
+
+
+    /* =====================================================
+       2. SEARCH
+    ===================================================== */
+
+    .row.g-3 {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        row-gap: 12px !important;
+    }
+
+    .row.g-3 > .col-12.col-lg-4.col-xxl-5 {
+        width: 100% !important;
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    #orderSearch {
+        width: 100% !important;
+        min-height: 42px !important;
+        font-size: 14px !important;
+    }
+
+
+    /* =====================================================
+       3. PRODUCT COUNT / FILTERS
+    ===================================================== */
+
+    .product-count {
+        width: 100% !important;
+
+        display: flex !important;
+
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+
+        margin-left: 0 !important;
+
+        justify-content: flex-start !important;
+        align-items: center !important;
+
+        gap: 8px 16px !important;
+
+        padding: 2px 0 4px !important;
+
+        overflow: visible !important;
+    }
+
+    .product-count a {
+        font-size: 12px !important;
+
+        white-space: nowrap !important;
+
+        line-height: 20px !important;
+    }
+
+
+    /* =====================================================
+       4. MAIN CARD CONTAINER
+    ===================================================== */
+
+    .card.mt-4 {
+        margin-top: 12px !important;
+
+        width: 100% !important;
+
+        background: transparent !important;
+
+        border: none !important;
+
+        box-shadow: none !important;
+    }
+
+    .card.mt-4 > .card-body {
+        padding: 0 !important;
+    }
+
+    .customer-table {
+        width: 100% !important;
+    }
+
+
+    /* =====================================================
+       5. TABLE RESPONSIVE WRAPPER
+    ===================================================== */
+
+    .customer-table .table-responsive {
+        overflow: visible !important;
+        width: 100% !important;
+    }
+
+
+    /* =====================================================
+       6. TABLE
+    ===================================================== */
+
+    .customer-table table {
+        width: 100% !important;
+
+        border-collapse: separate !important;
+
+        border-spacing: 0 !important;
+
+        white-space: normal !important;
+
+        display: block !important;
+    }
+
+
+    /* =====================================================
+       7. HIDE TABLE HEADER
+    ===================================================== */
+
+    /* .customer-table table thead {
+        display: none !important;
+    } */
+
+    /* Table header keep only Select All checkbox */
+    .customer-table table thead {
+        display: table-header-group !important;
+    }
+
+    .customer-table table thead tr {
+        display: block !important;
+        width: 100% !important;
+        height: 35px !important;
+        margin-bottom: 8px !important;
+    }
+
+    /* Hide all header columns */
+    .customer-table table thead tr th {
+        display: none !important;
+    }
+
+    /* Show ONLY first header column */
+    .customer-table table thead tr th:first-child {
+        display: block !important;
+
+        width: 100% !important;
+        height: 35px !important;
+
+        padding: 5px 0 !important;
+
+        border: none !important;
+
+        background: transparent !important;
+
+        text-align: left !important;
+    }
+
+    /* Select All checkbox */
+    .customer-table table thead tr th:first-child .form-check-input {
+        display: block !important;
+
+        width: 18px !important;
+        height: 18px !important;
+
+        margin: 0 !important;
+
+        cursor: pointer !important;
+    }
+
+
+    /* =====================================================
+       8. SELECT ALL CHECKBOX
+
+       The first checkbox should remain visible separately.
+    ===================================================== */
+
+    .customer-table table tbody {
+        display: block !important;
+
+        width: 100% !important;
+    }
+
+
+
+    /* =====================================================
+       9. EACH ORDER = CARD
+    ===================================================== */
+
+    .customer-table table tbody tr {
+        display: grid !important;
+
+        width: 100% !important;
+
+        grid-template-columns: 1fr 1fr !important;
+
+        grid-template-rows:
+            auto
+            auto
+            auto
+            auto
+            auto !important;
+
+        column-gap: 15px !important;
+        row-gap: 10px !important;
+
+        position: relative !important;
+
+        margin-bottom: 12px !important;
+        padding: 13px !important;
+
+        background: #fff !important;
+
+        border: 1px solid #e5e7eb !important;
+        border-radius: 12px !important;
+
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+
+        white-space: normal !important;
+    }
+
+
+    /* =====================================================
+       ALL TD RESET
+    ===================================================== */
+
+    .customer-table table tbody tr td {
+        display: block !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        border: none !important;
+
+        min-width: 0 !important;
+
+        background: transparent !important;
+
+        white-space: normal !important;
+    }
+
+
+    /* =====================================================
+       1ST ROW
+
+       Checkbox + Order Number  |  Status
+                                  Payment Status
+    ===================================================== */
+
+    /* Checkbox */
+    .customer-table table tbody tr td:nth-child(1) {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+
+        display: flex !important;
+
+        align-items: center !important;
+
+        width: auto !important;
+    }
+
+    .customer-table table tbody tr td:nth-child(1) .form-check-input {
+        width: 17px !important;
+        height: 17px !important;
+
+        margin: 0 8px 0 0 !important;
+    }
+
+
+    /* Order number */
+    .customer-table table tbody tr td:nth-child(2) {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+
+        /* padding-left: 25px !important; */
+
+        align-self: center !important;
+
+        font-size: 14px !important;
+
+        font-weight: 700 !important;
+
+        pointer-events: none !important;
+    }
+
+    .customer-table table tbody tr td:nth-child(2) a {
+        pointer-events: auto !important;
+
+        text-decoration: none !important;
+    }
+
+
+    /* Order Status */
+.customer-table table tbody tr td:nth-child(3) {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: flex-start !important;
+    text-align: right !important;
+}
+
+/* Payment Status */
+.customer-table table tbody tr td:nth-child(8) {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: flex-start !important;
+    text-align: right !important;
+
+    margin-top: 27px !important;
+}
+
+
+    /* =====================================================
+       2ND ROW
+
+       Open:                 Est:
+       date                  date
+    ===================================================== */
+
+    /* Open Date */
+    .customer-table table tbody tr td:nth-child(4) {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+
+        padding-top: 8px !important;
+
+        font-size: 11px !important;
+
+        color: #6b7280 !important;
+    }
+
+    .customer-table table tbody tr td:nth-child(4)::before {
+        content: "Open:" !important;
+
+        display: block !important;
+
+        margin-bottom: 2px !important;
+
+        font-size: 10px !important;
+
+        font-weight: 600 !important;
+
+        color: #495057 !important;
+    }
+
+
+    /* Est Date */
+    .customer-table table tbody tr td:nth-child(5) {
+        grid-column: 2 !important;
+        grid-row: 2 !important;
+
+        padding-top: 8px !important;
+
+        font-size: 11px !important;
+
+        color: #6b7280 !important;
+
+        /* text-align: right !important; */
+    }
+
+    .customer-table table tbody tr td:nth-child(5)::before {
+        content: "Est Delivery:" !important;
+
+        display: block !important;
+
+        margin-bottom: 2px !important;
+
+        font-size: 10px !important;
+
+        font-weight: 600 !important;
+
+        color: #495057 !important;
+
+        /* text-align: right !important; */
+    }
+
+
+    /* =====================================================
+       3RD ROW
+
+       Total                    Sales Rep
+       $1,250.00                👤 John
+    ===================================================== */
+
+    /* Total */
+    .customer-table table tbody tr td:nth-child(7) {
+        grid-column: 1 !important;
+        grid-row: 3 !important;
+
+        padding-top: 5px !important;
+
+        font-size: 14px !important;
+
+        font-weight: 700 !important;
+
+        color: #198754 !important;
+
+        text-align: left !important;
+    }
+
+    .customer-table table tbody tr td:nth-child(7)::before {
+        content: "Total" !important;
+
+        display: block !important;
+
+        margin-bottom: 2px !important;
+
+        font-size: 10px !important;
+
+        font-weight: 600 !important;
+
+        color: #495057 !important;
+    }
+
+
+    /* Sales Rep */
+    .customer-table table tbody tr td:nth-child(6) {
+        grid-column: 2 !important;
+        grid-row: 3 !important;
+
+        padding-top: 5px !important;
+
+        font-size: 12px !important;
+
+        color: #6b7280 !important;
+
+        /* text-align: right !important; */
+
+        overflow: hidden !important;
+
+        text-overflow: ellipsis !important;
+
+        white-space: nowrap !important;
+    }
+
+    .customer-table table tbody tr td:nth-child(6)::before {
+        content: "Sales Rep" !important;
+
+        display: block !important;
+
+        margin-bottom: 2px !important;
+
+        font-size: 10px !important;
+
+        font-weight: 600 !important;
+
+        color: #495057 !important;
+    }
+
+
+
+    /* =====================================================
+       4TH ROW
+
+       Description
+       ...
+    ===================================================== */
+
+    .customer-table table tbody tr td:nth-child(9) {
+        grid-column: 1 / 3 !important;
+        grid-row: 4 !important;
+
+        padding-top: 5px !important;
+
+        font-size: 11px !important;
+
+        color: #6b7280 !important;
+
+        overflow: hidden !important;
+
+        text-overflow: ellipsis !important;
+
+        white-space: nowrap !important;
+    }
+
+    .customer-table table tbody tr td:nth-child(9)::before {
+        content: "Description" !important;
+
+        display: block !important;
+
+        margin-bottom: 3px !important;
+
+        font-size: 10px !important;
+
+        font-weight: 600 !important;
+
+        color: #495057 !important;
+    }
+
+
+    /* =====================================================
+       5TH ROW
+
+                         👁 Shipping Info
+                              [View]
+    ===================================================== */
+
+    .customer-table table tbody tr td:nth-child(10) {
+        grid-column: 1 / 3 !important;
+        grid-row: 5 !important;
+
+        display: flex !important;
+
+        flex-direction: column !important;
+
+        justify-content: flex-end !important;
+
+        align-items: flex-end !important;
+
+        padding-top: 5px !important;
+
+        text-align: right !important;
+    }
+
+
+    /* View button */
+    .customer-table table tbody tr td:nth-child(10) .btn {
+        padding: 4px 16px !important;
+
+        min-width: 70px !important;
+
+        font-size: 11px !important;
+
+        line-height: 1.4 !important;
+    }
+
+
+    /* =====================================================
+       BADGES
+    ===================================================== */
+
+    .customer-table .lable-table {
+        display: inline-block !important;
+
+        padding: 4px 8px !important;
+
+        font-size: 9px !important;
+
+        line-height: 1.2 !important;
+
+        white-space: nowrap !important;
+        width: 85px;
+        text-align: center;
+    }
+
+
+    /* =====================================================
+       PREVENT OVERFLOW
+    ===================================================== */
+
+    .customer-table,
+    .customer-table .table-responsive {
+        width: 100% !important;
+
+        overflow: visible !important;
+    }
+
+    .customer-table table {
+        width: 100% !important;
+
+        display: block !important;
+
+        white-space: normal !important;
+    }
+
+    .customer-table table tbody {
+        display: block !important;
+
+        width: 100% !important;
+    }
+    .mobile_margin_top {
+
+    }
+
+    /* =====================================================
+       PREVENT HORIZONTAL PAGE SCROLL
+    ===================================================== */
+
+    body {
+        overflow-x: hidden !important;
+    }
+
+    .main-content {
+        overflow-x: hidden !important;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .customer-table table tbody tr[style*="display: none"] {
+        display: none !important;
+    }
+
+    .customer-table table tbody tr:not([style*="display: none"]) {
+        display: grid !important;
+    }
+    .customer-table table tbody tr.mobile-filter-hidden {
+        display: none !important;
+    }
+    .modal.show .modal-dialog {
+        padding: 5%;
+        padding-top: 80px;
+    }
+    #shipmentModal {
+        width: 100%;
+        height: 100%;
+        z-index: 99999;
+    }
+
+}
+
+.shipment-summary-mobile {
+    display: none;
+}
+
+.shipment-summary-desktop {
+    display: inline;
+}
+
+
+/* Mobile */
+@media (max-width: 767.98px) {
+
+    .shipment-summary-mobile {
+        display: inline;
+    }
+
+    .shipment-summary-desktop {
+        display: none;
+    }
+
+}
+
+.order-filter {
+    color: #6c757d;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.order-filter:hover {
+    color: #0d6efd;
+    text-decoration: none;
+}
+
+.order-filter.active {
+    color: #0d6efd !important;
+    font-weight: 600;
+}
+
+.order-filter.active .text-secondary {
+    color: #0d6efd !important;
+}
+
     </style>
 <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
     <div class="breadcrumb-title pe-3"><a href="{{ route('customer_portal.dashboard') }}" class="text-decoration-none" style="color: unset;"> HOME</a></div>
@@ -143,7 +832,7 @@
                         <thead class="table-light">
                             <tr>
                                 <th>
-                                    <input class="form-check-input" type="checkbox">
+                                    {{-- <input class="form-check-input" type="checkbox"> --}}
                                 </th>
                                 <th>Order#</th>
                                 <th>Status</th>
@@ -209,8 +898,8 @@
                             }
                         @endphp
                                 <tr data-status="{{ $order_status }}" data-payment="{{ in_array($payment_status, ['PENDING', 'PARTIAL']) ? 'pending_payment' : 'paid' }}">
-                                    <td style="padding:2px">
-                                        <input class="form-check-input" type="checkbox">
+                                    <td style="">
+                                        {{-- <input class="form-check-input" type="checkbox"> --}}
                                     </td>
                                     <td style="padding:2px">
                                         <a href="{{ route('customer_portal.order_view', ['id' => $order->id]) }}">{{ $order->order_no }}</a>
@@ -221,10 +910,20 @@
                                     <td style="padding:2px">{{ $order->est_delivery_date ?? '' }}</td>
                                     <td style="padding:2px">{{ $users->where('id', $order->user_id)->first()->name ?? ''}}</td>
                                     <td style="padding:2px">{{ number_format($order->order_total, 2) }}</td>
-                                    <td style="padding:2px"><span
+                                    <td style="padding:2px" class="mobile_margin_top"><span
                                         class="lable-table {{$payment_bg_color}} rounded border  font-text2 fw-bold">{{$payment_status}}</span></td>
                                     <td style="padding:2px">{{ strlen($order->order_description) > 30 ? substr($order->order_description, 0, 30) . '...' : $order->order_description }}</td>
-                                    <td style="padding:2px"><button type="button" class="btn btn-inverse-info px-5" onclick="redirectToSummary('{{$order->id}}')">View</button></td>
+                                    {{-- <td style="padding:2px"><button type="button" class="btn btn-inverse-info px-5" onclick="redirectToSummary('{{$order->id}}')">View Shipment Summary</button></td> --}}
+                                    <td style="padding:2px">
+                                        <button type="button"
+                                                class="btn btn-inverse-info px-5"
+                                                onclick="redirectToSummary('{{$order->id}}')">
+
+                                            <span class="shipment-summary-mobile">View Shipment Summary</span>
+                                            <span class="shipment-summary-desktop">View</span>
+
+                                        </button>
+                                    </td>
                                 </tr>
                             @endforeach
 
@@ -253,6 +952,18 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).on('click', '.order-filter', function () {
+
+        // Remove active from all filters
+        $('.order-filter').removeClass('active');
+
+        // Add active to clicked filter
+        $(this).addClass('active');
+
+    });
+</script>
 
 <script>
     function redirectToSummary(orderId) {
@@ -419,14 +1130,37 @@ document.querySelectorAll('.order-filter').forEach(filter => {
             let status = row.dataset.status;
             let payment = row.dataset.payment;
 
+            // if (filterType === 'all') {
+            //     row.style.display = "";
+            // }
+            // else if (filterType === 'pending_payment') {
+            //     row.style.display = payment === 'pending_payment' ? "" : "none";
+            // }
+            // else {
+            //     row.style.display = status === filterType ? "" : "none";
+            // }
+
             if (filterType === 'all') {
                 row.style.display = "";
+                row.classList.remove('mobile-filter-hidden');
             }
             else if (filterType === 'pending_payment') {
-                row.style.display = payment === 'pending_payment' ? "" : "none";
+                if (payment === 'pending_payment') {
+                    row.style.display = "";
+                    row.classList.remove('mobile-filter-hidden');
+                } else {
+                    row.style.display = "none";
+                    row.classList.add('mobile-filter-hidden');
+                }
             }
             else {
-                row.style.display = status === filterType ? "" : "none";
+                if (status === filterType) {
+                    row.style.display = "";
+                    row.classList.remove('mobile-filter-hidden');
+                } else {
+                    row.style.display = "none";
+                    row.classList.add('mobile-filter-hidden');
+                }
             }
 
         });

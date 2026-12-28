@@ -271,15 +271,14 @@ class ShippingService
         return $mainArr;
     }
 
-    public function sendNotificationEmailToSales($orderId, $selectedShipIds)
+   public function sendNotificationEmailToSales($orderId, $selectedShipIds, $est_delivery_date)
     {
         if($selectedShipIds){
-            $order = $this->order->with('organizationDetails')->find($orderId);
+            $order = $this->order->with(['organizationDetails', 'contactDetails'])->find($orderId);
 
             $shippingDetailsUrl = url('order_details/edit/' . $orderId . '/shipping');
             $totalOrderQty = OrderItem::where('order_id', $orderId)->where('active', 1)->sum('qty');
             $shippedQty = ShippingOrderDetails::where('order_id', $orderId)->sum('shipped_qty');
-            $estimatedDiliveryDate = $order->est_delivery_date ? Carbon::parse($order->est_delivery_date)->format('Y-m-d') : '-';
 
             $users = $this->user->whereIn('id', [$order->user_id, $order->order_procesing_user_id])->get();
             $shippingDetailsAll = $this->shippingDetail->with('orderItems.productDetails')->whereIn('id', json_decode($selectedShipIds))->get();
@@ -287,9 +286,10 @@ class ShippingService
 
             $shippingDetailProducts = array_unique($shippingDetails);
 
-            // $message = auth()->user()->name.' has added tracking numbers for following items in order #'.$order->order_no;
             $itemlist = '';
             $updatedItems = [];
+            $shippedThisTime = 0;
+            $updatedDeliveryDates = [];
 
             foreach ($shippingDetailsAll as $shippingDetail) {
 
@@ -303,7 +303,7 @@ class ShippingService
                     $itemDetailId = $shippingDetail->order_item_detail_id;
 
                     $updatedItems[$orderItemId][$itemDetailId] = [
-                        'product_name'  => optional($orderItem->productDetails)->product_name ?? $orderItem->display_name ?? '-',
+                        'product_name'  => $orderItem->display_name ?? optional($orderItem->productDetails)->product_name ??  '-',
                         'size_name'     => $shippingDetail->size_name ?? '-',
                         'player_number' => $shippingDetail->player_number ?? '-',
                         'player_name'   => $shippingDetail->player_name ?? '-',
@@ -311,6 +311,13 @@ class ShippingService
                         'tracking_no'   => $shippingDetail->tracking_no ?? '-',
                         'tracking_link' => $shippingDetail->tracking_link ?? '#',
                     ];
+
+                    // Accumulate only from the records actually shown in this email
+                    $shippedThisTime += (int) ($shippingDetail->shipped_qty ?? 0);
+
+                    if (!empty($shippingDetail->est_delivery_date)) {
+                        $updatedDeliveryDates[] = $shippingDetail->est_delivery_date;
+                    }
                 }
             }
 
@@ -318,39 +325,26 @@ class ShippingService
                 $itemlist .= '<li>'.$shippingDetailProduct.'</li>';
             }
 
+            // Use the latest date among the records in THIS email, falling back to the passed-in date if none found
+            $latestUpdatedDeliveryDate = !empty($updatedDeliveryDates)
+                ? collect($updatedDeliveryDates)->sort()->last()
+                : $est_delivery_date;
+
             if(count($updatedItems) > 0){
                 app(EmailNotificationBuilderService::class)->sendEmailFromTemplate('key_email_sales_rep_shipping_details_update', [
                     'orderId' => $orderId,
+                    'customer_details' => trim(optional($order->contactDetails)->first_name . ' ' . optional($order->contactDetails)->last_name),
                     'updatedItems' => $updatedItems,
                     'organization_name' => $order->organizationDetails->organization_name ?? '',
                     'shippingDetailsUrl' => $shippingDetailsUrl,
                     'totalOrderQty' => $totalOrderQty,
                     'shippedQty' => $shippedQty,
-                    'estimatedDeliveryDate' => Carbon::parse($estimatedDiliveryDate)->format('m/d/Y'),
+                    'shippedThisTime' => $shippedThisTime,
+                    'estimatedDeliveryDate' => Carbon::parse($latestUpdatedDeliveryDate)->format('m/d/Y'),
                 ]);
             }
-
-    //         // foreach ($users as $user) {
-    //         //     $notification = new Notification();
-    //         //     $notification->notification_title = 'You Have New Items To Notify!';
-    //         //     $notification->notification_message = $message;
-    //         //     $notification->user_id = $user->id;
-    //         //     $notification->order_id = $orderId;
-    //         //     $notification->save();
-    //         // }
-    //         $builder = new NotificationBuilderService();
-
-    //         $builder->sendNotification('key_send_Notification_To_Sales', [
-    //             '{order_no}' => $order->order_no,
-    //             '{user_name}' => auth()->user()->name,
-    //             '{item_list}' => $itemlist,
-    //         ], [
-
-    //             'order_id' => $orderId,
-    //         ]);
         }
     }
-
 
     public function sendNotificationToSales($orderId, $selectedShipIds)
     {

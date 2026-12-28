@@ -255,6 +255,72 @@
         max-width: 80px !important;
         width: 10% !important;
     }
+    
+    /* Request a Leave Button */
+    .profile_request_leave {
+        /* Default state */
+        background-color: #47D6B6 !important;
+        border-color: #47D6B6 !important;
+        color: #ffffff !important;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        padding: 7px 18px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease-in-out;
+    }
+
+    /* Hover state */
+    .profile_request_leave:hover {
+        background-color: #39AB92 !important;
+        border-color: #39AB92 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 8px rgba(57, 171, 146, 0.3);
+        transform: translateY(-1px);
+    }
+
+    /* Active / Focus state (for clicking) */
+    .profile_request_leave:active,
+    .profile_request_leave:focus {
+        background-color: #39AB92 !important;
+        border-color: #39AB92 !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 0 3px rgba(71, 214, 182, 0.4) !important;
+        transform: translateY(0);
+    }
+
+    /* Adjust the icon inside the button if needed */
+    .profile_request_leave i {
+        color: #ffffff !important;
+    }
+    /* Leave Calendar Outline Button */
+    #showLeaveCalendarBtn {
+        /* Default state */
+        background-color: transparent !important;
+        border: 1px solid #47D6B6 !important;
+        color: #47D6B6 !important;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        padding: 7px 18px;
+        transition: all 0.2s ease-in-out;
+    }
+
+    /* Hover state */
+    #showLeaveCalendarBtn:hover {
+        background-color: #E6F2F0 !important; /* Primary/d/200 */
+        border-color: #47D6B6 !important;
+        color: #39AB92 !important; /* Darker text for better contrast on hover */
+    }
+
+    /* Active / Focus state */
+    #showLeaveCalendarBtn:active,
+    #showLeaveCalendarBtn:focus {
+        background-color: #E9F7F4 !important; /* Primary/d/100 */
+        border-color: #39AB92 !important;
+        box-shadow: 0 0 0 3px rgba(71, 214, 182, 0.2) !important;
+        outline: none;
+    }
 </style>
 
 <div class="container-fluid mb-5 content-position">
@@ -302,7 +368,7 @@
         <div class="card-body p-3">
             <div class="table-responsive">
                 <table class="table table-hover align-middle" id="employee_leave_table" style="width:100%;">
-                    <thead style="background-color:#76bb90;">
+                    <thead style="background-color:#4E4C4C;">
                         <tr>
                             <th>No</th>
                             <th>Leave ID</th>

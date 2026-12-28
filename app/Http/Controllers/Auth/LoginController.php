@@ -3,30 +3,17 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
-use App\Models\UserDetails;
-
-use function PHPSTORM_META\elementType;
 
 class LoginController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Login Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles authenticating users for the application and
-    | redirecting them to your home screen. The controller uses a trait
-    | to conveniently provide its functionality to your applications.
-    |
-    */
-
     use AuthenticatesUsers;
 
     /**
-     * Where to redirect users after login.
+     * Default redirect after login.
      *
      * @var string
      */
@@ -34,65 +21,59 @@ class LoginController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
     }
-    protected function credentials(Request $request)
+
+    /**
+     * Only active users can log in.
+     */
+    protected function credentials(Request $request): array
     {
         return [
-            $this->username() => $request->{$this->username()},
-            'password' => $request->password,
+            $this->username() => $request->input($this->username()),
+            'password' => $request->input('password'),
             'active' => 1,
         ];
     }
-    protected function authenticated(Request $request, $user)
+
+    /**
+     * User ID 1 and 5 remain logged in for 30 days.
+     * Other users use the normal session duration.
+     */
+    protected function attemptLogin(Request $request): bool
     {
-        $ip = request()->ip();
-        $url = "http://ip-api.com/json/$ip";
+        $credentials = $this->credentials($request);
 
-        $ch = curl_init();
+        $user = User::query()
+            ->where(
+                $this->username(),
+                $request->input($this->username())
+            )
+            ->where('active', 1)
+            ->first();
 
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+        $remember = $user && (int) ($user->id === 5 || $user->id === 1);
 
-        $response = curl_exec($ch);
-
-        if (curl_errno($ch)) {
-            \Log::error('cURL Error: ' . curl_error($ch));
-            $timezone = 'UTC';
-        } else {
-            $data = json_decode($response, true);
-            if (isset($data['status']) && $data['status'] == 'success') {
-                $timezone = $data['timezone'];
-            } else {
-                $timezone = 'UTC';
-            }
+        if ($remember) {
+            // 30 days in minutes
+            $this->guard()->setRememberDuration(43200);
         }
 
-        curl_close($ch);
-
-        UserDetails::updateOrCreate(
-            ['user_id' => $user->id],
-            ['timezone' => $timezone]
+        return $this->guard()->attempt(
+            $credentials,
+            $remember
         );
+    }
 
-        // if ($user->id == 1) {
-        //    return redirect('/systemadmin-dashboard');
-        // } elseif ($user->hasRole('Super Admin')) {
-        //     return redirect('/home');
-        // } elseif ($user->hasRole('Admin')) {
-        //     return redirect('/home');
-        // } elseif ($user->can('user dashboard')) {
-        //     return redirect('/user-dashboard');
-        // } else {
-        //     return redirect('/');
-        // }
+    /**
+     * Optional custom redirect after login.
+     */
+    protected function authenticated(Request $request, $user)
+    {
 
+        return redirect()->intended($this->redirectPath());
     }
 }

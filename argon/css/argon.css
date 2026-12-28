@@ -7984,7 +7984,7 @@ button.bg-darker:focus {
 
 .mt-4,
 .my-4 {
-    margin-top: 1.5rem !important;
+    margin-top: 1rem !important;
 }
 
 .mr-4,
@@ -8028,7 +8028,7 @@ button.bg-darker:focus {
 
 .mb-5,
 .my-5 {
-    margin-bottom: 3rem !important;
+    margin-bottom: 1rem !important;
 }
 
 .ml-5,
@@ -14417,8 +14417,8 @@ a.btn-icon-only {
 
 @media (min-width: 768px) {
     .main-content .container-fluid {
-        padding-right: 39px !important;
-        padding-left: 39px !important;
+        padding-right: 1rem !important;
+        padding-left: 1rem !important;
     }
 }
 
@@ -15715,7 +15715,7 @@ textarea[resize='horizontal'] {
     }
     .navbar-vertical .navbar-collapse:before {
         display: block;
-        margin: 1rem -1rem;
+        /* margin: 1rem -1rem; */
         content: '';
     }
 }

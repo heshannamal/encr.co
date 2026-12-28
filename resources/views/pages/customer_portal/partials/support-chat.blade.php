@@ -1,3 +1,346 @@
+<style>
+    @media (max-width: 767.98px) {
+
+    /* =====================================================
+       MOBILE CHAT PANEL
+       ===================================================== */
+
+    #asChatPanel {
+        position: fixed !important;
+
+        /*
+         * Screen එකේ left/right දෙපැත්තෙන් small gap එකක්
+         */
+        left: 10px !important;
+        right: 10px !important;
+
+        /*
+         * Bottom gap
+         */
+        bottom: 10px !important;
+
+        /*
+         * Don't use a fixed width on mobile
+         */
+        width: auto !important;
+        max-width: none !important;
+
+        /*
+         * Keep panel inside viewport
+         */
+        height: calc(100dvh - 20px) !important;
+        max-height: calc(100dvh - 20px) !important;
+
+        /*
+         * Prevent panel from going outside screen
+         */
+        box-sizing: border-box !important;
+
+        /*
+         * Rounded mobile appearance
+         */
+        border-radius: 16px !important;
+
+        /*
+         * Keep chat above everything
+         */
+        z-index: 99998 !important;
+
+        /*
+         * Prevent horizontal overflow
+         */
+        overflow: hidden !important;
+    }
+
+
+    /* =====================================================
+       CHAT HEADER
+       ===================================================== */
+
+    #asChatPanel .as-chat-top {
+        min-height: 60px !important;
+
+        padding: 12px 14px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        box-sizing: border-box !important;
+    }
+
+
+    #asChatPanel .as-chat-top h6 {
+        margin: 0 !important;
+        font-size: 16px !important;
+        line-height: 20px !important;
+    }
+
+
+    #asChatPanel .as-chat-top small {
+        display: block !important;
+
+        max-width: calc(100vw - 100px);
+
+        font-size: 11px !important;
+        line-height: 15px !important;
+
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+
+    /* Close button */
+
+    #asChatPanel #asChatClose {
+        width: 34px !important;
+        height: 34px !important;
+
+        min-width: 34px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        font-size: 27px !important;
+        line-height: 1 !important;
+
+        cursor: pointer;
+    }
+
+
+    /* =====================================================
+       MESSAGE AREA
+       ===================================================== */
+
+    #asChatPanel .as-chat-messages {
+        height: calc(100% - 125px) !important;
+
+        max-height: none !important;
+
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+
+        padding: 12px !important;
+
+        box-sizing: border-box !important;
+
+        /*
+         * Smooth scrolling on mobile
+         */
+        -webkit-overflow-scrolling: touch;
+    }
+
+
+    /* =====================================================
+       MESSAGE BUBBLES
+       ===================================================== */
+
+    #asChatPanel .as-msg {
+        max-width: 82% !important;
+
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+
+        font-size: 14px !important;
+        line-height: 20px !important;
+
+        margin-bottom: 8px !important;
+    }
+
+
+    #asChatPanel .as-msg-user {
+        margin-left: auto !important;
+    }
+
+
+    #asChatPanel .as-msg-support {
+        margin-right: auto !important;
+    }
+
+
+    #asChatPanel .as-msg-system {
+        max-width: 90% !important;
+
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+
+    /* Message images */
+
+    #asChatPanel .as-msg img {
+        max-width: 180px !important;
+        max-height: 180px !important;
+
+        width: auto !important;
+        height: auto !important;
+
+        object-fit: contain;
+    }
+
+
+    /* =====================================================
+       SUPPORT TYPE BUTTONS
+       ===================================================== */
+
+    #asChatPanel #supportTypeOptions {
+        padding: 6px !important;
+    }
+
+
+    #asChatPanel .support-type-btn {
+        width: 100% !important;
+
+        min-height: 44px !important;
+
+        margin-bottom: 8px !important;
+
+        font-size: 14px !important;
+    }
+
+
+    /* =====================================================
+       INPUT AREA
+       ===================================================== */
+
+    #asChatPanel .as-chat-input-area {
+        min-height: 58px !important;
+
+        padding: 8px !important;
+
+        display: flex !important;
+        align-items: center !important;
+
+        gap: 6px !important;
+
+        box-sizing: border-box !important;
+    }
+
+
+    /* Attachment button */
+
+    #asChatPanel .as-attach-btn {
+        width: 38px !important;
+        min-width: 38px !important;
+        height: 38px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        margin: 0 !important;
+
+        font-size: 18px !important;
+
+        cursor: pointer;
+    }
+
+
+    /* Message input */
+
+    #asChatPanel #asChatInput {
+        min-width: 0 !important;
+
+        flex: 1 1 auto !important;
+
+        width: auto !important;
+
+        height: 40px !important;
+
+        font-size: 16px !important;
+
+        padding: 8px 10px !important;
+
+        box-sizing: border-box !important;
+    }
+
+
+    /* Send button */
+
+    #asChatPanel #asChatSend {
+        width: 40px !important;
+        min-width: 40px !important;
+
+        height: 40px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        padding: 0 !important;
+
+        font-size: 17px !important;
+    }
+
+
+    /* =====================================================
+       SELECTED FILE
+       ===================================================== */
+
+    #asSelectedFilePreview {
+        max-width: 100% !important;
+
+        padding: 6px 10px !important;
+
+        box-sizing: border-box !important;
+
+        overflow: hidden !important;
+        word-break: break-word !important;
+    }
+}
+
+
+/* =========================================================
+   VERY SMALL PHONES
+   ========================================================= */
+
+@media (max-width: 380px) {
+
+    #asChatPanel {
+        left: 6px !important;
+        right: 6px !important;
+        bottom: 6px !important;
+
+        height: calc(100dvh - 12px) !important;
+        max-height: calc(100dvh - 12px) !important;
+
+        border-radius: 14px !important;
+    }
+
+
+    #asChatPanel .as-chat-messages {
+        padding: 10px !important;
+    }
+
+
+    #asChatPanel .as-msg {
+        max-width: 88% !important;
+        font-size: 13px !important;
+    }
+
+
+    #asChatPanel .as-chat-input-area {
+        gap: 4px !important;
+        padding: 6px !important;
+    }
+
+
+    #asChatPanel .as-attach-btn {
+        width: 34px !important;
+        min-width: 34px !important;
+    }
+
+
+    #asChatPanel #asChatSend {
+        width: 38px !important;
+        min-width: 38px !important;
+    }
+}
+
+</style>
+
 <!-- Support Chat Button -->
 <div class="as-chat-trigger" id="asChatTrigger">💬
     <span id="asUnreadBadge"
@@ -201,6 +544,332 @@
         line-height: 1.4;
     }
 </style>
+
+<style>
+@media (max-width: 767.98px) {
+
+    #asChatTrigger {
+        position: fixed !important;
+        z-index: 99999;
+
+        /* Important for touch dragging */
+        touch-action: none;
+
+        user-select: none;
+        -webkit-user-select: none;
+
+        cursor: grab;
+    }
+
+    #asChatTrigger.as-dragging {
+        cursor: grabbing;
+        transition: none !important;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const chatTrigger = document.getElementById('asChatTrigger');
+
+    if (!chatTrigger) {
+        return;
+    }
+
+    let isHolding = false;
+    let isDragging = false;
+
+    let startX = 0;
+    let startY = 0;
+
+    let startLeft = 0;
+    let startTop = 0;
+
+    let holdTimer = null;
+
+    /*
+     * User must hold the button for this amount of time
+     * before dragging starts.
+     */
+    const holdTime = 350;
+
+    /*
+     * Small movement allowed before dragging starts.
+     */
+    const moveThreshold = 8;
+
+
+    function isMobile() {
+        return window.matchMedia('(max-width: 767.98px)').matches;
+    }
+
+
+    /* =====================================================
+       TOUCH / POINTER START
+       ===================================================== */
+
+    chatTrigger.addEventListener('pointerdown', function (e) {
+
+        if (!isMobile()) {
+            return;
+        }
+
+        if (e.pointerType === 'mouse' && e.button !== 0) {
+            return;
+        }
+
+        const rect = chatTrigger.getBoundingClientRect();
+
+        startX = e.clientX;
+        startY = e.clientY;
+
+        startLeft = rect.left;
+        startTop = rect.top;
+
+        isHolding = true;
+        isDragging = false;
+
+
+        /*
+         * User must keep touching the button for 350ms.
+         */
+        holdTimer = setTimeout(function () {
+
+            if (isHolding) {
+
+                isDragging = true;
+
+                chatTrigger.classList.add('as-dragging');
+
+                /*
+                 * Change from right/bottom positioning
+                 * to exact left/top positioning.
+                 */
+                chatTrigger.style.left = startLeft + 'px';
+                chatTrigger.style.top = startTop + 'px';
+
+                chatTrigger.style.right = 'auto';
+                chatTrigger.style.bottom = 'auto';
+
+            }
+
+        }, holdTime);
+
+
+        try {
+            chatTrigger.setPointerCapture(e.pointerId);
+        } catch (error) {}
+
+    });
+
+
+    /* =====================================================
+       DRAG
+       ===================================================== */
+
+    chatTrigger.addEventListener('pointermove', function (e) {
+
+        if (!isMobile() || !isHolding) {
+            return;
+        }
+
+        const deltaX = e.clientX - startX;
+        const deltaY = e.clientY - startY;
+
+
+        /*
+         * If user moves before the hold time,
+         * cancel the hold.
+         */
+        if (!isDragging) {
+
+            const distance = Math.sqrt(
+                (deltaX * deltaX) +
+                (deltaY * deltaY)
+            );
+
+            if (distance > moveThreshold) {
+
+                clearTimeout(holdTimer);
+
+                isHolding = false;
+            }
+
+            return;
+        }
+
+
+        /*
+         * Calculate new position.
+         */
+        let newLeft = startLeft + deltaX;
+        let newTop = startTop + deltaY;
+
+
+        const buttonWidth = chatTrigger.offsetWidth;
+        const buttonHeight = chatTrigger.offsetHeight;
+
+        const margin = 8;
+
+
+        /*
+         * Don't allow the button to go outside
+         * the screen.
+         */
+
+        newLeft = Math.max(
+            margin,
+            Math.min(
+                newLeft,
+                window.innerWidth - buttonWidth - margin
+            )
+        );
+
+
+        newTop = Math.max(
+            margin,
+            Math.min(
+                newTop,
+                window.innerHeight - buttonHeight - margin
+            )
+        );
+
+
+        chatTrigger.style.left = newLeft + 'px';
+        chatTrigger.style.top = newTop + 'px';
+
+
+        /*
+         * Stop the page from scrolling while dragging.
+         */
+        e.preventDefault();
+
+    }, { passive: false });
+
+
+    /* =====================================================
+       TOUCH / POINTER END
+       ===================================================== */
+
+    chatTrigger.addEventListener('pointerup', function (e) {
+
+        clearTimeout(holdTimer);
+
+        isHolding = false;
+
+        if (isDragging) {
+
+            /*
+             * Drag finished.
+             */
+            isDragging = false;
+
+            chatTrigger.classList.remove('as-dragging');
+
+
+            /*
+             * Prevent the click generated after
+             * touch/drag from opening the chat.
+             */
+            chatTrigger.dataset.justDragged = '1';
+
+            setTimeout(function () {
+                delete chatTrigger.dataset.justDragged;
+            }, 100);
+
+        }
+
+
+        try {
+            chatTrigger.releasePointerCapture(e.pointerId);
+        } catch (error) {}
+
+    });
+
+
+    /* =====================================================
+       CANCEL
+       ===================================================== */
+
+    chatTrigger.addEventListener('pointercancel', function () {
+
+        clearTimeout(holdTimer);
+
+        isHolding = false;
+        isDragging = false;
+
+        chatTrigger.classList.remove('as-dragging');
+
+    });
+
+
+    /* =====================================================
+       PREVENT CLICK AFTER DRAG
+       ===================================================== */
+
+    chatTrigger.addEventListener('click', function (e) {
+
+        if (chatTrigger.dataset.justDragged === '1') {
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            delete chatTrigger.dataset.justDragged;
+        }
+
+    }, true);
+
+
+    /* =====================================================
+       KEEP INSIDE SCREEN AFTER RESIZE
+       ===================================================== */
+
+    window.addEventListener('resize', function () {
+
+        if (!isMobile()) {
+            return;
+        }
+
+        const rect = chatTrigger.getBoundingClientRect();
+
+        const buttonWidth = chatTrigger.offsetWidth;
+        const buttonHeight = chatTrigger.offsetHeight;
+
+        const margin = 8;
+
+        let left = rect.left;
+        let top = rect.top;
+
+
+        left = Math.max(
+            margin,
+            Math.min(
+                left,
+                window.innerWidth - buttonWidth - margin
+            )
+        );
+
+
+        top = Math.max(
+            margin,
+            Math.min(
+                top,
+                window.innerHeight - buttonHeight - margin
+            )
+        );
+
+
+        chatTrigger.style.left = left + 'px';
+        chatTrigger.style.top = top + 'px';
+
+        chatTrigger.style.right = 'auto';
+        chatTrigger.style.bottom = 'auto';
+
+    });
+
+});
+</script>
 
 <script>
     console.log('Customer support chat AJAX polling script loaded');

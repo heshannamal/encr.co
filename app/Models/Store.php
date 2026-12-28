@@ -92,7 +92,7 @@ class Store extends Model implements Auditable
                     if (array_key_exists($originalKey, $auditData[$valueKey])) {
                         $id = $auditData[$valueKey][$originalKey];
                         $resolvedValue = ($id !== null && $id !== '') ? $mapping['resolve']($id) : null;
-                        
+
                         $auditData[$valueKey][$mapping['new_key']] = $resolvedValue;
                         unset($auditData[$valueKey][$originalKey]);
                     }
@@ -170,5 +170,9 @@ class Store extends Model implements Auditable
     public function saleAssistant()
     {
         return $this->belongsTo(User::class, 'sales_assistant', 'id');
+    }
+    public function sportDetails()
+    {
+        return $this->belongsTo(Sport::class, 'sport_id', 'id');
     }
 }

@@ -33,6 +33,236 @@
     .display-set{
         display: flex;
     }
+    .class_for_repDashboard,
+    .mobile_activity_organization_td,
+    .mobile_contact_td,
+    .mobile_order_td {
+        display: flex !important;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .class_for_repDashboard .select2-container,
+    .mobile_activity_organization_td .select2-container,
+    .mobile_contact_td .select2-container,
+    .mobile_order_td .select2-container {
+        flex: 1 1 auto;
+        width: auto !important;
+        min-width: 0;
+    }
+    .class_for_repDashboard .col-md-2,
+    .mobile_activity_organization_td .col-md-2,
+    .mobile_contact_td .col-md-2,
+    .mobile_order_td .col-md-2 {
+        flex: 0 0 auto;
+        width: auto !important;
+        margin-left: 0;
+    }
+    .class_for_repDashboard .visit-button,
+    .mobile_activity_organization_td .visit-button,
+    .mobile_contact_td .visit-button,
+    .mobile_order_td .visit-button {
+        width: auto;
+        height: 25px;
+        white-space: nowrap;
+    }
+
+@media(max-width:768px){
+    #activity_modal_new .activity-form-footer{
+        position:fixed;
+        left:0;
+        right:0;
+        bottom:0;
+        z-index:99999;
+        background:#fff;
+        padding:15px;
+        border-top:1px solid #ddd;
+    }
+    #activity_subject {
+        margin-top: 0;
+    }
+    td:has(#activity_subject)::before {
+        /* content: "Task"; */
+        display:block;
+        font-size:13px;
+        font-weight:600;
+        color:#9CA3AF;
+        margin-bottom:6px;
+    }
+    .icon-td {
+        display: none;
+    }
+    #add_activity_form {
+        padding-left: 1rem;
+    }
+    .mobile_border_div{
+        display:block !important;
+        width:100%;
+        padding:10px !important;
+        border:1px solid rgba(227,227,227,.68);
+        border-radius:8px !important;
+        background:#fff;
+        box-sizing:border-box;
+        margin-top: 5px;
+        margin-bottom: 5px;
+    }
+    .activity-date-group {
+        display:flex !important;
+        flex-wrap:wrap;
+        gap:10px;
+    }
+    /* Start date full width */
+    .activity-date-group .date-picker {
+        width:100% !important;
+        flex:0 0 100%;
+    }
+    /* Hide minus icon */
+    .activity-date-group .mx-2 {
+        display:none !important;
+    }
+    /* Time and priority same row */
+    .activity-date-group .timepicker_new {
+        width:calc(50% - 5px) !important;
+        flex:0 0 calc(50% - 5px);
+        margin-left:0 !important;
+    }
+    .activity-date-group #activity_priority {
+        width:calc(50% - 5px) !important;
+        flex:0 0 calc(50% - 5px);
+        margin-left:0 !important;
+    }
+.mobile-contact-card{
+    display:block !important;
+    width:100%;
+    padding:10px;
+    border-left:1px solid rgba(227,227,227,.68);
+    border-right:1px solid rgba(227,227,227,.68);
+    background:#fff;
+}
+.mobile-contact-card:first-of-type{
+    border-radius:8px 8px 0 0;
+}
+.mobile-contact-card:last-of-type{
+    border-radius:0 0 8px 8px;
+}
+.select2 {
+    width: 100% !important;
+}
+.mobile_assign_to td.class_for_repDashboard::before {
+        content: "👤 Assign To";
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #9CA3AF;
+        margin-bottom: 6px;
+        padding-left: 8px;
+    }
+.mobile_organization td.mobile_activity_organization_td::before {
+        content: "🏢 Organization";
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #9CA3AF;
+        margin-bottom: 6px;
+        padding-left: 8px;
+        text-align: left;
+    }
+.mobile_contact td.mobile_contact_td::before {
+        content: "👥 Contact Person";
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #9CA3AF;
+        margin-bottom: 6px;
+        padding-left: 8px;
+        text-align: left;
+    }
+.mobile_order td.mobile_order_td::before {
+        content: "📋 Order";
+        display:block;
+        font-size:13px;
+        font-weight:600;
+        color:#9CA3AF;
+        margin-bottom:8px;
+        padding-left:8px;
+        text-align: left;
+    }
+    .class_for_repDashboard,
+    .mobile_activity_organization_td,
+    .mobile_contact_td,
+    .mobile_order_td {
+        display:flex !important;
+        flex-wrap:wrap;
+        align-items:center;
+        gap:0.5rem;
+        width:100% !important;
+    }
+    .class_for_repDashboard::before,
+    .mobile_activity_organization_td::before,
+    .mobile_contact_td::before,
+    .mobile_order_td::before {
+        flex:0 0 100%;
+    }
+    .class_for_repDashboard .select2-container,
+    .mobile_activity_organization_td .select2-container,
+    .mobile_contact_td .select2-container,
+    .mobile_order_td .select2-container {
+        flex:1 1 0;
+        width:auto !important;
+        min-width:0;
+    }
+    .class_for_repDashboard select,
+    .mobile_activity_organization_td select,
+    .mobile_contact_td select,
+    .mobile_order_td select {
+        width:75% !important;
+    }
+    .class_for_repDashboard .col-md-2,
+    .mobile_activity_organization_td .col-md-2,
+    .mobile_contact_td .col-md-2,
+    .mobile_order_td .col-md-2 {
+        flex:0 0 auto;
+        width:auto !important;
+        padding:0 !important;
+        margin-left:0;
+    }
+    .class_for_repDashboard .visit-button,
+    .mobile_activity_organization_td .visit-button,
+    .mobile_contact_td .visit-button,
+    .mobile_order_td .visit-button {
+        width:auto;
+        height: 25px;
+        white-space:nowrap;
+    }
+    .mobile-contact-card.mobile_assign_to {
+        margin-top: 15px;
+        border-top: 1px solid rgba(227,227,227,.68);
+        border-radius: 8px 8px 0px 0px;
+    }
+    .mobile-contact-card.mobile_order {
+        margin-bottom: 15px;
+        border-bottom: 1px solid rgba(227,227,227,.68);
+        border-radius: 0px 0px 8px 8px;
+    }
+    #activity_list1 {
+        padding: 1rem;
+    }
+    #activity_time_table_div {
+        margin-right: unset;
+    }
+    .mobile_created_modify_table {
+        width: 100% !important;
+        border-top: 1px solid rgb(235, 235, 235);
+        margin-left: unset !important;
+        margin-bottom: 20px;
+        padding: 15px;
+        border: 1px solid rgb(235, 235, 235);
+        border-radius: 8px;
+        display: flex;
+    }
+    #created_at_tr td {
+        padding-top:0 !important;
+    }
+}
 
 </style>
 
@@ -48,7 +278,7 @@
         </div>
         <div class="modal-body">
             <div class="row">
-                <div class="col-8">
+                <div class="col-md-8">
                     <form action="{{ route('activities.create') }}" method="POST" id="add_activity_form" style="width: 100%; padding-right: 1rem; border-right: 1px solid #eeeeee;">
                         @csrf
                         <input type="hidden" name="activity_id" id="activity_id" />
@@ -61,12 +291,12 @@
                             <tbody>
                                 <tr>
                                     <td class="icon-td"><i class="far fa-comment-alt"></i></td>
-                                    <td><input type="text" class="form-control" placeholder="Task name" id="activity_subject" name="activity_subject" required /></td>
+                                    <td class="mobile_border_div"><input type="text" class="form-control" placeholder="Task name" id="activity_subject" name="activity_subject" required /></td>
                                 </tr>
 
                                 <tr>
                                     <td class="icon-td"><i class="far fa-calendar-alt"></i></td>
-                                    <td>
+                                    <td class="mobile_border_div">
                                         <div class="activity-date-group">
                                             <input type="text" class="form-control  date-picker" id="start_date" name="start_date" data-theme="dark" />
                                             <span class="mx-2"><i class="fas fa-minus"></i></span>
@@ -83,13 +313,13 @@
 
                                 <tr>
                                     <td class="icon-td" style="padding-top: 5px; vertical-align: top;"><i class="fas fa-file-signature"></i></td>
-                                    <td>
+                                    <td class="mobile_border_div">
                                         <div id="editor-container" style="min-height: 10rem;"></div>
                                         <input type="hidden" id="activity_note" name="activity_note">
                                     </td>
                                 </tr>
 
-                                <tr>
+                                <tr  class="mobile-contact-card mobile_assign_to">
                                     <td class="icon-td"><i class="fas fa-user-tie"></i></td>
                                     <td class="class_for_repDashboard">
                                         <select class="form-control select2-input" id="activity_user_id" name="activity_user_id" style="width: 55%">
@@ -99,9 +329,9 @@
                                         </select>
                                     </td>
                                 </tr>
-                                <tr>
+                                <tr  class="mobile-contact-card mobile_organization">
                                     <td class="icon-td"><i class="fas fa-city"></i></td>
-                                    <td class="display-set">
+                                    <td class="mobile_activity_organization_td" class="display-set">
 
                                         <select class="form-control select2-input" id="activity_organization_id" name="activity_organization_id" required style="width: 55%"></select>
                                         <div class="col-md-2" style="padding:0px">
@@ -110,9 +340,9 @@
                                         </div>
                                     </td>
                                 </tr>
-                                <tr>
+                                <tr  class="mobile-contact-card mobile_contact">
                                     <td class="icon-td"><i class="fas fa-user"></i></td>
-                                    <td class="display-set">
+                                    <td class="mobile_contact_td" class="display-set">
 
                                         <select class="form-control select2-input" id="activity_contact_id" name="activity_contact_id" style="width: 55%">
                                             <option value="">Select a Contact Person</option>
@@ -123,9 +353,9 @@
                                         </div>
                                     </td>
                                 </tr>
-                                <tr>
+                                <tr  class="mobile-contact-card mobile_order">
                                     <td class="icon-td"><i class="fas fa-clipboard"></i></td>
-                                    <td class="display-set">
+                                    <td class="mobile_order_td" class="display-set">
 
                                         <select class="form-control select2-input" id="activity_order_id" name="activity_order_id" style="width: 55%">
                                             <option value="">Select an Order</option>
@@ -140,7 +370,7 @@
 
                             </tbody>
                         </table>
-                        <table class="ml-3" style="width: 97%;border-top:1px solid #b3b3b3">
+                        <table class="ml-3 mobile_created_modify_table" style="width: 97%;border-top:1px solid #b3b3b3">
                             <tr id="created_at_tr">
                             </tr>
                             <tr id="modified_at_tr">
@@ -161,7 +391,7 @@
                     </form>
 
                 </div>
-                <div class="col-4">
+                <div class="col-md-4">
                     <table style="width: 100%;">
                         <tbody>
                             <tr>

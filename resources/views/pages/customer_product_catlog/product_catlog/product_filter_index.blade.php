@@ -784,9 +784,915 @@
     background-position: -200% center;
 }
 
+@media (max-width: 768px) {
+
+    html,
+    body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden !important;
+    }
+
+    .sec {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    /* Remove negative Bootstrap row overflow */
+    .sec > .row,
+    .sec .row {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    /* Percentage padding was creating oversized content */
+    .sport-section > .col-lg-12 {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
+    .sport-section .sports-container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .style-section > .col-lg-12 {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
+    /* Category section */
+    .category-section .cat-div {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    /* Gender */
+    .gender-section > .col-lg-12 {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
+    /* Prevent fixed-width elements from expanding screen */
+    .width-150 {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Sport images */
+    .sport_img {
+        max-width: 100% !important;
+    }
+
+    /* Search */
+    .search_main_div {
+        width: 100%;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+}
+
+/* =========================================================
+   MODERN MOBILE FILTER DRAWER
+   CSS ONLY - EXISTING FUNCTIONALITY UNCHANGED
+   ========================================================= */
+
+@media (max-width: 991px) {
+
+    /* Main side drawer */
+    .filter-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        right: -100% !important;
+        width: min(88vw, 390px) !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        background: #ffffff !important;
+        z-index: 1055 !important;
+
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 24px 0 0 24px !important;
+
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+
+        box-shadow: -15px 0 45px rgba(0, 0, 0, 0.15) !important;
+
+        transition:
+            right 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+            box-shadow 0.38s ease !important;
+
+        -webkit-overflow-scrolling: touch;
+    }
+
+
+    /* Open state - YOUR EXISTING JS ALREADY ADDS .active */
+    .filter-sidebar.active {
+        right: 0 !important;
+    }
+
+
+    /* ---------------------------------------------------------
+       FILTER HEADER
+       --------------------------------------------------------- */
+
+    .filter-sidebar-header {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 10 !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        min-height: 72px !important;
+        padding: 18px 20px !important;
+
+        background: rgba(255, 255, 255, 0.96) !important;
+        border-bottom: 1px solid #eeeeee !important;
+
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+
+
+    .filter-sidebar-header h5 {
+        margin: 0 !important;
+
+        font-size: 20px !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.3px !important;
+
+        color: #171717 !important;
+    }
+
+
+    /* Close button */
+    .filter-sidebar-header .close-btn {
+        width: 38px !important;
+        height: 38px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        border: 1px solid #e8e8e8 !important;
+        border-radius: 50% !important;
+
+        background: #f7f7f7 !important;
+        color: #333333 !important;
+
+        font-size: 25px !important;
+        font-weight: 300 !important;
+        line-height: 1 !important;
+
+        cursor: pointer;
+
+        transition: all 0.2s ease !important;
+    }
+
+
+    .filter-sidebar-header .close-btn:active {
+        transform: scale(0.92);
+        background: #eeeeee !important;
+    }
+
+
+    /* ---------------------------------------------------------
+       MAIN FILTER CONTENT
+       --------------------------------------------------------- */
+
+    .filter-sidebar > .row {
+        display: block !important;
+
+        margin: 0 !important;
+        padding: 20px !important;
+
+        gap: 0 !important;
+    }
+
+
+    /* ---------------------------------------------------------
+       BREADCRUMB
+       --------------------------------------------------------- */
+
+    .breadcrumb-wrapper {
+        width: 100% !important;
+        margin-bottom: 22px !important;
+        padding-left: unset;
+    }
+
+
+    .breadcrumb-nav {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+
+        padding: 12px 14px !important;
+
+        background: #f7f7f7 !important;
+        border-radius: 12px !important;
+    }
+
+
+    .breadcrumb-nav a {
+        color: #555 !important;
+        text-decoration: none !important;
+
+        font-size: 13px !important;
+        font-weight: 500 !important;
+
+        transition: color 0.2s ease;
+    }
+
+
+    .breadcrumb-nav a:last-of-type {
+        color: #111 !important;
+        font-weight: 650 !important;
+    }
+
+
+    .breadcrumb-nav span {
+        color: #b5b5b5 !important;
+        font-size: 13px !important;
+    }
+
+
+    /* ---------------------------------------------------------
+       FILTER WRAPPER
+       --------------------------------------------------------- */
+
+    .filter-wrapper {
+        width: 100% !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+
+        gap: 14px !important;
+    }
+
+
+    /* ---------------------------------------------------------
+       EACH FILTER
+       --------------------------------------------------------- */
+
+    .filter-wrapper > .d-flex.flex-column {
+        width: 100% !important;
+
+        padding: 15px !important;
+
+        background: #fafafa !important;
+        border: 1px solid #eeeeee !important;
+        border-radius: 15px !important;
+
+        box-sizing: border-box !important;
+
+        transition:
+            border-color 0.2s ease,
+            background 0.2s ease !important;
+    }
+
+
+    .filter-wrapper > .d-flex.flex-column:focus-within {
+        background: #ffffff !important;
+        border-color: #d5d5d5 !important;
+    }
+
+
+    /* Label + select row */
+    .filter-wrapper > .d-flex.flex-column > .d-flex.align-items-center {
+        width: 100% !important;
+
+        display: flex !important;
+        align-items: center !important;
+
+        gap: 10px !important;
+    }
+
+
+    /* Filter labels */
+    .filter_text {
+        min-width: 62px !important;
+
+        margin: 0 !important;
+
+        color: #555 !important;
+
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.1px !important;
+    }
+
+
+    /* ---------------------------------------------------------
+       SELECT BOX
+       --------------------------------------------------------- */
+
+    .custom-select-box {
+        flex: 1 !important;
+        width: 100% !important;
+
+        height: 30px;
+
+        padding: 8px 38px 8px 12px !important;
+
+        border: 1px solid #dddddd !important;
+        border-radius: 10px !important;
+
+        background-color: #ffffff !important;
+        color: #222 !important;
+
+        font-size: 14px !important;
+        font-weight: 500 !important;
+
+        outline: none !important;
+
+        cursor: pointer;
+
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease !important;
+    }
+
+
+    .custom-select-box:focus {
+        border-color: #999999 !important;
+
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05) !important;
+    }
+
+
+    .custom-select-box:disabled {
+        opacity: 0.5 !important;
+        cursor: not-allowed !important;
+        background: #f1f1f1 !important;
+    }
+
+
+    /* ---------------------------------------------------------
+       SELECTED FILTER TAG
+       --------------------------------------------------------- */
+
+    .selected-filter-tag {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        width: fit-content !important;
+
+        margin-top: 9px !important;
+        margin-left: auto !important;
+
+        padding: 5px 9px !important;
+
+        border: 1px solid #e3e3e3 !important;
+        border-radius: 20px !important;
+
+        background: #ffffff !important;
+
+        color: #444 !important;
+
+        font-size: 11px !important;
+        font-weight: 500 !important;
+
+        line-height: 1.2 !important;
+    }
+
+
+    .selected-filter-tag span {
+        margin-right: 4px !important;
+    }
+
+
+    .selected-filter-tag .clear-filter {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        width: 18px !important;
+        height: 18px !important;
+
+        margin-left: 3px !important;
+
+        border-radius: 50% !important;
+
+        color: #777 !important;
+        text-decoration: none !important;
+
+        font-size: 14px !important;
+        line-height: 1 !important;
+
+        transition:
+            background 0.2s ease,
+            color 0.2s ease !important;
+    }
+
+
+    .selected-filter-tag .clear-filter:active {
+        background: #eeeeee !important;
+        color: #111 !important;
+    }
+
+
+    /* ---------------------------------------------------------
+       CLEAR ALL
+       --------------------------------------------------------- */
+
+    .product_count {
+        width: 100% !important;
+
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        padding: 16px 4px 4px !important;
+
+        border-top: 1px solid #eeeeee !important;
+    }
+
+
+    .item_count {
+        font-size: 13px !important;
+        color: #777 !important;
+    }
+
+
+    .product_count .clear-all-filters {
+        margin-top: 0 !important;
+        margin-left: auto !important;
+
+        padding: 7px 12px !important;
+
+        border: none !important;
+        background: #f2f2f2 !important;
+
+        color: #333 !important;
+
+        font-size: 11px !important;
+        font-weight: 600 !important;
+
+        text-decoration: none !important;
+    }
+
+
+    /* ---------------------------------------------------------
+       EMPTY PLACEHOLDER
+       --------------------------------------------------------- */
+
+    .filter-placeholder {
+        display: none !important;
+    }
+
+
+    /* ---------------------------------------------------------
+       SCROLLBAR
+       --------------------------------------------------------- */
+
+    .filter-sidebar::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .filter-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .filter-sidebar::-webkit-scrollbar-thumb {
+        background: #d5d5d5;
+        border-radius: 10px;
+    }
+    .show_more_button {
+        color: white;
+        border: 1px solid red;
+        background-color: red;
+        font-weight: 600;
+    }
+    .filter-sidebar-header {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 50px;
+    }
+
+    /* Filters - always center */
+    .filter-sidebar-header h5 {
+        margin: 0;
+        text-align: center;
+        width: 100%;
+    }
+
+    /* Back button - left */
+    .filter-back-btn {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+
+        border: none;
+        background: transparent;
+        font-size: 24px;
+        line-height: 1;
+        padding: 5px 10px;
+        cursor: pointer;
+        z-index: 2;
+    }
+
+    /* Close button - right */
+    .filter-sidebar-header .close-btn {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 2;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL PHONES
+   ========================================================= */
+
+@media (max-width: 400px) {
+
+    .filter-sidebar {
+        width: 92vw !important;
+        border-radius: 20px 0 0 20px !important;
+    }
+
+    .filter-sidebar > .row {
+        padding: 16px !important;
+    }
+
+    .filter-wrapper {
+        gap: 11px !important;
+    }
+
+    .filter-wrapper > .d-flex.flex-column {
+        padding: 13px !important;
+    }
+
+    .filter-sidebar-header {
+        min-height: 66px !important;
+        padding: 15px 16px !important;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .product_name {
+        display: block !important;
+    }
+
+    .product_name .product-link.two-line-text {
+        display: -webkit-box !important;
+        -webkit-box-orient: vertical !important;
+        -webkit-line-clamp: 2 !important;
+        overflow: hidden !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+
+        text-align: left !important;
+        white-space: normal !important;
+
+        line-height: 1.4 !important;
+    }
+
+    .product_name .product_price {
+        display: block !important;
+
+        width: 100% !important;
+
+        margin-top: 5px !important;
+        margin-left: 0 !important;
+
+        text-align: left !important;
+        white-space: nowrap !important;
+    }
+
+}
+
+/* Desktop - hidden */
+.mobile-filter-apply-wrapper {
+    display: none;
+}
+
+
+/* Mobile only */
+@media (max-width: 768px) {
+
+    .mobile-filter-apply-wrapper {
+        display: block;
+        width: 100%;
+        margin-top: 15px;
+    }
+
+    .mobile-filter-apply-btn {
+        width: 100%;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        background-color: #222;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .mobile-filter-apply-btn:active {
+        transform: scale(0.98);
+    }
+}
+
 </style>
 
-<div class="navbar" style=" background-color:white; z-index:99; padding: unset;">
+@if (str_contains(url()->current(), 'admin_product_catalog'))
+<style>
+
+    .navbar {
+        /* width: unset !important; */
+    }
+
+    .container-fluid {
+        margin-bottom: unset !important;
+    }
+
+    .header-layout {
+        z-index: 9999 !important;
+    }
+
+    .col-lg-4.text-center.d-flex.justify-content-center.customer-header-logo.mobile-logo {
+        display: none !important;
+    }
+
+    .customer-header-actions {
+        display: none !important;
+    }
+
+    .admin_catalog_navbar {
+        position: absolute;
+    }
+
+    .admin_catalog_padding_l_unset {
+        padding-left: unset !important;
+    }
+
+    .admin_catalog_padding_l_unset .breadcrumb-wrapper {
+        display: none;
+    }
+
+    .admin_catalog_padding_l_unset .d-flex.align-items-center.ms-auto.filter-wrapper {
+        padding-left: 25px;
+    }
+
+    .show_more_button {
+        background-color: transparent;
+    }
+    .product_content {
+        padding-top: 0px;
+    }
+    /* ADMIN ONLY CSS */
+
+/* ===== Admin catalog: filters (left) + search (right) in one row ===== */
+
+/* 1. Make the navbar a single flex row */
+.admin_catalog_navbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-end;
+    width: 100%;
+}
+
+/* 2. Flatten the header wrapper so the search box becomes a direct flex item.
+      Change ".header-layout" if the root element in your header include is different */
+.admin_catalog_navbar > .header-layout,
+.admin_catalog_navbar > .header-layout > .row,
+.admin_catalog_navbar > .header-layout > .container-fluid {
+    display: contents !important;
+}
+
+/* 3. Filters take the left side and the remaining space */
+.admin_catalog_navbar .filter-sidebar {
+    order: 1;
+    flex: 1 1 auto;
+    width: auto !important;
+    border-bottom: none !important;
+}
+
+/* 4. Search box goes to the far right of the same row */
+.admin_catalog_navbar .search-box {          /* <-- your search wrapper selector */
+    order: 2;
+    flex: 0 0 auto;
+    width: 280px !important;
+    margin: 0 3.5% 15px auto !important;
+    position: static !important;
+}
+
+/* 5. Filters aligned to the left, not pushed right */
+.admin_catalog_padding_l_unset .filter-wrapper {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+    align-items: flex-start !important;
+    padding-left: 3.5% !important;
+}
+
+/* 6. Label on top, field below it */
+.admin_catalog_padding_l_unset .filter-wrapper > .d-flex.flex-column > .d-flex.align-items-center {
+    flex-direction: column;
+    align-items: flex-start !important;
+}
+
+.admin_catalog_padding_l_unset .filter_text {
+    margin: 0 0 4px 0 !important;
+    font-size: 13px;
+}
+
+.admin_catalog_padding_l_unset .filter_select {
+    min-width: 110px !important;
+}
+
+/* 7. Keep the selected-filter tag under the select, left-aligned */
+.admin_catalog_padding_l_unset .selected-filter-tag {
+    margin-left: 0 !important;
+}
+
+
+    /* 1. Navbar = one row: filters left, search right */
+    .admin_catalog_navbar {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: flex-end;
+        width: 100%;
+        border-bottom: 1px solid rgb(235, 235, 235);
+    }
+
+    /* 2. Header include: keep only the search column, pin it right */
+    .admin_catalog_navbar > .customer-header-modern {
+        order: 2;
+        flex: 0 0 340px;
+        width: 340px !important;
+        padding: 0 3.5% 15px 0 !important;
+        border-bottom: none !important;
+    }
+
+    .admin_catalog_navbar .customer-header-row {
+        margin: 0 !important;
+    }
+
+    /* Hide logo and actions (back button, catalog link, filter toggle) */
+    .admin_catalog_navbar .customer-header-logo,
+    .admin_catalog_navbar .customer-header-actions {
+        display: none !important;
+    }
+
+    /* Search column takes the full width of the 340px box */
+    .admin_catalog_navbar .customer-header-search {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+
+    /* 3. Filters take the left side */
+    .admin_catalog_navbar .filter-sidebar {
+        order: 1;
+        flex: 1 1 auto;
+        width: auto !important;
+        border-bottom: none !important;
+    }
+
+    /* Hide the mobile-only filter header on desktop */
+    .admin_catalog_navbar .filter-sidebar-header {
+        display: none !important;
+    }
+
+    /* 4. Filters aligned left */
+    .admin_catalog_padding_l_unset {
+        padding-left: 4.6% !important;
+        padding-right: 0 !important;
+    }
+
+    .admin_catalog_padding_l_unset .filter-wrapper {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+        padding-left: 0 !important;
+        align-items: flex-start !important;
+    }
+
+    /* 5. Label on top, field below */
+    .admin_catalog_padding_l_unset .filter-wrapper > .d-flex.flex-column > .d-flex.align-items-center {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+
+    .admin_catalog_padding_l_unset .filter_text {
+        margin: 0 0 4px 0 !important;
+        font-size: 13px;
+    }
+
+    /* 6. Selected-filter tag stays left under the select */
+    .admin_catalog_padding_l_unset .selected-filter-tag {
+        margin-left: 0 !important;
+    }
+    .container {
+    margin-top: 5rem !important;
+    }
+    .product_count {
+        padding-top: 30px;
+    }
+
+@media (max-width: 767.98px){ 
+    .admin_catalog_navbar .customer-header-logo, .admin_catalog_navbar .customer-header-actions {
+        display: block !important;
+    }
+    .mobile-toggle-wrapper {
+        top: 106px;
+        position: relative;
+        z-index: 1;
+        left: 10px;
+    }
+
+
+    .product_content {
+        position: relative !important;
+        z-index: 1 !important;
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }
+    .product_content {
+        padding-top: 65px !important;
+        margin-top: unset !important;
+    }
+    .admin_catalog_navbar .filter-sidebar-header {
+        display: block !important;
+    }
+    .mobile-sticky-header {
+        background-color: transparent !important;
+        width: 100% !important;
+    }
+    .admin_catalog_navbar > .customer-header-modern {
+        width: 100% !important;
+    }
+    .mobile-search .customer-search-input-wrapper {
+        width: 79%;
+        margin-left: 82px !important;
+        margin-right: 15px;
+    }
+    .enquary_attribute {
+        top: 104px;
+        position: relative;
+    }
+    .admin_catalog_navbar > .customer-header-modern {
+        padding: unset !important;
+    }
+    .mobile-search .customer-search-wrapper, .mobile-search .customer-search-column {
+        padding-left: 33px !important;
+        margin-left: 30px;
+        margin-right: 20px;
+        width: 97%;
+    }
+    .admin_catalog_navbar .filter-sidebar {
+        width: 58% !important;
+        /* position: relative !important; */
+        top: 142px !important;
+        max-height: calc(100vh - 150px) !important;
+        overflow-y: auto !important;
+    }
+    .navbar-collapse.collapsing, .navbar-collapse.show {
+        z-index: 99999 !important;
+    }
+    .main-content {
+        z-index: 1;
+    }
+    .col.common-footer {
+        z-index: 1 !important;
+    }
+    .enquary_attribute {
+        background-color: white;
+        padding-bottom: 10px;
+    }
+    .show_more_button {
+        background-color: red !important;
+    }
+}
+
+
+</style>
+@endif
+
+
+<div class="navbar admin_catalog_navbar" style=" background-color:white; z-index:99; padding: unset;">
 
 
     @section('page-route')
@@ -812,11 +1718,33 @@
 
 
             <div class="filter-sidebar-header">
+
+                <!-- Back Button -->
+                <button type="button"
+                    class="filter-back-btn"
+                    onclick="window.history.back();">
+                    &#8592;
+                </button>
+
+                <!-- Center Title -->
                 <h5>Filters</h5>
+
+                <!-- Close Button -->
                 <button id="closeFilter" class="close-btn">&times;</button>
+
             </div>
 
-            <div class="row align-items-center"
+            @php
+                $currentUrl = url()->current();
+
+                $isAdminCatalog = str_contains($currentUrl, 'admin_product_catalog');
+
+                $catalogFilterRoute = $isAdminCatalog
+                    ? 'admin_product_catlog'
+                    : 'product_filter1';
+            @endphp
+
+            <div class="row align-items-center admin_catalog_padding_l_unset"
                 style="margin: unset; padding: 15px 3.5% 15px; gap: 20px;">
 
                 <!-- LEFT : Breadcrumb -->
@@ -825,7 +1753,7 @@
                         <a href="{{ route('customer_catlog') }}" style="font-size: 15px; font-weight: 500;">Home</a>
                         <span>/</span>
 
-                        <a href="{{ route('product_filter1', [
+                        <a href="{{ route($catalogFilterRoute, [
                             'selectedGender' => 'All',
                             'selectedCategory' => '5',
                             'selectedSport' => '18',
@@ -882,7 +1810,7 @@
                                 <div class="selected-filter-tag mt-1 ms-auto">
                                     <span>{{ $cat->category_name }}</span>
 
-                                    <a href="{{ route('product_filter1', [
+                                    <a href="{{ route($catalogFilterRoute, [
                                         'selectedCategory' => 5,
                                         'selectedGender' => $selectedGender ?? 'All',
                                         'selectedSport' => $selectedSport ?? 18,
@@ -914,7 +1842,7 @@
                         @if(!empty($selectedGender) && $selectedGender !== 'All'  && !empty($hasAnyFilter))
                             <div class="selected-filter-tag mt-1 ms-auto">
                                 <span>{{ $selectedGender }}</span>
-                                <a href="{{ route('product_filter1', [
+                                <a href="{{ route($catalogFilterRoute, [
                                     'selectedGender' => 'All',
                                     'selectedCategory' => $selectedMainCategory ?? 5,
                                     'selectedSport' => $selectedSport ?? 18,
@@ -953,7 +1881,7 @@
                                 <div class="selected-filter-tag mt-1 ms-auto">
                                     <span>{{ $sportObj->sport_name }}</span>
 
-                                    <a href="{{ route('product_filter1', [
+                                    <a href="{{ route($catalogFilterRoute, [
                                         'selectedSport' => 18,
                                         'selectedCategory' => $selectedMainCategory ?? 5,
                                         'selectedGender' => $selectedGender ?? 'All',
@@ -995,7 +1923,7 @@
                                 <div class="selected-filter-tag mt-1 ms-auto">
                                     <span>{{ $styleObj->product_category_name }}</span>
 
-                                    <a href="{{ route('product_filter1', [
+                                    <a href="{{ route($catalogFilterRoute, [
                                         'selectedStyle' => 0,
                                         'selectedCategory' => $selectedMainCategory ?? 5,
                                         'selectedGender' => $selectedGender ?? 'All',
@@ -1013,8 +1941,36 @@
 
                     <!-- Item count -->
 
+                    <!-- Mobile Apply Filter Button -->
+                    <div class="mobile-filter-apply-wrapper">
+                        <button type="button" id="applyMobileFilters" class="mobile-filter-apply-btn">
+                            Apply Filters
+                        </button>
+                    </div>
 
+                    <!-- Item count -->
                     <div class="product_count d-flex flex-column align-items-end">
+
+                        <p class="item_count mb-0" style="color: grey;"></p>
+
+                        @if($hasAnyFilter)
+                            <a href="{{ route($catalogFilterRoute, [
+                                'selectedCategory' => 5,
+                                'selectedGender' => 'All',
+                                'selectedSport' => 18,
+                                'selectedStyle' => 0,
+                            ]) }}"
+                            class="clear-all-filters selected-filter-tag mt-1 clear-filter">
+                                Clear ×
+                            </a>
+                        @elseif (!empty($hasAnyFilter))
+                            <div class="filter-placeholder"></div>
+                        @endif
+
+                    </div>
+
+
+                    {{-- <div class="product_count d-flex flex-column align-items-end">
 
                         <p class="item_count mb-0" style="color: grey;"></p>
 
@@ -1032,7 +1988,7 @@
                             <div class="filter-placeholder"></div>
                         @endif
 
-                    </div>
+                    </div> --}}
 
 
                 </div>
@@ -1219,7 +2175,7 @@
  </script>
 
 
-<script>
+{{-- <script>
     function handleDropdownChange() {
         updateHiddenInput('mainCategories', 'selectedCategoryInput');
         updateHiddenInput('genderSelect', 'selectedGenderInput');
@@ -1259,12 +2215,146 @@
     <input type="hidden" name="selectedSport" id="selectedSportInput" value="">
     <input type="hidden" name="selectedStyle" id="selectedStyleInput" value="">
     <!-- Remove the submit button -->
+</form> --}}
+
+<script>
+
+    $(document).ready(function () {
+
+        $('.filter_select').change(function () {
+
+            // Update hidden inputs
+            updateHiddenInput('mainCategories', 'selectedCategoryInput');
+            updateHiddenInput('genderSelect', 'selectedGenderInput');
+            updateHiddenInput('sportSelect', 'selectedSportInput');
+            updateHiddenInput('styleSelect', 'selectedStyleInput');
+
+            /*
+             * MOBILE
+             * Do NOT submit automatically.
+             */
+            if (window.innerWidth <= 768) {
+                return;
+            }
+
+            /*
+             * DESKTOP
+             * Existing behavior - AUTO SUBMIT
+             */
+            $('#filterForm').submit();
+        });
+
+
+        /*
+         * MOBILE APPLY BUTTON
+         */
+        $('#applyMobileFilters').click(function () {
+
+            if (window.innerWidth <= 768) {
+
+                // Update all hidden inputs
+                updateHiddenInput(
+                    'mainCategories',
+                    'selectedCategoryInput'
+                );
+
+                updateHiddenInput(
+                    'genderSelect',
+                    'selectedGenderInput'
+                );
+
+                updateHiddenInput(
+                    'sportSelect',
+                    'selectedSportInput'
+                );
+
+                updateHiddenInput(
+                    'styleSelect',
+                    'selectedStyleInput'
+                );
+
+                // Submit only after button click
+                $('#filterForm').submit();
+            }
+
+        });
+
+    });
+
+
+    function updateHiddenInput(selectId, hiddenInputId) {
+
+        var selectedValue = $('#' + selectId).val();
+
+        $('#' + hiddenInputId).val(selectedValue);
+    }
+
+</script>
+
+
+{{-- <form action="{{ route('product_filter1') }}"
+      method="GET"
+      id="filterForm">
+
+    @csrf
+
+    <input type="hidden"
+           name="selectedCategory"
+           id="selectedCategoryInput"
+           value="">
+
+    <input type="hidden"
+           name="selectedGender"
+           id="selectedGenderInput"
+           value="">
+
+    <input type="hidden"
+           name="selectedSport"
+           id="selectedSportInput"
+           value="">
+
+    <input type="hidden"
+           name="selectedStyle"
+           id="selectedStyleInput"
+           value="">
+
+</form> --}}
+@php
+    $currentUrl = url()->current();
+
+    if (str_contains($currentUrl, 'admin_product')) {
+        $filterAction = route('admin_product_catlog');
+    } else {
+        $filterAction = route('product_filter1');
+    }
+@endphp
+
+<form action="{{ $filterAction }}" method="GET" id="filterForm">
+
+    <input type="hidden"
+           name="selectedCategory"
+           id="selectedCategoryInput"
+           value="">
+
+    <input type="hidden"
+           name="selectedGender"
+           id="selectedGenderInput"
+           value="">
+
+    <input type="hidden"
+           name="selectedSport"
+           id="selectedSportInput"
+           value="">
+
+    <input type="hidden"
+           name="selectedStyle"
+           id="selectedStyleInput"
+           value="">
+
 </form>
 
 
-
-
-<form action="{{ route('search.products') }}" method="GET" id="searchForm" onsubmit="return submitSearchForm()">
+{{-- <form action="{{ route('search.products') }}" method="GET" id="searchForm" onsubmit="return submitSearchForm()">
     @csrf
     <input type="hidden" name="search" id="searchInput" value="">
     <button style="display: none;" type="submit">Submit</button>
@@ -1277,6 +2367,65 @@
         form.action = "{{ route('search.products') }}" + "?search=" + encodeURIComponent(searchValue);
         return true;
     }
+</script> --}}
+
+@php
+    $currentUrl = url()->current();
+
+    $searchAction = str_contains($currentUrl, 'admin_product_catalog')
+        ? route('admin_product_catalog_product_search.products')
+        : route('search.products');
+@endphp
+
+<form action="{{ $searchAction }}" method="GET" id="searchForm">
+    <input type="hidden"
+           name="search"
+           id="searchInput"
+           value="">
+
+    <button style="display: none;" type="submit">
+        Submit
+    </button>
+</form>
+
+<script>
+    $(document).ready(function () {
+
+        var searchInput = $('#searchInput');
+        var searchForm = $('#searchForm');
+
+        $('.search_text').on('input', function () {
+            searchInput.val($(this).val());
+        });
+
+        $('.search_text').on('blur', function () {
+
+            var searchValue = $(this).val();
+
+            searchInput.val(searchValue);
+
+            if (searchValue.trim() !== '') {
+                searchForm.submit();
+            }
+        });
+
+        $('.search_text').on('keydown', function (event) {
+
+            if (event.key === 'Enter') {
+
+                event.preventDefault();
+
+                var searchValue = $(this).val();
+
+                searchInput.val(searchValue);
+
+                if (searchValue.trim() !== '') {
+                    searchForm.submit();
+                }
+            }
+        });
+
+    });
 </script>
 
 <script>
@@ -1294,32 +2443,32 @@
 
 // $('.filter_select').select2();
 
-$(document).ready(function () {
-    // Triggered when the value of any select element changes
-    $('.filter_select').change(function () {
-        // Update the corresponding hidden input value
-        updateHiddenInput('mainCategories', 'selectedCategoryInput');
-        updateHiddenInput('genderSelect', 'selectedGenderInput');
-        updateHiddenInput('sportSelect', 'selectedSportInput');
-        updateHiddenInput('styleSelect', 'selectedStyleInput');
+// $(document).ready(function () {
+//     // Triggered when the value of any select element changes
+//     $('.filter_select').change(function () {
+//         // Update the corresponding hidden input value
+//         updateHiddenInput('mainCategories', 'selectedCategoryInput');
+//         updateHiddenInput('genderSelect', 'selectedGenderInput');
+//         updateHiddenInput('sportSelect', 'selectedSportInput');
+//         updateHiddenInput('styleSelect', 'selectedStyleInput');
 
-        // Submit the form
-        $('#filterForm').submit();
-    });
+//         // Submit the form
+//         $('#filterForm').submit();
+//     });
 
-    // Function to update the hidden input value based on the selected option
-    function updateHiddenInput(selectId, hiddenInputId) {
-        var selectedValue = $('#' + selectId).val();
-        var hiddenInput = $('#' + hiddenInputId)[0]; // Get the DOM element
+//     // Function to update the hidden input value based on the selected option
+//     function updateHiddenInput(selectId, hiddenInputId) {
+//         var selectedValue = $('#' + selectId).val();
+//         var hiddenInput = $('#' + hiddenInputId)[0]; // Get the DOM element
 
-        // Add your specific condition here
-        // if (selectId === 'mainCategories' && selectedValue === '5') {
-        //     hiddenInput.value = ""; // Set it to an empty string
-        // } else {
-            hiddenInput.value = selectedValue;
-        // }
-    }
-});
+//         // Add your specific condition here
+//         // if (selectId === 'mainCategories' && selectedValue === '5') {
+//         //     hiddenInput.value = ""; // Set it to an empty string
+//         // } else {
+//             hiddenInput.value = selectedValue;
+//         // }
+//     }
+// });
 
 
     const matchingData = @json($matchingData);
@@ -1368,7 +2517,8 @@ $(document).ready(function () {
     }
 
     if (selectedSport == 25) {
-        customOrder = [21, 8, 20, 11, 9, 2, 7, 1, 17, 5, 3];
+        // customOrder = [21, 8, 20, 11, 9, 2, 7, 1, 17, 5, 3];
+        customOrder = [20, 8, 22, 23, 11, 9, 2, 7, 1, 17, 5, 3];
     }
 
     const sortedCategories = productCategories.sort((a, b) => {
@@ -1380,6 +2530,8 @@ $(document).ready(function () {
 
         return aIndex - bIndex;
     });
+
+    const isAdminCatalog = @json(str_contains(url()->current(), 'admin_product_catalog'));
 
     productCategories.forEach(productCategory => {
 
@@ -1536,13 +2688,19 @@ $(document).ready(function () {
                         if (selectedSport) queryParams.push(`selectedSport=${encodeURIComponent(selectedSport)}`);
                         if (selectedStyle) queryParams.push(`selectedStyle=${encodeURIComponent(selectedStyle)}`);
 
-                        const productUrl = `productDetails/${productId}${queryParams.length ? '?' + queryParams.join('&') : ''}`;
+                        // const productUrl = `productDetails/${productId}${queryParams.length ? '?' + queryParams.join('&') : ''}`;
+
+                        const productBaseUrl = isAdminCatalog
+                            ? "{{ route('admin_product_catalog_product_productDetails.show', ['id' => '__ID__']) }}".replace('__ID__', productId)
+                            : `productDetails/${productId}`;
+
+                        const productUrl = `${productBaseUrl}${queryParams.length ? '?' + queryParams.join('&') : ''}`;
 
                         const cardDisplay = index < 8 ? 'block' : 'none';
                         const category_class = index >= 8 ? `show_more_category_${productCategory.id}` : '';
 
                         const productCard = `
-                            <div class="col-lg-3 col-md-6 col-sm-6 product_div div_by_category_${productCategory.id} ${category_class}" style="display: ${cardDisplay};">
+                            <div class="col-lg-3 col-md-6 col-sm-6 col-6 product_div div_by_category_${productCategory.id} ${category_class}" style="display: ${cardDisplay};">
                                 <div class="card card_div" style=" box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px; border: unset;">
 
 
@@ -1710,13 +2868,19 @@ $(document).ready(function () {
                         if (selectedSport) queryParams.push(`selectedSport=${encodeURIComponent(selectedSport)}`);
                         if (selectedStyle) queryParams.push(`selectedStyle=${encodeURIComponent(selectedStyle)}`);
 
-                        const productUrl = `productDetails/${productId}${queryParams.length ? '?' + queryParams.join('&') : ''}`;
+                        // const productUrl = `productDetails/${productId}${queryParams.length ? '?' + queryParams.join('&') : ''}`;
+
+                        const productBaseUrl = isAdminCatalog
+                            ? "{{ route('admin_product_catalog_product_productDetails.show', ['id' => '__ID__']) }}".replace('__ID__', productId)
+                            : `productDetails/${productId}`;
+
+                        const productUrl = `${productBaseUrl}${queryParams.length ? '?' + queryParams.join('&') : ''}`;
 
                         const cardDisplay = index < 8 ? 'block' : 'none';
                         const category_class = index >= 8 ? `show_more_category_${productCategory.id}` : '';
 
                         const productCard = `
-                            <div class="col-lg-3 col-md-6 col-sm-6 product_div div_by_category_${productCategory.id} ${category_class}" onmouseover="showEnquiryTab(this)" onmouseout="hideEnquiryTab(this)" style="display: ${cardDisplay};">
+                            <div class="col-lg-3 col-md-6 col-sm-6 col-6 product_div div_by_category_${productCategory.id} ${category_class}" onmouseover="showEnquiryTab(this)" onmouseout="hideEnquiryTab(this)" style="display: ${cardDisplay};">
                                 <div class="card card_div" style=" box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px; border: unset;">
 
                                         <div class="image_card"  style="background-image: url('https://encr.co/assets/img/customer_catalog/catalog_background.jpg');
@@ -1787,43 +2951,156 @@ $(document).ready(function () {
             }
     });
 
-    let sliderTimers = new WeakMap();
+    // let sliderTimers = new WeakMap();
 
-    document.addEventListener('mouseover', function (e) {
-        const container = e.target.closest('.slider-container');
-        if (!container) return;
+    // document.addEventListener('mouseover', function (e) {
+    //     const container = e.target.closest('.slider-container');
+    //     if (!container) return;
+
+    //     const images = container.querySelectorAll('.slider-img');
+    //     if (images.length <= 1) return;
+
+    //     let index = 0;
+    //     const timer = setInterval(() => {
+    //         images[index].classList.remove('active');
+    //         index = (index + 1) % images.length;
+    //         images[index].classList.add('active');
+    //     }, 1200);
+
+    //     sliderTimers.set(container, timer);
+    // });
+
+    // document.addEventListener('mouseout', function (e) {
+    //     const container = e.target.closest('.slider-container');
+    //     if (!container) return;
+
+    //     const timer = sliderTimers.get(container);
+    //     if (timer) {
+    //         clearInterval(timer);
+    //         sliderTimers.delete(container);
+    //     }
+
+    //     // Reset back to first image
+    //     const images = container.querySelectorAll('.slider-img');
+    //     if (images.length > 0) {
+    //         images.forEach(img => img.classList.remove('active'));
+    //         images[0].classList.add('active');
+    //     }
+    // });
+
+    let activeSliderContainer = null;
+    let activeSliderTimer = null;
+
+    function stopActiveSlider() {
+
+        if (activeSliderTimer) {
+            clearInterval(activeSliderTimer);
+            activeSliderTimer = null;
+        }
+
+        if (activeSliderContainer) {
+            const images = activeSliderContainer.querySelectorAll('.slider-img');
+
+            images.forEach(img => img.classList.remove('active'));
+
+            if (images.length > 0) {
+                images[0].classList.add('active');
+            }
+
+            activeSliderContainer = null;
+        }
+    }
+
+
+    function startSlider(container) {
+
+        // Same product එක already running නම් නැවත start කරන්න එපා
+        if (activeSliderContainer === container) {
+            return;
+        }
+
+        // කලින් product එක stop කරන්න
+        stopActiveSlider();
 
         const images = container.querySelectorAll('.slider-img');
-        if (images.length <= 1) return;
+
+        if (images.length <= 1) {
+            return;
+        }
+
+        activeSliderContainer = container;
 
         let index = 0;
-        const timer = setInterval(() => {
+
+        // First image active
+        images.forEach(img => img.classList.remove('active'));
+        images[0].classList.add('active');
+
+        activeSliderTimer = setInterval(() => {
+
+            // Safety check
+            if (activeSliderContainer !== container) {
+                clearInterval(activeSliderTimer);
+                activeSliderTimer = null;
+                return;
+            }
+
             images[index].classList.remove('active');
+
             index = (index + 1) % images.length;
+
             images[index].classList.add('active');
+
         }, 1200);
+    }
 
-        sliderTimers.set(container, timer);
-    });
 
-    document.addEventListener('mouseout', function (e) {
+    // Desktop hover
+    document.addEventListener('mouseover', function (e) {
+
         const container = e.target.closest('.slider-container');
+
         if (!container) return;
 
-        const timer = sliderTimers.get(container);
-        if (timer) {
-            clearInterval(timer);
-            sliderTimers.delete(container);
+        // Child element එකකින් parent එකට move වෙනකොට
+        // unnecessarily restart නොකරන්න
+        if (e.relatedTarget && container.contains(e.relatedTarget)) {
+            return;
         }
 
-        // Reset back to first image
-        const images = container.querySelectorAll('.slider-img');
-        if (images.length > 0) {
-            images.forEach(img => img.classList.remove('active'));
-            images[0].classList.add('active');
+        startSlider(container);
+    });
+
+
+    // Desktop mouse leave
+    document.addEventListener('mouseout', function (e) {
+
+        const container = e.target.closest('.slider-container');
+
+        if (!container) return;
+
+        // Container ඇතුළේ element එකකට move වෙනවා නම් stop කරන්න එපා
+        if (e.relatedTarget && container.contains(e.relatedTarget)) {
+            return;
+        }
+
+        if (activeSliderContainer === container) {
+            stopActiveSlider();
         }
     });
 
+
+    // Mobile / touch
+    document.addEventListener('touchstart', function (e) {
+
+        const container = e.target.closest('.slider-container');
+
+        if (!container) return;
+
+        startSlider(container);
+    }, {
+        passive: true
+    });
 
     $(document).on('click', '.show_more_button', function () {
         var categoryId = $(this).data('category-value');
@@ -1862,38 +3139,38 @@ $(document).ready(function () {
 
 
 <script>
-    $(document).ready(function () {
-        var searchInput = $('#searchInput');
-        var searchForm = $('#searchForm');
+    // $(document).ready(function () {
+    //     var searchInput = $('#searchInput');
+    //     var searchForm = $('#searchForm');
 
-        $('.search_text').on('input', function () {
-            var searchValue = $(this).val();
-            searchInput.val(searchValue);
-        });
+    //     $('.search_text').on('input', function () {
+    //         var searchValue = $(this).val();
+    //         searchInput.val(searchValue);
+    //     });
 
-        $('.search_text').on('blur', function () {
-            var searchValue = $(this).val();
-            searchInput.val(searchValue);
+    //     $('.search_text').on('blur', function () {
+    //         var searchValue = $(this).val();
+    //         searchInput.val(searchValue);
 
-            // Trigger form submission only if the input is not empty
-            if (searchValue.trim() !== '') {
-                searchForm.submit();
-            }
-        });
+    //         // Trigger form submission only if the input is not empty
+    //         if (searchValue.trim() !== '') {
+    //             searchForm.submit();
+    //         }
+    //     });
 
-        $('.search_text').on('keydown', function (event) {
-            if (event.key === 'Enter') {
-                // Enter key is pressed
-                var searchValue = $(this).val();
-                searchInput.val(searchValue);
+    //     $('.search_text').on('keydown', function (event) {
+    //         if (event.key === 'Enter') {
+    //             // Enter key is pressed
+    //             var searchValue = $(this).val();
+    //             searchInput.val(searchValue);
 
-                // Trigger form submission only if the input is not empty
-                if (searchValue.trim() !== '') {
-                    searchForm.submit();
-                }
-            }
-        });
-    });
+    //             // Trigger form submission only if the input is not empty
+    //             if (searchValue.trim() !== '') {
+    //                 searchForm.submit();
+    //             }
+    //         }
+    //     });
+    // });
 
 
     document.getElementById('filterToggleBtn').addEventListener('click', function() {

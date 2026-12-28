@@ -195,9 +195,9 @@
     .second-nav-place {
         width: 100%;
         height: 50px;
-        margin-top: 10px;
+        /* margin-top: 10px; */
         position: relative;
-        top: -35px;
+        /* top: -35px; */
         background-color: transparent
     }
     .btn-place {
@@ -351,7 +351,7 @@
     }
     .btn-top {
         position: relative;
-        top: -23px;
+        /* top: -23px; */
     }
 
     .btn-padding {
@@ -576,6 +576,21 @@ input:checked + .slider:before {
     transition: width 0.3s;
 }
 
+#progress-bar.is-indeterminate {
+    width: 35%;
+    transition: none;
+    animation: folder-download-progress 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes folder-download-progress {
+    from { opacity: 0.65; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #progress-bar.is-indeterminate { animation: none; }
+}
+
     @media (min-width: 769px){
         .back_home_mobile {
             display:none !important;
@@ -594,9 +609,9 @@ input:checked + .slider:before {
         .home-btn-color-mobile:hover {
             color: #777777 !important;
         }
-        .header-layout {
+        /* .header-layout {
             margin-bottom: 20px !important;
-        }
+        } */
         .second-nav-place {
             margin-top: 30px;
         }
@@ -651,7 +666,7 @@ input:checked + .slider:before {
     .mobile-action-row{
         display:grid !important;
         grid-template-columns: repeat(6, 1fr);
-        gap:10px;
+        gap: 10px 5px;
         align-items:center;
         padding: 0px 15px !important;
     }
@@ -704,7 +719,7 @@ input:checked + .slider:before {
         text-align:center !important;
         background-color: white !important;
         padding: 8px 0px;
-        border: 1px solid #D1D5DB !important;
+        /* border: 1px solid #D1D5DB !important; */
     }
 
     .mobile-action-row .dropdown-toggle{
@@ -730,7 +745,7 @@ input:checked + .slider:before {
         padding-right: 14px;
     }
     .mobile_12_col_3 {
-
+        padding: 0px 13px;
     }
     .div-right-position {
         padding-left: unset !important;
@@ -742,8 +757,98 @@ input:checked + .slider:before {
         padding-left: unset !important;
         padding-right: unset !important;
     }
-}
+    #progress-content {
+        width: 85% !important;
+    }
 
+    /* Export Button */
+    .functionalityBtn{
+        background: #ffffff !important;
+        border: 1px solid #dcdcdc !important;
+        border-radius: 10px;
+        color: #555 !important;
+        font-size: 10px !important;
+        font-weight: 600;
+        letter-spacing: .5px;
+        padding: 7px 15px;
+        transition: all .25s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+    .functionalityBtn:hover{
+        /* background: #2dce89 !important; */
+        /* color: #fff !important; */
+        border-color: #2dce89 !important;
+        transform: translateY(-2px);
+        /* box-shadow: 0 8px 18px rgba(45,206,137,.25); */
+    }
+    .functionalityBtn:focus{
+        box-shadow: 0 0 0 0.2rem rgba(45,206,137,.25);
+    }
+    /* Dropdown Menu */
+    .dropdown-menu{
+        border: none !important;
+        border-radius: 14px;
+        padding: 8px;
+        min-width: 200px;
+        margin-top: 8px;
+        box-shadow: 0 15px 35px rgba(0,0,0,.18);
+        animation: exportDropdown .18s ease;
+        overflow: hidden;
+    }
+    /* Dropdown Animation */
+    @keyframes exportDropdown{
+        from{
+            opacity:0;
+            transform:translateY(-8px) scale(.96);
+        }
+        to{
+            opacity:1;
+            transform:translateY(0) scale(1);
+        }
+    }
+    /* Dropdown Items */
+    .dropdown-item{
+        display:flex;
+        align-items:center;
+        border-radius:10px;
+        padding:10px 14px;
+        font-size:13px !important;
+        font-weight:500;
+        color:#555;
+        transition:.2s ease;
+        cursor:pointer;
+    }
+    .dropdown-item:not(:last-child){
+        margin-bottom:4px;
+    }
+    .dropdown-item:hover{
+        background:#2dce89;
+        color:#2dce89;
+        transform:translateX(5px);
+    }
+    .dropdown-item:focus{
+        background:#2dce89;
+        color:#fff;
+    }
+    /* Small Separator (Optional) */
+    .dropdown-item + .dropdown-item{
+        border-top:1px solid #f3f3f3;
+    }
+    /* Arrow */
+    .dropdown-toggle::after{
+        margin-left:8px;
+        transition:.25s;
+    }
+    .show > .dropdown-toggle::after{
+        transform:rotate(180deg);
+    }
+}
+@media (max-width:400px){
+    .tab_bar_mobile .nav-link {
+        border-bottom: unset !important;
+        font-size: 8px !important;
+    }
+}
 </style>
 
 @section('back-btn')
@@ -761,12 +866,12 @@ input:checked + .slider:before {
 @section('back-btn-Mobile')
     {{-- <a href="{{ route('home') }}" class="home-btn-color-mobile" title="Back to home">< BACK TO HOME</a> --}}
     @if ($orderTrait->isInventoryOrder($orders[0]->organization_id))
-        <a href="{{route('inventory_orders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK TO ORDERS</a>
+        <a href="{{route('inventory_orders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK</a>
     @else
         @if($orders[0]->plorder == 1)
-            <a href="{{route('plorders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK TO ORDERS</a>
+            <a href="{{route('plorders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK</a>
         @else
-        <a href="{{route('orders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK TO ORDERS</a>
+        <a href="{{route('orders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK</a>
         @endif
     @endif
 @endsection
@@ -1086,7 +1191,7 @@ input:checked + .slider:before {
         </div>
     </div> --}}
 
-    @include('pages.order_management.orders.add_item_modal')
+    {{-- @include('pages.order_management.orders.add_item_modal') --}}
     @include('pages.order_management.order_quotation.image_view_modal')
     @include('pages.order_management.order_quotation.copy_credentials_modal')
 
@@ -1251,6 +1356,9 @@ input:checked + .slider:before {
         //     downloadZip(zipFilePath);
         // }
 function showProgressModal() {
+    $('#progress-headding').text('Archiving Files...');
+    $('#progress-sub-headding').text('Please wait while your files are being archived into a folder.');
+    $('#progress-text').text('Progress: 0%');
     $('#progress-modal').show();
 }
 
@@ -1288,7 +1396,6 @@ function addFilesToZip(orderId, folderPath, organizationName, orderItemsArray) {
 
                     // If all items are added, download the folder
                     if (completedItems === totalItems) {
-                        $('#progress-text').text(`Please be patient and wait a moment. Do not close this page.`);
                         downloadFolder(folderPath);
                     }
                 }
@@ -1300,50 +1407,7 @@ function addFilesToZip(orderId, folderPath, organizationName, orderItemsArray) {
     });
 }
 
-function downloadFolder(folderPath) {
-    $('#progress-headding').text('Downloading Files...');
-    $('#progress-sub-headding').text('Please wait while your files are being downloaded.');
-    $('#progress-bar').css('width', 0 + '%');
-    $.ajax({
-        url: '{{ url("/download-folder") }}',
-        method: 'GET',
-        data: {
-            folderPath: folderPath
-        },
-        xhrFields: {
-            responseType: 'blob'
-        },
-        xhr: function() {
-            let xhr = new XMLHttpRequest();
-            xhr.onprogress = function(event) {
-                if (event.lengthComputable) {
-                    let percentComplete = (event.loaded / event.total) * 100;
-                    let downloadedMB = (event.loaded / (1024 * 1024)).toFixed(2);
-                    let totalMB = (event.total / (1024 * 1024)).toFixed(2);
-
-                    // Update the progress bar and text
-                    $('#progress-bar').css('width', percentComplete + '%');
-                    $('#progress-text').text(`Downloaded ${downloadedMB} MB of ${totalMB} MB`);
-                }
-            };
-            return xhr;
-        },
-        success: function(blob) {
-            let link = document.createElement('a');
-            link.href = window.URL.createObjectURL(blob);
-            link.download = folderPath.split('/').pop() + '.zip';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-            hideProgressModal();  // Hide the modal after the download is triggered
-        },
-        error: function() {
-            alert('Failed to download the folder.');
-            hideProgressModal();  // Hide the modal even if there's an error
-        }
-    });
-}
+@include('pages.order_management._download_folder_script')
 
 
 

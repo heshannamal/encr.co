@@ -239,6 +239,135 @@
     #permission_create_modal .pcm-btn-save:hover {
         background: #2db85b;
     }
+
+    @media (max-width: 767px) {
+
+        #permission_create_modal .modal-dialog {
+            margin: 10px;
+            max-width: calc(100% - 20px);
+        }
+
+        #permission_create_modal .modal-header { padding: 16px; }
+        #permission_create_modal .modal-body { padding: 16px 16px 4px; }
+
+        #permission_create_modal .pcm-roles-grid {
+            grid-template-columns: repeat(2, 1fr);
+            border: none;
+            border-radius: 0;
+            max-height: 340px;
+            padding: 2px;
+        }
+
+        #permission_create_modal .pcm-role-item {
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            margin: 4px;
+            padding: 10px 10px;
+            background: #f7f7f7;
+        }
+
+        #permission_create_modal .pcm-role-item:has(input:checked) {
+            background: #eaf1ff;
+            border-color: #2f6fed;
+        }
+
+        #permission_create_modal .pcm-role-item:has(input:checked) label {
+            color: #2f6fed;
+            font-weight: 600;
+        }
+
+        #permission_create_modal .pcm-role-item input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            min-width: 18px;
+            border-radius: 50%;
+            border: 2px solid #c9c9c9;
+            background-color: #fff;
+            cursor: pointer;
+        }
+
+        #permission_create_modal .pcm-role-item input[type="checkbox"]:checked {
+            background-color: #2f6fed;
+            border-color: #2f6fed;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'></polyline></svg>");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 11px 11px;
+        }
+
+        #permission_create_modal .pcm-role-item label {
+            white-space: normal;
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        #permission_create_modal .pcm-select-bar #pcm-select-all {
+            border: 1px solid #c9c9c9 !important;
+            padding: 4px 10px !important;
+            border-radius: 6px;
+        }
+
+        #permission_create_modal .modal-footer {
+            padding: 12px 16px;
+            flex-direction: row;
+            gap: 10px;
+        }
+
+        #permission_create_modal .pcm-btn-cancel,
+        #permission_create_modal .pcm-btn-save {
+            flex: 1 1 0;
+            width: auto;
+            padding: 12px;
+            text-align: center;
+        }
+
+        #permission_create_modal .pcm-search-wrapper {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        #permission_create_modal .pcm-search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaaaaa;
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        #permission_create_modal .pcm-search-input {
+            width: 100%;
+            border: 1px solid #dddddd;
+            border-radius: 6px;
+            padding: 9px 12px 9px 34px;
+            font-size: 13px;
+            color: #2a2a2a;
+            background: #f9f9f9;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        #permission_create_modal .pcm-search-input:focus {
+            border-color: #3ecf6e;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(62, 207, 110, 0.12);
+        }
+
+        #permission_create_modal .pcm-btn-save {
+            border-radius: 15px;
+            background: #1AA05A;
+        }
+
+        #permission_create_modal .pcm-btn-cancel {
+            border-radius: 15px;
+            background: #9CA3AF;
+        }
+
+    }
 </style>
 
 <div class="modal fade" id="permission_create_modal" tabindex="-1" role="dialog" aria-labelledby="pcm-modal-title" aria-hidden="true">
@@ -272,6 +401,13 @@
                     {{-- Grant section --}}
                     <div class="pcm-section-title">Grant Permission to User Groups</div>
                     <div class="pcm-section-sub">Select the user groups that should have this permission.</div>
+
+                    {{-- NEW — Search box for user groups --}}
+                    <div class="pcm-search-wrapper">
+                        <i class="fas fa-search pcm-search-icon"></i>
+                        <input type="text" class="pcm-search-input" id="pcm-role-search" placeholder="Search by User Groups" oninput="filterPcmRoles(this.value)" />
+                    </div>
+
 
                     {{-- Select All bar --}}
                     <div class="pcm-select-bar">
@@ -322,4 +458,13 @@
                 cb.checked = false;
             });
     });
+
+    function filterPcmRoles(query) {
+        var q = query.toLowerCase().trim();
+        document.querySelectorAll('#permission_create_modal .pcm-role-item').forEach(function(item) {
+            var label = item.querySelector('label');
+            var text = label ? label.textContent.toLowerCase() : '';
+            item.style.display = text.indexOf(q) !== -1 ? '' : 'none';
+        });
+    }
 </script>

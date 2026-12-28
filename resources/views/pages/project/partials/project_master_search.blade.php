@@ -130,6 +130,136 @@
     .comment-text img {
         max-width: 30rem !important;
     }
+    
+@media (max-width: 767.98px) {
+    .dropdown-menu-custom {
+        position: absolute !important;
+        top: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+        transform: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 8px 0 0 0 !important;
+        border-radius: 16px !important;
+        height: auto !important;
+        max-height: 65vh !important;
+        overflow: hidden !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+        border: 1px solid #eef2f5 !important;
+        background: #fff !important;
+    }
+
+    .dropdown-menu-custom .custom-tabs {
+        flex-direction: column !important;
+        height: 100% !important;
+        max-height: 65vh !important;
+        align-items: stretch !important;
+    }
+
+    .dropdown-menu-custom .custom-tab-bar {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        height: auto !important;
+        min-height: auto !important;
+        background-color: #fff !important;
+        border-bottom: 1px solid #f1f3f5 !important;
+        padding: 10px 12px !important;
+        gap: 8px !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Hide horizontal scrollbar but keep functionality */
+    .dropdown-menu-custom .custom-tab-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .dropdown-menu-custom .custom-tab {
+        display: inline-block !important;
+        padding: 6px 14px !important;
+        border-radius: 20px !important;
+        font-size: 0.8rem !important;
+        background-color: #f1f3f5 !important;
+        color: #5c6873 !important;
+        white-space: nowrap !important;
+        border: none !important;
+        transition: all 0.2s ease;
+    }
+
+    .dropdown-menu-custom .custom-tab i {
+        display: none !important;
+    }
+
+    .dropdown-menu-custom .custom-tab.active {
+        background-color: #e3faf2 !important;
+        color: #0ca678 !important;
+        font-weight: 600 !important;
+    }
+
+    /* Fix text truncation, wrapping, overflow and page scrolling on iOS */
+    .dropdown-menu-custom * {
+        max-width: 100%;
+        word-break: break-word;
+        overflow-wrap: break-word;
+    }
+
+    .dropdown-menu-custom .list-group-item {
+        word-break: break-word;
+        overflow-wrap: break-word;
+        white-space: normal !important;
+    }
+
+    .dropdown-menu-custom .comment-text span,
+    .dropdown-menu-custom .heading-link,
+    .dropdown-menu-custom small {
+        white-space: normal !important;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        display: inline-block;
+        max-width: 100%;
+    }
+
+    .dropdown-menu-custom .custom-tab-content {
+        flex: 1 1 auto !important;
+        overflow-y: auto !important;
+        max-height: calc(65vh - 55px) !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .dropdown-menu-custom .list-group {
+        max-height: calc(65vh - 55px) !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .dropdown-menu-custom .custom-tab-pane.active {
+        height: auto !important;
+        overflow: hidden !important;
+    }
+    
+    /* Prevent iOS Safari from auto-zooming on focus */
+    input[type="text"],
+    input[type="number"],
+    input[type="search"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="url"],
+    select,
+    textarea,
+    .form-control,
+    .select2-selection,
+    .select2-search__field,
+    .select2-search input,
+    .advance-search #search_input_text,
+    .advance-search .form-control {
+        font-size: 16px !important;
+    }
+
+}
 </style>
 <div class="advance-search">
     <div class="input-group input-group-alternative" style="border: 1px solid #b3b3b3; padding-right: 5px;">

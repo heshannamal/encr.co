@@ -180,7 +180,7 @@
         <a href="{{ route('home') }}" class="home-btn-color" title="Back to home">BACK TO HOME</a>
     @endsection
 
-    <div class="col-md-12" style="margin-top: 15px; margin-bottom: 25px; padding-bottom: 20px;" id="scrollTable">
+    <div class="col-md-12" style="margin-bottom: 25px; padding-bottom: 20px;" id="scrollTable">
         <div class="card" style="border: unset;">
             <div class="cs-chat-application">
 

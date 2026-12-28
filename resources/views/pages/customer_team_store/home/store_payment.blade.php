@@ -1,6 +1,25 @@
 @extends('layouts.customer_team_store.app')
 
 @section('content')
+@php
+    /* USPS domestic checkout helpers */
+    $uspsStates = [
+        'AL'=>'Alabama','AK'=>'Alaska','AZ'=>'Arizona','AR'=>'Arkansas','CA'=>'California','CO'=>'Colorado','CT'=>'Connecticut','DE'=>'Delaware','DC'=>'District of Columbia','FL'=>'Florida','GA'=>'Georgia','HI'=>'Hawaii','ID'=>'Idaho','IL'=>'Illinois','IN'=>'Indiana','IA'=>'Iowa','KS'=>'Kansas','KY'=>'Kentucky','LA'=>'Louisiana','ME'=>'Maine','MD'=>'Maryland','MA'=>'Massachusetts','MI'=>'Michigan','MN'=>'Minnesota','MS'=>'Mississippi','MO'=>'Missouri','MT'=>'Montana','NE'=>'Nebraska','NV'=>'Nevada','NH'=>'New Hampshire','NJ'=>'New Jersey','NM'=>'New Mexico','NY'=>'New York','NC'=>'North Carolina','ND'=>'North Dakota','OH'=>'Ohio','OK'=>'Oklahoma','OR'=>'Oregon','PA'=>'Pennsylvania','RI'=>'Rhode Island','SC'=>'South Carolina','SD'=>'South Dakota','TN'=>'Tennessee','TX'=>'Texas','UT'=>'Utah','VT'=>'Vermont','VA'=>'Virginia','WA'=>'Washington','WV'=>'West Virginia','WI'=>'Wisconsin','WY'=>'Wyoming',
+        'AS'=>'American Samoa','GU'=>'Guam','MP'=>'Northern Mariana Islands','PR'=>'Puerto Rico','VI'=>'U.S. Virgin Islands','AA'=>'Armed Forces Americas','AE'=>'Armed Forces Europe','AP'=>'Armed Forces Pacific',
+    ];
+
+    $normalizeUspsPhone = function ($phone) {
+        $digits = preg_replace('/\\D+/', '', (string) $phone);
+        if (strlen($digits) === 11 && substr($digits, 0, 1) === '1') {
+            $digits = substr($digits, 1);
+        }
+        return $digits;
+    };
+
+    $billingStateValue = strtoupper(trim((string) old('state', $newStoreCustomer->state ?? '')));
+    $shippingStateValue = strtoupper(trim((string) old('shipping_state', $newStoreCustomer->shipping_state ?? '')));
+@endphp
+
 
 <style>
     .top-navbar {
@@ -217,6 +236,655 @@
         background-color: transparent !important;
         border: unset !important;
     }
+
+    /* =========================================================
+   PAYMENT / CHECKOUT PAGE
+   MODERN MOBILE RESPONSIVE UI
+   Desktop remains unchanged
+   ========================================================= */
+
+@media (max-width: 767.98px) {
+
+    .top-navbar {
+        padding: unset;
+    }
+
+    /* =====================================================
+       MAIN WRAPPER
+       ===================================================== */
+
+    .forPaymentStyles {
+        width: 100% !important;
+        padding: 15px;
+        box-sizing: border-box !important;
+        padding-top: 70px !important;
+    }
+
+    .forPaymentStyles > .row {
+        width: 100% !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+
+    /* =====================================================
+       LEFT PAYMENT CARD
+       ===================================================== */
+
+    .forPaymentStyles .col-md-9 {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        padding: 0 !important;
+    }
+
+    .forPaymentStyles .col-md-9 > .card {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 1px solid #e7e7e7 !important;
+        border-radius: 8px !important;
+        background: #fff !important;
+        box-shadow: 0 4px 18px rgba(0,0,0,.06) !important;
+        overflow: hidden !important;
+    }
+
+
+    /* =====================================================
+       PAYMENT METHOD TITLE
+       ===================================================== */
+
+    .forPaymentStyles .col-md-9 > .card > .header-style {
+        margin: 17px 16px 0 !important;
+        padding: 0 !important;
+        font-size: 19px !important;
+        line-height: 1.3 !important;
+        font-weight: 700 !important;
+    }
+
+
+    /* =====================================================
+       TAB
+       ===================================================== */
+
+    .forPaymentStyles .tab-container {
+        width: 100% !important;
+        padding: 10px 14px 16px !important;
+        box-sizing: border-box !important;
+    }
+
+    .forPaymentStyles .nav-tabs {
+        margin: 0 !important;
+        border-bottom: 1px solid #ededed !important;
+    }
+
+    .forPaymentStyles .nav-tabs .nav-item {
+        margin: 0 !important;
+    }
+
+    .forPaymentStyles .nav-tabs .nav-link {
+        padding: 9px 18px !important;
+        margin: 0 !important;
+        border: none !important;
+        border-bottom: 2px solid transparent !important;
+        border-radius: 0 !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        letter-spacing: .3px !important;
+    }
+
+    .forPaymentStyles .nav-tabs .nav-link.active {
+        border-bottom-color: currentColor !important;
+    }
+
+    .forPaymentStyles #card-tab {
+        min-height: auto !important;
+    }
+
+
+    /* =====================================================
+       FORM
+       ===================================================== */
+
+    #payment-card-info {
+        width: 100% !important;
+    }
+
+    #payment-card-info > .row {
+        width: 100% !important;
+        margin: 0 !important;
+        padding-left: 0 !important;
+    }
+
+
+    /* =====================================================
+       SECTION HEADINGS
+       ===================================================== */
+
+    #payment-card-info .header-style {
+        padding-left: 0 !important;
+        margin-top: 17px !important;
+        margin-bottom: 12px !important;
+        font-size: 16px !important;
+        line-height: 1.3 !important;
+        font-weight: 700 !important;
+    }
+
+
+    /* =====================================================
+       BILLING DETAILS
+       ===================================================== */
+
+    .customer-shipping-section {
+        width: 100% !important;
+        padding: 0 !important;
+    }
+
+    .customer-shipping-section > .row {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .customer-shipping-section .col-md-6,
+    .customer-shipping-section .col-md-4 {
+        /* width: 100% !important;
+        max-width: 100% !important; */
+        flex: 0 0 100% !important;
+        padding: 0 !important;
+        margin-bottom: 11px !important;
+    }
+
+    .customer-shipping-section .form-label {
+        display: block !important;
+        margin: 0 0 5px !important;
+        color: #555 !important;
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+        font-weight: 600 !important;
+    }
+
+    .customer-shipping-section .form-control {
+        width: 100% !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        padding: 8px 11px !important;
+        border: 1px solid #dedede !important;
+        border-radius: 8px !important;
+        background: #fff !important;
+        font-size: 16px !important;
+        box-shadow: none !important;
+        transition: border-color .2s ease, box-shadow .2s ease !important;
+    }
+
+    .customer-shipping-section .form-control:focus {
+        border-color: #80bdff !important;
+        box-shadow: 0 0 0 3px rgba(0,123,255,.08) !important;
+    }
+
+
+    /* =====================================================
+       SHIPPING METHOD
+       ===================================================== */
+
+    .forPaymentStyles .shipping-method-radio {
+        width: 17px !important;
+        height: 17px !important;
+        margin-top: 2px !important;
+    }
+
+    .forPaymentStyles .form-check-inline {
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+        margin: 0 0 9px !important;
+        padding: 9px 11px !important;
+        border: 1px solid #e5e5e5 !important;
+        border-radius: 8px !important;
+        background: #fafafa !important;
+    }
+
+    .forPaymentStyles .form-check-inline .form-check-label {
+        margin-left: 7px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        line-height: 1.3 !important;
+    }
+
+
+    /* =====================================================
+       SAME AS BILLING CHECKBOX
+       ===================================================== */
+
+    .same_as_billing_address {
+        width: 100% !important;
+        margin-top: 8px !important;
+        margin-bottom: 10px !important;
+        padding: 10px 11px !important;
+        border: 1px solid #e6e6e6 !important;
+        border-radius: 9px !important;
+        background: #fafafa !important;
+    }
+
+    #use_same_as_billing_address {
+        width: 17px !important;
+        height: 17px !important;
+        vertical-align: middle !important;
+    }
+
+    .same_as_billing_address .form-label-info {
+        font-size: 12px !important;
+        line-height: 1.3 !important;
+        vertical-align: middle !important;
+    }
+
+
+    /* =====================================================
+       SHIPPING ADDRESS
+       ===================================================== */
+
+    .shipping-details-area {
+        width: 100% !important;
+    }
+
+    .shipping-details-area.header-style {
+        margin-top: 15px !important;
+    }
+
+
+    /* =====================================================
+       CUSTOM INFORMATION
+       ===================================================== */
+
+    .forPaymentStyles .section_0 .row {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .forPaymentStyles .section_0 .col-md-4 {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        padding: 0 !important;
+        margin-bottom: 11px !important;
+    }
+
+
+    /* =====================================================
+       SAVE & CONTINUE
+       ===================================================== */
+
+    .forPaymentStyles .save_continue_btn {
+        width: 100% !important;
+        height: 43px !important;
+        margin-top: 4px !important;
+        padding: 8px 15px !important;
+        border-radius: 8px !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+    }
+
+    .forPaymentStyles .ml-auto.text-right {
+        width: 100% !important;
+        margin-left: 0 !important;
+        padding: 0 !important;
+        margin-top: 4px !important;
+    }
+
+
+    /* =====================================================
+       CARD DETAILS
+       ===================================================== */
+
+    #card-detail-section {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 18px 0 0 !important;
+        padding: 16px 0 0 !important;
+        border-top: 1px solid #eeeeee !important;
+        background-color: transparent !important;
+    }
+
+    #card-detail-section > .header-style {
+        margin: 0 0 13px !important;
+        padding: 0 !important;
+        font-size: 16px !important;
+    }
+
+    #card_details_section {
+        width: 100% !important;
+        padding: 0 !important;
+    }
+
+    #card_details_section > .row {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    #card_details_section .col-md-6,
+    #card_details_section .col-md-3 {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        padding: 0 !important;
+        margin-bottom: 11px !important;
+    }
+
+    #card_details_section .form-label,
+    #card_details_section .form-lable {
+        display: block !important;
+        margin: 0 0 5px !important;
+        color: #555 !important;
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+        font-weight: 600 !important;
+    }
+
+    #card_details_section .form-control {
+        width: 100% !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        padding: 8px 11px !important;
+        border: 1px solid #dedede !important;
+        border-radius: 8px !important;
+        font-size: 16px !important;
+        box-shadow: none !important;
+    }
+
+    #card_details_section .form-control:focus {
+        border-color: #80bdff !important;
+        box-shadow: 0 0 0 3px rgba(0,123,255,.08) !important;
+    }
+
+
+    /* =====================================================
+       EXPIRATION DATE
+       ===================================================== */
+
+    #card_details_section #expiration-month,
+    #card_details_section #expiration-year {
+        width: 50% !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        font-size: 16px !important;
+    }
+
+    #card_details_section #expiration-month {
+        margin-right: 6px !important;
+    }
+
+
+    /* =====================================================
+       PAYMENT AMOUNTS
+       ===================================================== */
+
+    #card_details_section .mt-2 {
+        margin-top: 3px !important;
+    }
+
+    #card_details_section .mt-2 .form-control[readonly] {
+        background: #f7f8fa !important;
+        color: #555 !important;
+        font-weight: 600 !important;
+    }
+
+
+    /* =====================================================
+       HIDDEN CONFIRM BUTTON
+       ===================================================== */
+
+    #confirm-purchase-card {
+        display: none !important;
+    }
+
+
+    /* =====================================================
+       PAYMENT SUMMARY CARD
+       ===================================================== */
+
+    .forPaymentStyles > .row > .col-md-3 {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        min-height: auto !important;
+        margin: 16px 0 0 !important;
+        padding: 0 !important;
+        border: 1px solid #e7e7e7 !important;
+        border-radius: 8px !important;
+        background: #fff !important;
+        box-shadow: 0 4px 18px rgba(0,0,0,.06) !important;
+        overflow: hidden !important;
+    }
+
+    .forPaymentStyles > .row > .col-md-3 > .tab-pane {
+        width: 100% !important;
+        height: auto !important;
+        padding: 16px !important;
+    }
+
+
+    /* Summary title */
+
+    .forPaymentStyles > .row > .col-md-3 .header-style {
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 18px !important;
+        line-height: 1.3 !important;
+        font-weight: 700 !important;
+    }
+
+
+    /* =====================================================
+       COUPON
+       ===================================================== */
+
+    #coupon_code {
+        width: 100% !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        padding: 7px 10px !important;
+        border-radius: 8px !important;
+        font-size: 16px !important;
+    }
+
+    .coupon_apply_button {
+        min-width: 70px !important;
+        height: 38px !important;
+        margin: 1px 1px 1px 6px !important;
+        padding: 5px 10px !important;
+        border-radius: 7px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+    }
+
+    #coupon_error {
+        font-size: 10px !important;
+        bottom: -15px !important;
+    }
+
+
+    /* =====================================================
+       SUMMARY TABLE
+       ===================================================== */
+
+    .forPaymentStyles > .row > .col-md-3 table {
+        width: 100% !important;
+        margin-top: 12px !important;
+        font-size: 12px !important;
+        line-height: 1.7 !important;
+    }
+
+    .forPaymentStyles > .row > .col-md-3 table td {
+        padding: 4px 0 !important;
+        vertical-align: middle !important;
+    }
+
+    .forPaymentStyles > .row > .col-md-3 table td:first-child {
+        padding-right: 8px !important;
+    }
+
+    .forPaymentStyles > .row > .col-md-3 table td:last-child {
+        white-space: nowrap !important;
+        text-align: right !important;
+    }
+
+
+    /* Total rows */
+
+    .forPaymentStyles > .row > .col-md-3 table tr[style*="height:40px"] {
+        height: 34px !important;
+    }
+
+    .forPaymentStyles > .row > .col-md-3 #balance_invoice_td {
+        font-size: 17px !important;
+        font-weight: 700 !important;
+    }
+
+    .forPaymentStyles > .row > .col-md-3 #amount_to_pay {
+        font-size: 19px !important;
+        font-weight: 700 !important;
+    }
+
+
+    /* =====================================================
+       CONFIRM & PAY
+       ===================================================== */
+
+    .forPaymentStyles > .row > .col-md-3 > .tab-pane > .col-md-12.text-right {
+        width: 100% !important;
+        padding: 0 !important;
+        margin-top: 12px !important;
+    }
+
+    #pay_button {
+        width: 100% !important;
+        height: 45px !important;
+        margin: 0 !important;
+        padding: 8px 12px !important;
+        border: none !important;
+        border-radius: 9px !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        letter-spacing: .2px !important;
+        box-shadow: 0 3px 8px rgba(0,0,0,.08) !important;
+    }
+
+
+    /* =====================================================
+       PAYMENT LOGOS
+       ===================================================== */
+
+    .forPaymentStyles > .row > .col-md-3 .form-field {
+        width: 100% !important;
+        padding: 0 !important;
+    }
+
+    .forPaymentStyles > .row > .col-md-3 .form-field > .row {
+        width: 100% !important;
+        margin: 15px 0 0 !important;
+        padding: 12px 0 0 !important;
+        border-top: 1px solid #eeeeee !important;
+    }
+
+    .forPaymentStyles .form-field .row > .col-md-12 {
+        padding: 0 !important;
+    }
+
+    .forPaymentStyles .form-field img {
+        height: 21px !important;
+        width: auto !important;
+        margin: 0 3px 4px 0 !important;
+        object-fit: contain !important;
+    }
+
+    .forPaymentStyles .form-field img.ml-1 {
+        margin-left: 3px !important;
+    }
+
+
+    /* =====================================================
+       DISCLAIMER
+       ===================================================== */
+
+    .forPaymentStyles .form-field p {
+        margin: 8px 0 0 !important;
+        color: #666 !important;
+        font-size: 10px !important;
+        line-height: 1.4 !important;
+    }
+
+    .forPaymentStyles .form-field p b {
+        font-size: 10px !important;
+    }
+    .mobile_padding_unset {
+        padding: unset !important
+    }
+}
+
+
+/* =========================================================
+   EXTRA SMALL PHONES
+   ========================================================= */
+
+@media (max-width: 380px) {
+
+    .forPaymentStyles {
+        padding: 65px 7px 15px !important;
+    }
+
+    .forPaymentStyles .col-md-9 > .card,
+    .forPaymentStyles > .row > .col-md-3 {
+        border-radius: 13px !important;
+    }
+
+    .forPaymentStyles .col-md-9 > .card > .header-style {
+        margin-left: 13px !important;
+        font-size: 17px !important;
+    }
+
+    .forPaymentStyles .tab-container {
+        padding: 9px 12px 14px !important;
+    }
+
+    #payment-card-info .header-style {
+        font-size: 15px !important;
+    }
+
+    .customer-shipping-section .form-control,
+    #card_details_section .form-control {
+        height: 40px !important;
+        min-height: 40px !important;
+    }
+
+    .forPaymentStyles > .row > .col-md-3 > .tab-pane {
+        padding: 13px !important;
+    }
+
+    .forPaymentStyles > .row > .col-md-3 .header-style {
+        font-size: 17px !important;
+    }
+
+    .forPaymentStyles > .row > .col-md-3 table {
+        font-size: 11px !important;
+    }
+
+    #pay_button {
+        height: 43px !important;
+        font-size: 12px !important;
+    }
+
+    .forPaymentStyles .form-field img {
+        height: 19px !important;
+        margin-right: 2px !important;
+    }
+
+    .forPaymentStyles .form-field p {
+        font-size: 9px !important;
+    }
+
+
+}
+
 </style>
 <div class="navbar top-navbar  col-12 col-lg-12 {{ $teamStore->theme == 1 ? 'top_nav_dark' : '' }}" style=" background-color:white; z-index:99;">
 
@@ -282,7 +950,14 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label for="state" class="form-label">State <span class="text-danger">*</span></label>
-                                                    <input type="text" class="form-control" id="state" name="state" value="{{$newStoreCustomer->state ?? ''}}" required />
+                                                    <select class="form-control" id="state" name="state" required style="height: calc(2rem + 1px) !important;">
+                                                        <option value="">Select State</option>
+                                                        @foreach($uspsStates as $stateCode => $stateName)
+                                                            <option value="{{ $stateCode }}" {{ ($billingStateValue === $stateCode || $billingStateValue === strtoupper($stateName)) ? 'selected' : '' }}>
+                                                                {{ $stateName }} ({{ $stateCode }})
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label for="country" class="form-label">Country <span class="text-danger">*</span></label>
@@ -294,7 +969,12 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label for="phone" class="form-label">Phone No <span class="text-danger">*</span></label>
-                                                    <input type="text" class="form-control" id="phone" name="phone" value="{{$newStoreCustomer->phone_number ?? ''}}" required />
+                                                    <input type="tel" class="form-control usps-phone-input" id="phone" name="phone"
+                                                        value="{{ $normalizeUspsPhone(old('phone', $newStoreCustomer->phone_number ?? '')) }}"
+                                                        inputmode="numeric" autocomplete="tel" minlength="10" maxlength="10" pattern="[0-9]{10}"
+                                                        placeholder="6193396706"
+                                                        title="Enter exactly 10 digits including area code, without spaces, dashes, parentheses, or +1." required />
+                                                    <small class="text-muted" style="font-size:10px;">10 digits only, including area code. Example: 6193396706</small>
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
@@ -305,7 +985,7 @@
                                         <div class="col-md-12 header-style mt-2 section_0">
                                             Shipping Details
                                         </div>
-                                        <div class="col-md-12 mt-2 section_0">
+                                        <div class="col-md-12 mt-2 section_0 mobile_padding_unset">
                                             <label class="mt-1"><strong>Select Shipping Method:</strong></label><br>
                                             @foreach ($store->StoreAddedShippingMethods as $key => $addedMethod)
                                                 <div class="form-check form-check-inline">
@@ -347,8 +1027,15 @@
                                                     <input type="text" class="form-control" id="shipping_city" name="shipping_city" value="{{$newStoreCustomer->shipping_city ?? ''}}" />
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <label for="state" class="form-label">State <span class="text-danger">*</span></label>
-                                                    <input type="text" class="form-control" id="shipping_state" name="shipping_state" value="{{$newStoreCustomer->shipping_state ?? ''}}" />
+                                                    <label for="shipping_state" class="form-label">State <span class="text-danger">*</span></label>
+                                                    <select class="form-control" id="shipping_state" name="shipping_state" style="height: calc(2rem + 1px) !important;">
+                                                        <option value="">Select State</option>
+                                                        @foreach($uspsStates as $stateCode => $stateName)
+                                                            <option value="{{ $stateCode }}" {{ ($shippingStateValue === $stateCode || $shippingStateValue === strtoupper($stateName)) ? 'selected' : '' }}>
+                                                                {{ $stateName }} ({{ $stateCode }})
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label for="country" class="form-label">Country <span class="text-danger">*</span></label>
@@ -359,8 +1046,13 @@
                                                     <input type="text" class="form-control" id="shipping_zip_code" name="shipping_zip_code" value="{{$newStoreCustomer->shipping_postal_code ?? ''}}" />
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <label for="phone" class="form-label">Phone No</label>
-                                                    <input type="text" class="form-control" id="shipping_phone" name="shipping_phone" value="{{$newStoreCustomer->shipping_phone ?? ''}}" />
+                                                    <label for="shipping_phone" class="form-label">Phone No</label>
+                                                    <input type="tel" class="form-control usps-phone-input" id="shipping_phone" name="shipping_phone"
+                                                        value="{{ $normalizeUspsPhone(old('shipping_phone', $newStoreCustomer->shipping_phone ?? '')) }}"
+                                                        inputmode="numeric" autocomplete="tel" minlength="10" maxlength="10" pattern="[0-9]{10}"
+                                                        placeholder="6193396706"
+                                                        title="If provided, enter exactly 10 digits including area code, without spaces, dashes, parentheses, or +1." />
+                                                    <small class="text-muted" style="font-size:10px;">Optional. If entered, use 10 digits only.</small>
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label for="email" class="form-label">Email</label>
@@ -422,10 +1114,10 @@
 
                                         @php
                                             $processing_fee = ($salesTax + $cartItemSum + $shippingFee + $otherFee) * 3 / 100;
+                                            $isZeroPayment = ($salesTax + $cartItemSum + $shippingFee + $otherFee) > 0;
                                         @endphp
 
-                                        @if(($salesTax + $cartItemSum + $shippingFee + $otherFee + $processing_fee) > 0 && $store->id != 105)
-                                            <div class="col-md-12 row details_card mt-4" style=" margin: unset;">
+                                            <div class="col-md-12 row details_card mt-4" style=" margin: unset;{{ $isZeroPayment ? 'display:block' : 'display:none' }}" id="card-detail-section">
                                                 <div class="col-md-12 header-style mt-5" style="margin-top: .5rem!important; padding-left: unset;">
                                                     Card Details
                                                 </div>
@@ -433,11 +1125,11 @@
                                                     <div class="row">
                                                         <div class="col-md-6">
                                                             <label for="owner" class="form-label">Name on Card <span class="text-danger">*</span></label>
-                                                            <input type="text" class="form-control" id="owner" name="owner" value="{{ old('owner') }}" placeholder="Card Owner's Name" required />
+                                                            <input type="text" class="form-control" id="owner" name="owner" value="{{ old('owner') }}" placeholder="Card Owner's Name" {{ $isZeroPayment ? '' : 'required' }} />
                                                         </div>
                                                         <div class="col-md-6" style="padding-right: 0">
                                                             <label for="cardNumber" class="form-label">Card Number <span class="text-danger">*</span></label>
-                                                            <input type="text" class="form-control" id="cardNumber" name="cardNumber" value="{{ old('cardNumber') }}" placeholder="Card Number" required />
+                                                            <input type="text" class="form-control" id="cardNumber" name="cardNumber" value="{{ old('cardNumber') }}" placeholder="Card Number" {{ $isZeroPayment ? '' : 'required' }} />
                                                         </div>
                                                         <div class="col-md-3">
                                                             <label for="expiration-month" class="form-label">Expiration Date <span class="text-danger">*</span></label>
@@ -456,7 +1148,7 @@
                                                         </div>
                                                         <div class="col-md-3" style="padding-left: 0">
                                                             <label for="cvv" class="form-label">CVV: <span class="text-danger">*</span></label>
-                                                            <input type="password" class="form-control" id="cvv" name="cvv" value="{{ old('cvv') }}" placeholder="CVV" required />
+                                                            <input type="password" class="form-control" id="cvv" name="cvv" value="{{ old('cvv') }}" placeholder="CVV" {{ $isZeroPayment ? '' : 'required' }} />
                                                         </div>
                                                         <div class="col-md-6 form-field mt-3" style="display: none">
                                                             <label class="form-lable">Order #:</label>
@@ -479,7 +1171,6 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                        @endif
 
                                     </div>
 
@@ -487,6 +1178,7 @@
                                     <input type="hidden" class="form-control" id="card_processing_fee_to_pay" name="card_processing_fee" value="{{number_format($processing_fee, 2)}}" />
                                     <input type="hidden" name="cartItemSum" value="{{ $cartItemSum }}">
                                     <input type="hidden" name="storeId" value="{{ $teamStore->store_id }}">
+                                    <input type="hidden" name="is_zero_payment" id="is_zero_payment" value="{{ ($salesTax + $cartItemSum + $shippingFee + $otherFee) > 0 ? 0 : 1 }}">
 
                                     <div class="col-lg-12 control-btns" style="background-color: white">
                                         <button style="display: none" type="submit" class="btn btn-success btn-custom" id="confirm-purchase-card">Confirm Payment</button>
@@ -589,8 +1281,6 @@
                             <img src="{{asset('argon')}}/img/icons/mastercard.png" class="ml-1" style="height: 25px;" />
                             <img src="{{asset('argon')}}/img/icons/discover.png" class="ml-1" style="height: 25px;" />
                             <img src="{{asset('argon')}}/img/icons/american_express.png" class="ml-1" style="height: 25px;" />
-                            <img src="{{asset('argon')}}/img/icons/venmo.png" class="ml-1" style="height: 25px;" />
-                            <img src="{{asset('argon')}}/img/icons/paypal.png" class="ml-1" style="width: 50px;" />
                         </div>
 
                         <div class="col-md-12 mt-2" style="padding: 0px"><p style="color: #5a5a5a;font-size:.7rem;line-height:1rem"><i style="color: blue" class="fa fa-exclamation-circle" aria-hidden="true"></i>&nbsp;<b style="font-weight: 700">DISCLAIMER</b> <br/> 3% processing fee will be added to all card payments.</p></div>
@@ -615,6 +1305,24 @@
         $('.se-pre-con').fadeIn('slow');
         $("#confirm-purchase-card").click();
     }
+
+    function normalizeUspsPhoneValue(value) {
+        var digits = String(value || '').replace(/\D/g, '');
+        if (digits.length === 11 && digits.charAt(0) === '1') {
+            digits = digits.substring(1);
+        }
+        return digits.substring(0, 10);
+    }
+
+    $(document).on('input blur', '.usps-phone-input', function() {
+        this.value = normalizeUspsPhoneValue(this.value);
+    });
+
+    $('#payment-card-info').on('submit', function() {
+        $(this).find('.usps-phone-input').each(function() {
+            this.value = normalizeUspsPhoneValue(this.value);
+        });
+    });
 
     $(document).ready(function() {
 
@@ -922,6 +1630,19 @@
             $('.card_payment_amount').val(totalAmount.toFixed(2));
             $('#amount').val(totalAmount.toFixed(2));
             $('#amount_to_pay').text(totalAmount.toFixed(2));
+            if (totalAmount.toFixed(2) > 0) {
+                $('#card-detail-section').show();
+                $('#is_zero_payment').val(0);
+                $('#card-detail-section').find('input, select').each(function() {
+                    $(this).prop('required', true);
+                });
+            }else {
+                $('#card-detail-section').hide();
+                $('#is_zero_payment').val(1);
+                $('#card-detail-section').find('input, select').each(function() {
+                    $(this).prop('required', false);
+                });
+            }
             $('#payment_amount').val(totalAmount.toFixed(2));
             $('#shipping_original').val(shippingFee.toFixed(2));
             $('#sales_tax_original').val(salesTax.toFixed(2));

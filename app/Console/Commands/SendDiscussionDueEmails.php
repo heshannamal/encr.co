@@ -44,78 +44,46 @@ class SendDiscussionDueEmails extends Command
      */
     public function handle()
     {
-
-
         $today = Carbon::today();
 
         $discussions = PmSectionDiscussion::whereDate('due_date', '<', $today)
+            ->whereNull('deleted_at')
             ->where('is_completed', 0)
             ->get();
 
         foreach ($discussions as $discussion) {
 
             $assignee = User::find($discussion->assignee_id);
-            $creator  = User::find($discussion->user_id);
+            $creator  = User::find($discussion->assigned_by ?? $discussion->user_id);
 
-            if ($assignee) {
-                // Mail::mailer('smtp')
-                //     ->to($assignee->email)
-                //     ->later(
-                //         now()->addSeconds(2),
-                //         new \App\Mail\DiscussionDueMail(
-                //             'emails.discussion_overdue_assignee',
-                //             [
-                //                 'subject' => 'Overdue Task – Action Required',
-                //                 'assigneeName' => $assignee->name,
-                //                 'AssignedBy' => $creator->name,
-                //                 'discussionName' => $discussion->discussion_name,
-                //                 'description' => $discussion->discussion_description,
-                //                 'dueDate' => $discussion->due_date,
-                //                 'projectId' => $discussion->project_id
-                //             ]
-                //         )
-                //     );
-
-                $section = $discussion->section;
-                if ($section && is_null($section->order_id)) {
-                    app(EmailNotificationBuilderService::class)->sendEmailFromTemplate(
-                        'key_email_discussion_overdue_assignee',
-                        [
-                            'subject' => 'Overdue Task – Action Required',
-                            'assigneeName' => $assignee->name,
-                            'AssignedBy' => $creator->name,
-                            'discussionName' => $discussion->discussion_name,
-                            'description' => $discussion->discussion_description,
-                            'dueDate' => $discussion->due_date,
-                            'projectId' => $discussion->project_id,
-                            'discussionId' => $discussion->id
-
-                        ]
-                    );
-                    Log::info('Assignee email sent to: ' . $assignee->email);
-                }
+            if (!$assignee || !$assignee->email) {
+                continue;
             }
 
-            // if ($creator) {
-            //     $assigneeName = $assignee ? $assignee->name : 'N/A';
-            //     Mail::mailer('smtp')
-            //         ->to($creator->email)
-            //         ->later(
-            //             now()->addSeconds(4),
-            //             new \App\Mail\DiscussionDueMail(
-            //                 'emails.discussion_overdue_creator',
-            //                 [
-            //                     'subject' => '⚠️ Assigned Discussion Overdue',
-            //                     'creatorName' => $creator->name,
-            //                     'discussionName' => $discussion->discussion_name,
-            //                     'assigneeName' => $assigneeName,
-            //                     'dueDate' => $discussion->due_date,
-            //                 ]
-            //             )
-            //         );
+            $section = $discussion->section;
+            logger($section);
+            if ($section && is_null($section->order_id)) {
+                logger("run");
 
-            //     Log::info('Creator email sent to: ' . $creator->email);
-            // }
+                $project = $discussion->projectDetail;
+
+                app(EmailNotificationBuilderService::class)->sendEmailFromTemplate(
+                    'key_email_discussion_overdue_assignee',
+                    [
+                        'assigneeName'          => $assignee->name,
+                        'AssignedBy'            => $creator->name,
+                        'assignedByProfilePic'  => optional($creator)->profile_pic ?? null,
+                        'discussionName'        => $discussion->discussion_name,
+                        'description'           => $discussion->discussion_description,
+                        'dueDate'               => $discussion->due_date,
+                        'priority'              => $discussion->priority,
+                        'projectName'           => $project->project_name,
+                        'projectId'             => $discussion->project_id,
+                        'discussionId'          => $discussion->id,
+                    ]
+                );
+                Log::info('Assignee overdue email sent to: ' . $assignee->email);
+            }
         }
 
         return Command::SUCCESS;

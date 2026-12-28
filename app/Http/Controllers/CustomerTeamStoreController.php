@@ -32,9 +32,11 @@ use App\Models\StoreCustomerCustomInformation;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\ShippoController;
+use App\Models\StoreCardPayment;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use App\Models\User;
+use App\Services\EmailNotificationBuilderService;
 
 class CustomerTeamStoreController extends Controller
 {
@@ -43,13 +45,13 @@ class CustomerTeamStoreController extends Controller
     private $smptHost = 'mail.encr.co';
 
     private $mailUsername = 'info@encr.co';
-    private $mailPassword = 'Encr.co@ec123';
+    private $mailPassword = 'EncInfo##M101!!@';
 
     // private $mailUsername = 'teamstore@encr.co';
     // private $mailPassword = 'Umudh@@13134';
 
     // private $timezone = 'America/Los_Angeles';
-    private $timezone = 'PST';
+    private $timezone = 'America/Los_Angeles';
 
     public function getAppAuthStatus()
     {
@@ -81,7 +83,7 @@ class CustomerTeamStoreController extends Controller
                 $query->where('active', 1)
                     ->where('product_availability', 1);
             },
-            'themeDetails',
+            'themeDetails', 'sportDetails',
         ])
             ->where('direct_access_url', $store_url)
             ->where('active', 1)
@@ -145,82 +147,245 @@ class CustomerTeamStoreController extends Controller
         ]);
     }
 
+    // public function updateStoreStatus($id)
+    // {
+    //     $store = Store::find($id);
+    //     if (!$store) return;
+
+    //     $now = Carbon::now($this->timezone);
+
+    //     $openDate  = $store->open_date  ? Carbon::parse($store->open_date,  $this->timezone) : null;
+    //     $closeDate = $store->close_date ? Carbon::parse($store->close_date, $this->timezone) : null;
+
+    //     if ($store->store_status == 3) {
+    //         return;
+    //     }
+
+    //     if (!$openDate) {
+    //         $store->store_status = 2; // Closed
+    //         $store->save();
+    //         return;
+    //     }
+
+    //     if ($openDate->isFuture()) {
+    //         $store->store_status = 2; // Closed
+    //         $store->save();
+    //         return;
+    //     }
+
+    //     if (!$closeDate) {
+    //         // RULE 3: If no close date = never auto-close
+    //         $store->store_status = 1; // Open
+    //         $store->save();
+    //         return;
+    //     }
+
+    //     if ($closeDate->isPast()) {
+
+    //         // Store already closed → send notification only once
+    //         if ($store->store_status != 2) {
+
+    //             $store->store_status = 2; // Closed
+    //             $store->save();
+
+    //             // Send notifications if deadline logic enabled
+    //             if ($store->set_store_deadline == 1 && !Notification::where('user_id', $store->salese_person)->where('notification_title', 'Store Closed: ' . $store->store_name)->exists()) {
+
+    //                 $notification = new Notification();
+    //                 $notification->notification_title = 'Store Closed: ' . $store->store_name;
+    //                 $notification->notification_message =
+    //                     'The store "' . $store->store_name . '" closed on ' . $closeDate->toDateString() . '.';
+    //                 $notification->user_id = $store->salese_person;
+    //                 $notification->save();
+
+    //                 $this->send_store_closed_email($id);
+    //             }
+    //         }
+
+    //     } else {
+
+    //         // Store is OPEN until close date
+    //         $store->store_status = 1;
+    //         $store->save();
+
+    //         // Send "closing soon" if within 3 days
+    //         if ($store->set_store_deadline == 1 && $closeDate->diffInDays($now) <= 3 && !Notification::where('user_id', $store->salese_person)->where('notification_title', 'Store Closing Soon: ' . $store->store_name)->exists()) {
+
+    //             $notification = new Notification();
+    //             $notification->notification_title = 'Store Closing Soon: ' . $store->store_name;
+    //             $notification->notification_message =
+    //                 'The store "' . $store->store_name . '" will close on ' . $closeDate->toDateString() . '.';
+    //             $notification->user_id = $store->salese_person;
+    //             $notification->save();
+
+    //             $this->send_store_closed_soon_email($id);
+    //         }
+    //     }
+
+    // }
+
     public function updateStoreStatus($id)
-    {
-        $store = Store::find($id);
-        if (!$store) return;
+{
+    $store = Store::with('sportDetails')->find($id);
 
-        $now = Carbon::now($this->timezone);
+    if (!$store) {
+        return;
+    }
 
-        $openDate  = $store->open_date  ? Carbon::parse($store->open_date,  $this->timezone) : null;
-        $closeDate = $store->close_date ? Carbon::parse($store->close_date, $this->timezone) : null;
+    // Archived store - don't automatically change it
+    if ((int) $store->store_status === 3) {
+        return;
+    }
 
-        if ($store->store_status == 3) {
-            return;
-        }
+    $now = Carbon::now($this->timezone);
 
-        if (!$openDate) {
-            $store->store_status = 2; // Closed
+    $openDate = $store->open_date
+        ? Carbon::parse($store->open_date, $this->timezone)
+        : null;
+
+    $closeDate = $store->close_date
+        ? Carbon::parse($store->close_date, $this->timezone)
+        : null;
+
+    /*
+    |--------------------------------------------------------------------------
+    | No open date
+    |--------------------------------------------------------------------------
+    */
+    if (!$openDate) {
+
+        if ((int) $store->store_status !== 2) {
+            $store->store_status = 2;
             $store->save();
-            return;
         }
 
-        if ($openDate->isFuture()) {
-            $store->store_status = 2; // Closed
+        return;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Store has not opened yet
+    |--------------------------------------------------------------------------
+    */
+    if ($now->lt($openDate)) {
+
+        if ((int) $store->store_status !== 2) {
+            $store->store_status = 2;
             $store->save();
-            return;
         }
 
-        if (!$closeDate) {
-            // RULE 3: If no close date = never auto-close
-            $store->store_status = 1; // Open
-            $store->save();
-            return;
-        }
+        return;
+    }
 
-        if ($closeDate->isPast()) {
+    /*
+    |--------------------------------------------------------------------------
+    | No close date = keep open
+    |--------------------------------------------------------------------------
+    */
+    if (!$closeDate) {
 
-            // Store already closed → send notification only once
-            if ($store->store_status != 2) {
-
-                $store->store_status = 2; // Closed
-                $store->save();
-
-                // Send notifications if deadline logic enabled
-                if ($store->set_store_deadline == 1 && !Notification::where('user_id', $store->salese_person)->where('notification_title', 'Store Closed: ' . $store->store_name)->exists()) {
-
-                    $notification = new Notification();
-                    $notification->notification_title = 'Store Closed: ' . $store->store_name;
-                    $notification->notification_message =
-                        'The store "' . $store->store_name . '" closed on ' . $closeDate->toDateString() . '.';
-                    $notification->user_id = $store->salese_person;
-                    $notification->save();
-
-                    $this->send_store_closed_email($id);
-                }
-            }
-
-        } else {
-
-            // Store is OPEN until close date
+        if ((int) $store->store_status !== 1) {
             $store->store_status = 1;
             $store->save();
+        }
 
-            // Send "closing soon" if within 3 days
-            if ($store->set_store_deadline == 1 && $closeDate->diffInDays($now) <= 3 && !Notification::where('user_id', $store->salese_person)->where('notification_title', 'Store Closing Soon: ' . $store->store_name)->exists()) {
+        return;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Close exact date + time passed
+    |--------------------------------------------------------------------------
+    */
+    if ($now->gte($closeDate)) {
+
+        if ((int) $store->store_status !== 2) {
+
+            $store->store_status = 2;
+            $store->save();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Store Closed Notification
+            |--------------------------------------------------------------------------
+            */
+            if (
+                (int) $store->set_store_deadline === 1 &&
+                !Notification::where('user_id', $store->salese_person)
+                    ->where(
+                        'notification_title',
+                        'Store Closed: ' . $store->store_name
+                    )
+                    ->exists()
+            ) {
 
                 $notification = new Notification();
-                $notification->notification_title = 'Store Closing Soon: ' . $store->store_name;
+
+                $notification->notification_title =
+                    'Store Closed: ' . $store->store_name;
+
                 $notification->notification_message =
-                    'The store "' . $store->store_name . '" will close on ' . $closeDate->toDateString() . '.';
+                    'The store "' . $store->store_name .
+                    '" closed on ' .
+                    $closeDate->format('m/d/Y h:i A') . '.';
+
                 $notification->user_id = $store->salese_person;
+
                 $notification->save();
 
-                $this->send_store_closed_soon_email($id);
+                $this->send_store_closed_email($id);
             }
         }
 
+        return;
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Store currently open
+    |--------------------------------------------------------------------------
+    */
+    if ((int) $store->store_status !== 1) {
+        $store->store_status = 1;
+        $store->save();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Closing soon notification
+    |--------------------------------------------------------------------------
+    */
+    $hoursUntilClose = $now->diffInHours($closeDate, false);
+
+    if (
+        (int) $store->set_store_deadline === 1 &&
+        $hoursUntilClose >= 0 &&
+        $hoursUntilClose <= 72 &&
+        !Notification::where('user_id', $store->salese_person)
+            ->where(
+                'notification_title',
+                'Store Closing Soon: ' . $store->store_name
+            )
+            ->exists()
+    ) {
+
+        $notification = new Notification();
+
+        $notification->notification_title =
+            'Store Closing Soon: ' . $store->store_name;
+
+        $notification->notification_message =
+            'The store "' . $store->store_name .
+            '" will close on ' .
+            $closeDate->format('m/d/Y h:i A') . '.';
+
+        $notification->user_id = $store->salese_person;
+
+        $notification->save();
+
+        $this->send_store_closed_soon_email($id);
+    }
+}
 
     public function customerTeamStoreproductDetails($id){
 
@@ -229,9 +394,9 @@ class CustomerTeamStoreController extends Controller
             session()->put('unique_session_id', $uniqueSessionId);
         }
 
-        $product = StoreProduct::where('id',$id)->with('images', 'sizes', 'IndividualNumberDetails', 'IndividualNameDetails', 'priceAdditions')->first();
+        $product = StoreProduct::where('id',$id)->with('products', 'images', 'sizes', 'IndividualNumberDetails', 'IndividualNameDetails', 'priceAdditions')->first();
 
-        $store = Store::find($product->store_id);
+        $store = Store::with('sportDetails')->find($product->store_id);
 
         $teamStore = StoreTheme::where('store_id' , $store->id)->where('active', 1)->first();
 
@@ -286,7 +451,7 @@ class CustomerTeamStoreController extends Controller
         |--------------------------------------------------------------------------
         */
         $store = Store::with([
-            'StoreAddedProducts'
+            'StoreAddedProducts', 'sportDetails'
         ])->findOrFail($storeId);
 
         $teamStore = StoreTheme::where('store_id', $storeId)
@@ -517,12 +682,14 @@ class CustomerTeamStoreController extends Controller
 
     public function get_available_numbers(Request $request){
 
+        $sub_team = trim($request->sub_team) ?? null;
+
         $store_product_details = StoreProduct::with('IndividualNameDetails', 'IndividualNumberDetails')->find($request->store_product_id);
 
         if ($store_product_details) {
             if ($store_product_details->IndividualNumberDetails->number_exlusive == 1) {
-                if(!empty($request->sub_team)){
-                    $orderNumbers = StoreOrderPlayerDetail::where('store_product_id', $request->store_product_id)->where('sub_team', $request->sub_team)->pluck('player_number')->toArray();
+                if(!empty($sub_team)){
+                    $orderNumbers = StoreOrderPlayerDetail::where('store_product_id', $request->store_product_id)->where('sub_team', $sub_team)->pluck('player_number')->toArray();
                     $orderedNumbers = $orderNumbers;
                 }else{
                     $orderNumbers = StoreOrderPlayerDetail::where('store_product_id', $request->store_product_id)->pluck('player_number')->toArray();
@@ -573,16 +740,18 @@ class CustomerTeamStoreController extends Controller
             return response()->json(['error' => 'Invalid product details'], 400);
         }
 
+        $sub_team = trim($request->team_name) ?? null;
+
         $individualDetails = $store_product_details->IndividualNumberDetails;
 
         $min_number = $individualDetails->min_number ?? 0;
         $max_number = $individualDetails->max_number ?? ($individualDetails->number_type == "3-digits" ? 999 : 9999);
-        if(!empty($request->sub_team)){
+        if(!empty($sub_team)){
             $orderNumbers = $individualDetails->number_exlusive == 1
-                                ? StoreOrderPlayerDetail::where('store_product_id', $request->store_product_id)->where('sub_team', $request->sub_team)->pluck('player_number')->toArray()
+                                ? StoreOrderPlayerDetail::where('store_product_id', $request->store_product_id)->where('sub_team', $sub_team)->pluck('player_number')->toArray()
                                 : [];
 
-            // $storeCartWithSubTeam = StoreCart::where('store_product_id', $request->store_product_id)->where('sub_team', $request->sub_team)->pluck('id')->toArray();
+            // $storeCartWithSubTeam = StoreCart::where('store_product_id', $request->store_product_id)->where('sub_team', $sub_team)->pluck('id')->toArray();
             // $cartNumbers = StoreCartItems::whereIn('store_cart_id', $storeCartWithSubTeam)->pluck('custom_number')->toArray();
 
             $orderedNumbers = $orderNumbers;
@@ -598,22 +767,28 @@ class CustomerTeamStoreController extends Controller
         }
         $exclusiveNumbers = json_decode($individualDetails->exclude_numbers, true) ?? [];
 
-        $inputNumber = $request->customNumber;
+        $inputNumber = trim((string) $request->customNumber);
 
         if (is_numeric($inputNumber) && ($inputNumber < $min_number || $inputNumber > $max_number)) {
             return response()->json(['error' => 'Number is out of valid range'], 422);
         }
 
-        if (in_array($inputNumber, $exclusiveNumbers)) {
+        if ($this->containsPlayerNumber($inputNumber, $exclusiveNumbers)) {
             return response()->json(['error' => 'Number is exclusive and cannot be used'], 422);
         }
 
-        if (in_array($inputNumber, $orderedNumbers)) {
+        if ($this->containsPlayerNumber($inputNumber, $orderedNumbers)) {
             return response()->json(['error' => 'Number has already been ordered'], 422);
         }
 
         return response()->json(['success' => 'Number is valid']);
     }
+
+    protected function containsPlayerNumber($number, array $numbers): bool
+    {
+        return in_array((string) $number, array_map('strval', $numbers), true);
+    }
+
     public function validateCustomerInputName(Request $request)
     {
         $store_product_details = StoreProduct::with('IndividualNameDetails')
@@ -708,9 +883,16 @@ class CustomerTeamStoreController extends Controller
                         if (isset($bundleNames[$productId]) && !empty($bundleNames[$productId])) {
                             $newCartItem->custom_name = $bundleNames[$productId];
                         }
-                        if (isset($bundleNumbers[$productId]) && !empty($bundleNumbers[$productId])) {
-                            $newCartItem->custom_number = $bundleNumbers[$productId];
-                        }
+                        // if (isset($bundleNumbers[$productId]) && !empty($bundleNumbers[$productId])) {
+                        //     $newCartItem->custom_number = $bundleNumbers[$productId];
+                        // }
+                        if (
+                                array_key_exists($productId, $bundleNumbers) &&
+                                $bundleNumbers[$productId] !== null &&
+                                $bundleNumbers[$productId] !== ''
+                            ) {
+                                $newCartItem->custom_number = $bundleNumbers[$productId];
+                            }
                         $newCartItem->qty = $qty;
                         $newCartItem->type = 1;
                         $newCartItem->save();
@@ -725,9 +907,16 @@ class CustomerTeamStoreController extends Controller
                 if (isset($bundleNames[$productId]) && !empty($bundleNames[$productId])) {
                     $newCartItem->custom_name = $bundleNames[$productId];
                 }
-                if (isset($bundleNumbers[$productId]) && !empty($bundleNumbers[$productId])) {
-                    $newCartItem->custom_number = $bundleNumbers[$productId];
-                }
+                // if (isset($bundleNumbers[$productId]) && !empty($bundleNumbers[$productId])) {
+                //     $newCartItem->custom_number = $bundleNumbers[$productId];
+                // }
+                if (
+                        array_key_exists($productId, $bundleNumbers) &&
+                        $bundleNumbers[$productId] !== null &&
+                        $bundleNumbers[$productId] !== ''
+                    ) {
+                        $newCartItem->custom_number = $bundleNumbers[$productId];
+                    }
                 $newCartItem->qty = 1;
                 $newCartItem->type = 1;
                 $newCartItem->save();
@@ -783,7 +972,7 @@ class CustomerTeamStoreController extends Controller
                 if (isset($bundleNames[$productId]) && !empty($bundleNames[$productId])) {
                     $cartItem->custom_name = $bundleNames[$productId];
                 }
-                if (isset($bundleNumbers[$productId]) && !empty($bundleNumbers[$productId])) {
+                if (isset($bundleNumbers[$productId]) && $bundleNumbers[$productId] !== '') {
                     $cartItem->custom_number = $bundleNumbers[$productId];
                 }
                 $cartItem->save();
@@ -984,7 +1173,7 @@ class CustomerTeamStoreController extends Controller
                 $query->where('active', 1)
                     ->where('product_availability', 1);
             },
-            'themeDetails',
+            'themeDetails', 'sportDetails'
         ])
             ->where('id', $storeId)
             ->where('active', 1)
@@ -1126,7 +1315,7 @@ class CustomerTeamStoreController extends Controller
         }
 
         return $storeProductCategories
-            ->sortByDesc('is_bundle')
+            // ->sortByDesc('is_bundle')
             ->values();
     }
 
@@ -1208,7 +1397,7 @@ class CustomerTeamStoreController extends Controller
                     $newCartItem->store_product_id = $request->store_product_id;
                     $newCartItem->size_id = $sizeId;
                     $newCartItem->custom_name = $request->customize_name ?? NULL;
-                    $newCartItem->custom_number = $request->filled('customize_number') ? (int) $request->customize_number : null;
+                    $newCartItem->custom_number = $request->input('customize_number');
                     $newCartItem->qty = $quantity;
                     $newCartItem->type = 1;
                     $newCartItem->save();
@@ -1423,7 +1612,7 @@ class CustomerTeamStoreController extends Controller
 
             $teamStore = StoreTheme::where('store_id', $storeId)->where('active', 1)->first();
 
-            $store = Store::with('StoreAddedProducts', 'StoreAddedShippingMethods', 'StoreAddedCustomInformations', 'StoreAddedCoupons')->find($storeId);
+            $store = Store::with('StoreAddedProducts', 'StoreAddedShippingMethods', 'StoreAddedCustomInformations', 'StoreAddedCoupons', 'sportDetails')->find($storeId);
 
             $storeProductCategories = $this->get_store_edited_category($store->id);
 
@@ -1557,7 +1746,7 @@ class CustomerTeamStoreController extends Controller
         $formData = $request->all();
 
         $StoreCustomer = StoreCustomer::where('session_id', $uniqueSessionId)->first();
-        $store = Store::with('contactCoachesDetails')->find($formData['storeId']);
+        $store = Store::with('contactCoachesDetails', 'sportDetails')->find($formData['storeId']);
 
         if (!$store) {
             return back()->withErrors(['message' => 'Store not found']);
@@ -1565,6 +1754,17 @@ class CustomerTeamStoreController extends Controller
 
         if(!$StoreCustomer){
             return back()->withErrors(['message' => 'Customer not found']);
+        }
+
+        $cartItemsCount = StoreCart::where('session_id', $uniqueSessionId)
+            ->where('store_id', $formData['storeId'])
+            ->sum('qty');
+
+        if($cartItemsCount <= 0){
+            return back()->with([
+                'status' => 'error',
+                'message' => 'Cart is empty.',
+            ]);
         }
 
         $cartItemSum = StoreCart::with('storeProduct')
@@ -1641,19 +1841,19 @@ class CustomerTeamStoreController extends Controller
         //     ]);
         // }
 
-        if ($formData['card_processing_fee'] < 0) {
-            return back()->with([
-                'status' => 'error',
-                'message' => 'Card processing fee cannot be zero or negative.',
-            ]);
-        }
+        // if ($formData['card_processing_fee'] < 0) {
+        //     return back()->with([
+        //         'status' => 'error',
+        //         'message' => 'Card processing fee cannot be zero or negative.',
+        //     ]);
+        // }
 
-        if($shippingFee <= 0 && $formData['selected_shipping_method'] == 1){
-            return back()->with([
-                'status' => 'error',
-                'message' => 'Shipping fee must be greater than zero.',
-            ]);
-        }
+        // if($shippingFee <= 0 && $formData['selected_shipping_method'] == 1){
+        //     return back()->with([
+        //         'status' => 'error',
+        //         'message' => 'Shipping fee must be greater than zero.',
+        //     ]);
+        // }
 
         // if ($formData['order_total'] <= 0) {
         //     return back()->with([
@@ -1769,6 +1969,7 @@ class CustomerTeamStoreController extends Controller
                 'order_total' => $cleanOrderTotal,
                 'card_processing_fee' => $cleanProcessingFee,
                 'total_amount' => $cleanAmount,
+                'is_zero_payment' => (round($invoiceAmount, 2) == 0 && $formData['is_zero_payment'] == 1)
             ];
 
         $paymentController = new TeamStorePaymentController();
@@ -1857,8 +2058,8 @@ class CustomerTeamStoreController extends Controller
             $itemSizes = [];
             $itemDetails = StoreOrderPlayerDetail::with('SizeDetails')->where('store_order_item_id', $orderItem->id)->get();
             foreach ($itemDetails as $detail) {
-                $itemSizes[$detail->id]['size'] = $detail->SizeDetails->size_name;
-                $itemSizes[$detail->id]['qty'] = $detail->qty;
+                $itemSizes[$detail->id]['size'] = $detail->SizeDetails ? $detail->SizeDetails->size_name : '';
+                $itemSizes[$detail->id]['qty'] = $detail->qty ?? 0;
                 $itemSizes[$detail->id]['player_name'] = $detail->player_name ?? '';
                 $itemSizes[$detail->id]['player_number'] = $detail->player_number ?? '';
                 $itemSizes[$detail->id]['sub_team'] = $detail->sub_team ?? '';
@@ -1933,37 +2134,25 @@ class CustomerTeamStoreController extends Controller
         $receipt->customer_details = isset($orderData['customer_details']) ? json_encode($orderData['customer_details']) : null;
         $receipt->save();
 
-        $store = Store::with('themeDetails')->where('id', $receipt->store_id)->first();
-
-        config(['mail.host' => $this->smptHost]);
-        config(['mail.port' => $this->smptPort]);
-        config(['mail.encryption' => $this->smptEncryption]);
-        config(['mail.username' => $this->mailUsername]);
-        config(['mail.password' => $this->mailPassword]);
-
-        config(['mail.from' => [
-            'address' => $this->mailUsername,
-            'name' => 'Encore Custom',
-        ]]);
-
         $receipt->order_items = json_decode($receipt->order_items, true);
         $receipt->order_details = json_decode($receipt->order_details, true);
         $receipt->shipping_details = json_decode($receipt->shipping_details, true);
         $receipt->customer_details = $receipt->customer_details ? json_decode($receipt->customer_details, true) : null;
 
-        $emailUsers = User::whereIn('id', [$store->salese_person, 99])->pluck('email')->filter()->unique()->values()->toArray();
+        $store = Store::with('themeDetails', 'sportDetails')->where('id', $receipt->store_id)->first();
 
-        $data['receipt'] = $receipt;
-        $data['store'] = $store;
-        $data['subject'] = 'Your Receipt for Order #' . $receipt->store_order_no;
 
-        Mail::send('pages.stores.player_report.order_receipt', $data, function ($message) use ($data, $receipt) {
-            $message->to($receipt->customer_details['email']);
-            $message->subject($data['subject']);
-            if (!empty($emailUsers)) {
-                $message->cc($emailUsers);
-            }
-        });
+        $paymentCard = StoreCardPayment::where('store_order_no', $receipt->store_order_no)->latest('id')->first();
+
+
+        app(EmailNotificationBuilderService::class)->sendEmailFromTemplate('key_email_order_receipt', [
+            'custom_email' => $receipt->customer_details['email'],
+            'store' => $store,
+            'order_no' => $receipt->store_order_no,
+            'receipt' => $receipt,
+            'removed_items' => [],
+            'paymentCard' => $paymentCard,
+        ]);
 
         $receipt->is_sent = 1;
         $receipt->save();
@@ -1976,7 +2165,7 @@ class CustomerTeamStoreController extends Controller
 
         $teamStore = StoreTheme::where('store_id' , $order->store_id)->where('active', 1)->first();
 
-        $store = Store::with('StoreAddedProducts')->find($order->store_id);
+        $store = Store::with('StoreAddedProducts', 'sportDetails')->find($order->store_id);
 
         $storeProductCategories = $this->get_store_edited_category($order->store_id);
 
@@ -2031,7 +2220,7 @@ class CustomerTeamStoreController extends Controller
         $message_text = $responseData['message'] ?? 'Payment Successful';
 
         $storeId = StoreOrder::where('id', $formData['store_order_id'])->value('store_id');
-        $store = Store::find($storeId);
+        $store = Store::with('sportDetails')->find($storeId);
 
         $controllerObject = new StoreController();
         $controllerObject->update_store_payment_record($storeId);
@@ -2040,7 +2229,7 @@ class CustomerTeamStoreController extends Controller
     }
     public function send_store_closed_email($id)
     {
-        $store = Store::with(['StoreOrders.storeCustomer','themeDetails', 'userDetails'])->find($id);
+        $store = Store::with(['StoreOrders.storeCustomer','themeDetails', 'userDetails', 'sportDetails'])->find($id);
 
         if (!$store) {
             return response()->json(['error' => 'Store not found'], 404);
@@ -2122,7 +2311,7 @@ class CustomerTeamStoreController extends Controller
 
     public function send_store_closed_soon_email($id)
     {
-        $store = Store::with(['StoreOrders.storeCustomer','themeDetails'])->find($id);
+        $store = Store::with(['StoreOrders.storeCustomer','themeDetails', 'sportDetails'])->find($id);
 
         if (!$store) {
             return response()->json(['error' => 'Store not found'], 404);
@@ -2184,5 +2373,29 @@ class CustomerTeamStoreController extends Controller
         }
 
         return response()->json(['success' => true]);
+    }
+    public function showCartItems(){
+        // ->whereIn('id', [1687,1693,1700,1703,1704,1705,1706])
+        $storeOrders = StoreOrder::with('OrderItems', 'CustomerDetails')->whereIn('id', [1687,1693,1700,1703,1704,1705,1706])->get();
+        foreach ($storeOrders as $storeOrder) {
+            $customer = $storeOrder->CustomerDetails;
+            $cartAddedItems = StoreCart::with('StoreCartItems', 'storeProduct')->where('session_id', $customer->session_id)->where('store_id', $storeOrder->store_id)->get();
+            echo "Order No: " . $storeOrder->order_no . "<br>";
+            echo "Customer: " . $customer->first_name . " " . $customer->last_name . "<br>";
+            echo "Customer email: " . $customer->email . "<br>";
+
+            foreach ($cartAddedItems as $cartItem) {
+                $product = $cartItem->storeProduct;
+                $cartItemDetails = $cartItem->StoreCartItems;
+                echo "Product: " . $product->product_name . "<br>";
+                echo "Quantity: " . $cartItem->qty . "<br>";
+                echo "Cart Item Details: <br>";
+                foreach ($cartItemDetails as $detail) {
+                    $sizeName = $detail->SizeDetails ? $detail->SizeDetails->size_name : 'N/A';
+                    echo "- Size: " . $sizeName . ", Player Name: " . $detail->custom_name . ", Player Number: " . $detail->custom_number . "<br>";
+                }
+                echo "<br>";
+            }
+        }
     }
 }

@@ -153,7 +153,412 @@
         box-shadow: 0px 0px 10px 5px rgb(155 194 203 / 50%);
     }
 
+@media (max-width: 767.98px) {
+
+    /* =========================================
+       MAIN CARD
+       ========================================= */
+
+    #cart-items .cart-item.cart_items {
+        display: grid !important;
+
+        grid-template-columns: 72px minmax(0, 1fr) 32px !important;
+
+        width: 100% !important;
+        margin: 0 0 12px !important;
+        padding: 14px !important;
+
+        border: 1px solid #e5e5e5 !important;
+        border-radius: 12px !important;
+
+        background: #fff !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,.06) !important;
+
+        box-sizing: border-box !important;
+    }
+
+
+    /* =========================================
+       ROW 1 - IMAGE
+       ========================================= */
+
+    #cart-items .cart-mobile-image {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+
+        width: 72px !important;
+        max-width: 72px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+    }
+
+    #cart-items .cart-mobile-image a {
+        width: 72px !important;
+        height: 72px !important;
+        display: block !important;
+    }
+
+    #cart-items .cart-mobile-image .cart_image_size {
+        width: 72px !important;
+        height: 72px !important;
+
+        object-fit: cover !important;
+        border-radius: 8px !important;
+    }
+
+
+    /* =========================================
+       ROW 1 - PRODUCT NAME
+       ========================================= */
+
+    #cart-items .cart-mobile-product-info {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+
+        width: auto !important;
+        max-width: none !important;
+        min-width: 0 !important;
+
+        padding: 3px 8px 0 12px !important;
+        margin: 0 !important;
+
+        display: block !important;
+    }
+
+    #cart-items .cart-mobile-product-info > span:first-child {
+        display: -webkit-box !important;
+
+        -webkit-box-orient: vertical !important;
+        -webkit-line-clamp: 2 !important;
+
+        overflow: hidden !important;
+
+        margin: 0 !important;
+
+        font-size: 14px !important;
+        line-height: 1.4 !important;
+        font-weight: 600 !important;
+    }
+
+
+    /* =========================================
+       ROW 1 - EDIT / DELETE
+       ========================================= */
+
+    #cart-items .cart-mobile-actions {
+        grid-column: 3 !important;
+        grid-row: 1 !important;
+
+        width: 32px !important;
+        max-width: 32px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        align-items: center !important;
+        justify-content: flex-start !important;
+
+        gap: 9px !important;
+    }
+
+    #cart-items .cart-mobile-actions .edit_btn_cart,
+    #cart-items .cart-mobile-actions .delete_btn_cart {
+        width: 24px !important;
+        height: 24px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+
+    /* =========================================
+       IMPORTANT:
+       Let nested product information participate
+       in the card grid.
+       ========================================= */
+
+    #cart-items .cart-mobile-product-info > .row {
+        display: contents !important;
+    }
+
+
+    /* =========================================
+       ROW 2 - SIZES
+       ========================================= */
+
+    #cart-items .cart-mobile-product-info
+        > .row
+        > .col-md-4:first-child {
+
+        grid-column: 1 / -1 !important;
+        grid-row: 2 !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+
+        padding: 0 !important;
+        margin: 16px 0 0 !important;
+
+        display: block !important;
+    }
+
+    #cart-items .edit_size_click {
+        display: block !important;
+
+        margin: 0 0 5px !important;
+
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+    }
+
+    #cart-items .size-item {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #cart-items .size-item label {
+        display: block !important;
+
+        margin: 0 !important;
+
+        color: #666 !important;
+
+        font-size: 12px !important;
+        line-height: 1.4 !important;
+    }
+
+
+    /* =========================================
+       ROW 3 - NAME / NUMBER
+       ========================================= */
+
+    #cart-items .cart-mobile-product-info
+        > .row
+        > .col-md-4:nth-child(2) {
+
+        grid-column: 1 / -1 !important;
+        grid-row: 3 !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+
+        padding: 0 !important;
+        margin: 14px 0 0 !important;
+
+        display: block !important;
+    }
+
+    .cart-mobile-name-number {
+        width: 100% !important;
+
+        display: grid !important;
+
+        grid-template-columns: 1fr 1fr !important;
+
+        column-gap: 15px !important;
+    }
+
+    .cart-mobile-custom-field {
+        display: flex !important;
+        flex-direction: column !important;
+
+        min-width: 0 !important;
+    }
+
+    .cart-mobile-field-label {
+        color: #666 !important;
+
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+
+        margin-bottom: 4px !important;
+    }
+
+    .cart-mobile-field-value {
+        color: #333 !important;
+
+        font-size: 13px !important;
+        line-height: 1.3 !important;
+
+        font-weight: 500 !important;
+
+        word-break: break-word !important;
+    }
+
+
+    /* =========================================
+       ROW 4 - QTY
+       ========================================= */
+
+    #cart-items .cart-mobile-qty {
+        grid-column: 1 !important;
+        grid-row: 4 !important;
+
+        width: auto !important;
+        max-width: none !important;
+
+        padding: 0 !important;
+        margin: 16px 0 0 !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        align-items: flex-start !important;
+    }
+
+    #cart-items .cart-mobile-qty .gray_font {
+        font-size: 11px !important;
+    }
+
+    #cart-items .item_qty_cart {
+        width: 55px !important;
+        height: 32px !important;
+
+        margin: 4px 0 0 !important;
+
+        padding: 4px !important;
+
+        font-size: 13px !important;
+        text-align: center !important;
+    }
+
+
+    /* =========================================
+       ROW 4 - UNIT PRICE
+       ========================================= */
+
+    #cart-items .cart-mobile-each {
+        grid-column: 2 !important;
+        grid-row: 4 !important;
+
+        width: auto !important;
+        max-width: none !important;
+
+        padding: 0 !important;
+        margin: 16px 0 0 !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        align-items: center !important;
+    }
+
+    #cart-items .cart-mobile-each .gray_font {
+        font-size: 11px !important;
+    }
+
+    #cart-items .cart-mobile-each .font_size13 {
+        margin-top: 4px !important;
+
+        font-size: 13px !important;
+        font-weight: 600 !important;
+    }
+
+
+    /* =========================================
+       ROW 4 - TOTAL
+       ========================================= */
+
+    #cart-items .cart-mobile-total {
+        grid-column: 3 !important;
+        grid-row: 4 !important;
+
+        width: auto !important;
+        max-width: none !important;
+
+        padding: 0 !important;
+        margin: 16px 0 0 !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        align-items: flex-end !important;
+    }
+
+    #cart-items .cart-mobile-total .gray_font {
+        font-size: 11px !important;
+    }
+
+    #cart-items .cart-mobile-total .font_size13 {
+        margin-top: 4px !important;
+
+        font-size: 13px !important;
+        font-weight: 600 !important;
+    }
+    .top-navbar {
+        padding: unset;
+    }
+    .cart_topic_text {
+        font-size: 23px;
+    }
+    /* .mobile_order_summary {
+        min-height: 20rem !important;
+        height: 20rem !important;
+    } */
+     .price_card {
+        background-color: white;
+     }
+}
+
     /* End Theme colour change */
+
+    @media (max-width: 768px) {
+
+        /* Cart items area - remove large fixed height on mobile */
+        .mobile_order_summary {
+            height: auto !important;
+            max-height: none !important;
+            overflow-x: hidden !important;
+            overflow-y: visible !important;
+            /* padding-left: 0 !important; */
+            /* padding-right: 0 !important; */
+            width: 100%;
+        }
+
+        /* Make cart + summary stack vertically */
+        .mobile_order_summary + .col-lg-3 {
+            width: 100%;
+            max-width: 100%;
+            padding-left: 0;
+            padding-right: 0;
+            margin-top: 15px;
+        }
+
+        /* Summary card should come immediately after cart items */
+        .mobile_order_summary + .col-lg-3 .price_card {
+            margin-top: 0;
+            width: 100%;
+        }
+
+        /* Keep subtotal row close to cart items */
+        .mobile_order_summary > .row:last-child {
+            margin-left: 0;
+            margin-right: 0;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+
+        .mobile_order_summary > .row:last-child > div:first-child {
+            padding-left: 15px !important;
+        }
+
+        .mobile_order_summary > .row:last-child > div:last-child {
+            padding-right: 15px !important;
+        }
+    }
 </style>
 
 <div class="navbar top-navbar  col-12 col-lg-12 {{ $teamStore->theme == 1 ? 'top_nav_dark' : '' }}" style=" background-color:white; z-index:99;">
@@ -170,7 +575,7 @@
     <div id="mandotary_product_alert"></div>
 
     <div class="row" style="padding-top: 10px;">
-        <div class="col-lg-9" style="border-top: 1px solid rgb(231, 231, 231);height: 75vh;overflow-x: scroll;">
+        <div class="col-lg-9 mobile_order_summary" style="border-top: 1px solid rgb(231, 231, 231);">
             <div id="cart-items" class=""></div>
 
             <div class="row" style="padding-top: 10px; padding-bottom: 10px;">
@@ -253,8 +658,6 @@
                     <img src="{{asset('argon')}}/img/icons/mastercard.png" class="ml-1" style="height: 25px;" />
                     <img src="{{asset('argon')}}/img/icons/discover.png" class="ml-1" style="height: 25px;" />
                     <img src="{{asset('argon')}}/img/icons/american_express.png" class="ml-1" style="height: 25px;" />
-                    <img src="{{asset('argon')}}/img/icons/venmo.png" class="ml-1" style="height: 25px;" />
-                    <img src="{{asset('argon')}}/img/icons/paypal.png" class="ml-1" style="width: 50px;" />
                 </div>
             </div>
         </div>
@@ -760,25 +1163,69 @@
                 if (store_cart_item.size_details) {
                     sizesNameHtml += `
                         <div class="size-item">
-                            <label>${store_cart_item.size_details.size_name} : ${store_cart_item.qty}</label>
+                            <label>${store_cart_item.size_details.size_name}</label>
                         </div>
                     `;
                 }
             });
 
 
+            // if (item.store_product.set_individual_name == 1 || item.store_product.set_individual_number == 1) {
+            //     nameHtml = `<label style="color:grey;margin-top: .5rem;">`;
+
+            //     if (item.store_product.set_individual_name == 1) {
+            //         nameHtml += `Name: ${item.store_cart_items[0].custom_name || "N/A"}<br>`;
+            //     }
+
+            //     if (item.store_product.set_individual_number == 1) {
+            //         const number = item.store_cart_items[0].custom_number;
+
+            //         nameHtml += `Number: ${number === null || number === undefined || number === "" ? "N/A" : number}`;
+            //         // nameHtml += `Number: ${item.store_cart_items[0].custom_number || "N/A"}`;
+            //     }
+
+            //     nameHtml += `</label>`;
+            // } else {
+            //     nameHtml = ``;
+            // }
+
             if (item.store_product.set_individual_name == 1 || item.store_product.set_individual_number == 1) {
-                nameHtml = `<label style="color:grey;margin-top: .5rem;">`;
+
+                nameHtml = `<div class="cart-mobile-name-number">`;
 
                 if (item.store_product.set_individual_name == 1) {
-                    nameHtml += `Name: ${item.store_cart_items[0].custom_name || "N/A"}<br>`;
+                    const customName = item.store_cart_items[0].custom_name;
+
+                    if (customName && customName.trim() !== '' && customName !== 'N/A') {
+                        nameHtml += `
+                            <div class="cart-mobile-custom-field">
+                                <span class="cart-mobile-field-label">Name</span>
+                                <span class="cart-mobile-field-value">${customName}</span>
+                            </div>
+                        `;
+                    }
                 }
 
                 if (item.store_product.set_individual_number == 1) {
-                    nameHtml += `Number: ${item.store_cart_items[0].custom_number || "N/A"}`;
+                    const number = item.store_cart_items[0].custom_number;
+
+                    if (
+                        number !== null &&
+                        number !== undefined &&
+                        number !== '' &&
+                        number !== 'N/A'
+                    ) {
+                        nameHtml += `
+                            <div class="cart-mobile-custom-field">
+                                <span class="cart-mobile-field-label">Number</span>
+                                <span class="cart-mobile-field-value">${number}</span>
+                            </div>
+                        `;
+                    }
                 }
 
-                nameHtml += `</label>`;
+                nameHtml += `</div>`;
+
             } else {
                 nameHtml = ``;
             }
@@ -791,7 +1238,7 @@
             const itemHtml = `
                 <div class="cart-item row cart_items align-items-center" style="padding: 10px 0; border-bottom: 1px solid #eee;">
                     <!-- Product Image -->
-                    <div class="col-2 position-relative d-flex justify-content-center">
+                    <div class="col-2 position-relative d-flex justify-content-center cart-mobile-image">
                         <a href="${productUrl}" target="_blank">
                             <img src="${imageUrl}" alt="${item.store_product.product_name}" class="cart_image_size" style="object-fit: cover;">
                         </a>
@@ -803,7 +1250,7 @@
                     </div>
 
                     <!-- Product Info -->
-                    <div class="col-6" style="padding-left: 15px;">
+                    <div class="col-6 cart-mobile-product-info" style="padding-left: 15px;">
                         <span class="font_size13 d-block mb-1" style="font-weight: 400; font-size: 1rem;">
                             ${item.store_product.product_name}
                         </span>
@@ -824,13 +1271,13 @@
                     </div>
 
                     <!-- Each Price -->
-                    <div class="col-1 text-center d-flex flex-column justify-content-center">
+                    <div class="col-1 text-center d-flex flex-column justify-content-center cart-mobile-each">
                         <span class="gray_font">Each</span>
                         <span class="font_size13">$${(defaultPrice + totalAdditions).toFixed(2)}</span>
                     </div>
 
                     <!-- Quantity -->
-                    <div class="col-1 text-center d-flex flex-column justify-content-center">
+                    <div class="col-1 text-center d-flex flex-column justify-content-center cart-mobile-qty">
                         <span class="gray_font">Qty</span>
                         <input type="text" class="form-control item_qty_cart mx-auto"
                             value="${item.qty}" min="0" readonly
@@ -838,13 +1285,13 @@
                     </div>
 
                     <!-- Total -->
-                    <div class="col-1 text-center d-flex flex-column justify-content-center">
+                    <div class="col-1 text-center d-flex flex-column justify-content-center cart-mobile-total">
                         <span class="gray_font">Total</span>
                         <span class="font_size13">$${((defaultPrice + totalAdditions) * item.qty).toFixed(2)}</span>
                     </div>
 
                     <!-- Actions -->
-                    <div class="col-1 text-center d-flex flex-column justify-content-center align-items-center" style="gap: 6px;">
+                    <div class="col-1 text-center d-flex flex-column justify-content-center align-items-center cart-mobile-actions" style="gap: 6px;">
                         <a href="${productUrl}" class="edit_btn_cart" data-product-id="${productId}"
                             title="Edit" style="cursor: pointer; color: grey; font-size: 1rem;">
                             <i class="fa fa-pencil"></i>

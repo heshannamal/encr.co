@@ -229,7 +229,7 @@
             top: 13px;
             color: #999;
         }
-        
+
         /* Player cards */
         .mobile-player-card {
             background: #fff;
@@ -292,7 +292,7 @@
             color: #17a589;
             border-color: transparent;
         }
-        
+
         /* Expandable Area */
         .mobile-player-content {
             margin-top: 15px;
@@ -335,7 +335,7 @@
         .mobile-info-val.blue {
             color: #3b82f6;
         }
-        
+
         /* Purchased Products List */
         .mobile-product-card {
             border: 1px solid #e5e5e5;
@@ -380,7 +380,7 @@
             font-weight: 700;
             color: #333;
         }
-        
+
         /* Actions */
         .mobile-actions-footer {
             display: grid;
@@ -433,27 +433,13 @@
 <div class="container-fluid mb-5" style="padding: 0 !important;">
     <div class="se-pre-con"></div>
 
-    <!-- Mobile Header -->
-    <div class="d-block d-md-none" style="position: relative; background-color: #ffffff; border-bottom: 1px solid #e8e8e8; padding: 1rem 10px; margin: 0 -10px 1rem -10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); min-height: auto; z-index: 10;">
-        <!-- Back button -->
-        <a href="{{ route('store.overview', ['id' => $store->id]) }}" 
-        style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); color: #555; font-size: 1.25rem; padding: 1rem 10px; z-index: 2; text-decoration: none;">
-            <i class="fa fa-arrow-left"></i>
-        </a>
-        <!-- Centered title -->
-        <h2 class="font-weight-bold text-center m-0" 
-            style="color: #333; font-size: 1.25rem; padding: 0 2rem; line-height: 1.6rem;">
-            Player Report
-        </h2>
-    </div>
-
     @include('pages.stores.layouts.top_header')
 
     @yield('stores_header')
 
 
     <div class="card col-lg-12 main_card" style="margin-top: 20px;">
-        
+
         <!-- Desktop Only Layout -->
         <div class="desktop-only">
             <div class="row">
@@ -637,11 +623,11 @@
                                     @foreach ($OrderItem->OrderItemDetails as $OrderItemDetail)
                                         <tr style="border-bottom: 1px solid #DEDEDE;">
                                             <td scope="col" class="table_body">
-                                                @if ($visibility)
+                                                
                                                     {{ $OrderItem->ProductDetails->product_name }} (PRO - {{ $OrderItem->ProductDetails->product_id }})
-                                                @endif
+
                                             </td>
-                                            <td scope="col" class="table_body">{{ $OrderItemDetail->SizeDetails->size_name }}</td>
+                                            <td scope="col" class="table_body">{{ $OrderItemDetail->SizeDetails ? ($OrderItemDetail->SizeDetails->size_name ?? '-') : '-' }}</td>
                                             <td scope="col" class="table_body">{{ $OrderItem->ProductDetails->set_individual_name == 1 ? $OrderItemDetail->player_name ?? '-' : '' }}</td>
                                             <td scope="col" class="table_body">{{ $OrderItem->ProductDetails->set_individual_number == 1 ? $OrderItemDetail->player_number ?? '-' : '' }}</td>
                                             <td scope="col" class="table_body">{{ $OrderItemDetail->qty }}</td>
@@ -704,13 +690,13 @@
                         $firstName = $order->storeCustomer->first_name ?? '';
                         $lastName = $order->storeCustomer->last_name ?? '';
                         $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
-                        
+
                         $totalQty = $order->OrderItems->sum('qty');
                     @endphp
-                    <div class="mobile-player-card player-report-div" 
+                    <div class="mobile-player-card player-report-div"
                          data-name="{{ strtolower($order->storeCustomer->first_name ." ". $order->storeCustomer->last_name) }}"
                          data-order-id="{{ strtolower($order->order_no ?? '') }}">
-                        
+
                         <!-- Card Header -->
                         <div class="mobile-player-header" onclick="togglePlayerCard(this)">
                             <div class="mobile-player-profile">
@@ -762,11 +748,11 @@
                                     <div class="mobile-product-card">
                                         <div class="mobile-product-name">{{ $OrderItem->ProductDetails->product_name }}</div>
                                         <div class="mobile-product-code">(PRO-{{ $OrderItem->ProductDetails->product_id }})</div>
-                                        
+
                                         <div class="mobile-product-grid">
                                             <div class="mobile-product-field">
                                                 <div class="mobile-field-label">Size</div>
-                                                <div class="mobile-field-val">{{ $OrderItemDetail->SizeDetails->size_name }}</div>
+                                                <div class="mobile-field-val">{{ $OrderItemDetail->SizeDetails ? ($OrderItemDetail->SizeDetails->size_name ?? '-') : '-' }}</div>
                                             </div>
                                             <div class="mobile-product-field">
                                                 <div class="mobile-field-label">Quantity</div>
@@ -785,7 +771,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        
+
                                         <div style="border-top: 1px dashed #f0f0f0; padding-top: 8px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
                                             <span class="mobile-product-price-label">Paid</span>
                                             <span class="mobile-product-price-val">${{ number_format($OrderItemDetail->paid_amount, 2) }}</span>
@@ -901,10 +887,10 @@
         async function getReportCanvas(element) {
             // Clone and prepare offscreen desktop layout
             let $clone = $(element).clone();
-            
+
             // Clean up action buttons
             $clone.find(".share_btn_div, .mobile-actions-footer").remove();
-            
+
             // Position offscreen, with standard desktop-like width
             $clone.css({
                 position: 'absolute',
@@ -914,10 +900,10 @@
                 background: '#ffffff',
                 display: 'block'
             });
-            
+
             // Add to DOM temporarily
             $("body").append($clone);
-            
+
             try {
                 let canvas = await html2canvas($clone[0], {
                     scale: 3,
@@ -937,17 +923,17 @@
             let margin = 10;
             let imgWidth = pageWidth - (margin * 2);
             let imgHeight = (canvas.height * imgWidth) / canvas.width;
-            
+
             let heightLeft = imgHeight;
             let position = margin;
-            
+
             if (!isFirstPage) {
                 doc.addPage();
             }
-            
+
             doc.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight, '', 'FAST');
             heightLeft -= (pageHeight - margin * 2);
-            
+
             while (heightLeft > 0) {
                 position = heightLeft - imgHeight + margin;
                 doc.addPage();
@@ -976,7 +962,7 @@
                 let canvas = await getReportCanvas(targetDiv[0]);
                 let { jsPDF } = window.jspdf;
                 let doc = new jsPDF('p', 'mm', 'a4');
-                
+
                 drawCanvasToPDF(doc, canvas, true);
 
                 doc.save("player_report_" + orderId + ".pdf");
@@ -1072,7 +1058,7 @@
             let card = $(element).closest('.mobile-player-card');
             let content = card.find('.mobile-player-content');
             let chevron = card.find('.mobile-card-chevron');
-            
+
             if (content.is(':visible')) {
                 content.slideUp(200);
                 chevron.removeClass('fa-chevron-up').addClass('fa-chevron-down');
@@ -1087,11 +1073,11 @@
             e.preventDefault();
             // var playerReportDiv = $(this).closest(".player-report-div");
             // if (playerReportDiv.length === 0) return;
-            
+
             // var printContents = playerReportDiv.clone();
             var currentDiv = $(this).closest(".player-report-div");
             if (currentDiv.length === 0) return;
-            
+
             var orderId = currentDiv.attr("data-order-id") || currentDiv.find(".order-number").text().replace("Order #", "").trim().toLowerCase();
             var targetDiv = $(".desktop-only .player-report-div[data-order-id='" + orderId + "']");
             if (targetDiv.length === 0) {
@@ -1100,7 +1086,7 @@
 
             var printContents = targetDiv.clone();
             printContents.find(".mobile-actions-footer, .share_btn_div").remove();
-            
+
             var printWindow = window.open('', '_blank');
             printWindow.document.write('<html><head><title>Print Player Report</title>');
             $('style, link[rel="stylesheet"]').each(function() {

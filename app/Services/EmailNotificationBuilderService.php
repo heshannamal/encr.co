@@ -24,8 +24,8 @@ class EmailNotificationBuilderService{
     var $smptPort = '465';
     var $smptHost = 'mail.encr.co';
     var $username = 'info@encr.co';
-    var $password = 'Encr.co@ec123';
-    public function sendEmailFromTemplate(string $templateId, array $replacements): bool
+    var $password = 'EncInfo##M101!!@';
+    public function sendEmailFromTemplate(string $templateId, array $replacements, array $options = []): bool
     {
         config(['mail.mailers.smtp.transport' => 'smtp']);
         config(['mail.mailers.smtp.host' => $this->smptHost]);
@@ -209,24 +209,25 @@ class EmailNotificationBuilderService{
 
         if(isset($replacements['store_id'])){
             $storeSettings = json_decode($template->store_users, true);
-            $store = Store::with('userDetails','StoreOrders')->where('id', $replacements['store_id'])->first();
+            $store = Store::with('userDetails','StoreOrders.storeCustomer')->where('id', $replacements['store_id'])->first();
             if($store){
+                $storeSalesRepEmail = $store->userDetails->email ?? null;
+                $storecustomerEmails = $store->StoreOrders->pluck('storeCustomer.email')->filter()->unique()->values()->toArray();
+
                 if(isset($storeSettings['to'])){
                     $toStoreSetting = $storeSettings['to'];
                     if(isset($toStoreSetting['sales_rep']) && $toStoreSetting['sales_rep'] == 1){
-                        $storeSalesRepEmail = $store->userDetails->email ?? null;
                         if($storeSalesRepEmail){
                             $to = array_unique(array_merge($to, [$storeSalesRepEmail]));
                         }
                     }
                     if(isset($toStoreSetting['store_customers']) && $toStoreSetting['store_customers'] == 1){
-                        $storecustomerEmails = $store->StoreOrders->pluck('email')->toArray() ?? [];
                         if(!empty($storecustomerEmails)){
-                            $to = array_unique(array_merge($to, [$storecustomerEmails]));
+                            $to = array_unique(array_merge($to, $storecustomerEmails));
                         }
                     }
                     if(isset($toStoreSetting['custom_email']) && $toStoreSetting['custom_email'] == 1){
-                        if($storeSalesRepEmail){
+                        if(isset($replacements['custom_email'])){
                             $to = array_unique(array_merge($to, [$replacements['custom_email']]));
                         }
                     }
@@ -234,19 +235,17 @@ class EmailNotificationBuilderService{
                 if(isset($storeSettings['cc'])){
                     $ccStoreSetting = $storeSettings['cc'];
                     if(isset($ccStoreSetting['sales_rep']) && $ccStoreSetting['sales_rep'] == 1){
-                        $storeSalesRepEmail = $store->userDetails->email ?? null;
                         if($storeSalesRepEmail){
                             $cc = array_unique(array_merge($cc, [$storeSalesRepEmail]));
                         }
                     }
                     if(isset($ccStoreSetting['store_customers']) && $ccStoreSetting['store_customers'] == 1){
-                        $storecustomerEmails = $store->StoreOrders->pluck('email')->toArray() ?? [];
                         if(!empty($storecustomerEmails)){
-                            $cc = array_unique(array_merge($cc, [$storecustomerEmails]));
+                            $cc = array_unique(array_merge($cc, $storecustomerEmails));
                         }
                     }
                     if(isset($ccStoreSetting['custom_email']) && $ccStoreSetting['custom_email'] == 1){
-                        if($storeSalesRepEmail){
+                        if(isset($replacements['custom_email'])){
                             $cc = array_unique(array_merge($cc, [$replacements['custom_email']]));
                         }
                     }
@@ -254,25 +253,22 @@ class EmailNotificationBuilderService{
                 if(isset($storeSettings['bcc'])){
                     $bccStoreSetting = $storeSettings['bcc'];
                     if(isset($bccStoreSetting['sales_rep']) && $bccStoreSetting['sales_rep'] == 1){
-                        $storeSalesRepEmail = $store->userDetails->email ?? null;
                         if($storeSalesRepEmail){
                             $bcc = array_unique(array_merge($bcc, [$storeSalesRepEmail]));
                         }
                     }
                     if(isset($bccStoreSetting['store_customers']) && $bccStoreSetting['store_customers'] == 1){
-                        $storecustomerEmails = $store->StoreOrders->pluck('email')->toArray() ?? [];
                         if(!empty($storecustomerEmails)){
-                            $bcc = array_unique(array_merge($bcc, [$storecustomerEmails]));
+                            $bcc = array_unique(array_merge($bcc, $storecustomerEmails));
                         }
                     }
                     if(isset($bccStoreSetting['custom_email']) && $bccStoreSetting['custom_email'] == 1){
-                        if($storeSalesRepEmail){
+                        if(isset($replacements['custom_email'])){
                             $bcc = array_unique(array_merge($bcc, [$replacements['custom_email']]));
                         }
                     }
                 }
             }
-
         }
 
         if(isset($replacements['projectId'])){
@@ -338,20 +334,24 @@ class EmailNotificationBuilderService{
 
         if(isset($replacements['custom_email']) && !empty($replacements['custom_email'])){
             $Customsettings = json_decode($template->custom_email, true);
+
+            $customEmailInput = $replacements['custom_email'];
+            $isCustomEmailString = is_string($customEmailInput);
+
             if(isset($Customsettings['to']['custom_email']) && $Customsettings['to']['custom_email'] == 1){
-                $customToArray = $replacements['custom_email']['to'];
+                $customToArray = $isCustomEmailString ? [$customEmailInput] : ($customEmailInput['to'] ?? []);
                 if (!empty($customToArray)) {
                     $to = array_unique(array_merge($to, $customToArray));
                 }
             }
             if(isset($Customsettings['cc']['custom_email']) && $Customsettings['cc']['custom_email'] == 1){
-                $customCcArray = $replacements['custom_email']['cc'];
+                $customCcArray = $isCustomEmailString ? [$customEmailInput] : ($customEmailInput['cc'] ?? []);
                 if (!empty($customCcArray)) {
                     $cc = array_unique(array_merge($cc, $customCcArray));
                 }
             }
             if(isset($Customsettings['bcc']['custom_email']) && $Customsettings['bcc']['custom_email'] == 1){
-                $customBccArray = $replacements['custom_email']['bcc'];
+                $customBccArray = $isCustomEmailString ? [$customEmailInput] : ($customEmailInput['bcc'] ?? []);
                 if (!empty($customBccArray)) {
                     $bcc = array_unique(array_merge($bcc, $customBccArray));
                 }
@@ -474,16 +474,17 @@ class EmailNotificationBuilderService{
                             </div>
                         ';
 
-                        \Mail::html($testBody, function ($message) use ($testEmails, $subject) {
+                        \Mail::html($testBody, function ($message) use ($testEmails, $subject, $options) {
                             $message->to($testEmails);
                             $message->subject('[TEST EMAIL] ' . $subject);
+                        $this->applyPdtMailOptions($message, $options);
                         });
 
                         return true;
 
                     } else {
 
-                        \Mail::html($New_body, function ($message) use ($to_new, $cc, $bcc, $subject) {
+                        \Mail::html($New_body, function ($message) use ($to_new, $cc, $bcc, $subject, $options) {
                             $message->to($to_new);
 
                             if (!empty($cc)) {
@@ -495,6 +496,7 @@ class EmailNotificationBuilderService{
                             }
 
                             $message->subject($subject);
+                        $this->applyPdtMailOptions($message, $options);
                         });
 
                         return true;
@@ -545,9 +547,10 @@ class EmailNotificationBuilderService{
 
 
                 try {
-                    \Mail::html($testBody, function ($message) use ($testEmails, $subject) {
+                    \Mail::html($testBody, function ($message) use ($testEmails, $subject, $options) {
                         $message->to($testEmails);
                         $message->subject('[TEST EMAIL] ' . $subject);
+                        $this->applyPdtMailOptions($message, $options);
                     });
 
                     return true;
@@ -558,7 +561,7 @@ class EmailNotificationBuilderService{
 
             } else {
                 try {
-                    \Mail::html($body, function ($message) use ($to, $cc, $bcc, $subject) {
+                    \Mail::html($body, function ($message) use ($to, $cc, $bcc, $subject, $options) {
                         $message->to($to);
 
                         if (!empty($cc)) {
@@ -568,6 +571,7 @@ class EmailNotificationBuilderService{
                             $message->bcc($bcc);
                         }
                         $message->subject($subject);
+                        $this->applyPdtMailOptions($message, $options);
                     });
 
                     return true;
@@ -576,6 +580,23 @@ class EmailNotificationBuilderService{
                     return false;
                 }
             }
+        }
+    }
+
+    protected function applyPdtMailOptions($message, array $options): void
+    {
+        $swift=$message->getSwiftMessage();
+        if(!empty($options['message_id']))$swift->setId($options['message_id']);
+        if(!empty($options['thread_subject']))$message->subject($options['thread_subject']);
+        if(!empty($options['in_reply_to']))$swift->getHeaders()->addTextHeader('In-Reply-To','<'.$options['in_reply_to'].'>');
+        if(!empty($options['references']))$swift->getHeaders()->addTextHeader('References',$options['references']);
+        if(isset($options['on_prepared']) && is_callable($options['on_prepared']))$options['on_prepared']($message);
+
+        if (!empty($options['reply_to'])) {
+            $message->replyTo($options['reply_to'], $options['reply_name'] ?? null);
+        }
+        foreach ($options['attachments'] ?? [] as $attachment) {
+            $message->attachData($attachment['data'], $attachment['name'], ['mime' => $attachment['mime']]);
         }
     }
 

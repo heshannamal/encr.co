@@ -175,8 +175,15 @@
         .select2-container--default .select2-selection--single .select2-selection__arrow {
             top: 4px;
         }
+
+
     }
 
+        #add_item_modal .select2-container {
+            position: inherit !important;
+        }
+
+@media (max-width: 767.98px) { .ex-factory-address-table { width: 96% !important; max-width: 96% !important; table-layout: fixed !important; } .ex-factory-address-cell .select2-container { width: 100% !important; max-width: 100% !important; min-width: 0 !important; } .ex-factory-address-cell .select2-selection--single { width: 100% !important; max-width: 100% !important; height: 35px !important; overflow: hidden !important; box-sizing: border-box !important; } .ex-factory-address-cell .select2-selection__rendered { display: block !important; width: 100% !important; max-width: 100% !important; height: 33px !important; line-height: 33px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; padding-right: 30px !important; box-sizing: border-box !important; } .ex-factory-address-cell .select2-selection__arrow { height: 35px !important; } }
 </style>
 
 
@@ -478,28 +485,35 @@
                                                 <td><input class="invoice-inputs item-datepicker" name="item_encore_packing_date" id="item_encore_packing_date" type='text' value='' onchange="changeAddItemEncorePackingDate()" required /></td>
                                             </tr>
                                         </table>
-                                        <table class="table invoice_details" style="border: none;margin-left: 2%;margin-right: 2%;">
-                                            <tr>
-                                                <th class="form-label">Ex-Factory Address</th>
-                                            </tr>
-                                            <tr>
-                                                <td style="display: flex;">
-                                                    <select class="invoice-inputs select2-add-item" name="item_ex_factory_id" id="item_ex_factory_id" required>
-                                                        <option value="0">Same as Customer Address</option>
-                                                        @foreach ($exFactories as $exFactory)
-                                                            <option value="{{$exFactory->id}}">{{$exFactory->ex_factory_name}} | {{$exFactory->po_box}}, {{$exFactory->city}}, {{$exFactory->state}}, {{$exFactory->postal_code}}, {{$exFactory->country}}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
-                                                    <a href="#" class="btn input-group-text add_new_add_btn mobile_add_new_add_btn" style="" data-toggle="modal" data-target="#add_ex_factory_modal">
-                                                        <i class="fas fa-plus"></i>&nbsp;ADD NEW ADDRESS
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                        </table>
+                                        <table class="table invoice_details ex-factory-address-table"
+       style="border: none; margin-left: 2%; margin-right: 2%;">
+    <tr>
+        <th class="form-label">Ex-Factory Address</th>
+    </tr>
+    <tr>
+        <td class="ex-factory-address-cell">
+            <select class="invoice-inputs select2-add-item ex-factory-address-select"
+                    name="item_ex_factory_id"
+                    id="item_ex_factory_id"
+                    required>
+                <option value="0">Same as Customer Address</option>
+                @foreach ($exFactories as $exFactory)
+                    <option value="{{ $exFactory->id }}">
+                        {{ $exFactory->ex_factory_name }} | {{ $exFactory->po_box }}, {{ $exFactory->city }}, {{ $exFactory->state }}, {{ $exFactory->postal_code }}, {{ $exFactory->country }}
+                    </option>
+                @endforeach
+            </select>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <a href="#" class="btn input-group-text add_new_add_btn mobile_add_new_add_btn"
+               data-toggle="modal" data-target="#add_ex_factory_modal">
+                <i class="fas fa-plus"></i>&nbsp;ADD NEW ADDRESS
+            </a>
+        </td>
+    </tr>
+</table>
                                 </div>
 
                             </div>
@@ -523,6 +537,29 @@
 </div>
 
 @include('pages.settings.ex_factory.create_modal')
+
+<script>
+$(document).ready(function () {
+
+    $('#add_item_modal').on('shown.bs.modal', function () {
+console.log('hi');
+        $('.select2-add-item').each(function () {
+
+            if ($(this).hasClass('select2-hidden-accessible')) {
+                $(this).select2('destroy');
+            }
+
+            $(this).select2({
+                dropdownParent: $('#add_item_modal'),
+                width: '100%'
+            });
+
+        });
+
+    });
+
+});
+</script>
 
 <script>
     $('#add_item_modal').on('shown.bs.modal', function () {
@@ -549,6 +586,7 @@
 
     }
     $('.item-datepicker').datepicker({ minDate: 0});
+
 </script>
 
 <script>
@@ -751,7 +789,7 @@ filterButton.addEventListener('click', function() {
         // }
 
         // Add event listener to reset the select elements
-        document.addEventListener('DOMContentLoaded', resetSelectElements);
+        // document.addEventListener('DOMContentLoaded', resetSelectElements);
 
 
 </script>
@@ -1101,7 +1139,7 @@ filterButton.addEventListener('click', function() {
                 //     '<input type="hidden" name="item['+itemNo+'][itemAttribute_ids]" class="itemAttribute_ids" value="'+itemAttributes+'" />'+
                 //     '</tr>';
                     if (is_inventory_order=="true") {
-                        $row = '<tr>'+
+                        $row = '<tr data-item-no="'+itemNo+'">'+
                             '<td style="display:none"></td>'+
                             '<td style="padding-left: .1rem;"><input type="text" class="invoice-inputs item_name" name="item['+itemNo+'][item_name]" value="'+displayName+'" style="width:auto" readonly /></td>'+
 
@@ -1152,8 +1190,100 @@ filterButton.addEventListener('click', function() {
                             '<input type="hidden" name="item['+itemNo+'][itemAttribute_ids]" class="itemAttribute_ids" value="'+itemAttributes+'" />'+
                             '<input type="hidden" name="item['+itemNo+'][clouser_type]" class="clouser_type" value="'+clouser_type+'" />'+
                             '</tr>';
+
+                            var mobileCard = `
+                                <div class="mobile-item-card" data-item-no="${itemNo}">
+
+                                    <div class="mobile-item-header">
+                                        <div>
+                                            <h6 class="mb-1 mobile_product_name">${displayName}</h6>
+                                        </div>
+
+                                        <div class="mobile-item-actions">
+                                            <button type="button"
+                                                style="border:none;background:transparent"
+                                                value="${itemNo}"
+                                                class="edit-item"
+                                                id="edit_item_${itemNo}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+
+                                            <button type="button"
+                                                style="border:none;background:transparent"
+                                                value="${itemNo}"
+                                                class="remove-item">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="mobile-item-body">
+
+                                        <div class="row">
+
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Status</label>
+                                                <div class="mobile-value">
+                                                    <span class="mobile-status" style="color:${textColor}">
+                                                        ${itemStatus}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Est Delivery</label>
+                                                <div class="mobile-value">
+                                                    ${itemDeliveryDate || '-'}
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Factory</label>
+                                                <div class="mobile-value">
+                                                    ${itemFactoryName || '-'}
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Fabric</label>
+                                                <div class="mobile-value">
+                                                    ${itemFabric_text || '-'}
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Embellishment</label>
+                                                <div class="mobile-value">
+                                                    ${itemEmbellishment_text || '-'}
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Qty</label>
+                                                <div class="mobile-value">0</div>
+                                            </div>
+
+                                            ${is_inventory_order == "true" ? "" : `
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Unit Price</label>
+                                                <div class="mobile-value">$${parseFloat(itemPrice).toFixed(2)}</div>
+                                            </div>
+
+                                            <div class="col-12">
+                                                <div class="d-flex justify-content-between align-items-center mobile_total_price">
+                                                    <label class="mobile-label mb-0">Total</label>
+                                                    <div class="mobile-value">$0.00</div>
+                                                </div>
+                                            </div>
+                                            `}
+
+                                        </div>
+
+                                    </div>
+
+                                </div>`;
                     } else {console.log('Hi 3');
-                        $row = '<tr>'+
+                        $row = '<tr data-item-no="'+itemNo+'">'+
                             '<td style="display:none"></td>'+
                             '<td style="padding-left: .1rem;"><input type="text" class="invoice-inputs item_name" name="item['+itemNo+'][item_name]" value="'+displayName+'" style="width:auto" readonly /></td>'+
 
@@ -1207,6 +1337,98 @@ filterButton.addEventListener('click', function() {
                             '<input type="hidden" name="item['+itemNo+'][itemAttribute_ids]" class="itemAttribute_ids" value="'+itemAttributes+'" />'+
                             '<input type="hidden" name="item['+itemNo+'][clouser_type]" class="clouser_type" value="'+clouser_type+'" />'+
                             '</tr>';
+
+                            var mobileCard = `
+                                <div class="mobile-item-card" data-item-no="${itemNo}">
+
+                                    <div class="mobile-item-header">
+                                        <div>
+                                            <h6 class="mb-1 mobile_product_name">${displayName}</h6>
+                                        </div>
+
+                                        <div class="mobile-item-actions">
+                                            <button type="button"
+                                                style="border:none;background:transparent"
+                                                value="${itemNo}"
+                                                class="edit-item"
+                                                id="edit_item_${itemNo}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+
+                                            <button type="button"
+                                                style="border:none;background:transparent"
+                                                value="${itemNo}"
+                                                class="remove-item">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="mobile-item-body">
+
+                                        <div class="row">
+
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Status</label>
+                                                <div class="mobile-value">
+                                                    <span class="mobile-status" style="color:${textColor}">
+                                                        ${itemStatus}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Est Delivery</label>
+                                                <div class="mobile-value">
+                                                    ${itemDeliveryDate || '-'}
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Factory</label>
+                                                <div class="mobile-value">
+                                                    ${itemFactoryName || '-'}
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Fabric</label>
+                                                <div class="mobile-value">
+                                                    ${itemFabric_text || '-'}
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Embellishment</label>
+                                                <div class="mobile-value">
+                                                    ${itemEmbellishment_text || '-'}
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Qty</label>
+                                                <div class="mobile-value">0</div>
+                                            </div>
+
+                                            ${is_inventory_order == "true" ? "" : `
+                                            <div class="col-6 mb-3">
+                                                <label class="mobile-label">Unit Price</label>
+                                                <div class="mobile-value">$${parseFloat(itemPrice).toFixed(2)}</div>
+                                            </div>
+
+                                            <div class="col-12">
+                                                <div class="d-flex justify-content-between align-items-center mobile_total_price">
+                                                    <label class="mobile-label mb-0">Total</label>
+                                                    <div class="mobile-value">$0.00</div>
+                                                </div>
+                                            </div>
+                                            `}
+
+                                        </div>
+
+                                    </div>
+
+                                </div>`;
                     }
 
                 $('#product_table_body tr:last').after($row);
@@ -1228,6 +1450,8 @@ filterButton.addEventListener('click', function() {
                 $('#item_category').val('all');
                 $('#factory_id').val('');
                 $('#row_no').val(parseInt(itemNo)+1);
+
+                $('.mobile-order-cards').append(mobileCard);
             }
         });
 

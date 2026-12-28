@@ -179,6 +179,84 @@
     }
 }
 
+@media (max-width: 768px) {
+    .mobile_bc_none {
+        background-color: transparent;
+    }
+    .mobile_margin_bottom_unset {
+        margin-bottom: unset !important;
+    }
+    .mobile_padding_unset {
+        padding: unset !important;
+    }
+    .page-breadcrumb.d-none.d-sm-flex {
+        display: flex !important;
+    }
+    .mobile_main_div {
+        background-color: transparent;
+        margin-bottom: unset;
+        box-shadow: unset;
+        margin-top: unset !important;
+    }
+    .mobile_padding_b_unset {
+        padding-bottom: unset;
+    }
+    .mobile_padding_l_r {
+        padding: 0px 1.7rem;
+    }
+    .mobile_margin_top_unset {
+        margin-top: unset !important;
+    }
+    #venmo_payments, #paypal_payments{
+        background-color: white;
+        padding: 10px;
+        border-radius: 5px;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, .075);
+    }
+    .modal {
+        z-index: 99999;
+    }
+}
+@media (max-width: 768px) {
+
+    button[data-bs-target="#PaymentHistoryModal"] {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 7px !important;
+
+        padding: 8px 14px !important;
+
+        color: #555 !important;
+        background: #f8f9fa !important;
+
+        border: 1px solid #e3e5e8 !important;
+        border-radius: 8px !important;
+
+        outline: none !important;
+
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.3px !important;
+
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+
+        transition: all 0.2s ease !important;
+    }
+
+    button[data-bs-target="#PaymentHistoryModal"]::before {
+        content: "↻" !important;
+        font-size: 16px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+    }
+
+    button[data-bs-target="#PaymentHistoryModal"]:active {
+        transform: scale(0.97) !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+    }
+
+}
 </style>
 @if(session('success_msg'))
         <div class="alert alert-success border-0 bg-grd-success alert-dismissible fade show">
@@ -234,24 +312,55 @@
     @if(session('payment_success'))
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script>
-            Swal.fire({
-                icon: 'success',
-                title: 'Payment Submitted',
-                html: `
-                    <p>Your payment has been successfully submitted. Our account department will now proceed with the approval process.</p>
-                    <hr style="margin: 16px 0;">
-                    <div style="text-align: left; font-size: 0.875rem; color: #444;">
-                        <p style="font-weight: 700; margin-bottom: 10px;">⚠️ Important Order Information</p>
-                        <ul style="padding-left: 18px; margin: 0; line-height: 1.8;">
-                            <li><strong>Order Changes:</strong> AOnce payment is submitted, your order is considered final and is released to production. No changes or additions can be made after this point. If you have any questions or need additional items, please contact your sales representative.</li>
+            (function () {
+                var receiptBase64 = @json(session('receipt_pdf_base64'));
+                var receiptName   = @json(session('receipt_file_name')) || 'Payment_Receipt.pdf';
 
-                            <li><strong>Custom-Made Items:</strong>  All products are custom made to order. Once an order enters production, <strong>All sales are final</strong> No refunds, cancellations, or changes are permitted.</li>
-                        </ul>
-                    </div>
-                `,
-                confirmButtonText: 'I Understand',
-                width: '600px',
-            });
+                // Download the receipt PDF (base64 → file), the page stays here
+                function downloadReceipt() {
+                    if (!receiptBase64) {
+                        return;
+                    }
+                    var bytes = atob(receiptBase64);
+                    var arr   = new Uint8Array(bytes.length);
+                    for (var i = 0; i < bytes.length; i++) {
+                        arr[i] = bytes.charCodeAt(i);
+                    }
+                    var blob = new Blob([arr], { type: 'application/pdf' });
+                    var link = document.createElement('a');
+                    link.href = URL.createObjectURL(blob);
+                    link.download = receiptName;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+
+                downloadReceipt();
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Payment Submitted',
+                    html: `
+                        <p>Your payment has been successfully submitted. Our account department will now proceed with the approval process.</p>
+                        ${receiptBase64 ? `
+                            <p style="margin-top:10px;font-size:0.875rem;color:#444;">
+                                Your payment receipt is downloading.
+                            </p>
+                        ` : ''}
+                        <hr style="margin: 16px 0;">
+                        <div style="text-align: left; font-size: 0.875rem; color: #444;">
+                            <p style="font-weight: 700; margin-bottom: 10px;">⚠️ Important Order Information</p>
+                            <ul style="padding-left: 18px; margin: 0; line-height: 1.8;">
+                                <li><strong>Order Changes:</strong> AOnce payment is submitted, your order is considered final and is released to production. No changes or additions can be made after this point. If you have any questions or need additional items, please contact your sales representative.</li>
+
+                                <li><strong>Custom-Made Items:</strong>  All products are custom made to order. Once an order enters production, <strong>All sales are final</strong> No refunds, cancellations, or changes are permitted.</li>
+                            </ul>
+                        </div>
+                    `,
+                    confirmButtonText: 'I Understand',
+                    width: '600px',
+                });
+            })();
         </script>
     @endif
     @if(session('po_order_success'))
@@ -266,7 +375,7 @@
         </script>
     @endif
 <!--breadcrumb-->
-<div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+<div class="page-breadcrumb d-flex align-items-center mb-3">
     <div class="breadcrumb-title pe-3"><a href="{{ route('customer_portal.dashboard') }}" class="text-decoration-none"> HOME</a></div>
     <div class="ps-3">
         <nav aria-label="breadcrumb">
@@ -283,9 +392,9 @@
 
 
         <div class="row">
-            <div class="col-12 col-lg-8 d-flex mb-4">
-                <div class="card mt-4 w-100">
-                    <div class="card-body">
+            <div class="col-12 col-lg-8 d-flex mb-4 mobile_margin_bottom_unset">
+                <div class="card mt-4 w-100 mobile_bc_none mobile_margin_bottom_unset mobile_main_div">
+                    <div class="card-body mobile_padding_b_unset">
                         <div class="row justify-content-end">
                                 <div class="col-md-3 ml-auto d-flex justify-content-end">
                                     <button type="button"
@@ -352,23 +461,23 @@
 										</a>
 									</li> --}}
 								</ul>
-								<div class="tab-content py-3">
+								<div class="tab-content py-3 mobile_margin_bottom_unset mobile_padding_b_unset">
 									<div class="tab-pane fade show active" id="Card_payments" role="tabpanel">
 
 										<div class="row p-1">
                                             <div class="col-12 col-lg-12 d-flex px-1">
-                                                <div class="card w-100 border">
+                                                <div class="card w-100 border mobile_margin_bottom_unset">
                                                     <div class="card-body">
                                                         @if ($paymentStatus == 0 || $paymentStatus == 1)
                                                             <form id="payment-card-info" method="post" action="{{ route("customer_payment.online") }}">
                                                                 @csrf
                                                                 <div class="row p-1 ">
                                                                     <h4>Billing Details</h4>
-                                                                    <div class="col-md-4">
+                                                                    <div class="col-md-4 col-6">
                                                                         <label for="input1" class="form-label">First Name</label>
                                                                         <input type="text" class="form-control" id="first_name" name="first_name" value="{{$orderDetails->contactDetails['first_name']}}" required>
                                                                     </div>
-                                                                    <div class="col-md-4">
+                                                                    <div class="col-md-4 col-6">
                                                                         <label for="input1" class="form-label">Last Name</label>
                                                                         <input type="text" class="form-control" id="last_name" name="last_name" value="{{$orderDetails->contactDetails['last_name']}}" required >
                                                                     </div>
@@ -384,11 +493,11 @@
                                                                         <label for="input1" class="form-label">Street Address</label>
                                                                         <input type="text" class="form-control" id="street" name="street" value="{{$orderDetails->organizationDetails['billing_street']}}" required>
                                                                     </div>
-                                                                    <div class="col-md-4">
+                                                                    <div class="col-md-4 col-6">
                                                                         <label for="input1" class="form-label">City</label>
                                                                         <input type="text" class="form-control" id="city" name="city" value="{{$orderDetails->organizationDetails['billing_city']}}" required>
                                                                     </div>
-                                                                    <div class="col-md-4">
+                                                                    <div class="col-md-4 col-6">
                                                                         <label for="input1" class="form-label">Postal Code</label>
                                                                         <input type="text" class="form-control" id="zip_code" name="zip_code" value="{{$orderDetails->organizationDetails['billing_postal_code']}}" required>
                                                                     </div>
@@ -413,10 +522,10 @@
                                                                     </div>
                                                                     <div class="col-md-6">
                                                                         <div class="row  ">
-                                                                            <div class="col-md-8">
+                                                                            <div class="col-md-8 col-6">
                                                                                 <label for="input1" class="form-label">Expiration Date</label>
                                                                                 <div class="row  ">
-                                                                                    <div class="col-md-6">
+                                                                                    <div class="col-md-6 col-6">
 
                                                                                         <select class="form-control mr-2" id="expiration-month" name="expiration-month">
                                                                                             @foreach($months as $k=>$v)
@@ -424,7 +533,7 @@
                                                                                             @endforeach
                                                                                         </select>
                                                                                     </div>
-                                                                                    <div class="col-md-6">
+                                                                                    <div class="col-md-6 col-6">
                                                                                         <select class="form-control" id="expiration-year" name="expiration-year">
                                                                                             @for($i = date('Y'); $i <= (date('Y') + 15); $i++)
                                                                                             <option value="{{ $i }}">{{ $i }}</option>
@@ -433,7 +542,7 @@
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="col-md-4">
+                                                                            <div class="col-md-4 col-6">
                                                                                 <label for="input1" class="form-label">CVV</label>
                                                                                 <input type="password" class="form-control" id="cvv" name="cvv" value="{{ old('cvv') }}" placeholder="CVV" required>
                                                                             </div>
@@ -443,12 +552,12 @@
                                                                         <label for="input1" class="form-label">Payment Amount ($)</label>
                                                                         <input type="text" class="form-control" onchange="updatePaymentDetails(this)" value="{{number_format(($orderDetails->order_total - $payment), 2)}}">
                                                                     </div>
-                                                                    <div class="col-md-6">
+                                                                    <div class="col-md-6 col-6">
                                                                         <label for="input1" class="form-label">Card Processing Fee (3%) ($)</label>
                                                                         <input type="text" class="form-control" name="card_fee" id="card_processing_fee_showing" value="{{number_format((($orderDetails->order_total - $payment)/100*3), 2)}}" readonly />
                                                                         <input type="hidden" class="form-control" id="card_processing_fee" value="{{($orderDetails->order_total - $payment)/100*3}}">
                                                                     </div>
-                                                                    <div class="col-md-6">
+                                                                    <div class="col-md-6 col-6">
                                                                         <label for="input1" class="form-label">Amount ($)</label>
                                                                         <input type="number" class="form-control card_payment_amount" id="amount" name="amount" min="0" value="{{ sprintf("%.2f", ($orderDetails->order_total - $payment) + (($orderDetails->order_total - $payment) / 100 * 3)) }}" readonly/>
                                                                     </div>
@@ -1056,8 +1165,8 @@
 							</div>
                 </div>
             </div>
-            <div class="col-12 col-lg-4 d-flex mb-4">
-                <div class="card mt-4 w-100">
+            <div class="col-12 col-lg-4 d-flex mb-4 mobile_padding_l_r">
+                <div class="card mt-4 w-100 mobile_margin_top_unset">
                     <div class="card-body">
                         <h6 class="card-title mb-4 fw-bold">Payment Summary - #{{$orderDetails->order_no}}</h6>
                         <div>
@@ -1102,7 +1211,7 @@
                             <p class="fw-semi-bold">{{number_format(($orderDetails->sub_total + $orderDetails->artwork - $discountValue),2)}}</p>
                             </div>
                             <div class="d-flex justify-content-between">
-                            <p class="fw-semi-bold">Sales tax fee {{number_format(($orderDetails['organizationDetails']->sales_tax), 2)}}% ($) :</p>
+                            <p class="fw-semi-bold">Sales tax fee {{number_format(($orderDetails->sales_tax_rate ?? 0), 2)}}% ($) :</p>
                             <p class="fw-semi-bold">{{number_format($sales_tax, 2)}}</p>
                             </div>
                             <div class="d-flex justify-content-between">

@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class QuickBooksService
 {
@@ -151,19 +153,192 @@ class QuickBooksService
     }
 
     /**
-     * Fetch customers
+     * Fetch ALL active QuickBooks customers.
+     *
+     * This method paginates through QuickBooks until the final page is reached.
+     * It never intentionally returns only the first 1000 customers.
      */
     public static function getCustomers(): array
     {
-        $response = self::query("SELECT Id, DisplayName FROM Customer MAXRESULTS 1000");
-        $list = [];
-        foreach ($response['QueryResponse']['Customer'] ?? [] as $c) {
-            $list[] = (object)[
-                'id' => $c['Id'],
-                'name' => $c['DisplayName'],
-            ];
-        }
-        return $list;
+        $customers = [];
+
+        $startPosition = 1;
+        $maxResults = 1000;
+        $page = 1;
+
+        do {
+            /*
+             * Filter inactive customers at QuickBooks level and explicitly page
+             * through the complete result set.
+             */
+            $sql =
+                "SELECT * FROM Customer "
+                . "WHERE Active = true "
+                . "STARTPOSITION {$startPosition} "
+                . "MAXRESULTS {$maxResults}";
+
+            /*
+             * Use the service's normal query/request flow instead of making a
+             * separate Http call here. This keeps:
+             *
+             * - sandbox / production URL selection consistent
+             * - automatic token refresh on HTTP 401
+             * - normal API error handling
+             *
+             * If a later page fails, self::query() throws an exception. That is
+             * safer than returning a partial customer list to AutoSync.
+             */
+            $response = self::query($sql);
+
+            $rows =
+                $response['QueryResponse']['Customer']
+                ?? [];
+
+            if (!is_array($rows)) {
+                $rows = [];
+            }
+
+            foreach ($rows as $customer) {
+                if (empty($customer['Id'])) {
+                    continue;
+                }
+
+                /*
+                 * The QBO query already contains WHERE Active = true, but retain
+                 * this defensive check as well.
+                 */
+                if (
+                    array_key_exists('Active', $customer)
+                    && $customer['Active'] === false
+                ) {
+                    continue;
+                }
+
+                $name =
+                    $customer['DisplayName']
+                    ?? $customer['FullyQualifiedName']
+                    ?? $customer['CompanyName']
+                    ?? null;
+
+                if (!$name) {
+                    continue;
+                }
+
+                $customers[] = (object) [
+                    'id' =>
+                        $customer['Id'],
+
+                    'name' =>
+                        $name,
+
+                    'display_name' =>
+                        $customer['DisplayName']
+                        ?? $name,
+
+                    'fully_qualified_name' =>
+                        $customer['FullyQualifiedName']
+                        ?? $name,
+
+                    'company_name' =>
+                        $customer['CompanyName']
+                        ?? null,
+
+                    'active' =>
+                        $customer['Active']
+                        ?? true,
+
+                    'sub_customer' =>
+                        $customer['SubCustomer']
+                        ?? false,
+
+                    'parent_id' =>
+                        data_get(
+                            $customer,
+                            'ParentRef.value'
+                        ),
+
+                    'primary_email' =>
+                        data_get(
+                            $customer,
+                            'PrimaryEmailAddr.Address'
+                        ),
+
+                    'primary_phone' =>
+                        data_get(
+                            $customer,
+                            'PrimaryPhone.FreeFormNumber'
+                        ),
+                ];
+            }
+
+            $returnedCount = count($rows);
+
+            Log::info(
+                'QuickBooks customer page loaded',
+                [
+                    'page' =>
+                        $page,
+
+                    'start_position' =>
+                        $startPosition,
+
+                    'returned' =>
+                        $returnedCount,
+
+                    'loaded_total' =>
+                        count($customers),
+                ]
+            );
+
+            /*
+             * A short page means this is the final page.
+             */
+            if ($returnedCount < $maxResults) {
+                break;
+            }
+
+            /*
+             * Move to the next page.
+             *
+             * 1    -> first 1000
+             * 1001 -> second 1000
+             * 2001 -> third page
+             * etc.
+             */
+            $startPosition += $returnedCount;
+            $page++;
+
+        } while (true);
+
+        /*
+         * Defensive de-duplication in case the QBO dataset changes during the
+         * pagination process. Sort alphabetically for both AutoSync matching and
+         * the customer dropdown.
+         */
+        $customers = collect($customers)
+            ->unique(function ($customer) {
+                return (string) $customer->id;
+            })
+            ->sortBy(function ($customer) {
+                return mb_strtolower(
+                    (string) $customer->name
+                );
+            })
+            ->values()
+            ->all();
+
+        Log::info(
+            'All active QuickBooks customers loaded',
+            [
+                'count' =>
+                    count($customers),
+
+                'pages' =>
+                    $page,
+            ]
+        );
+
+        return $customers;
     }
 
     /**

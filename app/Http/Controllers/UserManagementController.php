@@ -501,7 +501,7 @@ class UserManagementController extends Controller
             ['name' => 'Vietnam',                'code' => 'VN'],
         ];
 
-        $departments = ['Admin', 'Marketing', 'Design', 'Management', 'Development', 'Production', 'Accounts', 'HR'];
+        $departmentsNames = ['Admin', 'Marketing', 'Design', 'Management', 'Development', 'Production', 'Accounts', 'HR'];
 
         return view('pages.users.users.createnew', compact(
             'timezoneset',
@@ -510,7 +510,7 @@ class UserManagementController extends Controller
             'nationalities',
             'languages',
             'countries',
-            'departments'
+            'departmentsNames'
         ));
     }
 

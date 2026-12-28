@@ -5,6 +5,96 @@
         .main-content {
             background-color: #F8F8F8;
         }
+        .main-content .fix-nav {
+            margin-bottom: 1rem !important;
+        }
+        .main-content > .card-body {
+            padding: 0 1rem 1rem 1rem !important;
+            margin-bottom: 0 !important;
+        }
+        .main-content > .row {
+            margin-bottom: 1rem !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+        #imageModal .card {
+            margin-bottom: 0 !important;
+        }
+        #imageModal .close {
+            margin-top: 0.75rem !important;
+            margin-right: 1rem !important;
+        }
+        #imageModal .card-header {
+            padding: 0 1rem 0.75rem 1rem !important;
+        }
+        #imageModal .card-header p {
+            margin-bottom: 0 !important;
+        }
+        #imageModal .card-body {
+            padding: 1rem !important;
+        }
+        #imageModal .card-body .mt-3,
+        #imageModal .card-body .mt-4 {
+            margin-top: 0.75rem !important;
+        }
+        #imageModal .card-body > .row:first-child {
+            margin-top: 0 !important;
+        }
+
+/* ===== Toolbar: remove top gap + align rows-per-page with search ===== */
+.card-body > .row.mb-3 {
+    display: flex;
+    align-items: center;          /* one line, vertically centered */
+    margin-top: 0 !important;
+}
+
+/* search column: remove mt-3 (top spacing) */
+.card-body > .row.mb-3 > .input-group-prepend {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    align-items: center;
+}
+
+/* search icon cell: drop the manual offset */
+.card-body > .row.mb-3 > .input-group-prepend .input-group-text {
+    top: 0 !important;
+    margin-bottom: 0;
+}
+
+/* rows-per-page: remove the absolute positioning so it joins the same line */
+.card-body > .row.mb-3 > .col-lg-4:first-child {
+    display: flex;
+    align-items: center;
+}
+.card-body > .row.mb-3 > .col-lg-4:first-child .form-group {
+    position: static !important;
+    bottom: auto !important;
+    margin: 0 !important;
+}/* ===== Search: one continuous underline ===== */
+.card-body > .row.mb-3 > .input-group-prepend {
+    border-bottom: 1px solid #c7c7c7;   /* single line under icon + input */
+    padding: 0;
+    align-items: center;
+}
+.card-body > .row.mb-3 > .input-group-prepend .input-group-text {
+    border: none !important;             /* remove icon's own underline */
+    margin: 0 !important;
+    left: 0 !important;
+    width: auto !important;
+    padding: 0 .5rem 0 0;
+}
+.card-body > .row.mb-3 > .input-group-prepend #searchKeyInput {
+    border: none !important;             /* remove input's own underline */
+    width: auto !important;
+    flex: 1 1 auto;
+    box-shadow: none;
+}
+
+/* ===== Long header line: 1rem inset left/right, matching content ===== */
+.card-body > .row.mb-3 {
+    margin-left: 1rem !important;
+    margin-right: 1rem !important;
+}
     </style>
 
 @section('back-btn')

@@ -8,7 +8,7 @@
 
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>Encore Cloud</title>
+        <title>Encore Custom Catalog</title>
         <!-- Favicon -->
         <link href="{{ asset('argon') }}/img/brand/favicon.png" rel="icon" type="image/png">
         <!-- Fonts -->
@@ -71,13 +71,13 @@
 
 
         <script src="https://cdn.tailwindcss.com"></script>
-        <style>
+        {{-- <style>
             .body_class {
                 /* background-color: rgb(239, 239, 239); */
             }
             body {
                 /* font-family: "SF Pro Text","Myriad Set Pro","SF Pro Icons","Apple Legacy Chevron","Helvetica Neue","Helvetica","Arial",sans-serif; */
-                font-family: 'Mollen Personal Use', cursive !important;
+                /* font-family: 'Mollen Personal Use', cursive !important; */
             }
 
               @font-face {
@@ -101,7 +101,7 @@
                 font-family: 'Mollen Personal Use', cursive !important;
             }
 
-        </style>
+        </style> --}}
     </head>
 
     <body class="body_class" style=" background-size: cover;">
@@ -109,6 +109,7 @@
         {{-- <img style="width: 26px;" src="{{ asset('argon') }}/img/icons/customer_portal/background.jpg" alt="image"> --}}
 
         @yield('content')
+        @if(request()->routeIs('customer_catlog','product_filter1','productFilter1','search.products','product.show')) @include('pages.pdt-customer-intake.partials.inquiry-list') @endif
 
     </body>
 

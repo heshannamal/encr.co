@@ -26,6 +26,7 @@ use App\Models\EmailNotificationTemplateUser;
 use Carbon\Carbon;
 use domainencore\Facades\OrderDatesFacade\ExFactoryDateFacade;
 use Illuminate\Support\Facades\DB;
+use App\Services\NavbarNotificationCounter;
 
 
 class NotificationController extends Controller
@@ -70,55 +71,16 @@ class NotificationController extends Controller
     public function email_settings_index(){
         return view('pages.settings.notifications.email.settings');
     }
-    public function unreadCount()
+    public function unreadCount(NavbarNotificationCounter $counter)
     {
-        $userId = Auth::id();
+        $userId = \Illuminate\Support\Facades\Auth::id();
+        abort_unless($userId, 401);
 
-        if (!$userId) {
-            abort(401);
-        }
+        $counter->rememberViewer((int) $userId);
 
-        return response()->stream(function () use ($userId) {
-
-            while (!connection_aborted()) {
-
-                try {
-                    $unreadCount = Notification::where('user_id', $userId)
-                        ->where('is_read', 0)
-                        ->count();
-
-                    echo "data: " . json_encode([
-                        'unreadCount' => $unreadCount
-                    ]) . "\n\n";
-
-                    if (ob_get_level() > 0) {
-                        ob_flush();
-                    }
-
-                    flush();
-
-                } catch (\Exception $e) {
-                    \Log::error('Notification SSE Error', [
-                        'message' => $e->getMessage(),
-                        'user_id' => $userId,
-                    ]);
-
-                    echo "data: " . json_encode([
-                        'unreadCount' => 0
-                    ]) . "\n\n";
-
-                    flush();
-                }
-
-                sleep(60);
-            }
-        }, 200, [
-            'Content-Type'      => 'text/event-stream',
-            'Cache-Control'     => 'no-cache, no-store, must-revalidate',
-            'Pragma'            => 'no-cache',
-            'Expires'           => '0',
-            'X-Accel-Buffering' => 'no', // Nginx
-        ]);
+        return response()->json([
+            'unreadCount' => $counter->unread((int) $userId),
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function readNotification($id) {

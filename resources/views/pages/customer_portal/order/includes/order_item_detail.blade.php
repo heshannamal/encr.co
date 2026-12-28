@@ -1,5 +1,5 @@
 <div class="card w-100 d-flex h-100" id="mainDetails">
-    <div class="card w-100 h-100">
+    <div class="card w-100 h-100 mobile_bc_none">
     <div class="row ">
         <div class="col-12 col-lg-6 d-flex ">
             <div class="card w-100">
@@ -491,7 +491,7 @@
                                                     @else
 
                                                         @foreach ($firstRow as $item)
-                                                            @if(!empty($ProductItemDetail->{'numseq_'.$item}))
+                                                            @if(($ProductItemDetail->{'numseq_'.$item} !== null && $ProductItemDetail->{'numseq_'.$item} !== ''))
                                                                 <tr>
                                                                     <td style="padding-left: 1rem;">{{ $ProductItemDetail->sizeDetails->size_name }}</td>
                                                                     <td class="text-center">{{ $ProductItemDetail->{'numseq_'.$item} }}</td>
@@ -500,7 +500,7 @@
                                                             @endif
                                                         @endforeach
                                                         @foreach ($secondRow as $item)
-                                                            @if(!empty($ProductItemDetail->{'numseq_'.$item}))
+                                                            @if(($ProductItemDetail->{'numseq_'.$item} !== null && $ProductItemDetail->{'numseq_'.$item} !== ''))
                                                                 <tr>
                                                                     <td style="padding-left: 1rem;">{{ $ProductItemDetail->sizeDetails->size_name }}</td>
                                                                     <td class="text-center">{{ $ProductItemDetail->{'numseq_'.$item} }}</td>
@@ -509,7 +509,7 @@
                                                             @endif
                                                         @endforeach
                                                         @foreach ($thirdRow as $item)
-                                                            @if(!empty($ProductItemDetail->{'numseq_'.$item}))
+                                                            @if(($ProductItemDetail->{'numseq_'.$item} !== null && $ProductItemDetail->{'numseq_'.$item} !== ''))
                                                                 <tr>
                                                                     <td style="padding-left: 1rem;">{{ $ProductItemDetail->sizeDetails->size_name }}</td>
                                                                     <td class="text-center">{{ $ProductItemDetail->{'numseq_'.$item} }}</td>
@@ -518,7 +518,7 @@
                                                             @endif
                                                         @endforeach
                                                         @foreach ($fourthRow as $item)
-                                                            @if(!empty($ProductItemDetail->{'numseq_'.$item}))
+                                                            @if(($ProductItemDetail->{'numseq_'.$item} !== null && $ProductItemDetail->{'numseq_'.$item} !== ''))
                                                                 <tr>
                                                                     <td style="padding-left: 1rem;">{{ $ProductItemDetail->sizeDetails->size_name }}</td>
                                                                     <td class="text-center">{{ $ProductItemDetail->{'numseq_'.$item} }}</td>
@@ -527,7 +527,7 @@
                                                             @endif
                                                         @endforeach
                                                         @foreach ($fifethRow as $item)
-                                                            @if(!empty($ProductItemDetail->{'numseq_'.$item}))
+                                                            @if(($ProductItemDetail->{'numseq_'.$item} !== null && $ProductItemDetail->{'numseq_'.$item} !== ''))
                                                                 <tr>
                                                                     <td style="padding-left: 1rem;">{{ $ProductItemDetail->sizeDetails->size_name }}</td>
                                                                     <td class="text-center">{{ $ProductItemDetail->{'numseq_'.$item} }}</td>
@@ -536,7 +536,7 @@
                                                             @endif
                                                         @endforeach
                                                         @foreach ($sixthRow as $item)
-                                                            @if(!empty($ProductItemDetail->{'numseq_'.$item}))
+                                                            @if(($ProductItemDetail->{'numseq_'.$item} !== null && $ProductItemDetail->{'numseq_'.$item} !== ''))
                                                                 <tr>
                                                                     <td style="padding-left: 1rem;">{{ $ProductItemDetail->sizeDetails->size_name }}</td>
                                                                     <td class="text-center">{{ $ProductItemDetail->{'numseq_'.$item} }}</td>
@@ -746,7 +746,9 @@
                                                     @endphp
 
                                                     <table class="no-border-table player-number-table"
-                                                        data-item-id="{{ $order->orderItems->first()->id }}">
+                                                        data-item-id="{{ $order->orderItems->first()->id }}"
+                                                        data-order-detail-id="{{ $ProductItemDetail->id }}"
+                                                        data-locked="{{ $order->orderItems->first()->order_status_id == 1 ? '0' : '1' }}">
 
                                                         @foreach ($allNumberRows as $rowIndex => $numberRow)
                                                             @php
@@ -760,7 +762,8 @@
                                                                     <td>
                                                                         <input
                                                                             oninput="limitDigits(this, 6); NumberQtyCountUpdate({{ $ProductItemDetail->id }}, {{ $order->orderItems->first()->id }});"
-                                                                            class="form-control boxed-input no-spinner num-input-count-{{ $ProductItemDetail->id }}"
+                                                                            class="form-control boxed-input no-spinner numseq-input num-input-count-{{ $ProductItemDetail->id }}"
+                                                                            data-order-detail-id="{{ $ProductItemDetail->id }}"
                                                                             value="{{ $ProductItemDetail->{'numseq_'.$item} }}"
                                                                             name="order[{{ $order->id }}][{{ $order->orderItems->first()->id }}][{{ $ProductItemDetail->id }}][numseq_{{ $item }}]"
                                                                             type="number"

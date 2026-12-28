@@ -714,6 +714,8 @@ class GraphAPIService
             $ccRecipientsfull = $messageDetails['ccRecipients'];
             $bccRecipientsfull = $messageDetails['bccRecipients'];
             $parentFolderId = $messageDetails['parentFolderId'];
+            $conversationId = $messageDetails['conversationId'] ?? null;
+            $internetMessageId = $messageDetails['internetMessageId'] ?? null;
 
             // Filter recipients to exclude the logged user's email
             $toRecipients = array_filter($messageDetails['toRecipients'], function($recipient) use ($loggedUserEmail) {
@@ -769,7 +771,8 @@ class GraphAPIService
                 'bccRecipientsfull' =>$bccRecipientsfull,
                 'parentFolderId' => $parentFolderId,
                 'senderName' => $senderName,
-                // Add more fields as needed
+                'conversationId' => $conversationId,
+                'internetMessageId' => $internetMessageId,
             ];
 
             return $details;
@@ -1005,11 +1008,15 @@ class GraphAPIService
         $attachmentDetails = [];
         // Process attachments for each message
         foreach ($attachments as $attachment) {
-            $attachmentId = $attachment['id'];
-            $attachmentName = $attachment['name'];
-            $contentId = $attachment['contentId'] ?? "";
+            $attachmentId = $attachment['id'] ?? null;
+            $attachmentName = $attachment['name'] ?? 'attachment';
+            $contentId = $attachment['contentId'] ?? '';
             $isInline = $attachment['isInline'] ?? false;
-            $contentType = $attachment['contentType'];
+            $contentType = $attachment['contentType'] ?? 'application/octet-stream';
+
+            if (empty($attachmentId)) {
+                continue;
+            }
             // Fetch attachment content using Microsoft Graph SDK
             $responseContent = $graph->createRequest('GET', "/me/messages/{$messageNo}/attachments/{$attachmentId}/\$value")
                                     ->execute();
@@ -1048,12 +1055,19 @@ class GraphAPIService
 
 
         foreach ($allAttachments as $attachment) {
-            if ($attachment['contentId']) {
-                $contentId = $attachment['contentId'];
-                $attachmentContent = $attachment['contentBytes'];
-                $bodyContent = str_replace("cid:$contentId", "data:image/png;base64," . $attachmentContent, $bodyContent);
+            $contentId = $attachment['contentId'] ?? null;
+            $attachmentContent = $attachment['contentBytes'] ?? null;
+            $contentType = $attachment['contentType'] ?? 'image/png';
+            $isInline = (bool) ($attachment['isInline'] ?? false);
+
+            if ($isInline && !empty($contentId) && !empty($attachmentContent)) {
+                $bodyContent = str_replace(
+                    "cid:{$contentId}",
+                    "data:{$contentType};base64,{$attachmentContent}",
+                    $bodyContent
+                );
             }
-        };
+        }
         $message->getBody()->setContent($bodyContent);
 
         $ccRecipients = [];

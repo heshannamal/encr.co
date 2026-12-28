@@ -52,7 +52,11 @@ class UserController extends Controller
             $auditQry = Audit::query();
             if(isset($request->user_id) && $request->user_id != '') {
                 $userId = $request->user_id;
-                $auditQry->where('user_id', $request->user_id);
+                if($request->user_id == 'customer') {
+                    $auditQry->where('user_id', null);
+                } else {
+                    $auditQry->where('user_id', $request->user_id);
+                }
             }
             if(isset($request->std) && isset($request->end)) {
                 $std = Carbon::parse($request->std)->format('Y-m-d');

@@ -88,8 +88,8 @@ $shareUsers = isset($users) ? $users : (isset($activeUsers) ? $activeUsers : [])
 
     #shareProjectModal .btn-custom-modal {
         padding: 10px 20px !important;
-        background-color: #ffffff !important;
-        color: #525f7f !important;
+        background-color: #B3B3B3 !important;
+        color: #ffffff !important;
         border: 1px solid #cad1d7 !important;
         border-radius: 4px !important;
         font-weight: 600 !important;
@@ -98,12 +98,30 @@ $shareUsers = isset($users) ? $users : (isset($activeUsers) ? $activeUsers : [])
         box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08) !important;
         cursor: pointer !important;
         display: inline-block !important;
+        border-color: #B3B3B3 !important;
     }
 
-    #shareProjectModal .btn-custom-modal:hover {
+    /* #shareProjectModal .btn-custom-modal:hover {
         background-color: #f7fafc !important;
         border-color: #adb5bd !important;
         transform: translateY(-1px) !important;
+    } */
+    
+    #shareProjectModal .btn-custom-modal:hover,
+    #shareProjectModal .btn-custom-modal:focus {
+        background-color: #818181 !important;
+        border-color: #818181 !important;
+        color: #ffffff !important;
+    }
+    #shareProjectModal .btn-custom-modal:active {
+        background-color: #B3B3B3 !important;
+        border-color: #B3B3B3 !important;
+        color: #ffffff !important;
+    }
+    #shareProjectModal .btn-custom-modal:disabled {
+        background-color: #F5F5F5 !important;
+        border-color: #F5F5F5 !important;
+        color: #CAC9C9 !important;
     }
 
     @media (max-width: 576px) {
@@ -140,10 +158,10 @@ $shareUsers = isset($users) ? $users : (isset($activeUsers) ? $activeUsers : [])
 
                 <div id="share_link_container" style="display: none; margin-top: 15px;">
                     <label id="share_link_label">Share Link</label>
-                    <div class="input-group">
-                        <input type="text" class="form-control" id="share_project_link" readonly style="background-color: #f7fafc;">
+                    <div class="input-group" style="align-items: stretch;">
+                        <input type="text" class="form-control" id="share_project_link" readonly style="background-color: #f7fafc; height: 42px;">
                         <div class="input-group-append">
-                            <button class="btn btn-outline-primary copy-share-link" type="button" data-target="share_project_link" style="border: 1px solid #ced4da; background: #fff; color: #525f7f; height: 100%;"><i class="fa fa-copy"></i> Copy</button>
+                            <button class="btn btn-outline-primary copy-share-link" type="button" data-target="share_project_link" style="border: 1px solid #ced4da; background: #fff; color: #525f7f; height: 42px; display: flex; align-items: center; padding: 0 1rem;"><i class="fa fa-copy mr-1"></i> Copy</button>
                         </div>
                     </div>
                 </div>

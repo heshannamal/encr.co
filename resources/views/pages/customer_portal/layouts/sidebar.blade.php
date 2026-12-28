@@ -170,8 +170,327 @@
     cursor: pointer;
     width: fit-content;
 }
+.sidebar-close {
+    display: none !important;
+}
+.mobile-header-logo {
+    display: none;
+}
+
+@media (max-width: 768px) {
+
+    /* =========================================
+       MOBILE TOP HEADER
+    ========================================= */
+
+    .top-header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 80px !important;
+        background: #202529 !important;
+        z-index: 10000 !important;
+    }
+
+    .top-header .navbar {
+        position: relative !important;
+        height: 80px !important;
+        padding: 0 10px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+    }
 
 
+    /* =========================================
+       TOGGLE BUTTON - LEFT
+    ========================================= */
+
+    .top-header .btn-toggle {
+        width: 45px !important;
+        height: 45px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        flex-shrink: 0 !important;
+        z-index: 10002 !important;
+    }
+
+    .top-header .btn-toggle a {
+        width: 45px !important;
+        height: 45px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .top-header .btn-toggle i {
+        color: #fff !important;
+        font-size: 30px !important;
+    }
+
+
+    /* =========================================
+       YOUR EXISTING SIDEBAR LOGO
+       SHOW IT IN MOBILE HEADER
+    ========================================= */
+
+    /* =========================================
+    MOBILE LOGO - ALWAYS VISIBLE
+    ========================================= */
+
+
+    .sidebar-wrapper .sidebar-header .logo-img-name {
+        display: block !important;
+
+        width: 170px !important;
+        max-width: 42vw !important;
+        height: auto !important;
+    }
+
+    .sidebar-wrapper .sidebar-header .logo-img-name {
+        width: 170px !important;
+        max-width: 42vw !important;
+        height: auto !important;
+    }
+
+
+    /* =========================================
+       PROFILE - RIGHT
+    ========================================= */
+
+    .top-header .nav-right-links {
+        margin-left: auto !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        flex-shrink: 0 !important;
+
+        z-index: 10002 !important;
+    }
+
+    .top-header .nav-right-links img {
+        width: 35px !important;
+        height: 35px !important;
+        object-fit: cover !important;
+    }
+
+
+    /* =========================================
+       SIDEBAR
+    ========================================= */
+
+    .sidebar-wrapper {
+        position: fixed !important;
+
+        top: 0 !important;
+        left: -100vw !important;
+
+        width: 100vw !important;
+        height: 100vh !important;
+
+        z-index: 20000 !important;
+
+        background: #202529 !important;
+
+        transition: left 0.3s ease-in-out !important;
+
+        overflow-y: auto !important;
+
+        visibility: hidden !important;
+    }
+
+    body.toggled .sidebar-wrapper {
+        left: 0 !important;
+        visibility: visible !important;
+    }
+
+
+    /* =========================================
+       HIDE LOGO INSIDE OPEN SIDEBAR
+    ========================================= */
+
+    .sidebar-wrapper .sidebar-header .logo-icon {
+        display: none !important;
+    }
+
+
+    /* =========================================
+       CLOSE BUTTON
+    ========================================= */
+
+    .sidebar-wrapper .sidebar-close {
+        display: flex !important;
+
+        position: absolute !important;
+
+        top: 12px !important;
+        right: 15px !important;
+
+        width: 45px !important;
+        height: 45px !important;
+
+        /* justify-content: right !important; */
+        /* z-index: 20005 !important; */
+        /* left: 15px; */
+        /* text-align: right; */
+        align-items: right !important;
+    }
+
+    .sidebar-wrapper .sidebar-close span {
+        color: #fff !important;
+        font-size: 32px !important;
+    }
+    .sidebar-wrapper .sidebar-header {
+        width: 100% !important;
+    }
+
+    /* =========================================
+       HIDE CATALOG
+    ========================================= */
+
+    .sidebar-wrapper .sidebar-bottom-card {
+        display: none !important;
+    }
+
+
+    /* =========================================
+       TITLE
+    ========================================= */
+
+    .top-header > .navbar > .flex-grow-1 {
+        position: absolute !important;
+
+        top: 80px !important;
+        left: 0 !important;
+
+        width: 100% !important;
+
+        background: #e5e5e5 !important;
+
+        padding: 8px 5px !important;
+
+        z-index: 9990 !important;
+    }
+
+    .top-header .heaader_bar_name {
+        color: #40536a !important;
+        font-size: 11px !important;
+        line-height: 16px !important;
+        margin: 0 !important;
+    }
+
+
+    /* =========================================
+       MAIN CONTENT
+    ========================================= */
+
+    .main-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+        background-color: #F2F3F5;
+    }
+
+    .main-content {
+        padding-top: 60px !important;
+        width: 100% !important;
+    }
+    .top-header .navbar {
+        background-color: transparent !important;
+    }
+
+    .mobile-header-logo {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        position: absolute !important;
+        left: 50% !important;
+        top: 0 !important;
+
+        transform: translateX(-50%) !important;
+
+        width: 170px !important;
+        height: 80px !important;
+
+        z-index: 10001 !important;
+
+        pointer-events: none !important;
+    }
+
+    .mobile-header-logo img {
+        display: block !important;
+        width: 170px !important;
+        max-width: 42vw !important;
+        height: auto !important;
+    }
+    .top-header .navbar {
+        position: relative !important;
+        height: 80px !important;
+        padding: 0 10px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+    }
+    .sidebar-wrapper .sidebar-header .logo-name {
+        display: flex !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+
+        width: auto !important;
+        height: 80px !important;
+
+        align-items: center !important;
+        justify-content: center !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        z-index: 30000 !important;
+        pointer-events: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+
+    /* =====================================================
+       1. BREADCRUMB
+    ===================================================== */
+
+    .page-breadcrumb {
+        display: flex !important;
+        width: 100% !important;
+        margin-bottom: 12px !important;
+        align-items: center !important;
+        overflow: hidden !important;
+    }
+
+    .page-breadcrumb .breadcrumb-title {
+        padding-right: 8px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+    }
+
+    .page-breadcrumb .ps-3 {
+        padding-left: 8px !important;
+        min-width: 0 !important;
+    }
+
+    .page-breadcrumb .breadcrumb {
+        font-size: 12px !important;
+        white-space: nowrap !important;
+    }
+
+}
 
 </style>
 
@@ -181,6 +500,12 @@
       <div class="btn-toggle">
         <a href="javascript:;"><i class="material-icons-outlined">menu</i></a>
       </div>
+
+        <!-- MOBILE LOGO -->
+        <div class="mobile-header-logo">
+            <img src="{{ asset('assets/customer_portal/assets/images/logo.png') }}"
+                alt="Logo">
+        </div>
 
       <div class=" flex-grow-1 " >
         <div class="d-flex gap-1 flex-wrap justify-content-center">
@@ -388,9 +713,9 @@
       <div class="logo-name flex-grow-1">
         <img src="{{ asset('assets/customer_portal/assets/images/logo.png') }}" class="logo-img logo-img-name" style="width: 200px" alt="">
       </div>
-      {{-- <div class="sidebar-close">
+      <div class="sidebar-close">
         <span class="material-icons-outlined">close</span>
-      </div> --}}
+      </div>
     </div>
     <div class="sidebar-nav">
         <!--navigation-->
@@ -528,7 +853,7 @@
 
    <!--start footer-->
    <footer class="page-footer">
-    <p class="mb-0">Copyright © 2025. All right reserved.</p>
+    <p class="mb-0">Copyright © {{ date('Y') }}. All right reserved.</p>
   </footer>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
@@ -539,9 +864,24 @@
 </script>
 <script>
 
-document.addEventListener('DOMContentLoaded', function () {
-    const toggleBtn = document.querySelector('.btn-toggle a');
+// document.addEventListener('DOMContentLoaded', function () {
+//     const toggleBtn = document.querySelector('.btn-toggle a');
 
+//     if (toggleBtn) {
+//         toggleBtn.addEventListener('click', function (e) {
+//             e.preventDefault();
+
+//             document.body.classList.toggle('toggled');
+//         });
+//     }
+// });
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const toggleBtn = document.querySelector('.btn-toggle a');
+    const closeBtn = document.querySelector('.sidebar-close');
+
+    /* OPEN / TOGGLE SIDEBAR */
     if (toggleBtn) {
         toggleBtn.addEventListener('click', function (e) {
             e.preventDefault();
@@ -549,7 +889,20 @@ document.addEventListener('DOMContentLoaded', function () {
             document.body.classList.toggle('toggled');
         });
     }
+
+    /* CLOSE SIDEBAR - MOBILE ONLY */
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+
+            if (window.innerWidth <= 768) {
+                document.body.classList.remove('toggled');
+            }
+
+        });
+    }
+
 });
+
 
 // FRONT ROTATION
 

@@ -21,6 +21,7 @@ use App\Models\ProductSize;
 use App\Models\User;
 use App\Models\ColumnLayout;
 use App\Models\InventoryAddedOrder;
+use App\Models\InventoryAddedOrderItem;
 use App\Models\Notification;
 use App\Models\ShippedOrders;
 use App\Models\ProductFabric;
@@ -30,8 +31,13 @@ use App\Models\OrderItemAttribute;
 use Carbon\Carbon;
 use domainencore\Facades\OrdersCommenFacade\OrdersCommenFacade;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Mail;
 use App\Services\NotificationBuilderService;
+use App\Services\EcommerceNotificationService;
 
 class InventoryOrderController extends Controller
 {
@@ -45,7 +51,7 @@ class InventoryOrderController extends Controller
     private $smptPort = '465';
     private $smptHost = 'server.encr.co';
     private $mailUsername = 'info@encr.co';
-    private $mailPassword = 'Encr.co@ec123';
+    private $mailPassword = 'EncInfo##M101!!@';
 
     protected $inventoryOrgIds;
 
@@ -170,12 +176,7 @@ class InventoryOrderController extends Controller
 
         $subtotal = $orderDetails->sub_total - $itemTotalAmount;
 
-        $organization = Organization::find($orderDetails->organization_id);
-        if ($organization->sales_tax_active == 1) {
-            $salesTax = $organization->sales_tax;
-        } else {
-            $salesTax = 0;
-        }
+        $salesTax = $orderDetails->sales_tax_rate ?? 0;
         $orderSalesTax = ($subtotal / 100) * $salesTax;
         $TotalAmountwithoutSaleTax = (($orderDetails->order_total - $itemTotalAmount) - $orderDetails->sales_tax ) - $subtotal;
 
@@ -330,6 +331,9 @@ class InventoryOrderController extends Controller
 
         //return $orders;
         $orders->organization_id = $request->organization_id;
+        if ($orders->isDirty('organization_id')) {
+            $orders->syncOrganizationSalesTaxRate();
+        }
         $orders->order_description = $request->order_description;
 
         $orders->flag = $this->changeFlagByOrder($request->order_status_id, $request->ex_factory_date);
@@ -707,6 +711,19 @@ class InventoryOrderController extends Controller
     | Response
     |--------------------------------------------------------------------------
     */
+    // Payment Status
+    $paymentService = app(\App\Services\PaymentService::class);
+
+    $sortedOrder = $sortedOrder->transform(function ($order) use ($paymentService) {
+
+        $order->payment_status = $paymentService->getPaymentStatus($order->id);
+
+        // Calculate Order Items Qty
+        $order->total_order_qty = $order->orderItems->sum('order_qty');
+
+        return $order;
+    });
+
     return response()->json([
         $sortedOrder,
         $oderSearch,
@@ -751,7 +768,7 @@ class InventoryOrderController extends Controller
                 $row['Contact Person'] = $order->contactDetails['first_name'].' '.$order->contactDetails['last_name'];
                 $row['Order Description'] = $order->order_description;
                 // $row['Sub Total'] = $order->sub_total;
-                // $row['Tax Rate'] = $order->organizationDetails['sales_tax'] . '%';
+                // $row['Tax Rate'] = $order->sales_tax_rate . '%';
                 // $row['Tax Amount'] = $order->sales_tax;
                 // $row['Shipping'] = $order->shipping;
                 // $row['Artwork'] = $order->artwork;
@@ -1362,26 +1379,281 @@ class InventoryOrderController extends Controller
 
     public function getOrderWithInventoryDetail($id)
     {
-        $order = Order::with('orderItems', 'inventoryDetails')->find($id);
-        $inventory = InventoryAddedOrder::where('order_id', $id)->first();
-        return view('pages.order_management.orders_inventory.partials.inventory_details_modal_form', compact('order', 'inventory'));
+        $modalData = $this->buildInventoryModalData($id);
+
+        return view('pages.order_management.orders_inventory.partials.inventory_details_modal_form', $modalData);
+    }
+
+    private function buildInventoryModalData($id, ?array $inventoryTypes = null): array
+    {
+        $order = Order::with('orderItems.subProduct', 'inventoryDetails')->findOrFail($id);
+        $inventory = InventoryAddedOrder::with(['items', 'sentBy'])->where('order_id', $id)->first();
+        $inventoryTypes = $inventoryTypes ?? $this->getEcommerceInventoryTypes();
+
+        $inventoryTypeMap = [];
+        foreach ($inventoryTypes as $type) {
+            if (isset($type['id'])) {
+                $inventoryTypeMap[(int) $type['id']] = trim((string) ($type['name'] ?? ''));
+            }
+        }
+
+        $addedItems = [];
+        $pendingItems = [];
+
+        $isActiveInventoryState = $inventory && in_array((int) $inventory->status, [
+            InventoryAddedOrder::STATUS_SENT,
+            InventoryAddedOrder::STATUS_ADDED,
+            InventoryAddedOrder::STATUS_PARTIALLY_SENT,
+        ], true);
+
+        if ($isActiveInventoryState) {
+            $addedRecordsByItemId = $inventory->items->keyBy('order_item_id');
+            $isLegacyFullOrder = $addedRecordsByItemId->isEmpty() && in_array((int) $inventory->status, [
+                InventoryAddedOrder::STATUS_SENT,
+                InventoryAddedOrder::STATUS_ADDED,
+            ], true);
+
+            foreach ($order->orderItems as $orderItem) {
+                if ($isLegacyFullOrder) {
+                    $typeId = $inventory->inventory_type_id ? (int) $inventory->inventory_type_id : null;
+                    $addedItems[] = [
+                        'order_item'          => $orderItem,
+                        'inventory_type_id'   => $typeId,
+                        'inventory_type_name' => $typeId ? ($inventoryTypeMap[$typeId] ?? ('Inventory #' . $typeId)) : 'N/A',
+                    ];
+                } elseif ($addedRecordsByItemId->has($orderItem->id)) {
+                    $record = $addedRecordsByItemId->get($orderItem->id);
+                    $typeId = (int) $record->inventory_type_id;
+                    $addedItems[] = [
+                        'order_item'          => $orderItem,
+                        'inventory_type_id'   => $typeId,
+                        'inventory_type_name' => $inventoryTypeMap[$typeId] ?? ($record->inventory_type_name ?: ('Inventory #' . $typeId)),
+                    ];
+                } else {
+                    $pendingItems[] = $orderItem;
+                }
+            }
+        } else {
+            foreach ($order->orderItems as $orderItem) {
+                $pendingItems[] = $orderItem;
+            }
+        }
+
+        return [
+            'order'          => $order,
+            'inventory'      => $inventory,
+            'inventoryTypes' => $inventoryTypes,
+            'addedItems'     => $addedItems,
+            'pendingItems'   => $pendingItems,
+        ];
+    }
+
+    private function getEcommerceInventoryTypes(): array
+    {
+        $baseUrl  = rtrim((string) config('services.ecommerce.api_url'), '/');
+        $apiKey   = (string) config('services.ecommerce.api_key', 'admin_data_api');
+        $apiToken = (string) config('services.ecommerce.api_token');
+        $timeout  = (int) config('services.ecommerce.timeout', 15);
+
+        if ($baseUrl === '' || $apiKey === '' || $apiToken === '') {
+            Log::warning('InventoryOrderController::getEcommerceInventoryTypes skipped: ECOM_API_URL, ECOM_API_KEY, or ECOM_API_TOKEN is not configured.');
+            return [];
+        }
+
+        $endpoint = $baseUrl . '/api/v1/inventory-types';
+
+        try {
+            $response = Http::acceptJson()
+                ->withHeaders([
+                    'API-Key'   => $apiKey,
+                    'API-Token' => $apiToken,
+                ])
+                ->withOptions(['connect_timeout' => min($timeout, 5)])
+                ->timeout($timeout)
+                ->get($endpoint);
+
+            if (!$response->successful()) {
+                Log::warning('Failed to fetch inventory types from ecommerce API.', [
+                    'endpoint' => $endpoint,
+                    'status'   => $response->status(),
+                    'body'     => $response->body(),
+                ]);
+                return [];
+            }
+
+            $data = $response->json('data');
+
+            return is_array($data) ? $data : [];
+        } catch (\Throwable $e) {
+            Log::warning('Ecommerce inventory types API request failed: ' . $e->getMessage(), [
+                'endpoint' => $endpoint,
+            ]);
+            return [];
+        }
     }
 
     public function addToInventory(Request $request)
     {
-        try {
-            $data = $request->all();
-            $data['sent_by'] = auth()->user()->id;
-            $inventory = InventoryAddedOrder::where('order_id', $request->order_id)->first();
-            if($inventory){
-                $data['status'] = 1;
-                // dd($data);
-                $inventory->update($data);
-            } else {
-                InventoryAddedOrder::create($data);
+        $validator = Validator::make($request->all(), [
+            'order_id'          => 'required|integer|exists:orders,id',
+            'inventory_type_id' => 'required|integer|min:1',
+            'order_item_ids'    => 'required|array|min:1',
+            'order_item_ids.*'  => 'integer',
+        ], [
+            'order_item_ids.required'    => 'Please select at least one item to add to inventory.',
+            'order_item_ids.min'         => 'Please select at least one item to add to inventory.',
+            'inventory_type_id.required' => 'Please select an Inventory Type.',
+        ]);
+
+        if ($validator->fails()) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $validator->errors()->first(),
+                    'errors'  => $validator->errors(),
+                ], 422);
             }
-            return redirect()->back()->withSuccess('Order has successfuly sent to inventory.');
+
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        try {
+            $order = Order::with('orderItems', 'organizationDetails')->withCount('orderItems')->findOrFail($request->order_id);
+            $validOrderItemIds = $order->orderItems->pluck('id')->map(function ($v) {
+                return (int) $v;
+            })->all();
+
+            $requestedItemIds = array_values(array_unique(array_map('intval', $request->input('order_item_ids', []))));
+            $selectedItemIds = array_values(array_intersect($requestedItemIds, $validOrderItemIds));
+
+            if (empty($selectedItemIds)) {
+                $msg = 'Please select at least one valid item from this order.';
+                if ($request->ajax() || $request->wantsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return redirect()->back()->withErrors($msg);
+            }
+
+            $inventoryTypeId = (int) $request->inventory_type_id;
+            $inventoryTypes = $this->getEcommerceInventoryTypes();
+            $inventoryTypeName = null;
+            foreach ($inventoryTypes as $type) {
+                if (isset($type['id']) && (int) $type['id'] === $inventoryTypeId) {
+                    $inventoryTypeName = trim((string) ($type['name'] ?? ''));
+                    break;
+                }
+            }
+
+            $userId = auth()->id();
+            $totalCount = count($validOrderItemIds);
+            $addedCount = 0;
+            $isFullySent = false;
+            $inventory = null;
+
+            DB::beginTransaction();
+
+            $inventory = InventoryAddedOrder::where('order_id', $order->id)->lockForUpdate()->first();
+
+            if ($inventory && in_array((int) $inventory->status, [
+                InventoryAddedOrder::STATUS_SENT,
+                InventoryAddedOrder::STATUS_ADDED,
+            ], true)) {
+                DB::rollBack();
+                $msg = 'All items in this order have already been sent to inventory.';
+                if ($request->ajax() || $request->wantsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return redirect()->back()->withErrors($msg);
+            }
+
+            if ($inventory) {
+                if (in_array((int) $inventory->status, [
+                    InventoryAddedOrder::STATUS_CANCELED,
+                    InventoryAddedOrder::STATUS_REJECTED,
+                ], true)) {
+                    $inventory->items()->delete();
+                }
+            } else {
+                $inventory = InventoryAddedOrder::create([
+                    'order_id'          => $order->id,
+                    'inventory_type_id' => $inventoryTypeId,
+                    'status'            => InventoryAddedOrder::STATUS_PARTIALLY_SENT,
+                    'sent_by'           => $userId,
+                ]);
+            }
+
+            foreach ($selectedItemIds as $itemId) {
+                InventoryAddedOrderItem::firstOrCreate(
+                    [
+                        'inventory_added_order_id' => $inventory->id,
+                        'order_item_id'            => $itemId,
+                    ],
+                    [
+                        'order_id'            => $order->id,
+                        'inventory_type_id'   => $inventoryTypeId,
+                        'inventory_type_name' => $inventoryTypeName,
+                        'sent_by'             => $userId,
+                    ]
+                );
+            }
+
+            $addedCount = InventoryAddedOrderItem::where('inventory_added_order_id', $inventory->id)
+                ->whereIn('order_item_id', $validOrderItemIds)
+                ->count();
+
+            $isFullySent = ($totalCount > 0 && $addedCount >= $totalCount);
+
+            $inventory->update([
+                'inventory_type_id' => $inventoryTypeId,
+                'sent_by'           => $userId,
+                'status'            => $isFullySent
+                    ? InventoryAddedOrder::STATUS_SENT
+                    : InventoryAddedOrder::STATUS_PARTIALLY_SENT,
+            ]);
+
+            DB::commit();
+
+            if ($isFullySent) {
+                try {
+                    (new EcommerceNotificationService())->notifyInventoryOrderSent($order, $inventory, auth()->user());
+                } catch (\Throwable $notifyEx) {
+                    Log::warning('Failed to notify ecommerce system for inventory order: ' . $notifyEx->getMessage());
+                }
+            }
+
+            $successMessage = $isFullySent
+                ? 'All items have been added. Order has been sent to inventory.'
+                : "{$addedCount} of {$totalCount} items added. Order status is now Partially Sent.";
+
+            if ($request->ajax() || $request->wantsJson()) {
+                $modalData = $this->buildInventoryModalData($order->id, $inventoryTypes);
+                $html = view('pages.order_management.orders_inventory.partials.inventory_details_modal_form', $modalData)->render();
+
+                return response()->json([
+                    'success'      => true,
+                    'order_id'     => (int) $order->id,
+                    'status'       => (int) $inventory->status,
+                    'status_label' => $isFullySent ? 'Sent To Inventory' : 'Partially Sent',
+                    'added_count'  => $addedCount,
+                    'total_count'  => $totalCount,
+                    'message'      => $successMessage,
+                    'html'         => $html,
+                ]);
+            }
+
+            return redirect()->back()->withSuccess($successMessage);
         } catch (\Throwable $th) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $th->getMessage(),
+                ], 500);
+            }
+
             return redirect()->back()->withErrors($th->getMessage());
         }
     }
@@ -1390,8 +1662,11 @@ class InventoryOrderController extends Controller
     {
         try {
             $inventory = InventoryAddedOrder::find($id);
-            $inventory->status = 0;
-            $inventory->update();
+            if ($inventory) {
+                $inventory->items()->delete();
+                $inventory->status = InventoryAddedOrder::STATUS_CANCELED;
+                $inventory->update();
+            }
             return redirect()->back()->withSuccess('Order has canceled sending to inventory.');
         } catch (\Throwable $th) {
             return redirect()->back()->withErrors($th->getMessage());

@@ -10,6 +10,7 @@ use App\Models\OtherPayment;
 use App\Models\PaypalPayment;
 use App\Models\VenmoPayment;
 use App\Models\Organization;
+use App\Services\EmailNotificationBuilderService;
 use Carbon\Carbon;
 
 class CustomerPaymentReminder extends Command
@@ -44,7 +45,7 @@ class CustomerPaymentReminder extends Command
             ]);
 
             if($orderGroup->sum('balance_to_be_paid') > 1){
-                email_Notify()->sendEmailFromTemplate(
+                app(EmailNotificationBuilderService::class)->sendEmailFromTemplate(
                     'key_email_send_payment_remaining_customer',
                     [
                         'organization_id' => $organizationDetails->id,
@@ -73,7 +74,7 @@ class CustomerPaymentReminder extends Command
         ])
         ->where('order_no', 'not like', 'TSR%')
         ->whereNotNull('production_date')
-        ->whereIn('order_status_id', [3, 4])->where('organization_id', '!=', 1377)
+        ->whereIn('order_status_id', [3, 4])->whereNotIn('organization_id', [1377, 4184])
         ->where('active', 1)
         ->orderByDesc('id')
         ->get();
@@ -87,7 +88,7 @@ class CustomerPaymentReminder extends Command
         ->where('order_no', 'like', 'TSR%')
         ->whereDate('production_date', '>', '2025-12-31')
         ->whereNotNull('production_date')
-        ->whereIn('order_status_id', [3, 4])->where('organization_id', '!=', 1377)
+        ->whereIn('order_status_id', [3, 4])->whereNotIn('organization_id', [1377, 4184])
         ->where('active', 1)
         ->orderByDesc('id')
         ->get();
@@ -102,7 +103,7 @@ class CustomerPaymentReminder extends Command
             if (
                 in_array($paymentDetails['paymentStatus'], [0, 1], true) &&
                 $overdueDays > $maxDueDays &&
-                $paymentDetails['balanceToBePaid'] > 0
+                $paymentDetails['balanceToBePaid'] > 5
             ) {
                 $order->payment_status = $paymentDetails['paymentStatus'];
                 $order->balance_to_be_paid = $paymentDetails['balanceToBePaid'];

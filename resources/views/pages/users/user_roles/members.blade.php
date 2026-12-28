@@ -1,3 +1,191 @@
+<style>
+    @media (max-width: 767px) {
+
+    #userrole_members_modal .modal-dialog {
+        margin: 30px 10px 30px !important;
+        max-width: calc(100% - 20px) !important;
+        width: calc(100% - 20px) !important;
+        max-height: calc(100vh - 90px);
+        display: flex;
+    }
+
+    #userrole_members_modal .modal-content {
+        max-height: calc(100vh - 90px);
+        display: flex;
+        flex-direction: column;
+    }
+
+    #userrole_members_modal .modal-body {
+        overflow-y: auto;
+        flex: 1 1 auto;
+    }
+
+    /* Hide the USER / EMAIL header row on mobile */
+    #userrole_members_modal .table thead {
+        display: none;
+    }
+
+    #userrole_members_modal .table,
+    #userrole_members_modal .table tbody {
+        display: block;
+        width: 100%;
+        border: none !important;
+    }
+
+    /* Each user becomes its own rounded card */
+    #userrole_members_modal .table tbody tr {
+        display: block;
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+    }
+
+    #userrole_members_modal .table tbody tr td {
+        display: block;
+        border: none !important;
+        padding: 0 !important;
+    }
+
+    #userrole_members_modal .table tbody tr td .custom-control-label {
+        font-size: 14px !important;
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+
+    /* Email — its own line, indented to sit under the name text */
+    #userrole_members_modal .table tbody tr td:nth-child(2) {
+        padding-left: 26px !important;
+        margin-top: 2px;
+        font-size: 12px !important;
+        color: #888888 !important;
+    }
+
+    /* Round checkbox, blue with white checkmark when checked — matches the Figma */
+    #userrole_members_modal .custom-control-label::before {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        top: 2px;
+    }
+
+    #userrole_members_modal .custom-control-label::after {
+        width: 18px;
+        height: 18px;
+        top: 2px;
+    }
+
+    #userrole_members_modal .custom-control-input:checked~.custom-control-label::before {
+        background-color: #2f6fed;
+        border-color: #2f6fed;
+    }
+
+    /* Footer buttons side by side, full width */
+    #userrole_members_modal .modal-footer {
+        display: flex;
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    #userrole_members_modal .modal-footer .btn {
+        flex: 1 1 0;
+        min-width: 0 !important;
+    }
+    #userrole_members_modal .row {
+        display: flex;
+        margin-right: 4px;
+        margin-left: -10px;
+        flex-wrap: wrap;
+    }
+
+       #userrole_members_modal .modal-content {
+        overflow: hidden;
+    }
+
+    #userrole_members_modal .modal-header,
+    #userrole_members_modal .modal-footer {
+        flex-shrink: 0;
+    }
+
+    #userrole_members_modal .modal-footer {
+        padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    button#save_members_btn {
+        background: #1AA05A !important;
+    }
+    .members-search-wrap {
+        position: relative;
+        margin-bottom: 12px;
+    }
+
+    .members-search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #aaaaaa;
+        font-size: 13px;
+        pointer-events: none;
+    }
+
+    .members-search-wrap {
+    position: relative;
+    margin-bottom: 12px;
+    flex: 0 0 100% !important;   /* take the entire row on its own line */
+    max-width: 100% !important;
+    width: 100%;
+    padding: 0 10px;             /* cancels out .row's -10px margin so it lines up with the cards below */
+    box-sizing: border-box;
+}
+
+    .members-search-input:focus {
+        border-color: #2f6fed !important;
+        box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.12);
+    }
+
+    #userrole_members_modal .custom-control-label {
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+    }
+
+    #userrole_members_modal .member-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1a1a1a;
+        line-height: 1.3;
+    }
+
+    #userrole_members_modal .member-email {
+        font-size: 12px;
+        color: #888888;
+        line-height: 1.3;
+        margin-top: 2px;
+    }
+
+    .members-search-input {
+        width: 100%;
+        border: 1px solid #dddddd !important;
+        border-radius: 20px !important;
+        padding: 8px 14px 8px 34px !important;   /* the 34px left padding is what pushes text past the icon */
+        font-size: 13px !important;
+        outline: none;
+    }
+
+    .members-search-input:focus {
+        border-color: #2f6fed !important;
+        box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.12);
+    }
+
+    
+
+
+
+}
+</style>
+
 <div class="modal fade" id="userrole_members_modal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 900px;" role="document">
         <div class="modal-content" style="border-radius: 8px; border: none;">
@@ -13,6 +201,14 @@
                 <input type="hidden" id="members_role_id" value="">
 
                 <div class="row">
+                    <div class="members-search-wrap">
+                        <i class="fas fa-search members-search-icon"></i>
+                        <input
+                            type="text"
+                            id="members_search_input"
+                            class="form-control members-search-input"
+                            placeholder="Search by name or email" />
+                    </div>
                     <!-- Left Column -->
                     <div class="col-md-6 pr-1">
                         <table class="table mb-0" style="border: 1px solid #dee2e6;">
@@ -122,14 +318,15 @@
                     var checked = user.isMember ? 'checked' : '';
                     return '<tr>' +
                         '<td>' +
-                        '<div class="custom-control custom-checkbox d-flex align-items-center">' +
+                        '<div class="custom-control custom-checkbox d-flex align-items-start">' +
                         '<input type="checkbox" class="custom-control-input member-checkbox" ' +
                         'id="user_' + user.id + '" data-id="' + user.id + '" ' + checked + '>' +
-                        '<label class="custom-control-label ml-1" for="user_' + user.id + '" ' +
-                        'style="cursor:pointer; font-size:0.82rem;">' + user.name + '</label>' +
+                        '<label class="custom-control-label ml-1" for="user_' + user.id + '">' +
+                        '<span class="member-name">' + user.name + '</span>' +
+                        '<span class="member-email">' + user.email + '</span>' +
+                        '</label>' +
                         '</div>' +
                         '</td>' +
-                        '<td style="color:#6b7280; font-size:0.8rem;">' + user.email + '</td>' +
                         '</tr>';
                 }
 
@@ -169,6 +366,16 @@
             error: function() {
                 alert('Failed to save. Please try again.');
             }
+        });
+    });
+
+    $(document).on('input', '#members_search_input', function() {
+        var q = $(this).val().toLowerCase().trim();
+        $('#members_left_col tr, #members_right_col tr').each(function() {
+            var name = $(this).find('.member-name').text().toLowerCase();
+            var email = $(this).find('.member-email').text().toLowerCase();
+            var match = name.indexOf(q) !== -1 || email.indexOf(q) !== -1;
+            $(this).toggle(match);
         });
     });
 </script>

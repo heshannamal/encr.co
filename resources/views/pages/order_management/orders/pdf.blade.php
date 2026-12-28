@@ -168,7 +168,7 @@
                                 <td><h5 class="text-right">{{number_format($order->sub_total, 2)}}</h5></td>
                             </tr>
                             <tr>
-                                <th class="text-left">SALES TAX ($) {{$order->organizationDetails['sales_tax']}}% RATE :</th>
+                                <th class="text-left">SALES TAX ($) {{ $order->sales_tax_rate ?? 0 }}% RATE :</th>
                                 <td><h5 class="text-right">{{number_format($order->sales_tax, 2)}}</h5></td>
                             </tr>
                             <tr>
@@ -380,64 +380,64 @@
                                                             {{ $orderItemDetail->sizeDetails['size_name'] }}</h5>
                                                     </td>
                                                     <td class="num-seq">
-                                                        @if ($orderItemDetail->numseq_one) <h5>{{ $orderItemDetail->numseq_one }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_two) <h5>{{ $orderItemDetail->numseq_two }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_three) <h5>{{ $orderItemDetail->numseq_three }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_four) <h5>{{ $orderItemDetail->numseq_four }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_five) <h5>{{ $orderItemDetail->numseq_five }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_six) <h5>{{ $orderItemDetail->numseq_six }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_seven) <h5>{{ $orderItemDetail->numseq_seven }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_eight) <h5>{{ $orderItemDetail->numseq_eight }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_nine) <h5>{{ $orderItemDetail->numseq_nine }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_ten) <h5>{{ $orderItemDetail->numseq_ten }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_one !== null && $orderItemDetail->numseq_one !== '') <h5>{{ $orderItemDetail->numseq_one }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_two !== null && $orderItemDetail->numseq_two !== '') <h5>{{ $orderItemDetail->numseq_two }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_three !== null && $orderItemDetail->numseq_three !== '') <h5>{{ $orderItemDetail->numseq_three }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_four !== null && $orderItemDetail->numseq_four !== '') <h5>{{ $orderItemDetail->numseq_four }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_five !== null && $orderItemDetail->numseq_five !== '') <h5>{{ $orderItemDetail->numseq_five }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_six !== null && $orderItemDetail->numseq_six !== '') <h5>{{ $orderItemDetail->numseq_six }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_seven !== null && $orderItemDetail->numseq_seven !== '') <h5>{{ $orderItemDetail->numseq_seven }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_eight !== null && $orderItemDetail->numseq_eight !== '') <h5>{{ $orderItemDetail->numseq_eight }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_nine !== null && $orderItemDetail->numseq_nine !== '') <h5>{{ $orderItemDetail->numseq_nine }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_ten !== null && $orderItemDetail->numseq_ten !== '') <h5>{{ $orderItemDetail->numseq_ten }}</h5> @endif
 
-                                                        @if ($orderItemDetail->numseq_eleven) <h5>{{ $orderItemDetail->numseq_eleven }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_twelve) <h5>{{ $orderItemDetail->numseq_twelve }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_thirteen) <h5>{{ $orderItemDetail->numseq_thirteen }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_fourteen) <h5>{{ $orderItemDetail->numseq_fourteen }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_fifteen) <h5>{{ $orderItemDetail->numseq_fifteen }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_sixteen) <h5>{{ $orderItemDetail->numseq_sixteen }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_seventeen) <h5>{{ $orderItemDetail->numseq_seventeen }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_eighteen) <h5>{{ $orderItemDetail->numseq_eighteen }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_nineteen) <h5>{{ $orderItemDetail->numseq_nineteen }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_twenty) <h5>{{ $orderItemDetail->numseq_twenty }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_eleven !== null && $orderItemDetail->numseq_eleven !== '') <h5>{{ $orderItemDetail->numseq_eleven }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_twelve !== null && $orderItemDetail->numseq_twelve !== '') <h5>{{ $orderItemDetail->numseq_twelve }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_thirteen !== null && $orderItemDetail->numseq_thirteen !== '') <h5>{{ $orderItemDetail->numseq_thirteen }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_fourteen !== null && $orderItemDetail->numseq_fourteen !== '') <h5>{{ $orderItemDetail->numseq_fourteen }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_fifteen !== null && $orderItemDetail->numseq_fifteen !== '') <h5>{{ $orderItemDetail->numseq_fifteen }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_sixteen !== null && $orderItemDetail->numseq_sixteen !== '') <h5>{{ $orderItemDetail->numseq_sixteen }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_seventeen !== null && $orderItemDetail->numseq_seventeen !== '') <h5>{{ $orderItemDetail->numseq_seventeen }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_eighteen !== null && $orderItemDetail->numseq_eighteen !== '') <h5>{{ $orderItemDetail->numseq_eighteen }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_nineteen !== null && $orderItemDetail->numseq_nineteen !== '') <h5>{{ $orderItemDetail->numseq_nineteen }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_twenty !== null && $orderItemDetail->numseq_twenty !== '') <h5>{{ $orderItemDetail->numseq_twenty }}</h5> @endif
 
-                                                        @if ($orderItemDetail->numseq_twenty_one) <h5>{{ $orderItemDetail->numseq_twenty_one }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_twenty_two) <h5>{{ $orderItemDetail->numseq_twenty_two }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_twenty_three) <h5>{{ $orderItemDetail->numseq_twenty_three }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_twenty_four) <h5>{{ $orderItemDetail->numseq_twenty_four }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_twenty_five) <h5>{{ $orderItemDetail->numseq_twenty_five }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_twenty_one !== null && $orderItemDetail->numseq_twenty_one !== '') <h5>{{ $orderItemDetail->numseq_twenty_one }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_twenty_two !== null && $orderItemDetail->numseq_twenty_two !== '') <h5>{{ $orderItemDetail->numseq_twenty_two }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_twenty_three !== null && $orderItemDetail->numseq_twenty_three !== '') <h5>{{ $orderItemDetail->numseq_twenty_three }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_twenty_four !== null && $orderItemDetail->numseq_twenty_four !== '') <h5>{{ $orderItemDetail->numseq_twenty_four }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_twenty_five !== null && $orderItemDetail->numseq_twenty_five !== '') <h5>{{ $orderItemDetail->numseq_twenty_five }}</h5> @endif
                                                     </td>
                                                 </tr>
                                                 <tr>
                                                     <td class="num-seq">
-                                                        @if ($orderItemDetail->numseq_twenty_six) <h5>{{ $orderItemDetail->numseq_twenty_six }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_twenty_seven) <h5>{{ $orderItemDetail->numseq_twenty_seven }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_twenty_eight) <h5>{{ $orderItemDetail->numseq_twenty_eight }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_twenty_nine) <h5>{{ $orderItemDetail->numseq_twenty_nine }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_thirty) <h5>{{ $orderItemDetail->numseq_thirty }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_twenty_six !== null && $orderItemDetail->numseq_twenty_six !== '') <h5>{{ $orderItemDetail->numseq_twenty_six }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_twenty_seven !== null && $orderItemDetail->numseq_twenty_seven !== '') <h5>{{ $orderItemDetail->numseq_twenty_seven }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_twenty_eight !== null && $orderItemDetail->numseq_twenty_eight !== '') <h5>{{ $orderItemDetail->numseq_twenty_eight }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_twenty_nine !== null && $orderItemDetail->numseq_twenty_nine !== '') <h5>{{ $orderItemDetail->numseq_twenty_nine }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_thirty !== null && $orderItemDetail->numseq_thirty !== '') <h5>{{ $orderItemDetail->numseq_thirty }}</h5> @endif
 
-                                                        @if ($orderItemDetail->numseq_thirty_one) <h5>{{ $orderItemDetail->numseq_thirty_one }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_thirty_two) <h5>{{ $orderItemDetail->numseq_thirty_two }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_thirty_three) <h5>{{ $orderItemDetail->numseq_thirty_three }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_thirty_four) <h5>{{ $orderItemDetail->numseq_thirty_four }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_thirty_five) <h5>{{ $orderItemDetail->numseq_thirty_five }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_thirty_six) <h5>{{ $orderItemDetail->numseq_thirty_six }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_thirty_seven) <h5>{{ $orderItemDetail->numseq_thirty_seven }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_thirty_eight) <h5>{{ $orderItemDetail->numseq_thirty_eight }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_thirty_nine) <h5>{{ $orderItemDetail->numseq_thirty_nine }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_forty) <h5>{{ $orderItemDetail->numseq_forty }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_thirty_one !== null && $orderItemDetail->numseq_thirty_one !== '') <h5>{{ $orderItemDetail->numseq_thirty_one }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_thirty_two !== null && $orderItemDetail->numseq_thirty_two !== '') <h5>{{ $orderItemDetail->numseq_thirty_two }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_thirty_three !== null && $orderItemDetail->numseq_thirty_three !== '') <h5>{{ $orderItemDetail->numseq_thirty_three }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_thirty_four !== null && $orderItemDetail->numseq_thirty_four !== '') <h5>{{ $orderItemDetail->numseq_thirty_four }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_thirty_five !== null && $orderItemDetail->numseq_thirty_five !== '') <h5>{{ $orderItemDetail->numseq_thirty_five }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_thirty_six !== null && $orderItemDetail->numseq_thirty_six !== '') <h5>{{ $orderItemDetail->numseq_thirty_six }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_thirty_seven !== null && $orderItemDetail->numseq_thirty_seven !== '') <h5>{{ $orderItemDetail->numseq_thirty_seven }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_thirty_eight !== null && $orderItemDetail->numseq_thirty_eight !== '') <h5>{{ $orderItemDetail->numseq_thirty_eight }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_thirty_nine !== null && $orderItemDetail->numseq_thirty_nine !== '') <h5>{{ $orderItemDetail->numseq_thirty_nine }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_forty !== null && $orderItemDetail->numseq_forty !== '') <h5>{{ $orderItemDetail->numseq_forty }}</h5> @endif
 
-                                                        @if ($orderItemDetail->numseq_forty_one) <h5>{{ $orderItemDetail->numseq_forty_one }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_forty_two) <h5>{{ $orderItemDetail->numseq_forty_two }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_forty_three) <h5>{{ $orderItemDetail->numseq_forty_three }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_forty_four) <h5>{{ $orderItemDetail->numseq_forty_four }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_forty_five) <h5>{{ $orderItemDetail->numseq_forty_five }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_forty_six) <h5>{{ $orderItemDetail->numseq_forty_six }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_forty_seven) <h5>{{ $orderItemDetail->numseq_forty_seven }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_forty_eight) <h5>{{ $orderItemDetail->numseq_forty_eight }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_forty_nine) <h5>{{ $orderItemDetail->numseq_forty_nine }}</h5> @endif
-                                                        @if ($orderItemDetail->numseq_fifty) <h5>{{ $orderItemDetail->numseq_fifty }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_forty_one !== null && $orderItemDetail->numseq_forty_one !== '') <h5>{{ $orderItemDetail->numseq_forty_one }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_forty_two !== null && $orderItemDetail->numseq_forty_two !== '') <h5>{{ $orderItemDetail->numseq_forty_two }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_forty_three !== null && $orderItemDetail->numseq_forty_three !== '') <h5>{{ $orderItemDetail->numseq_forty_three }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_forty_four !== null && $orderItemDetail->numseq_forty_four !== '') <h5>{{ $orderItemDetail->numseq_forty_four }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_forty_five !== null && $orderItemDetail->numseq_forty_five !== '') <h5>{{ $orderItemDetail->numseq_forty_five }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_forty_six !== null && $orderItemDetail->numseq_forty_six !== '') <h5>{{ $orderItemDetail->numseq_forty_six }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_forty_seven !== null && $orderItemDetail->numseq_forty_seven !== '') <h5>{{ $orderItemDetail->numseq_forty_seven }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_forty_eight !== null && $orderItemDetail->numseq_forty_eight !== '') <h5>{{ $orderItemDetail->numseq_forty_eight }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_forty_nine !== null && $orderItemDetail->numseq_forty_nine !== '') <h5>{{ $orderItemDetail->numseq_forty_nine }}</h5> @endif
+                                                        @if ($orderItemDetail->numseq_fifty !== null && $orderItemDetail->numseq_fifty !== '') <h5>{{ $orderItemDetail->numseq_fifty }}</h5> @endif
                                                     </td>
                                                 </tr>
                                             @endif

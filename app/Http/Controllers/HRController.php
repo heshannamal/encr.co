@@ -415,7 +415,7 @@ class HRController extends Controller
             ['name' => 'Vietnam', 'code' => 'VN'],
         ];
         // departments list
-        $departments = ['Admin', 'Marketing', 'Design', 'Management', 'Development', 'Production', 'Accounts', 'HR'];
+        $departmentsNames = ['Admin', 'Marketing', 'Design', 'Management', 'Development', 'Production', 'Accounts', 'HR'];
 
         $timezoneset = DateTimeZone::listIdentifiers();
         if ($user->userDetails->country) {
@@ -429,7 +429,7 @@ class HRController extends Controller
 
         // Get saved languages (assuming stored as JSON array in DB)
         $savedLanguages = json_decode($user->userDetails->Languages ?? '[]', true);
-        return view('pages.hr_module.Employee_Managment.edit', compact('user', 'nationalities', 'languages', 'savedLanguages', 'countries', 'timezoneset', 'leaveGroups', 'departments'));
+        return view('pages.hr_module.Employee_Managment.edit', compact('user', 'nationalities', 'languages', 'savedLanguages', 'countries', 'timezoneset', 'leaveGroups', 'departmentsNames'));
     }
 
     private $allowedDocTypes = [

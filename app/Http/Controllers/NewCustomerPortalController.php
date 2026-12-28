@@ -67,7 +67,7 @@ class NewCustomerPortalController extends Controller
     private $smtpPort = '465';
     private $smtpHost = 'server.encr.co';
     private $mailUsername = 'info@encr.co';
-    private $mailPassword = 'Encr.co@ec123';
+    private $mailPassword = 'EncInfo##M101!!@';
 
     public function common(){
 
@@ -828,6 +828,7 @@ public function getOrderSummaryChart(Request $request)
                         'orderItems' => function ($query) {
                             // $query->select('id', 'order_id', 'sub_product_no','display_name', 'item_description','order_status_id','qty')
                             $query->select('id', 'order_id', 'sub_product_no', 'display_name', 'item_description', 'order_status_id', 'qty', 'sort_order', 'item_no')
+                                ->where('is_studio_item', 0)
                                 ->ordered()
                                 ->with([
                                     'subProduct' => function ($subQuery) {
@@ -1325,13 +1326,8 @@ public function getOrderSummaryChart(Request $request)
                 }
             // }
 
-            $organization = Organization::find($order->organization_id);
             $orderSubTotal = OrderItem::where('order_id', $orderID)->sum('total');
-            if ($organization->sales_tax_active == 1) {
-                $salesTax = $organization->sales_tax;
-            } else {
-                $salesTax = 0;
-            }
+            $salesTax = $order->sales_tax_rate ?? 0;
             $orderSalesTax = ($orderSubTotal / 100) * $salesTax;
             $orderShipping = $order->shipping ?? '';
             $orderArtwork = $order->artwork ?? '';
@@ -1352,12 +1348,7 @@ public function getOrderSummaryChart(Request $request)
         $subtotal = $order_update->sub_total;
         $orderSalesTax = $order_update->sales_tax ?? 0.00;
 
-        $organization = Organization::find($order_update->organization_id);
-        if ($organization->sales_tax_active == 1) {
-            $salesTax = $organization->sales_tax;
-        } else {
-            $salesTax = 0;
-        }
+        $salesTax = $order_update->sales_tax_rate ?? 0;
 
         $orderShipping = $order_update->shipping ?? 0.00;
         $orderArtwork = $order_update->artwork ?? 0.00;
@@ -1680,10 +1671,10 @@ public function getOrderSummaryChart(Request $request)
             if($orderDetails->organizationDetails && ($orderDetails->organizationDetails->sales_tax == null || $orderDetails->organizationDetails->sales_tax == 0.00) && $orderDetails->organizationDetails->shipping_state == 'CA' && $orderDetails->organizationDetails->sales_tax_active == 1  )
             {
 
-               
+
                 $builder = new NotificationBuilderService();
 
-                $builder->sendNotification('key_payment_edit', 
+                $builder->sendNotification('key_payment_edit',
                 [
                     '{order_no}'          => $orderDetails->order_no,
                     '{organization_name}' => $orderDetails->organizationDetails->organization_name ?? '',
@@ -1899,7 +1890,7 @@ public function getOrderSummaryChart(Request $request)
             ) {
                 $builder = new NotificationBuilderService();
 
-                $builder->sendNotification('key_payment_edit', 
+                $builder->sendNotification('key_payment_edit',
                 [
                     '{order_no}'          => $orderDetails->order_no,
                     '{organization_name}' => $orderDetails->organizationDetails->organization_name ?? '',
@@ -1927,19 +1918,16 @@ public function getOrderSummaryChart(Request $request)
             return $order->payment_status['balance_to_be_paid'] ?? 0;
         });
         $months = array(1 => '01', 2 => '02', 3 => '03', 4 => '04', 5 => '05', 6 => '06', 7 => '07', 8 => '08', 9 => '09', 10 => '10', 11 => '11', 12 => '12');
-        return view(
-            'pages.customer_portal.payments.bulk_payment',
-            compact('orders', 'totalAmountToPay','contact','organization','months')
-        );
+        return view('pages.customer_portal.payments.bulk_payment',compact('orders', 'totalAmountToPay','contact','organization','months'));
     }
 
     public function techpackCheck($orderId)
     {
         $order = Order::with([
             'contactDetails',
-            'orderItems.subProduct',
-            'orderItems.statusDetails',
-            'orderItems.orderItemFiles',
+            'orderItems' => function ($query) {
+                $query->with(['subProduct', 'statusDetails', 'orderItemFiles'])->where('is_studio_item', 0);
+            }
         ])->findOrFail($orderId);
 
         if ($order->is_new_shipping_address == 1) {

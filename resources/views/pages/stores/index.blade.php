@@ -70,7 +70,7 @@
     }
 
     .header-layout {
-        margin-bottom: 2rem !important;
+        margin-bottom: 1rem !important;
     }
 
     .se-pre-con {
@@ -399,7 +399,7 @@
         }
 
         #scrollTable {
-            margin-top: 10px !important;
+            margin-top: 44px !important;
             margin-bottom: 10px !important;
             padding-bottom: 10px !important;
         }
@@ -662,6 +662,9 @@
             width: 100% !important;
             min-width: 0 !important;
         }
+        .header1 {
+            top: 110px;
+        }
     }
 
     /* Select2 search on Sales Person — inherit the borderless inline look */
@@ -688,6 +691,188 @@
     .select2-search--dropdown .select2-search__field {
         font-size: 16px !important;
     }
+    
+@media (min-width: 768px) {
+    #pin-filter,
+    #clear-filter,
+    #create-store-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: auto !important;
+        height: 2.1rem;
+        padding: 0 .9rem !important;
+        margin: 0 !important;
+        font-size: .65rem !important;
+        font-weight: 700;
+        line-height: 1;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-radius: 5px !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,.12);
+        transition: background-color .15s, box-shadow .15s, color .15s;
+    }
+
+    /* spacing between the filter row items */
+    #pin-filter { margin-left: .5rem !important; }
+    #clear-filter { margin-left: .5rem !important; }
+
+    /* Create Store column: stop it being squeezed, push right */
+    .col-md-1.ml-auto {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+    }
+
+    /* 1rem top / left / right space around the content */
+    .content-position {
+        padding: 0 1rem 0 1rem !important;
+    }
+    #scrollTable {
+        margin-top: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+}
+
+/* Filter = Primary green */
+#pin-filter.filter_btn {
+    background-color: #47D6B6;
+    color: #fff !important;
+    border: 1px solid #47D6B6;
+}
+#pin-filter.filter_btn:hover {
+    background-color: #39AB92;
+    border-color: #39AB92;
+}
+#pin-filter.filter_btn:focus {
+    background-color: #39AB92;
+    border-color: #39AB92;
+    box-shadow: 0 0 0 3px #B5EFE2;
+}
+#pin-filter.filter_btn:active {
+    background-color: #47D6B6 !important;
+    border-color: #47D6B6 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.25);
+}
+
+/* Clear = Tertiary grey */
+#clear-filter {
+    background-color: #B3B3B3;
+    color: #fff;
+    border: 1px solid #B3B3B3;
+}
+#clear-filter:hover {
+    background-color: #818181;
+    border-color: #818181;
+}
+#clear-filter:focus {
+    background-color: #818181;
+    border-color: #47D6B6;
+    box-shadow: 0 0 0 2px #B5EFE2;
+}
+#clear-filter:active {
+    background-color: #B3B3B3 !important;
+    border-color: #B3B3B3 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.25);
+}
+
+/* Create Store = Primary green */
+#create-store-button.filter_btn {
+    background-color: #47D6B6;
+    color: #fff !important;
+    border: 1px solid #47D6B6;
+}
+#create-store-button.filter_btn:hover {
+    background-color: #39AB92;
+    border-color: #39AB92;
+}
+#create-store-button.filter_btn:focus {
+    background-color: #39AB92;
+    border-color: #39AB92;
+    box-shadow: 0 0 0 3px #B5EFE2;
+}
+#create-store-button.filter_btn:active {
+    background-color: #47D6B6 !important;
+    border-color: #47D6B6 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.25);
+}
+
+@media (min-width: 768px) {
+    .row.align-items-center.mt-3.mb-3 {
+        flex-wrap: nowrap;
+        align-items: center;
+        margin-top: 0 !important;
+    }
+
+    /* columns size to content instead of 7/3/1 grid widths */
+    .row.align-items-center.mt-3.mb-3 > .col-md-7 {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+        flex-wrap: nowrap;
+        padding-right: 0;
+    }
+    .row.align-items-center.mt-3.mb-3 > .navbar-left-search {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 220px;
+        max-width: 340px;
+        /* margin-left: .5rem; */
+    }
+    .row.align-items-center.mt-3.mb-3 > .col-md-1.ml-auto {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+        padding-left: .5rem;
+    }
+
+    /* Sales Person / Store Status boxes: same height, no wrapping */
+    .col-md-7 > div.d-flex.border {
+        height: 2.1rem;
+        padding: 0 .6rem !important;
+        white-space: nowrap;
+        border-radius: 5px;
+        align-items: center;
+    }
+    .col-md-7 > div.d-flex.border .font_color {
+        font-size: .75rem;
+        white-space: nowrap;
+    }
+    #user_filter + .select2-container {
+        width: 110px !important;
+    }
+    #store_status_filter {
+        width: 90px !important;
+        height: 1.6rem;
+        font-size: .8rem;
+        border: none;
+        background-color: transparent;
+    }
+
+    /* Search box: same height as buttons */
+    .search-box {
+        flex-wrap: nowrap;
+    }
+    .search-box .input-group-text,
+    .search-box .form-control {
+        height: 2.1rem;
+        font-size: .75rem;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+    .search-box .input-group-text {
+        border-radius: 5px 0 0 5px;
+    }
+    .search-box .form-control {
+        border-radius: 0 5px 5px 0;
+    }
+    .input-group .form-control:not(:first-child) {
+        padding-left: 10px;
+    }
+}
+
 </style>
 
 
@@ -698,19 +883,6 @@
 <div class="mb-5 content-position">
     <div class="se-pre-con"></div>
     
-    <!-- Mobile Header -->
-    <div class="d-block d-md-none" style="position: relative; background-color: #ffffff; border-bottom: 1px solid #e8e8e8; padding: 1rem 10px; margin: 0 -10px 1rem -10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); min-height: auto;">
-        <!-- Back button -->
-        <a href="{{ url('/home') }}" 
-        style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); color: #555; font-size: 1.25rem; padding: 1rem 10px; z-index: 2; text-decoration: none;">
-            <i class="fa fa-arrow-left"></i>
-        </a>
-        <!-- Centered title -->
-        <h2 class="font-weight-bold text-center m-0" 
-            style="color: #333; font-size: 1.25rem; padding: 0 2rem; line-height: 1.6rem;">
-            Team Stores
-        </h2>
-    </div>
     <div class="col-md-12" style="margin-top: 15px; margin-bottom: 25px; padding-bottom: 20px;" id="scrollTable">
         <div class="card p-3" style="border: unset;">
             <div class="row align-items-center mt-3 mb-3">

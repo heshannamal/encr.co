@@ -42,6 +42,9 @@ use App\Models\LeadSource;
 use App\Models\DraftEmail;
 use App\Models\EmailFilter;
 use Illuminate\Support\Facades\Session;
+use App\Services\NavbarMailCounter;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 
 use domainencore\Services\GraphAPIService\GraphAPIService;
@@ -1590,91 +1593,311 @@ class EmailController extends Controller
             }
 
         }
+        // public function linkExistOrganizationEmail(Request $request)
+        // {
+        //     $accessToken = session('azure_access_token') ?? null;
+        //     $refreshToken = session('azure_refresh_token') ?? null;
+
+        //     if ($accessToken == null && $refreshToken == null) {
+        //         return redirect('/login/azure');
+        //     } else {
+        //         $validresponse = $this->graphService->getUserProfile($accessToken);
+        //     }
+
+        //     if (!$validresponse) {
+        //         $accessToken = $this->getAccessToken($refreshToken);
+        //     }
+
+        //     $messageId = $request->organization_messageNo;
+        //     $emailDetailsParent = $this->graphService->getEmailMessageDetails($messageId, $accessToken);
+        //     $parentFolderId = $emailDetailsParent['parentFolderId'] ?? null;
+
+        //     if ($parentFolderId === null) {
+        //         return response()->json(["status" => "error", "message" => "Parent folder ID not found."], 500);
+        //     }
+
+        //     $messageThread = $this->graphService->getEmailThread($accessToken, $messageId, $parentFolderId);
+        //     $messageThread = $messageThread['resultMessages'];
+        //     try {
+        //         foreach ($messageThread as $threadItem) {
+
+        //             // Handle when $messageThread contains only one message directly
+        //             if (isset($threadItem['message']) && $threadItem['message'] instanceof \Microsoft\Graph\Model\Message) {
+        //                 $message = $threadItem['message'];
+        //             } else {
+        //                 $message = $threadItem;
+        //             }
+
+        //             // Ensure we have a valid message object
+        //             if ($message instanceof \Microsoft\Graph\Model\Message) {
+        //                 $messageId = $message->getId();
+        //                 $internetmessage_id =  $message->getInternetMessageId();
+        //                 $conversationId = $message->getConversationId();
+        //                 // dd($messageId);
+
+        //                 // Fetch the email details using the ID
+        //                 $emailDetails = $this->graphService->getEmailMessageDetails($messageId, $accessToken);
+
+        //                 $newOrganizationMail = OrganizationEmail::firstOrNew([
+        //                     'message_no' => $messageId,
+        //                 ]);
+
+        //                 $newOrganizationMail->user_id = Auth::user()->id;
+        //                 $newOrganizationMail->organization_id = $request->link_organization_id;
+        //                 $newOrganizationMail->message_no = $messageId;
+        //                 $newOrganizationMail->conversation_id = $conversationId;
+        //                 $newOrganizationMail->internetmessage_id = $internetmessage_id;
+        //                 $newOrganizationMail->subject = $emailDetails['subject'] ?? '';
+        //                 $newOrganizationMail->sender_email = $emailDetails['sender'] ?? '';
+        //                 $newOrganizationMail->sender = $emailDetails['senderName'] ?? '';
+        //                 $newOrganizationMail->body = $emailDetails['body'] ?? '';
+
+        //                 if (!empty($emailDetails['date'])) {
+        //                     $newOrganizationMail->date = Carbon::parse(
+        //                         $emailDetails['date']
+        //                     )->format('Y-m-d H:i:s');
+        //                 }
+
+        //                 $newOrganizationMail->ccRecipients =
+        //                     !empty($emailDetails['ccRecipientsfull'])
+        //                         ? json_encode($emailDetails['ccRecipientsfull'])
+        //                         : null;
+
+        //                 $newOrganizationMail->bccRecipients =
+        //                     !empty($emailDetails['bccRecipientsfull'])
+        //                         ? json_encode($emailDetails['bccRecipientsfull'])
+        //                         : null;
+
+        //                 $newOrganizationMail->toRecipients =
+        //                     !empty($emailDetails['toRecipientsfull'])
+        //                         ? json_encode($emailDetails['toRecipientsfull'])
+        //                         : null;
+
+        //                 $newOrganizationMail->active = 1;
+
+        //                 $newOrganizationMail->save();
+
+        //             }
+        //         }
+
+        //         return response()->json(["status" => "success", "data" => $newOrganizationMail]);
+        //     } catch (\Exception $e) {
+        //         return response()->json(["status" => "error", "message" => $e->getMessage()], 500);
+        //     }
+        // }
+
         public function linkExistOrganizationEmail(Request $request)
-        {
-            $accessToken = session('azure_access_token') ?? null;
-            $refreshToken = session('azure_refresh_token') ?? null;
+    {
+        $accessToken = session('azure_access_token') ?? null;
+        $refreshToken = session('azure_refresh_token') ?? null;
 
-            if ($accessToken == null && $refreshToken == null) {
-                return redirect('/login/azure');
-            } else {
-                $validresponse = $this->graphService->getUserProfile($accessToken);
+        if ($accessToken == null && $refreshToken == null) {
+            return redirect('/login/azure');
+        } else {
+            $validresponse = $this->graphService->getUserProfile($accessToken);
+        }
+
+        if (!$validresponse) {
+            $accessToken = $this->getAccessToken($refreshToken);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Link only the selected message
+        |--------------------------------------------------------------------------
+        */
+
+        $messageId = $request->organization_messageNo;
+
+        try {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Get selected email details
+            |--------------------------------------------------------------------------
+            */
+
+            $emailDetails = $this->graphService->getEmailMessageDetails(
+                $messageId,
+                $accessToken
+            );
+
+            if (!is_array($emailDetails)) {
+                return response()->json([
+                    "status" => "error",
+                    "message" => "Unable to get email details."
+                ], 500);
             }
 
-            if (!$validresponse) {
-                $accessToken = $this->getAccessToken($refreshToken);
+            /*
+            |--------------------------------------------------------------------------
+            | Find selected message as Microsoft Graph Message
+            |--------------------------------------------------------------------------
+            |
+            | We only need this if conversation_id / internetmessage_id are not
+            | returned by getEmailMessageDetails().
+            |
+            */
+
+            $graph = new \Microsoft\Graph\Graph();
+            $graph->setAccessToken($accessToken);
+
+            $message = $graph
+                ->createRequest(
+                    'GET',
+                    "/me/messages/{$messageId}"
+                )
+                ->setReturnType(
+                    \Microsoft\Graph\Model\Message::class
+                )
+                ->execute();
+
+            $conversationId = null;
+            $internetmessage_id = null;
+
+            if ($message instanceof \Microsoft\Graph\Model\Message) {
+                $conversationId = $message->getConversationId();
+                $internetmessage_id = $message->getInternetMessageId();
             }
 
-            $messageId = $request->organization_messageNo;
-            $emailDetailsParent = $this->graphService->getEmailMessageDetails($messageId, $accessToken);
-            $parentFolderId = $emailDetailsParent['parentFolderId'] ?? null;
+            /*
+            |--------------------------------------------------------------------------
+            | Create or update organization email
+            |--------------------------------------------------------------------------
+            |
+            | Do not delete first.
+            |
+            | This avoids:
+            | Lock wait timeout exceeded
+            |
+            */
 
-            if ($parentFolderId === null) {
-                return response()->json(["status" => "error", "message" => "Parent folder ID not found."], 500);
+            $newOrganizationMail = OrganizationEmail::firstOrNew([
+                'message_no' => $messageId,
+            ]);
+
+            $newOrganizationMail->user_id = Auth::user()->id;
+
+            $newOrganizationMail->organization_id =
+                $request->link_organization_id;
+
+            $newOrganizationMail->message_no =
+                $messageId;
+
+            $newOrganizationMail->conversation_id =
+                $conversationId;
+
+            $newOrganizationMail->internetmessage_id =
+                $internetmessage_id;
+
+            $newOrganizationMail->subject =
+                $emailDetails['subject'] ?? '';
+
+            $newOrganizationMail->sender_email =
+                $emailDetails['sender'] ?? '';
+
+            $newOrganizationMail->sender =
+                $emailDetails['senderName'] ?? '';
+
+            $newOrganizationMail->body =
+                $emailDetails['body'] ?? '';
+
+            if (!empty($emailDetails['date'])) {
+                $newOrganizationMail->date = Carbon::parse(
+                    $emailDetails['date']
+                )->format('Y-m-d H:i:s');
             }
 
-            $messageThread = $this->graphService->getEmailThread($accessToken, $messageId, $parentFolderId);
-            $messageThread = $messageThread['resultMessages'];
-            try {
+            $newOrganizationMail->ccRecipients =
+                !empty($emailDetails['ccRecipientsfull'])
+                    ? json_encode(
+                        $emailDetails['ccRecipientsfull']
+                    )
+                    : null;
+
+            $newOrganizationMail->bccRecipients =
+                !empty($emailDetails['bccRecipientsfull'])
+                    ? json_encode(
+                        $emailDetails['bccRecipientsfull']
+                    )
+                    : null;
+
+            $newOrganizationMail->toRecipients =
+                !empty($emailDetails['toRecipientsfull'])
+                    ? json_encode(
+                        $emailDetails['toRecipientsfull']
+                    )
+                    : null;
+
+            $newOrganizationMail->active = 1;
+
+            $newOrganizationMail->save();
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | THREAD LINKING - TEMPORARILY DISABLED
+            |--------------------------------------------------------------------------
+            */
+
+            /*
+            $emailDetailsParent = $this->graphService->getEmailMessageDetails(
+                $messageId,
+                $accessToken
+            );
+
+            $parentFolderId =
+                $emailDetailsParent['parentFolderId'] ?? null;
+
+            if ($parentFolderId !== null) {
+
+                $messageThread = $this->graphService->getEmailThread(
+                    $accessToken,
+                    $messageId,
+                    $parentFolderId
+                );
+
+                $messageThread =
+                    $messageThread['resultMessages'] ?? [];
+
                 foreach ($messageThread as $threadItem) {
 
-                    // Handle when $messageThread contains only one message directly
-                    if (isset($threadItem['message']) && $threadItem['message'] instanceof \Microsoft\Graph\Model\Message) {
-                        $message = $threadItem['message'];
-                    } else {
-                        $message = $threadItem;
-                    }
+                    // Thread linking logic can be added here later.
 
-                    // Ensure we have a valid message object
-                    if ($message instanceof \Microsoft\Graph\Model\Message) {
-                        $messageId = $message->getId();
-                        $internetmessage_id =  $message->getInternetMessageId();
-                        $conversationId = $message->getConversationId();
-                        // dd($messageId);
-
-                        // Fetch the email details using the ID
-                        $emailDetails = $this->graphService->getEmailMessageDetails($messageId, $accessToken);
-
-                        // Delete any existing OrganizationEmail with the same message_no
-                        OrganizationEmail::where('message_no', $messageId)->delete();
-
-                        // Create new OrganizationEmail instance and populate it
-                        $newOrganizationMail = new OrganizationEmail();
-                        $newOrganizationMail->user_id = Auth::user()->id;
-                        $newOrganizationMail->organization_id = $request->link_organization_id;
-                        $newOrganizationMail->message_no = $messageId;
-                        $newOrganizationMail->conversation_id = $conversationId;
-                        $newOrganizationMail->internetmessage_id = $internetmessage_id;
-                        $newOrganizationMail->subject = $emailDetails['subject'] ?? "";
-                        $newOrganizationMail->sender_email = $emailDetails['sender'];
-                        $newOrganizationMail->sender = $emailDetails['senderName'];
-                        $newOrganizationMail->body = $emailDetails['body'];
-
-                        $mysqlDate = Carbon::parse($emailDetails['date'])->format('Y-m-d H:i:s');
-                        $newOrganizationMail->date = $mysqlDate;
-
-                        // Handle recipients
-                        if (!empty($emailDetails['ccRecipientsfull'])) {
-                            $newOrganizationMail->ccRecipients = json_encode($emailDetails['ccRecipientsfull']);
-                        }
-                        if (!empty($emailDetails['bccRecipientsfull'])) {
-                            $newOrganizationMail->bccRecipients = json_encode($emailDetails['bccRecipientsfull']);
-                        }
-                        if (!empty($emailDetails['toRecipientsfull'])) {
-                            $newOrganizationMail->toRecipients = json_encode($emailDetails['toRecipientsfull']);
-                        }
-
-                        $newOrganizationMail->active = 1;
-                        $newOrganizationMail->save();
-
-                    }
                 }
-
-                return response()->json(["status" => "success", "data" => $newOrganizationMail]);
-            } catch (\Exception $e) {
-                return response()->json(["status" => "error", "message" => $e->getMessage()], 500);
             }
+            */
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Return immediately after selected message is linked
+            |--------------------------------------------------------------------------
+            */
+
+            return response()->json([
+                "status" => "success",
+                "data" => $newOrganizationMail
+            ]);
+
+        } catch (\Throwable $e) {
+
+            \Log::error(
+                'Link existing organization email failed.',
+                [
+                    'message_id' => $messageId,
+                    'organization_id' =>
+                        $request->link_organization_id ?? null,
+                    'error' => $e->getMessage(),
+                ]
+            );
+
+            return response()->json([
+                "status" => "error",
+                "message" => $e->getMessage()
+            ], 500);
         }
+    }
 
         public function linkExistOrganizationInfo(Request $request)
         {
@@ -1694,38 +1917,39 @@ class EmailController extends Controller
             $emailDetails = json_decode($request->emailDetails, true)[0];
             $emailDetails2 = $this->graphService->getEmailMessageDetails($emailDetails['id'], $accessToken);
             try {
-                OrganizationEmail::where('message_no',$request->organization_messageNo)->delete();
+                $newOrganizationMail = OrganizationEmail::updateOrCreate(
+                [
+                    'message_no' => $emailDetails['id'],
+                ],
+                [
+                    'user_id' => Auth::id(),
+                    'organization_id' => $request->link_organization_id,
+                    'conversation_id' => $emailDetails['conversationId'] ?? null,
+                    'internetmessage_id' => $emailDetails['internetMessageId'] ?? null,
+                    'subject' => $emailDetails['subject'] ?? '',
+                    'sender' => $emailDetails['from']['emailAddress']['name'] ?? '',
+                    'sender_email' => $emailDetails['from']['emailAddress']['address'] ?? '',
+                    'body' => $emailDetails['body']['content'] ?? '',
 
-                $newOrganizationMail = new OrganizationEmail();
-                $newOrganizationMail->user_id = Auth::user()->id;
-                $newOrganizationMail->organization_id = $request->link_organization_id;
-                $newOrganizationMail->message_no = $emailDetails['id'];
-                $newOrganizationMail->conversation_id = $emailDetails['conversationId'];
-                $newOrganizationMail->internetmessage_id = $emailDetails['internetMessageId'];
-                $newOrganizationMail->subject = $emailDetails['subject'];
-                $newOrganizationMail->sender = $emailDetails['from']['emailAddress']['name'];
-                $newOrganizationMail->sender_email = $emailDetails['from']['emailAddress']['address'];
-                $newOrganizationMail->body = $emailDetails['body']['content'];
+                    'date' => !empty($emailDetails2['date'])
+                        ? Carbon::parse($emailDetails2['date'])->format('Y-m-d H:i:s')
+                        : null,
 
-                $mysqlDate = Carbon::parse($emailDetails2['date'])->format('Y-m-d H:i:s');
-                $newOrganizationMail->date = $mysqlDate;
-                // Check if the CC recipients array is empty
-                if (!empty($emailDetails['ccRecipients'])) {
-                    // If not empty, assign it to the model
-                    $newOrganizationMail->ccRecipients = json_encode($emailDetails['ccRecipients']);
-                }
+                    'ccRecipients' => !empty($emailDetails['ccRecipients'])
+                        ? json_encode($emailDetails['ccRecipients'])
+                        : null,
 
-                // Check if the BCC recipients array is empty
-                if (!empty($emailDetails['bccRecipients'])) {
-                    // If not empty, assign it to the model
-                    $newOrganizationMail->bccRecipients = json_encode($emailDetails['bccRecipients']);
-                }
-                if (!empty($emailDetails['toRecipients'])) {
-                    // If not empty, assign it to the model
-                    $newOrganizationMail->toRecipients = json_encode($emailDetails['toRecipients']);
-                }
-                $newOrganizationMail->active = 1;
-                $newOrganizationMail->save();
+                    'bccRecipients' => !empty($emailDetails['bccRecipients'])
+                        ? json_encode($emailDetails['bccRecipients'])
+                        : null,
+
+                    'toRecipients' => !empty($emailDetails['toRecipients'])
+                        ? json_encode($emailDetails['toRecipients'])
+                        : null,
+
+                    'active' => 1,
+                ]
+            );
 
 
                 return response()->json(["status" => "success", "data" => $newOrganizationMail]);
@@ -2158,126 +2382,148 @@ class EmailController extends Controller
         }
 
 
-    public function syncingMailToOrg($messageId,$count,$orgId)
-    {
-        $accessToken = session('azure_access_token') ?? null;
-        $refreshToken = session('azure_refresh_token') ?? null;
-        if($accessToken == null && $refreshToken == null){
-            return redirect('/login/azure');
-        }else{
-
-            $validresponse = $this->graphService->getUserProfile($accessToken);
-
-        }
-        if((!$validresponse)){
-
-            $accessToken = $this->getAccessToken($refreshToken);
-        }
-        $MailLink = $this->graphService->linkAllChatToOrg($messageId,$count,$orgId,$orglinkedstatus=true,$accessToken);
-        return response()->json("success");
-    }
-
-    public function emailUpdatesCount()
-    {
-        return response()->stream(function () {
-
-            while (!connection_aborted()) {
-
-                try {
-                    $unreadCount = $this->getUnreadEmailCount();
-
-                    echo "data: " . json_encode([
-                        'unreadCount' => $unreadCount
-                    ]) . "\n\n";
-
-                    if (ob_get_level() > 0) {
-                        ob_flush();
-                    }
-
-                    flush();
-
-                } catch (\Exception $e) {
-
-                    Log::error('Email SSE Error', [
-                        'message' => $e->getMessage()
-                    ]);
-
-                    echo "data: " . json_encode([
-                        'unreadCount' => 0,
-                        'error' => true
-                    ]) . "\n\n";
-
-                    flush();
-                }
-
-                sleep(60); // Graph API call every 30 seconds instead of 5
-            }
-
-        }, 200, [
-            'Content-Type'      => 'text/event-stream',
-            'Cache-Control'     => 'no-cache',
-            'Connection'        => 'keep-alive',
-            'X-Accel-Buffering' => 'no', // Nginx
-        ]);
-    }
-
-    private function getUnreadEmailCount(): int
+    public function syncingMailToOrg($messageId, $count, $orgId)
     {
         try {
+            $accessToken = session('azure_access_token') ?? null;
+            $refreshToken = session('azure_refresh_token') ?? null;
 
-            $accessToken  = session('azure_access_token');
-            $refreshToken = session('azure_refresh_token');
-
-            if (!$accessToken && !$refreshToken) {
-                return 0;
+            if (empty($accessToken) && empty($refreshToken)) {
+                return response()->json([
+                    'status' => 'auth_required',
+                    'message' => 'Microsoft authentication is required.',
+                ], 401);
             }
 
-            // Refresh token only if access token is invalid
-            if ($accessToken) {
+            $validResponse = !empty($accessToken)
+                ? $this->graphService->getUserProfile($accessToken)
+                : false;
 
-                $isValid = $this->graphService->getUserProfile($accessToken);
-
-                if (!$isValid && $refreshToken) {
-                    $accessToken = $this->getAccessToken($refreshToken);
+            if (!$validResponse) {
+                if (empty($refreshToken)) {
+                    return response()->json([
+                        'status' => 'auth_required',
+                        'message' => 'Microsoft refresh token is missing.',
+                    ], 401);
                 }
-
-            } elseif ($refreshToken) {
 
                 $accessToken = $this->getAccessToken($refreshToken);
             }
 
-            if (!$accessToken) {
-                return 0;
-            }
-
-            $response = (new Client())->get(
-                'https://graph.microsoft.com/v1.0/me/mailFolders/inbox',
-                [
-                    'headers' => [
-                        'Authorization' => 'Bearer ' . $accessToken,
-                    ],
-                    'query' => [
-                        '$select' => 'unreadItemCount',
-                    ],
-                ]
+            $this->graphService->linkAllChatToOrg(
+                $messageId,
+                $count,
+                $orgId,
+                true,
+                $accessToken
             );
 
-            $body = json_decode(
-                $response->getBody()->getContents(),
-                true
-            );
-
-            return (int) ($body['unreadItemCount'] ?? 0);
-
-        } catch (\Exception $e) {
-
-            Log::error('Unread Mail Count Error', [
-                'message' => $e->getMessage()
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Email synchronized successfully.',
+            ]);
+        } catch (\Throwable $e) {
+            \Log::error('Email organization sync failed', [
+                'message_id' => $messageId,
+                'organization_id' => $orgId,
+                'error' => $e->getMessage(),
             ]);
 
-            return 0;
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ], 500);
         }
     }
+
+    /**
+     * HTTP endpoint for the original /email-updates-count route.
+     * No SSE loop. Cached for the currently authenticated user.
+     */
+    public function emailUpdatesCount(\App\Services\NavbarMailCounter $counter)
+    {
+        $userId = (int) Auth::id();
+        abort_unless($userId > 0, 401);
+
+        return response()->json([
+            'unreadCount' => $this->cachedUnreadEmailCount($userId, $counter),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
+    /**
+     * Public entry point for the combined navbar endpoint.
+     * Graph is called only when the current user's one-minute cache expires.
+     */
+    public function cachedUnreadEmailCount(
+        int $userId,
+        ?\App\Services\NavbarMailCounter $counter = null
+    ): ?int {
+        $authenticatedId = (int) Auth::id();
+        abort_unless($authenticatedId > 0 && $authenticatedId === $userId, 403);
+
+        $counter = $counter ?: app(\App\Services\NavbarMailCounter::class);
+
+        return $counter->remember($authenticatedId, function (): ?int {
+            return $this->getUnreadEmailCount();
+        });
+    }
+
+    /**
+     * Existing Microsoft Graph unread-count logic, with a bounded request time.
+     * An unavailable mailbox is not a real count of zero.
+     */
+    private function getUnreadEmailCount(): ?int
+    {
+        $accessToken = session('azure_access_token');
+        $refreshToken = session('azure_refresh_token');
+
+        if (!$accessToken && !$refreshToken) {
+            return null;
+        }
+
+        try {
+            if (!$accessToken && $refreshToken) {
+                $accessToken = $this->getAccessToken($refreshToken);
+            }
+
+            if (!$accessToken) {
+                return null;
+            }
+
+            $client = new Client(['timeout' => 10, 'connect_timeout' => 4]);
+            $requestCount = static function (string $token) use ($client) {
+                return $client->get('https://graph.microsoft.com/v1.0/me/mailFolders/inbox', [
+                    'headers' => ['Authorization' => 'Bearer ' . $token],
+                    'query' => ['$select' => 'unreadItemCount'],
+                ]);
+            };
+
+            try {
+                $response = $requestCount((string) $accessToken);
+            } catch (ClientException $e) {
+                if ($e->getResponse() === null || $e->getResponse()->getStatusCode() !== 401 || !$refreshToken) {
+                    throw $e;
+                }
+                // Reuse this controller's existing OAuth refresh flow.
+                $accessToken = $this->getAccessToken($refreshToken);
+                $response = $requestCount((string) $accessToken);
+            }
+
+            $body = json_decode((string) $response->getBody(), true);
+            if (!is_array($body) || !is_numeric($body['unreadItemCount'] ?? null)) {
+                throw new \RuntimeException('Microsoft Graph unreadItemCount missing');
+            }
+
+            return max(0, (int) $body['unreadItemCount']);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Unable to refresh navbar unread email count', [
+                'user_id' => Auth::id(),
+                'error' => $e->getMessage(),
+            ]);
+            return null;
+        }
+    }
+
    public function checkEmailOrganization(Request $request)
     {
         $email = $request->input('email');
@@ -2316,7 +2562,6 @@ class EmailController extends Controller
 
         return response()->json(['linked_to_another_org' => false]);
     }
-
 
     public function testfunction($id = null)
 {

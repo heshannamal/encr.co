@@ -300,10 +300,618 @@
         right: .7rem !important;
     }
 
+    @media (max-width: 768px) {
+    #organization_table_wrapper {
+        display: none !important;
+    }
+}
+.org-mobile-cards {
+    display: none;
+    padding: 10px;
+}
+.org-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+.org-header h5 {
+    margin: 0;
+    font-size: 16px;
+}
+.org-header small {
+    color: #777;
+}
+.org-body p {
+    margin: 3px 0;
+    font-size: 13px;
+}
+.org-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #555;
+    padding-top: 10px;
+    border-top: 1px solid rgb(227, 227, 227);
+}
+    @media (min-width: 769px){
+        .back_home_mobile {
+            display:none !important;
+        }
+    }
+/* MOBILE ONLY */
+@media (max-width: 768px) {
+    .org-mobile-cards {
+        display: block;
+        padding: unset;
+    }
+    .table-responsive {
+        display: none;
+    }
+    .back_home_mobile {
+        /* padding-bottom: 20px; */
+        display: block;
+    }
+    .mobile_display_none {
+        display: none;
+    }
+    .mobile_card_unset {
+        background-color: transparent;
+    }
+    .mobile_filter_search_div_1 {
+        margin-top: unset !important;
+    }
+    .mobile_rows_per_page {
+        margin: 5px 0px;
+        background-color: white;
+        padding: 10px;
+        border-radius: 10px;
+        margin-left: .25rem !important;
+        /* border: 1px solid var(--color-azure-84-2, #D1D5DB); */
+    }
+    .mobile_border_unset {
+        border-bottom: unset !important;
+    }
+    .mobile_main_buttons {
+        /* margin: 5px 0px; */
+        padding: 5px 0px;
+        border-radius: 6px;
+        margin-left: .25rem !important;
+        margin-right: unset !important;
+    }
+    .mobile_main_div_1 {
+        padding: 0px 10px;
+    }
+    .mobile_csv_btn {
+        width: 50%;
+        padding-right: 10px;
+    }
+    .mobile_csv {
+        height: auto !important;
+        border-radius: 8px;
+    }
+    .mobile_table_layout_btn {
+        display: none !important;
+    }
+    .selectbox-div {
+        border: unset !important;
+    }
+    .mobile_margin_unset {
+        margin-right: unset !important;
+        margin-left: unset !important;
+    }
+    .mobile_table_padding {
+        padding: unset;
+    }
+    .org-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        /* padding-bottom: 10px; */
+        border-bottom: 1px solid rgb(233, 233, 233);
+        margin-bottom: 10px;
+    }
+    .org-info {
+        flex: 1;
+        min-width: 0;
+    }
+    .org-info h5 {
+        margin: 0;
+    }
+    .org-info p a{
+        margin: 4px 0 0;
+        font-size: 0.875rem;
+        color: #0D9488;
+        word-break: break-word;
+    }
+    .org-header small {
+        flex-shrink: 0;
+        white-space: nowrap;
+        color: #000000;
+        font-size: 0.875rem;
+        padding: 5px 13px;
+        background-color: rgb(240, 240, 240);
+        border-radius: 15px;
+    }
+    .mobile_organizatin_name {
+        color: black;
+    }
+    .org-body span,
+    .org-body strong {
+        display: block;
+    }
+    .org-body span {
+        font-size: 12px;
+        color: #000000;
+        margin-bottom: 4px;
+        font-weight: 700;
+    }
+    .org-body strong {
+        font-size: 15px;
+        font-weight: 600;
+        color: rgb(154, 154, 154);
+    }
+    .mobile_padding_unset {
+        padding: unset !important;
+        padding-bottom: 15px !important;
+    }
+    .mobile_display_block {
+        display: block;
+    }
+    /* Tax Status Badge */
+    .tax-badge{
+        display:inline-block;
+        padding: 4px 15px;
+        border-radius: 13px;
+        font-size:12px;
+        font-weight:600;
+        color:#15803D;
+    }
+    .tax-active{
+        background:#cfffe0; /* Green */
+    }
+    .tax-inactive{
+        background:#ef4444; /* Red */
+    }
+    /* Date Labels */
+    .label-text{
+        color:#9ca3af;
+        font-size:11px;
+        font-weight:500;
+    }
+    .value-text{
+        color:#111827;
+        font-size:12px;
+        font-weight:600;
+    }
+    /* Info Button */
+    .info-btn{
+        display: inline-block;
+        padding: 7px 12px;
+        background: #EFF6FF;
+        color: #2563EB !important;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all .25s ease;
+        border: 1px solid #BFDBFE;
+        width: 100%;
+        text-align: center;
+    }
+    .info-btn:hover{
+        background:#1d4ed8;
+        color:#fff !important;
+        text-decoration:none;
+    }
+    .contect-position {
+        top: 0px;
+    }
+    .mobile_rows_per_page_2 {
+        background-color: transparent;
+        padding: 5px 10px;
+        border-radius: 7px;
+        text-align: right;
+    }
+    .mobile_per_row {
+        display: none;
+    }
+}
+
+
+@media screen and (max-width: 767.98px) {
+
+    /* Main row */
+    .mobile_filter_search_div_1 {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+    }
+
+    /* Rows per page wrapper */
+    .mobile_rows_per_page_2 {
+        display: flex !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Hide label only */
+    .mobile_rows_per_page_2 .mobile_per_row {
+        display: none !important;
+    }
+
+    /* Select box */
+    .mobile_rows_per_page_2 .selectbox-div {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        padding: 0 4px !important;
+    }
+
+    .mobile_rows_per_page_2 #row_per_page {
+        width: 65px !important;
+        min-width: 65px !important;
+        height: 32px !important;
+        font-size: 12px !important;
+        padding: 4px !important;
+    }
+
+    /* Search area */
+    .mobile_filter_search_div_1 > .mobile_rows_per_page:not(.mobile_rows_per_page_2) {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 10px 0 !important;
+        padding: 0 5px !important;
+    }
+
+    /* Buttons area */
+    .mobile_main_buttons {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 5px !important;
+    }
+
+    .mobile_main_buttons .btn-inside-table {
+        width: 100% !important;
+        table-layout: auto !important;
+    }
+
+    /* Hide Table Layout */
+    .mobile_main_buttons .mobile_table_layout_btn {
+        display: none !important;
+    }
+
+    /* Keep CSV and ADD buttons visible */
+    .mobile_main_buttons .mobile_csv_btn,
+    .mobile_main_buttons td:last-child {
+        display: table-cell !important;
+        white-space: nowrap !important;
+        padding: 0 3px !important;
+    }
+
+    .mobile_main_buttons .mobile_csv,
+    .mobile_main_buttons .btn-green-filled {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+        font-size: 10px !important;
+        padding: 7px 6px !important;
+    }
+
+    /* Position rows-per-page selector on the right of ADD */
+    .mobile_rows_per_page_2 {
+        order: 3 !important;
+    }
+
+    .mobile_main_buttons {
+        order: 2 !important;
+    }
+    .org-card {
+        cursor: pointer;
+    }
+    .sales-rep-filter-col {
+        margin-bottom: 8px;
+    }
+}
+
+.sales-rep-style {
+    border: 1px solid #d3d3d3;
+    border-radius: 1rem;
+    height: 2.1rem;
+    padding: 0 8px 0 10px;
+    background-color: #ffffff;
+}
+.sales-rep-style .sales-rep-label {
+    color: #b3b3b3;
+    border-right: 1px solid #d3d3d3;
+    padding-right: 8px;
+    margin-right: 6px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.sales-rep-style .select2-container {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto !important;
+    border: none !important;
+    height: 1.8rem !important;
+    box-shadow: none !important;
+}
+.sales-rep-style .select2-container--default .select2-selection--single {
+    background-color: transparent !important;
+    border: none !important;
+    height: 1.8rem !important;
+    outline: none !important;
+    position: relative;
+}
+.sales-rep-style .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 1.8rem !important;
+    color: #47D6B6 !important;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding-left: 2px !important;
+    padding-right: 42px !important;
+}
+.sales-rep-style .select2-container--default .select2-selection--single .select2-selection__placeholder {
+    color: #b3b3b3 !important;
+    font-weight: 500;
+}
+.sales-rep-style .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 1.8rem !important;
+    width: 20px;
+    right: 1px;
+    z-index: 1;
+}
+.sales-rep-style .select2-container--default .select2-selection--single .select2-selection__clear {
+    color: #b3b3b3;
+    background: transparent;
+    border: none;
+    height: 1.8rem !important;
+    line-height: 1.8rem !important;
+    margin-right: 22px !important;
+    padding: 0 4px !important;
+    position: relative;
+    z-index: 3;
+    cursor: pointer;
+}
+.sales-rep-style .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+    color: #323232;
+}
+@media (min-width: 769px) {
+    /* one row, aligned */
+    .mobile_main_buttons .btn-inside-table {
+        table-layout: auto;
+    }
+    .mobile_main_buttons .btn-inside-table td {
+        vertical-align: middle;
+        padding: 0 4px;
+        white-space: nowrap;
+    }
+
+    /* shared button base (Small size) */
+    .mobile_main_buttons .btn-inside-table button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100% !important;
+        min-width: 90px;
+        height: 2.1rem;
+        padding: 0 .9rem !important;
+        margin: 0 !important;
+        font-size: .65rem !important;
+        font-weight: 700;
+        line-height: 1;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0,0,0,.12);
+        transition: background-color .15s, box-shadow .15s, color .15s;
+    }
+}
+
+/* CSV Export = Tertiary (#B3B3B3 / hover #717070) */
+.btn-inside-table .btn-grey-text {
+    background-color: #B3B3B3;
+    color: #fff;
+    border: 1px solid #B3B3B3;
+}
+.btn-inside-table .btn-grey-text:hover {
+    background-color: #818181;
+    border-color: #818181;
+}
+.btn-inside-table .btn-grey-text:focus {
+    background-color: #818181;
+    border-color: #47D6B6;
+    box-shadow: 0 0 0 2px #B5EFE2;
+}
+.btn-inside-table .btn-grey-text:active {
+    background-color: #B3B3B3 !important;
+    border-color: #B3B3B3 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.25);
+}
+
+/* Table Layout = Minimal (#F5F5F5 with grey text) */
+.btn-inside-table .btn-grey-filled {
+    background-color: #F5F5F5;
+    color: #B3B3B3;
+    border: 1px solid #DEDEDE;
+}
+.btn-inside-table .btn-grey-filled:hover {
+    background-color: #F5F5F5;
+    color: #818181;
+    border-color: #CAC9C9;
+}
+.btn-inside-table .btn-grey-filled:focus {
+    background-color: #F5F5F5;
+    border-color: #47D6B6;
+    box-shadow: 0 0 0 2px #B5EFE2;
+}
+.btn-inside-table .btn-grey-filled:active {
+    box-shadow: 0 3px 6px rgba(0,0,0,.2);
+}
+
+/* Add Org = Primary */
+.btn-inside-table .btn-green-filled {
+    background-color: #47D6B6;
+    color: #fff;
+    border: 1px solid #47D6B6;
+}
+.btn-inside-table .btn-green-filled:hover {
+    background-color: #39AB92;
+    border-color: #39AB92;
+}
+.btn-inside-table .btn-green-filled:focus {
+    background-color: #39AB92;
+    border-color: #39AB92;
+    box-shadow: 0 0 0 3px #B5EFE2;
+}
+.btn-inside-table .btn-green-filled:active {
+    background-color: #47D6B6 !important;
+    border-color: #47D6B6 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.25);
+}
+.btn-inside-table button:disabled {
+    background-color: #E9F7F4;
+    border-color: #E9F7F4;
+    color: #fff;
+    box-shadow: none;
+}
+@media (min-width: 769px) {
+    /* tighten the toolbar row */
+    .mobile_filter_search_div_1 {
+        flex-wrap: nowrap;
+        align-items: center;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    /* rows per page: shrink */
+    .mobile_rows_per_page_2 {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+        margin: 0 8px 0 0 !important;
+        padding: 0;
+    }
+    .mobile_rows_per_page_2 > .col-lg-8,
+    .mobile_rows_per_page_2 > .col-lg-4 {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+        padding: 0 4px;
+    }
+    .mobile_rows_per_page_2 .selectbox-div {
+        padding-left: 8px;
+    }
+
+    /* search: take the leftover space */
+    .mobile_filter_search_div_1 > .col-lg-3.ml-auto {
+        flex: 1 1 auto;
+        max-width: 260px;
+        margin-left: 0 !important;
+        padding: 0 8px;
+    }
+
+    /* sales rep + buttons: size to content, no overflow */
+    .mobile_main_buttons {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+        margin-right: 0 !important;
+        /* padding: 0 8px 0 0; */
+    }
+    .mobile_main_buttons > .row {
+        flex-wrap: nowrap;
+        margin: 0;
+    }
+    .mobile_main_buttons .sales-rep-filter-col {
+        flex: 0 0 170px;
+        max-width: 170px;
+        padding: 0 6px 0 0;
+        margin-bottom: 0;
+    }
+    .mobile_main_buttons .sales-rep-filter-col + .col-md-7 {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+        padding: 0;
+    }
+
+    /* buttons: compact, equal gap */
+    .mobile_main_buttons .btn-inside-table {
+        width: auto !important;
+    }
+    .mobile_main_buttons .btn-inside-table td {
+        padding: 0 3px;
+    }
+    .mobile_main_buttons .btn-inside-table button {
+        min-width: 0;
+        width: auto !important;
+        /* padding: 0 .7rem !important; */
+        font-size: .6rem !important;
+    }
+    /* remove the inline margin/width on Add Org */
+    .mobile_main_buttons #add_organization {
+        margin-right: 0 !important;
+        width: auto !important;
+    }
+    /* search takes all leftover space */
+    .mobile_filter_search_div_1 > .col-lg-3.ml-auto {
+        flex: 1 1 auto;
+        max-width: none;
+    }
+
+    /* sales rep + buttons pinned to the right edge */
+    .mobile_filter_search_div_1 > .mobile_main_buttons {
+        margin-left: auto !important;
+        margin-right: 0 !important;
+        /* padding-right: 0; */
+    }
+
+    /* last button flush with the card edge */
+    .mobile_main_buttons .btn-inside-table td:last-child {
+        padding-right: 0;
+    }
+}
+@media (min-width: 769px) {
+    /* remove the container's side padding */
+    .contect-position {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        padding-top: 1rem !important;
+    }
+
+    /* card goes edge to edge inside the container */
+    .contect-position > .mobile_main_div_1 {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        max-width: 100%;
+    }
+
+    /* toolbar and table keep a small, equal inset */
+    .mobile_filter_search_div_1,
+    .mobile_table_padding {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+}
 </style>
 
 <div class="container-fluid mb-5 contect-position">
-    <div class="se-pre-con"></div>
+    {{-- <div class="se-pre-con"></div> --}}
 
     @section('back-btn')
         <a href="{{ route('home') }}" class="home-btn-color" title="Back to home">BACK TO HOME</a>
@@ -311,7 +919,18 @@
     @section('order-header')
         @if( $active_page == 'organizations_customers') CUSTOMERS @else LEADS @endif
     @endsection
-<div class="col-md-12 mt-4">
+
+    @section('back-btn-Mobile')
+        <a href="{{ route('home') }}" class="home-btn-color" title="Back to home">< BACK</a>
+    @endsection
+
+    <div class="col-md-12 back_home_mobile">
+        <strong>
+            @yield('back-btn-Mobile')
+        </strong>
+    </div>
+
+    <div class="col-md-12 mt-4 mobile_display_none">
         {{-- <div class="row">
             <div class="col-md-2 ml-auto text-right">
                 @can('add organizations')
@@ -396,15 +1015,15 @@
         </div>
     </div> --}}
 
-    <div class="col-md-12">
-        <div class="card" style="border-radius: 0rem">
+    <div class="col-md-12 mobile_main_div_1">
+        <div class="card mobile_card_unset" style="border-radius: 0rem">
             <div class="card-body" style="padding: 0">
-                <div class="row mt-3">
-                    <div class="col-lg-3 mt-1 ml-1 row align-items-center">
-                        <div class="col-lg-8" style="font-size: .8rem;color:#B3B3B3;font-weight: 500;">
+                <div class="row mt-3 mobile_filter_search_div_1 mobile_margin_unset">
+                    <div class="col-lg-3 mt-1 ml-1 row align-items-center mobile_rows_per_page mobile_rows_per_page_2">
+                        <div class="col-lg-8 col-7 mobile_per_row" style="font-size: .8rem;color:#B3B3B3;font-weight: 500;">
                             Show rows per page
                         </div>
-                        <div class="col-lg-4 selectbox-div">
+                        <div class="col-lg-4 col-12 selectbox-div">
                             <select class="dropdown-style-grey" name="row_per_page" id="row_per_page">
                                 <option value="50">50</option>
                                 <option value="75">75</option>
@@ -412,46 +1031,63 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-lg-3  ml-auto">
+                    <div class="col-lg-3 mobile_rows_per_page ml-auto">
                         <div class="row">
-                            <div class="col-lg-1" style="border-bottom: 1px solid #B3B3B3 !important;">
+                            <div class="col-lg-1 col-1 mobile_border_unset" style="border-bottom: 1px solid #B3B3B3;">
                                 <i class="fa fa-search" aria-hidden="true" style="font-size: 19px;color: #B3B3B3;top: 23%;position: relative;"></i>
                             </div>
-                            <div class="col-lg-10 text-center" style="border-bottom: 1px solid #B3B3B3 !important;">
-                                <input class="searchbox-layout"  type="text" id="searchbox" placeholder="@if( $active_page == 'organizations_customers') Search Customers @else Search Leads @endif">
+                            <div class="col-lg-10 col-10 mobile_border_unset text-center" style="border-bottom: 1px solid #B3B3B3;">
+                                <input class="searchbox-layout"  type="text" id="searchbox" placeholder="@if( $active_page == 'organizations_customers') Search Organization @else Search Leads @endif">
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4 ml-auto mr-3">
-                        <table style="width: 100%;" class="btn-inside-table">
-                            <tr>
-                                <td></td>
-                                <td>
-                                    @can('add orders')
-                                        <button class="btn-grey-text" data-type="{{ $active_page }}" title="Export CSV" style="outline: unset;" onclick="exportReport(this)">
-                                            CSV Export
-                                        </button>
-                                    @endcan
-                                </td>
-                                <td>
-                                    @can('view team store orders')
-                                        <button class="btn-grey-filled" data-toggle="modal" data-target="#layout_modal">
-                                            Table Layout
-                                        </button>
-                                    @endcan
-                                </td>
-                                <td>
-                                    @can('add organizations')
-                                        <button class="btn-green-filled" style="outline: unset;width:70%;margin-right: 1.2rem;" href="#" id="add_organization" title="Add Organization">
-                                            @if( $active_page == 'organizations_customers')ADD ORG @else ADD LEAD @endif&nbsp;&nbsp;<i class="fa fa-plus" aria-hidden="true"></i>
-                                        </button>
-                                    @endcan
-                                </td>
-                            </tr>
-                        </table>
+                    <div class="col-lg-5 col-md-6 mr-3 mobile_main_buttons">
+                        <div class="row align-items-center">
+                            <div class="col-12 col-md-5 sales-rep-filter-col">
+                                <div class="d-flex align-items-center sales-rep-style">
+                                    <div class="sales-rep-label">Sales rep</div>
+                                    <select class="form-control form-input select2-sales-rep-filter" id="sales_rep_filter" name="rep">
+                                        <option value=""></option>
+                                        @foreach ($users as $user)
+                                            <option value="{{ $user->id }}" {{ request('rep') == $user->id ? 'selected' : '' }}>{{ $user->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-7">
+                                <table style="width: 100%;" class="btn-inside-table">
+                                    <tr>
+                                        <td class="mobile_table_layout_btn"></td>
+                                        <td class="mobile_csv_btn">
+                                            @can('add orders')
+                                                <button class="btn-grey-text mobile_csv" data-type="{{ $active_page }}" title="Export CSV" style="outline: unset;" onclick="exportReport(this)">
+                                                    CSV Export
+                                                </button>
+                                            @endcan
+                                        </td>
+                                        <td class="mobile_table_layout_btn">
+                                            @can('view team store orders')
+                                                <button class="btn-grey-filled" data-toggle="modal" data-target="#layout_modal">
+                                                    Table Layout
+                                                </button>
+                                            @endcan
+                                        </td>
+                                        <td>
+                                            @can('add organizations')
+                                                <button class="btn-green-filled mobile_csv" style="outline: unset;width:70%;margin-right: 1.2rem;" href="#" id="add_organization" title="Add Organization">
+                                                    @if( $active_page == 'organizations_customers')ADD ORG @else ADD LEAD @endif&nbsp;&nbsp;<i class="fa fa-plus" aria-hidden="true"></i>
+                                                </button>
+                                            @endcan
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        
                     </div>
                 </div>
-                <div class="col-md-12 mt-3">
+                <div class="col-md-12 mt-3 mobile_table_padding">
                     <div class="table-responsive">
                         <div id="alphabet-filter"></div>
 
@@ -502,6 +1138,110 @@
                             </tbody>
                         </table>
                     </div>
+
+
+                    <div class="org-mobile-cards">
+                        @foreach ($organizations as $organization)
+                            <div class="org-card">
+                                <div class="org-header">
+                                    <div class="org-info">
+                                        <h5>
+                                            <a class="mobile_organizatin_name" href="{{ route('organizations.info', ['id' => $organization->id]) }}">
+                                                {{ $organization->organization_name }}
+                                            </a>
+                                        </h5>
+                                        @php
+                                            $website = trim($organization->website);
+                                            $url = preg_match('/^https?:\/\//i', $website)
+                                                ? $website
+                                                : 'https://' . $website;
+                                        @endphp
+
+                                        <p>
+                                            <a href="{{ $url }}" target="_blank" rel="noopener noreferrer">
+                                                {{ $website }}
+                                            </a>
+                                        </p>
+                                    </div>
+
+                                    <small>{{ $organization->sport }}</small>
+                                </div>
+
+                                <div class="org-body">
+                                    <div class="row" style="margin: unset;">
+                                        <div class="col-6 mobile_padding_unset">
+                                            <span>SALES REP</span>
+                                            <strong>{{ $organization->name ?? '-'  }}</strong>
+                                        </div>
+                                        <div class="col-6">
+                                            <span>SIZE OF CLUB</span>
+                                            <strong>{{$organization->size_of_club ?? '-' }}</strong>
+                                        </div>
+                                        <div class="col-6 mobile_padding_unset">
+                                            <span>CITY</span>
+                                            <strong>{{$organization->shipping_city ?? '-' }}</strong>
+                                        </div>
+                                        <div class="col-6">
+                                            <span>STATE</span>
+                                            <strong>{{$organization->shipping_state ?? '-' }}</strong>
+                                        </div>
+                                        <div class="col-6 mobile_padding_unset">
+                                            <span> POSTAL CODE</span>
+                                            <strong>{{$organization->shipping_postal_code ?? '-' }}</strong>
+                                        </div>
+                                        <div class="col-6">
+                                            <span> COUNTRY</span>
+                                            <strong>{{$organization->shipping_country ?? '-' }}</strong>
+                                        </div>
+                                        <div class="col-6 mobile_padding_unset">
+                                            <span> COLORS</span>
+                                            <strong>{{$organization->colors ?? '-' }}</strong>
+                                        </div>
+                                        <div class="col-6">
+                                            <span>SALES TAX</span>
+                                            <strong>{{$organization->sales_tax ?? '-' }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="org-footer">
+                                    <div class="row" style="margin: unset; width: 100%;">
+
+                                        <div class="col-3 mobile_padding_unset">
+                                            <span class="mobile_display_block text-muted">TAX STATUS</span>
+
+                                            @if($organization->sales_tax_active)
+                                                <span class="tax-badge tax-active">Yes</span>
+                                            @else
+                                                <span class="tax-badge tax-inactive">No</span>
+                                            @endif
+                                        </div>
+
+                                        <div class="col-6 mobile_padding_unset">
+                                            <div>
+                                                <span class="label-text">Created:</span>
+                                                <span class="value-text">{{ $organization->created_at->format('m-d-Y') }}</span>
+                                            </div>
+
+                                            <div>
+                                                <span class="label-text">Updated:</span>
+                                                <span class="value-text">{{ $organization->updated_at->format('m-d-Y') }}</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-3 mobile_padding_unset text-end">
+                                            <a href="{{ route('organizations.info', ['id' => $organization->id]) }}"
+                                            class="info-btn">
+                                                Info
+                                            </a>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
                 </div>
                 <div class="col-md-12 mt-2">
                     <div style="float: right">
@@ -663,6 +1403,28 @@
 @include('pages.contacts.organizations.people_create_modal')
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(document).on('click', '.org-card', function(e) {
+
+        // Website link එක click කළොත් card navigation නවත්වන්න
+        if ($(e.target).closest('.org-info p a').length) {
+            return;
+        }
+
+        // වෙනත් links හෝ buttons වල default actions වලට බාධා නොකරන්න
+        if ($(e.target).closest('a, button, input, select, textarea').length) {
+            return;
+        }
+
+        // Organization name එකේ route එකටම navigate කරන්න
+        let url = $(this).find('.mobile_organizatin_name').attr('href');
+
+        if (url) {
+            window.location.href = url;
+        }
+    });
+</script>
 <script>
     //Alphabet filter
     document.addEventListener('DOMContentLoaded', function() {
@@ -746,9 +1508,19 @@
             setUrlParameter(newSearch);
         }
     });
-     function setUrlParameter(orgTxt){
+     function setUrlParameter(orgTxt, repId){
         var type = @json($active_page);
-        var params = {'org': orgTxt, 'type': type};
+        var repValue = (repId !== undefined) ? repId : ($('#sales_rep_filter').val() || '');
+        var params = {'type': type};
+
+        if (orgTxt !== undefined && orgTxt !== null && orgTxt.trim() !== '') {
+            params.org = orgTxt.trim();
+        }
+
+        if (repValue !== undefined && repValue !== null && String(repValue).trim() !== '') {
+            params.rep = String(repValue).trim();
+        }
+
         var new_url = '{{ route("organizations")}}?' + jQuery.param(params);
         window.history.pushState('page2', 'Title', new_url);
         location.reload();
@@ -808,6 +1580,35 @@
 
         $('.select2-organization-modal').select2({
             dropdownParent: $('#organization_create_modal')
+        });
+
+        $('.select2-sales-rep-filter').select2({
+            width: '100%',
+            placeholder: 'All',
+            allowClear: true
+        });
+
+        $('#sales_rep_filter').on('select2:unselecting', function () {
+            $(this).data('unselecting', true);
+        }).on('select2:opening', function (e) {
+            if ($(this).data('unselecting')) {
+                $(this).removeData('unselecting');
+                e.preventDefault();
+            }
+        }).on('select2:clear', function () {
+            const currentRep = getUrlParameter('rep') || '';
+            if (String(currentRep) !== '') {
+                const searchValue = $('#searchbox').val() ? $('#searchbox').val().trim() : '';
+                setUrlParameter(searchValue, '');
+            }
+        }).on('change', function () {
+            const currentRep = getUrlParameter('rep') || '';
+            const newRep = $(this).val() || '';
+
+            if (String(currentRep) !== String(newRep)) {
+                const searchValue = $('#searchbox').val() ? $('#searchbox').val().trim() : '';
+                setUrlParameter(searchValue, newRep);
+            }
         });
 
         // Organization Table Layout

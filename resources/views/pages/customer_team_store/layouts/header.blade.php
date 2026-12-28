@@ -569,6 +569,211 @@
             right: 7px !important;
         }
     }
+
+    /* =========================================================
+    Team Store Header - Mobile Layout
+    ========================================================= */
+
+    @media (max-width: 767.98px) {
+
+        .team-store-header-bar {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 60px;
+            padding: 15px 20px;
+        }
+
+        /* -----------------------------------------
+        Mobile Hamburger - LEFT
+        ----------------------------------------- */
+
+        .team-store-mobile-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            margin: 0;
+            border: 0;
+            background: transparent !important;
+            flex-shrink: 0;
+            z-index: 2;
+            box-shadow: unset !important;
+        }
+
+        .team-store-mobile-toggle span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            margin: 3px 0;
+            background: currentColor;
+            border-radius: 2px;
+        }
+
+
+        /* -----------------------------------------
+        Logo - CENTER
+        ----------------------------------------- */
+
+        .team-store-brand {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            z-index: 1;
+        }
+
+        .team-store-brand-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .team-store-brand-logo {
+            display: block;
+            max-width: 140px;
+            width: auto;
+            height: auto;
+            max-height: 42px;
+            object-fit: contain;
+        }
+
+
+        /* -----------------------------------------
+        Header Actions / Cart - RIGHT
+        ----------------------------------------- */
+
+        .team-store-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-left: auto;
+            flex-shrink: 0;
+            z-index: 2;
+        }
+
+        .team-store-cart-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            margin: 0;
+        }
+
+        .team-store-cart-button i {
+            font-size: 20px;
+        }
+
+        /* Hide "My cart (0)" on mobile */
+        .team-store-cart-button .cart_text {
+            display: none;
+        }
+
+
+        /* -----------------------------------------
+        Desktop Navigation - Hide on Mobile
+        ----------------------------------------- */
+
+        .team-store-desktop-nav {
+            display: none;
+        }
+
+
+        /* -----------------------------------------
+        Mobile Menu
+        ----------------------------------------- */
+
+        .team-store-mobile-menu {
+            display: none;
+        }
+
+        .team-store-mobile-menu.active {
+            display: block;
+        }
+        .store-light-theme {
+            background-color: rgb(237, 237, 237) !important;
+        }
+    }
+
+
+    /* =========================================================
+    Small Mobile Screens
+    ========================================================= */
+
+    @media (max-width: 380px) {
+
+        .team-store-header-bar {
+            min-height: 55px;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .team-store-brand-logo {
+            max-width: 115px;
+            max-height: 36px;
+        }
+
+        .team-store-mobile-toggle,
+        .team-store-cart-button {
+            width: 36px;
+            height: 36px;
+        }
+
+        .team-store-cart-button i {
+            font-size: 18px;
+        }
+    }
+
+@media (max-width: 767.98px) {
+
+    /* Hide "My cart (0)" text */
+    .team-store-cart-button .cart_text {
+        display: none !important;
+    }
+
+    .team-store-cart-button {
+        position: relative !important;
+    }
+
+    /* Red cart quantity badge */
+    .team-store-mobile-cart-count {
+        position: absolute;
+        top: 25px;
+        right: -9px;
+
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+
+        background: #e53935 !important;
+        color: #fff !important;
+
+        border-radius: 50%;
+        border: 2px solid #fff;
+
+        font-size: 9px !important;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+
+        z-index: 10;
+    }
+}
+
 </style>
 
 @if ($store->store_status != 1 && $isSessionAvailable)
@@ -650,12 +855,15 @@
                 aria-expanded="false"
                 aria-controls="cart-content"
                 aria-label="Open cart">
-                <img
-                    src="{{ asset('assets/img/teamStore/cart.png') }}"
-                    alt="Cart">
+
+                <i class="fas fa-shopping-cart"></i>
 
                 <span class="team-store-cart-label cart_text">
                     My cart (0)
+                </span>
+
+                <span class="team-store-mobile-cart-count" id="team-store-mobile-cart-count">
+                    0
                 </span>
             </button>
 
@@ -674,7 +882,7 @@
                     </span>
                 </div>
 
-                <div id="cart-items-container"></div>
+                <div id="cart-items-container" style="max-height: 240px;overflow: hidden;overflow-y: scroll;"></div>
 
                 <div class="team-store-cart-summary">
                     <div class="team-store-cart-subtotal-row">
@@ -867,11 +1075,24 @@
             }
         });
 
-        cartContent.addEventListener('click', function (event) {
-            event.stopPropagation();
+        /*
+         * Keep cart clicks available for delegated cart-item actions.
+         *
+         * Previously every click inside #cart-content called stopPropagation().
+         * That prevented the dynamically-rendered delete button from reaching
+         * its document-level delegated click handler.
+         *
+         * Instead, close the cart only when the click is actually outside the
+         * cart button and the cart dropdown.
+         */
+        document.addEventListener('click', function (event) {
+            if (
+                !cartContent.contains(event.target)
+                && !cartButton.contains(event.target)
+            ) {
+                closeCart();
+            }
         });
-
-        document.addEventListener('click', closeCart);
 
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
@@ -889,67 +1110,132 @@
         updateCart();
     });
 
-    $(document).on('click', '.team-store-cart-delete', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
+    /*
+     * Cart items are created dynamically by displayCartItems().
+     *
+     * Delegate the delete event from #cart-content itself so the dynamically
+     * generated buttons always work and do not depend on the click reaching
+     * document.
+     */
+    $('#cart-content')
+        .off('click.teamStoreCartDelete', '.team-store-cart-delete')
+        .on(
+            'click.teamStoreCartDelete',
+            '.team-store-cart-delete',
+            function (event) {
+                event.preventDefault();
+                event.stopPropagation();
 
-        const productId = $(this).data('product-id');
-        const cartItemId = $(this).data('cart-item-id');
-        const storeId = $('#store-id-primary').val();
+                const $button = $(this);
+                const productId = $button.attr('data-product-id');
+                const cartItemId = $button.attr('data-cart-item-id');
+                const storeId = $('#store-id-primary').val();
 
-        Swal.fire({
-            title: 'Are you sure?',
-            text: 'This product will be removed from your cart!',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!'
-        }).then((result) => {
-            if (!result.isConfirmed) {
-                return;
-            }
+                if (!cartItemId) {
+                    console.error(
+                        'Cart delete failed: cart item id is missing.',
+                        {
+                            productId: productId,
+                            storeId: storeId
+                        }
+                    );
 
-            $.ajax({
-                url: "{{ makeStoreDomainRoute('cartDeleteStore') }}",
-                method: 'POST',
-                data: {
-                    product_id: productId,
-                    store_id: storeId,
-                    cartItemId: cartItemId,
-                    _token: '{{ csrf_token() }}'
-                },
-                beforeSend: function () {
-                    $('.se-pre-con').fadeIn('slow');
-                },
-                success: function () {
-                    updateCart();
-
-                    Swal.fire({
-                        position: 'top',
-                        icon: 'success',
-                        title: 'Product removed from cart!',
-                        showConfirmButton: false,
-                        timer: 2000,
-                        toast: true
-                    });
-                },
-                error: function () {
                     Swal.fire({
                         position: 'top',
                         icon: 'error',
-                        title: 'Failed to remove product!',
+                        title: 'Unable to remove this cart item.',
                         showConfirmButton: false,
-                        timer: 2000,
+                        timer: 2200,
                         toast: true
                     });
-                },
-                complete: function () {
-                    $('.se-pre-con').fadeOut('slow');
+
+                    return;
                 }
-            });
-        });
-    });
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: 'This product will be removed from your cart!',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (!result.isConfirmed) {
+                        return;
+                    }
+
+                    $.ajax({
+                        url: "{{ makeStoreDomainRoute('cartDeleteStore') }}",
+                        method: 'POST',
+                        dataType: 'json',
+                        data: {
+                            product_id: productId,
+                            store_id: storeId,
+                            cartItemId: cartItemId,
+                            _token: '{{ csrf_token() }}'
+                        },
+                        beforeSend: function () {
+                            $button.prop('disabled', true);
+                            $('.se-pre-con').fadeIn('slow');
+                        },
+                        success: function (response) {
+                            if (
+                                response
+                                && response.success === false
+                            ) {
+                                Swal.fire({
+                                    position: 'top',
+                                    icon: 'error',
+                                    title: response.message
+                                        || 'Failed to remove product!',
+                                    showConfirmButton: false,
+                                    timer: 2200,
+                                    toast: true
+                                });
+
+                                return;
+                            }
+
+                            updateCart();
+
+                            Swal.fire({
+                                position: 'top',
+                                icon: 'success',
+                                title: 'Product removed from cart!',
+                                showConfirmButton: false,
+                                timer: 2000,
+                                toast: true
+                            });
+                        },
+                        error: function (xhr) {
+                            console.error(
+                                'Cart delete request failed.',
+                                xhr.responseJSON
+                                    || xhr.responseText
+                                    || xhr
+                            );
+
+                            Swal.fire({
+                                position: 'top',
+                                icon: 'error',
+                                title:
+                                    xhr.responseJSON?.message
+                                    || xhr.responseJSON?.error
+                                    || 'Failed to remove product!',
+                                showConfirmButton: false,
+                                timer: 2500,
+                                toast: true
+                            });
+                        },
+                        complete: function () {
+                            $button.prop('disabled', false);
+                            $('.se-pre-con').fadeOut('slow');
+                        }
+                    });
+                });
+            }
+        );
 
     function updateCart() {
         $.ajax({
@@ -1062,5 +1348,7 @@
         $('.cart_text').text(`My cart (${cartCount})`);
         $('.go_to_cart').text(`Go To Cart (${cartCount})`);
         $('#team-store-cart-count-badge').text(cartCount);
+
+        $('#team-store-mobile-cart-count').text(cartCount);
     }
 </script>

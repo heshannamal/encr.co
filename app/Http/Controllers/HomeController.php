@@ -41,8 +41,11 @@ use App\Models\PurchaseorderReceipt;
 use App\Services\NotificationBuilderService;
 use App\Models\OtherPayment;
 use App\Services\PaymentService;
+use App\Services\OrderTypeTotalsService;
 use App\Models\CustomerEnquiry;
 use App\Models\SupportConversation;
+use App\Models\OrganizationSampleShipment;
+use App\Models\SubProduct;
 
 class HomeController extends Controller
 {
@@ -758,227 +761,48 @@ class HomeController extends Controller
 
     private function SuperAdminDashboard(Request $request)
     {
-        $authUsers = User::where('user_role_id', 2)->get();
-            // $users = Auth::user();
-
-            $userArray = array();
-            foreach ($authUsers as $authUser) {
-                $userArray[] = $authUser->id;
-            }
-
-            $orders = Order::with('organizationDetails', 'userDetails')
-                ->where('active', 1)
-                ->whereIn('user_id', [Auth::user()->id, $userArray])
-                ->orderBy('order_no', 'desc')
-                ->take(6)
-                ->get();
-
-            // Loop through each order to eager load the orderItems and factoryDetails relationship
-            $orders->load(['orderItems.factoryDetails']);
-
-
-            $organizations = Organization::get(['sport', 'id']);
-
-            $sports = Sport::where('active', 1)->get();
-
-            // $days = [];
-            // $totals = [];
-
-            // $today = Carbon::now();
-
-            // for ($i = 0; $i < 7; $i++) {
-            //     $currentDay = $today->copy()->subDays($i);
-
-            //     $dayName = $currentDay->format('D');
-
-            //     $days[] = $dayName;
-
-            //     $startOfDay = $currentDay->copy()->startOfDay();
-            //     $endOfDay = $currentDay->copy()->endOfDay();
-
-            //     $orders1 = Order::whereBetween('created_at', [$startOfDay, $endOfDay])->get();
-
-            //     $totalAmount = $orders1->sum('order_total');
-
-            //     $totals[] = $totalAmount;
-            // }
-
-            $lastMonthStart = Carbon::now()->subMonth()->startOfMonth();
-            $lastMonthEnd   = Carbon::now()->subMonth()->endOfMonth();
-
-            $days = [];
-            $totals = [];
-            $categoryTotals = [];
-
-            $currentDay = $lastMonthStart->copy();
-
-            $testOrganizationIdSet = $this->getTestOrgId();
-
-            while ($currentDay->lte($lastMonthEnd)) {
-                $dayLabel = $currentDay->format('d M');
-                $days[] = $dayLabel;
-
-                $startOfDay = $currentDay->copy()->startOfDay();
-                $endOfDay   = $currentDay->copy()->endOfDay();
-
-                $orders = Order::where('active', 1)
-                    ->whereNotNull('production_date')
-                    ->whereRaw('LOWER(order_description) NOT LIKE ?', ['%remake%'])
-                    ->whereNotIn('organization_id', $testOrganizationIdSet)
-                    ->whereNotIn('order_status_id', [7])
-                    ->whereIn('order_status_id', [3, 4, 8])
-                    ->where('organization_id', '!=', 1377)
-                    ->with('organizationDetails') // needed for internal_team
-                    ->whereBetween(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), [$startOfDay, $endOfDay])
-                    ->get();
-
-                // Initialize category sums
-                $bulk = $tsr = $wl = $ito = $all = 0;
-
-                foreach ($orders as $order) {
-                    if (optional($order->organizationDetails)->internal_team == 0) {
-                        $all += $order->order_total;
-                    }
-
-                    if (strpos($order->order_no, 'TSR') !== 0 && $order->plorder == 0 && optional($order->organizationDetails)->internal_team == 0) {
-                        $bulk += $order->order_total;
-                    }
-
-                    if (strpos($order->order_no, 'TSR') === 0 && optional($order->organizationDetails)->internal_team == 0) {
-                        $tsr += $order->order_total;
-                    }
-
-                    if ($order->plorder == 1 && optional($order->organizationDetails)->internal_team == 0) {
-                        $wl += $order->order_total;
-                    }
-
-                    if (optional($order->organizationDetails)->internal_team == 1) {
-                        $ito += $order->order_total;
-                    }
-                }
-
-
-                $totalAmount = $orders->sum('order_total');
-
-                $totals[] = $totalAmount;
-                $categoryTotals[] = [
-                    'Bulk' => $bulk,
-                    'TSR' => $tsr,
-                    'WL' => $wl,
-                    'ITO' => $ito,
-                    'Total' => $totalAmount,
-                ];
-
-                $currentDay->addDay();
-            }
-
-
-
-            // $days = array_reverse($days);
-            // $totals = array_reverse($totals);
-
-            $monthlyTotals = Order::selectRaw('YEAR(created_at) as year, MONTH(created_at) as month, ROUND(SUM(order_total), 2) as total24')
-                ->whereYear('created_at', 2024)->where('write_off_order', 0)
-                ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
-                ->get();
-
-            $total2024 = $monthlyTotals->pluck('total24')->toArray();
-
-            $monthlyTotals = Order::selectRaw('YEAR(created_at) as year, MONTH(created_at) as month, ROUND(SUM(order_total), 2) as total24')
-                ->whereYear('created_at', 2023)->where('write_off_order', 0)
-                ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
-                ->get();
-
-            $total2023 = $monthlyTotals->pluck('total24')->toArray();
-
-            $monthlyTotals = Order::selectRaw('YEAR(created_at) as year, MONTH(created_at) as month, ROUND(SUM(order_total), 2) as total24')
-                ->whereYear('created_at', 2022)->where('write_off_order', 0)
-                ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
-                ->get();
-
-            $total2022 = $monthlyTotals->pluck('total24')->toArray();
-
-            $monthlyTotals = Order::selectRaw('YEAR(created_at) as year, MONTH(created_at) as month, ROUND(SUM(order_total), 2) as total24')
-                ->whereYear('created_at', 2021)->where('write_off_order', 0)
-                ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
-                ->get();
-
-            $total2021 = $monthlyTotals->pluck('total24')->toArray();
-
-            $currentMonth = Carbon::now()->startOfMonth();
+        $typeTotals = app(OrderTypeTotalsService::class);
+        $receivableBreakdown = $typeTotals->receivables($this->dashboardPaymentRows());
+        $currentMonth = Carbon::now()->startOfMonth();
             $lastMonth = Carbon::now()->subMonth()->startOfMonth();
             $endOfLastMonth = $currentMonth->copy()->subDay();
             $previousYearSameMonthStart = Carbon::now()->subYear()->startOfMonth();
             $previousYearSameMonthEnd = Carbon::now()->subYear()->endOfMonth();
 
-            // $currentMonthTotal = Order::where('active', 1)
-            //         ->where('order_status_id', '!=', 7)
-            //         ->where('order_status_id', '!=', 1)
-            //         ->where('organization_id', '!=', 2890)
-            //         ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '>=', $currentMonth)
-            //         ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '<', $currentMonth->copy()->addMonth())
-            //         ->sum('order_total');
-
             $testOrganizationIdSet = $this->getTestOrgId();
 
-            $currentMonthTotal = Order::where('active', 1)->where('write_off_order', 0)
+            $salesBreakdown = $typeTotals->summarize(Order::where('active', 1)->where('write_off_order', 0)
                 ->whereNotNull('production_date')
                 ->whereNotIn('organization_id', $testOrganizationIdSet)
                 ->whereNotIn('order_status_id', [7]) // match with previous logic
                 ->whereIn('order_status_id', [3, 4, 8])
-                ->where('organization_id', '!=', 1377)
+                ->whereNotIn('organization_id', [2890, 1377])
                 ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '>=', $currentMonth)
-                ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '<', $currentMonth->copy()->addMonth())
-                ->sum('order_total');
+                ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '<', $currentMonth->copy()->addMonth()));
+            $currentMonthTotal = $salesBreakdown['total'];
 
             $lastMonthTotal = Order::where('active', 1)->where('write_off_order', 0)
                 ->where('order_status_id', '!=', 7)
                 ->where('order_status_id', '!=', 1)
-                ->where('organization_id', '!=', 2890)
+                ->whereNotIn('organization_id', [2890, 1377])
                 ->whereBetween(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), [$lastMonth, $endOfLastMonth])
                 ->sum('order_total');
 
-            // $lastYearLastMonthTotal = Order::where('active', 1)
-            //         ->where('order_status_id', '!=', 7)
-            //         ->where('order_status_id', '!=', 1)
-            //         ->where('organization_id', '!=', 2890)
-            //         ->whereBetween(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), [$previousYearSameMonthStart, $previousYearSameMonthEnd])
-            //         ->sum('order_total');
-
-            $lastYearLastMonthTotal = Order::where('active', 1)->where('write_off_order', 0)
+            $lastYearSalesBreakdown = $typeTotals->summarize(Order::where('active', 1)->where('write_off_order', 0)
                 ->whereNotNull('production_date')
                 ->whereRaw('LOWER(order_description) NOT LIKE ?', ['%remake%'])
                 ->whereNotIn('organization_id', $testOrganizationIdSet)
                 ->whereNotIn('order_status_id', [7])
                 ->whereIn('order_status_id', [3, 4, 8])
-                ->where('organization_id', '!=', 1377)
-                ->whereBetween(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), [$previousYearSameMonthStart, $previousYearSameMonthEnd])
-                ->sum('order_total');
+                ->whereNotIn('organization_id', [2890, 1377])
+                ->whereBetween(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), [$previousYearSameMonthStart, $previousYearSameMonthEnd]));
 
-            // $currentMonthOrderCount = Order::where('active', 1)
-            //         ->where('order_status_id', '!=', 7)
-            //         ->where('order_status_id', '!=', 1)
-            //         ->where('organization_id', '!=', 2890)
-            //         ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '>=', $currentMonth)
-            //         ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '<', $currentMonth->copy()->addMonth())
-            //         ->count();
+            $lastYearLastMonthTotal = $lastYearSalesBreakdown['total'];
+            $lastYearInternalTotal = $lastYearSalesBreakdown['types']['internal']['amount'];
 
-            $currentMonthOrderCount = Order::where('active', 1)
-                ->whereNotNull('production_date')
-                ->whereRaw('LOWER(order_description) NOT LIKE ?', ['%remake%'])
-                ->whereNotIn('organization_id', $testOrganizationIdSet)
-                ->whereNotIn('order_status_id', [7])
-                ->whereIn('order_status_id', [3, 4, 8])
-                ->where('organization_id', '!=', 1377)
-                ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '>=', $currentMonth)
-                ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '<', $currentMonth->copy()->addMonth())
-                ->count();
+            $currentMonthOrderCount = $salesBreakdown['count'];
 
             $percentageChange = 0;
-
-            // if ($lastMonthTotal != 0) {
-            //     $percentageChange = (($currentMonthTotal - $lastMonthTotal) / $lastMonthTotal) * 100;
-            // }
 
             if ($lastYearLastMonthTotal != 0) {
                 $percentageChange = (($currentMonthTotal - $lastYearLastMonthTotal) / $lastYearLastMonthTotal) * 100;
@@ -996,60 +820,30 @@ class HomeController extends Controller
 
             $newPercentageChange = abs($percentageChange);
 
-
-            // $currentMonthQuote = Order::where('created_at', '>=', $currentMonth)
-            //                         ->where('active', 1)
-            //                         ->where('organization_id', '!=', 2890)
-            //                         ->where('order_status_id', 1)
-            //                         ->sum('order_total');
-
-            $currentMonthQuote = Order::where('active', 1)
+            $quoteBreakdown = $typeTotals->summarize(Order::where('active', 1)
                 ->whereNotIn('organization_id', $testOrganizationIdSet)
-                ->where('order_status_id', 1)
-                ->where('organization_id', '!=', 1377)
+                ->whereIn('order_status_id', [1, 3, 4, 8])
+                ->whereNotIn('organization_id', [2890, 1377])
                 ->where('created_at', '>=', $currentMonth)
-                ->where('created_at', '<', $currentMonth->copy()->addMonth())
-                ->sum('order_total');
+                ->where('created_at', '<', $currentMonth->copy()->addMonth()), ['bulk', 'wl']);
+            $currentMonthQuote = $quoteBreakdown['total'];
 
 
             $lastMonthQuote = Order::whereBetween('created_at', [$lastMonth, $currentMonth])
                 ->where('active', 1)
-                ->where('organization_id', '!=', 2890)
-                ->where('order_status_id', 1)
+                ->whereNotIn('organization_id', [2890, 1377])
+                ->whereIn('order_status_id', [1, 3, 4, 8])
                 ->sum('order_total');
 
-            // $lastYearLastMonthQuote = Order::whereBetween('created_at', [$previousYearSameMonthStart, $previousYearSameMonthEnd])
-            //                         ->where('active', 1)
-            //                         ->where('organization_id', '!=', 2890)
-            //                         ->where('order_status_id', 1)
-            //                         ->sum('order_total');
-
-            $lastYearLastMonthQuote = Order::where('active', 1)
+            $lastYearLastMonthQuote = $typeTotals->summarize(Order::where('active', 1)
                 ->whereNotIn('organization_id', $testOrganizationIdSet)
-                ->where('order_status_id', 1)
-                ->where('organization_id', '!=', 1377)
-                ->whereBetween('created_at', [$previousYearSameMonthStart, $previousYearSameMonthEnd])
-                ->sum('order_total');
+                ->whereIn('order_status_id', [1, 3, 4, 8])
+                ->whereNotIn('organization_id', [2890, 1377])
+                ->whereBetween('created_at', [$previousYearSameMonthStart, $previousYearSameMonthEnd]), ['bulk', 'wl'])['total'];
 
-            // $currentMonthQuoteCount = Order::where('created_at', '>=', $currentMonth)
-            //                         ->where('active', 1)
-            //                         ->where('organization_id', '!=', 2890)
-            //                         ->where('order_status_id', 1)
-            //                         ->count();
-
-            $currentMonthQuoteCount = Order::where('active', 1)
-                ->whereNotIn('organization_id', $testOrganizationIdSet)
-                ->where('order_status_id', 1)
-                ->where('organization_id', '!=', 1377)
-                ->where('created_at', '>=', $currentMonth)
-                ->where('created_at', '<', $currentMonth->copy()->addMonth())
-                ->count();
+            $currentMonthQuoteCount = $quoteBreakdown['count'];
 
             $percentageQuote = 0;
-
-            // if ($lastMonthQuote != 0) {
-            //     $percentageQuote = (($currentMonthQuote - $lastMonthQuote) / $lastMonthQuote) * 100;
-            // }
 
             if ($lastYearLastMonthQuote != 0) {
                 $percentageQuote = (($currentMonthQuote - $lastYearLastMonthQuote) / $lastYearLastMonthQuote) * 100;
@@ -1067,42 +861,19 @@ class HomeController extends Controller
 
             $newpercentageQuote = abs($percentageQuote);
 
-
-            // $currentMonthProduction = Order::where('active', 1)
-            //                         ->where('organization_id', '!=', 2890)
-            //                         ->where('order_status_id', 3)
-            //                         ->sum('order_total');
-
-            $currentMonthProduction = Order::where('active', 1)
-                ->whereNotNull('production_date')
+            $productionBreakdown = $typeTotals->summarize(Order::where('active', 1)
                 ->whereRaw('LOWER(order_description) NOT LIKE ?', ['%remake%'])
                 ->whereNotIn('organization_id', $testOrganizationIdSet)
                 ->whereNotIn('order_status_id', [7]) // match with previous logic
                 ->whereIn('order_status_id', [3])
-                ->where('organization_id', '!=', 1377)
-                ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '>=', $currentMonth)
-                ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '<', $currentMonth->copy()->addMonth())
-                ->sum('order_total');
+                ->whereNotIn('organization_id', [2890, 1377]));
+            $currentMonthProduction = $productionBreakdown['total'];
 
-            // $currentMonthProductionCount = Order::where('active', 1)
-            //                         ->where('organization_id', '!=', 2890)
-            //                         ->where('order_status_id', 3)
-            //                         ->count();
-
-            $currentMonthProductionCount = Order::where('active', 1)
-                ->whereNotNull('production_date')
-                ->whereRaw('LOWER(order_description) NOT LIKE ?', ['%remake%'])
-                ->whereNotIn('organization_id', $testOrganizationIdSet)
-                ->whereNotIn('order_status_id', [7])
-                ->whereIn('order_status_id', [3])
-                ->where('organization_id', '!=', 1377)
-                ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '>=', $currentMonth)
-                ->where(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), '<', $currentMonth->copy()->addMonth())
-                ->count();
+            $currentMonthProductionCount = $productionBreakdown['count'];
 
             $lastMonthProduction = Order::whereBetween('created_at', [$lastMonth, $currentMonth])
                 ->where('active', 1)
-                ->where('organization_id', '!=', 2890)
+                ->whereNotIn('organization_id', [2890, 1377])
                 ->where('order_status_id', 3)
                 ->sum('order_total');
 
@@ -1124,35 +895,22 @@ class HomeController extends Controller
 
             $newpercentageProduction = abs($percentageProduction);
 
-
-            // $currentMonthShipping = Order::where('active', 1)
-            //                         ->where('order_status_id', 4)
-            //                         ->where(DB::raw("STR_TO_DATE(ex_factory_date, '%m/%d/%Y')"), '>=', $currentMonth)
-            //                         ->where(DB::raw("STR_TO_DATE(ex_factory_date, '%m/%d/%Y')"), '<', $currentMonth->copy()->addMonth())
-            //                         ->sum('order_total');
-
             $currentMonthShipping = Order::where('active', 1)
                 ->whereNotNull('production_date')
                 ->whereNotNull('ex_factory_date')
                 ->whereNotIn('organization_id', $testOrganizationIdSet)
                 ->where('order_status_id', 4)
-                ->where('organization_id', '!=', 1377)
+                ->whereNotIn('organization_id', [2890, 1377])
                 ->where(DB::raw("STR_TO_DATE(ex_factory_date, '%m/%d/%Y')"), '>=', $currentMonth)
                 ->where(DB::raw("STR_TO_DATE(ex_factory_date, '%m/%d/%Y')"), '<', $currentMonth->copy()->addMonth())
                 ->sum('order_total');
-
-            // $currentMonthShippingCount = Order::where('active', 1)
-            //                         ->where('order_status_id', 4)
-            //                         ->where(DB::raw("STR_TO_DATE(ex_factory_date, '%m/%d/%Y')"), '>=', $currentMonth)
-            //                         ->where(DB::raw("STR_TO_DATE(ex_factory_date, '%m/%d/%Y')"), '<', $currentMonth->copy()->addMonth())
-            //                         ->count();
 
             $currentMonthShippingCount = Order::where('active', 1)
                 ->whereNotNull('production_date')
                 ->whereNotNull('ex_factory_date')
                 ->whereNotIn('organization_id', $testOrganizationIdSet)
                 ->where('order_status_id', 4)
-                ->where('organization_id', '!=', 1377)
+                ->whereNotIn('organization_id', [2890, 1377])
                 ->where(DB::raw("STR_TO_DATE(ex_factory_date, '%m/%d/%Y')"), '>=', $currentMonth)
                 ->where(DB::raw("STR_TO_DATE(ex_factory_date, '%m/%d/%Y')"), '<', $currentMonth->copy()->addMonth())
                 ->count();
@@ -1162,26 +920,17 @@ class HomeController extends Controller
                 ->where('order_status_id', 4)
                 ->sum('order_total');
 
-            // $lastYearLastMonthShipping = Order::where('active', 1)
-            //                         ->whereBetween(DB::raw("STR_TO_DATE(production_date, '%m/%d/%Y')"), [$previousYearSameMonthStart, $previousYearSameMonthEnd])
-            //                         ->where('order_status_id', 4)
-            //                         ->sum('order_total');
-
             $lastYearLastMonthShipping = Order::where('active', 1)
                 ->whereNotNull('production_date')
                 ->whereRaw('LOWER(order_description) NOT LIKE ?', ['%remake%'])
                 ->whereNotIn('organization_id', $testOrganizationIdSet)
                 ->whereNotIn('order_status_id', [7])
                 ->where('order_status_id', 4)
-                ->where('organization_id', '!=', 1377)
+                ->whereNotIn('organization_id', [2890, 1377])
                 ->whereBetween(DB::raw("STR_TO_DATE(ex_factory_date, '%m/%d/%Y')"), [$previousYearSameMonthStart, $previousYearSameMonthEnd])
                 ->sum('order_total');
 
             $percentageShipping = 0;
-
-            // if ($lastMonthShipping != 0) {
-            //     $percentageShipping = (($currentMonthShipping - $lastMonthShipping) / $lastMonthShipping) * 100;
-            // }
 
             if ($lastYearLastMonthShipping != 0) {
                 $percentageShipping = (($currentMonthShipping - $lastYearLastMonthShipping) / $lastYearLastMonthShipping) * 100;
@@ -1199,372 +948,43 @@ class HomeController extends Controller
 
             $newpercentageShipping = abs($percentageShipping);
 
-            //For bar chart
-            $orderQuery = Order::with('organizationDetails', 'userDetails', 'contactDetails', 'statusDetails', 'teamStoreDetails')
-                ->where('active', 1);
+        Permission::firstOrCreate(['name' => 'view production calendar']);
+        Permission::firstOrCreate(['name' => 'filter production calendar by sales rep']);
 
-            $orders1 = $orderQuery->where('active', 1)->get();
+        $productionOrdersThisMonth = collect();
+        $factoriesCalendar = collect();
 
-            $currentYear = Carbon::now()->year;
-            $currentMonth = Carbon::now()->month;
-
-            $lastYear = $currentYear - 1;
-
-            //End For bar chart
-            // dd($difJan);
-            // Total Order table
-            $orderStatus = OrderStatus::select('id', 'status_name')->where('active', 1)->orderBy('id')->get();
-            $factories = Factory::where('active', 1)->orderBy('id')->get();
-            $tenDaysAgo = Carbon::now()->subDays(20)->startOfDay();
-            $today = Carbon::now()->endOfDay();
-
-            $this->userGroupFactories();
-            $oderSearch = $this->oderSearch;
-            $factoryIds = $this->factoryIds;
-
-            $orderQuery = Order::with('organizationDetails', 'userDetails', 'contactDetails', 'statusDetails', 'teamStoreDetails');
-
-            // Filter orders created between 10 days ago and today
-            $orderQuery->whereBetween('created_at', [$tenDaysAgo, $today]);
-
-            $factoriesQuery = Factory::select('id', 'factory_code');
-
-            if ($oderSearch == 'factory') {
-                $orderQuery->with(['orderItems' => function ($qry) use ($factoryIds) {
-                    $qry->with('factoryDetails')
-                        ->whereIn('factory_id', $factoryIds)
-                        ->where('order_status_id', 3);
-                }]);
-                $orderQuery->whereHas('orderItems', function ($qr) use ($factoryIds) {
-                    $qr->whereIn('factory_id', $factoryIds)
-                        ->where('order_status_id', 3);
-                });
-                $factoriesQuery->whereIn('id', $factoryIds);
-            } else {
-                $orderQuery->with('orderItems.factoryDetails');
-            }
-
-            $totalOrders = $orderQuery->whereNotIn('organization_id', $this->inventoryOrgIds)->where('active', 1)->orderBy('id', 'DESC')->get();
-
-            $orderTotalCount = $orderQuery->count();
-            $orderStatusId1Count = $orderQuery->where('order_status_id', 1)->count();
-            $orderStatusId3Count = $orderQuery->where('order_status_id', 3)->count();
-            $orderStatusId4Count = $orderQuery->where('order_status_id', 4)->count();
-            $orderStatusId7Count = $orderQuery->where('order_status_id', 7)->count();
-
-
-            // Activities in dashboard
-            $roleId = Role::where('name', 'Activity Users')->value('id');
-
-            $users = User::select('id', 'name')
+        if (auth()->user()->can('view production calendar')) {
+            $productionOrdersThisMonth = Order::with('organizationDetails', 'userDetails', 'orderItems.factoryDetails')
+                ->whereNotIn('organization_id', $this->inventoryOrgIds)
                 ->where('active', 1)
-                ->whereJsonContains('role_id', (string) $roleId)
-                ->orderBy('name')
+                ->whereNotIn('order_status_id', [7, 4, 1])
+                ->orderBy('id', 'DESC')
                 ->get();
 
-            $salesUsers = User::select('id', 'name')
+            $factoriesCalendar = Factory::where('active', 1)->orderBy('id')->get();
+        }
+
+        $activityUsersRoleId = Role::where('name', 'Activity Users')->value('id');
+        $calendarSalesReps = $activityUsersRoleId
+            ? User::select('id', 'name')
                 ->where('active', 1)
-                ->whereJsonContains('role_id', (string) 3)
-                ->whereNotIn('id', [1, 2, 5, 28, 38, 63, 81, 83, 84, 96, 97, 102, 106, 108, 113, 114,])
+                ->whereJsonContains('role_id', (string) $activityUsersRoleId)
                 ->orderBy('name')
-                ->get();
-
-            $today = Carbon::today()->toDateString();
-
-            $activities = Activity::where('assigned_to', Auth::user()->id)
-                ->where('is_done', 0)
-                ->with('organizationDetails')
-                ->whereDate('start_date', $today)
-                ->get();
-
-            // line chart
-
-            $roleId = 3;
-            $testOrganizationIdSet = $this->getTestOrgId();
-
-            // --- Get active sales users ---
-            $users = User::select('id', 'name')
-                ->where('active', 1)
-                ->whereJsonContains('role_id', (string) $roleId)
-                ->whereNotIn('id', [1, 2, 5, 28, 38, 63, 81, 83, 84, 96, 97, 102, 106, 108, 113, 114])
-                ->orderBy('name')
-                ->get();
-
-            $currentYear = Carbon::now()->year;
-
-            // --- Base order query ---
-            $ordersQuery = Order::where('active', 1)
-                ->whereNotNull('production_date')
-                ->whereRaw('LOWER(order_description) NOT LIKE ?', ['%remake%'])
-                ->whereNotIn('organization_id', $testOrganizationIdSet)
-                ->whereIn('order_status_id', [3, 4, 8])
-                ->where('organization_id', '!=', 1377)
-                ->whereRaw('YEAR(STR_TO_DATE(production_date, "%m/%d/%Y")) = ?', [$currentYear])
-                ->whereHas('organizationDetails', function ($query) {
-                    $query->where('internal_team', 0); // ✅ Exclude internal team
-                })
-                ->with('organizationDetails', 'userDetails', 'contactDetails', 'statusDetails', 'teamStoreDetails', 'orderItems');
-
-            $orders = $ordersQuery->get();
-
-            // if ($userId) {
-            //     $ordersQuery->where('user_id', $userId);
-            // }
-
-            // --- 1️⃣ Chart data (aggregate totals per month) ---
-            $ordersLinechart = (clone $ordersQuery)
-                ->select(
-                    'user_id',
-                    DB::raw('MONTH(STR_TO_DATE(production_date, "%m/%d/%Y")) as month'),
-                    DB::raw('SUM(order_total) as total')
-                )
-                ->groupBy('user_id', 'month')
-                ->orderBy('month')
-                ->get();
-
-            // --- 2️⃣ Full filtered orders for the same year ---
-            $filteredOrders = $ordersQuery
-                ->orderByRaw('STR_TO_DATE(production_date, "%m/%d/%Y") ASC')
-                ->get();
-
-            // --- 3️⃣ Prepare chart structure ---
-            $chartData = [];
-            foreach ($users as $user) {
-                $monthlyTotals = array_fill(1, 12, 0);
-
-                foreach ($ordersLinechart->where('user_id', $user->id) as $order) {
-                    if (!empty($order->month)) {
-                        $monthlyTotals[$order->month] = round($order->total, 2);
-                    }
-                }
-
-                $chartData[] = [
-                    'user_id' => $user->id,
-                    'label'   => $user->name,
-                    'data'    => array_values($monthlyTotals),
-                    'total'   => array_sum($monthlyTotals),
-                ];
-            }
-
-            $labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-
-            // end line chart
-
-            //received transactions
-
-            $onlinePayments = PaymentLog::where('response_code', '1')->orderBy('created_at', 'DESC')->get();
-
-            $checkPayments = CheckPayment::orderBy('created_at', 'DESC')->get();
-
-            $venmoPayments = VenmoPayment::orderBy('created_at', 'DESC')->get();
-
-            $paypalPayments = PaypalPayment::orderBy('created_at', 'DESC')->get();
-
-            $PoReceipts = PurchaseorderReceipt::orderBy('created_at', 'DESC')->get();
-
-            $otherPayments = OtherPayment::orderBy('created_at', 'DESC')->get();
-
-            $TrasnsactionsArray = [];
-            foreach ($otherPayments as $otherPayment) {
-                $orderPaymentsArray = [];
-                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'shipping', 'order_total', 'organization_id')->where('id', $otherPayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
-                $organization_name =  $orderDetails[0]->organizationDetails['organization_name'];
-
-
-                $order_payment_status = $this->PaymentService->getPaymentStatus($otherPayment->order_id)['payment_status'];
-                $approval = $otherPayment->is_approved == 1 ? 'Approved' : 'Not Approved';
-                $PaymentIdUnique = 'OTH' . str_pad(($otherPayment->id), 6, "0", STR_PAD_LEFT);
-
-                $orderPaymentsArray = $this->getAllPaymentsByOrderId($otherPayment->order_id);
-
-
-                $PaidDate  = array_column($orderPaymentsArray, 'PaymentDate');
-                array_multisort($PaidDate, SORT_ASC,  $orderPaymentsArray);
-
-                $TrasnsactionsArray[] = array('Order' => $otherPayment->order_id, 'PaymentType' => 'Other', 'TeamName' => $organization_name, 'NameonCard' => 'N/A', 'checkStatus' => $approval, 'Amount' => $otherPayment->amount, 'ProcessingFee' => 0, 'OrderStatus' => $order_payment_status, 'TransactionID' => $PaymentIdUnique, 'PaymentDate' => $otherPayment->created_at, 'checkFImage' => $otherPayment->document_url, 'checkBImage' => $otherPayment->document_url_back, 'OrderPayments' => json_encode($orderPaymentsArray));
-            }
-            foreach ($PoReceipts as $PoReceipt) {
-                $orderPaymentsArray = [];
-                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'shipping', 'order_total', 'organization_id')->where('id', $PoReceipt->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
-                $organization_name =  $orderDetails[0]->organizationDetails['organization_name'];
-
-                $order_payment_status = $this->PaymentService->getPaymentStatus($PoReceipt->order_id)['payment_status'];
-                $approval = $PoReceipt->is_approved == 1 ? 'Approved' : 'Not Approved';
-                $PaymentIdUnique = 'PO' . str_pad(($PoReceipt->id), 6, "0", STR_PAD_LEFT);
-
-                $orderPaymentsArray = $this->getAllPaymentsByOrderId($PoReceipt->order_id);
-
-                $PaidDate  = array_column($orderPaymentsArray, 'PaymentDate');
-                array_multisort($PaidDate, SORT_ASC,  $orderPaymentsArray);
-
-                $TrasnsactionsArray[] = array('Order' => $PoReceipt->order_id, 'PaymentType' => 'PO', 'TeamName' => $organization_name, 'NameonCard' => 'N/A', 'checkStatus' => $approval, 'Amount' => $PoReceipt->amount, 'ProcessingFee' => 0, 'OrderStatus' => $order_payment_status, 'TransactionID' => $PaymentIdUnique, 'PaymentDate' => $PoReceipt->created_at, 'checkFImage' => $PoReceipt->receipt, 'OrderPayments' => json_encode($orderPaymentsArray));
-            }
-
-            foreach ($onlinePayments as $onlinePayment) {
-                $orderPaymentsArray = [];
-                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'shipping', 'order_total', 'organization_id')->where('id', $onlinePayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
-                $organization_name =  $orderDetails[0]->organizationDetails['organization_name'];
-
-                $order_payment_status = $this->PaymentService->getPaymentStatus($onlinePayment->order_id)['payment_status'];
-
-                $orderPaymentsArray = $this->getAllPaymentsByOrderId($onlinePayment->order_id);
-
-                $PaidDate  = array_column($orderPaymentsArray, 'PaymentDate');
-                array_multisort($PaidDate, SORT_ASC,  $orderPaymentsArray);
-                $ProcessingFee = $onlinePayment->amount * 100 / 103;
-
-                $TrasnsactionsArray[] = array('Order' => $onlinePayment->order_id, 'PaymentType' => 'Card', 'TeamName' => $organization_name, 'NameonCard' => $onlinePayment->name_on_card, 'checkStatus' => 'Approved', 'Amount' => $onlinePayment->amount, 'ProcessingFee' => $ProcessingFee, 'OrderStatus' => $order_payment_status, 'TransactionID' => $onlinePayment->transaction_id, 'PaymentDate' => $onlinePayment->created_at, 'OrderPayments' => json_encode($orderPaymentsArray));
-            }
-
-            foreach ($checkPayments as $checkPayment) {
-                $orderPaymentsArray = [];
-                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'shipping', 'order_total', 'organization_id')->where('id', $checkPayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
-                $organization_name =  $orderDetails[0]->organizationDetails['organization_name'];
-
-                $order_payment_status = $this->PaymentService->getPaymentStatus($checkPayment->order_id)['payment_status'];
-                $approval = $checkPayment->is_approved == 1 ? 'Approved' : 'Not Approved';
-                $PaymentIdUnique = 'CHQ' . str_pad(($checkPayment->id), 6, "0", STR_PAD_LEFT);
-
-                $orderPaymentsArray = $this->getAllPaymentsByOrderId($checkPayment->order_id);
-
-                $PaidDate  = array_column($orderPaymentsArray, 'PaymentDate');
-                array_multisort($PaidDate, SORT_ASC,  $orderPaymentsArray);
-
-                $TrasnsactionsArray[] = array('Order' => $checkPayment->order_id, 'PaymentType' => 'Check', 'TeamName' => $organization_name, 'NameonCard' => 'N/A', 'checkStatus' => $approval, 'Amount' => $checkPayment->amount, 'ProcessingFee' => 0, 'OrderStatus' => $order_payment_status, 'TransactionID' => $PaymentIdUnique, 'PaymentDate' => $checkPayment->created_at, 'checkFImage' => $checkPayment->check_front, 'checkBImage' => $checkPayment->check_back, 'OrderPayments' => json_encode($orderPaymentsArray));
-            }
-
-            foreach ($venmoPayments as $venmoPayment) {
-                $orderPaymentsArray = [];
-                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'shipping', 'order_total', 'organization_id')->where('id', $venmoPayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
-                $organization_name =  $orderDetails[0]->organizationDetails['organization_name'];
-
-                $order_payment_status = $this->PaymentService->getPaymentStatus($venmoPayment->order_id)['payment_status'];
-                $approval = $venmoPayment->is_approved == 1 ? 'Approved' : 'Not Approved';
-                $PaymentIdUnique = 'VNM' . str_pad(($venmoPayment->id), 6, "0", STR_PAD_LEFT);
-
-                $orderPaymentsArray = $this->getAllPaymentsByOrderId($venmoPayment->order_id);
-
-                $PaidDate  = array_column($orderPaymentsArray, 'PaymentDate');
-                array_multisort($PaidDate, SORT_ASC,  $orderPaymentsArray);
-
-                $TrasnsactionsArray[] = array('Order' => $venmoPayment->order_id, 'PaymentType' => 'Venmo', 'TeamName' => $organization_name, 'NameonCard' => 'N/A', 'checkStatus' => $approval, 'Amount' => $venmoPayment->amount, 'ProcessingFee' => 0, 'OrderStatus' => $order_payment_status, 'TransactionID' => $PaymentIdUnique, 'PaymentDate' => $venmoPayment->created_at, 'checkFImage' => $venmoPayment->venmo_receipt, 'OrderPayments' => json_encode($orderPaymentsArray));
-            }
-
-            foreach ($paypalPayments as $paypalPayment) {
-                $orderPaymentsArray = [];
-                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'shipping', 'order_total', 'organization_id')->where('id', $paypalPayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
-                $organization_name =  $orderDetails[0]->organizationDetails['organization_name'];
-
-                $order_payment_status = $this->PaymentService->getPaymentStatus($paypalPayment->order_id)['payment_status'];
-                $approval = $paypalPayment->is_approved == 1 ? 'Approved' : 'Not Approved';
-                $PaymentIdUnique = 'PAYPAL' . str_pad(($paypalPayment->id), 6, "0", STR_PAD_LEFT);
-
-                $orderPaymentsArray = $this->getAllPaymentsByOrderId($paypalPayment->order_id);
-
-                $PaidDate  = array_column($orderPaymentsArray, 'PaymentDate');
-                array_multisort($PaidDate, SORT_ASC,  $orderPaymentsArray);
-                $ProcessingFee = $paypalPayment->amount * 100 / 103;
-
-                $TrasnsactionsArray[] = array('Order' => $paypalPayment->order_id, 'PaymentType' => 'Paypal', 'TeamName' => $organization_name, 'NameonCard' => 'N/A', 'checkStatus' => $approval, 'Amount' => $paypalPayment->amount, 'ProcessingFee' => $ProcessingFee, 'OrderStatus' => $order_payment_status, 'TransactionID' => $PaymentIdUnique, 'PaymentDate' => $paypalPayment->created_at, 'checkFImage' => $paypalPayment->paypal_receipt, 'OrderPayments' => json_encode($orderPaymentsArray));
-            }
-
-
-            $PaymentDate  = array_column($TrasnsactionsArray, 'PaymentDate');
-
-            // Sort the data with volume descending, edition ascending
-            // Add $data as the last parameter, to sort by the common key
-            array_multisort($PaymentDate, SORT_DESC,  $TrasnsactionsArray);
-
-            // end received transactions
-
-            //Pending Payment Orders
-
-            $orders = Order::where('order_status_id', 3)
-                ->with('organizationDetails') // eager load organization
-                ->get();
-
-            $pendingOrders = $orders->filter(function ($order) {
-                $paidAmount = 0;
-
-                $paidAmount += PaymentLog::where('order_id', $order->id)
-                    ->where('response_code', '1')
-                    ->sum('amount');
-
-                $paidAmount += CheckPayment::where('order_id', $order->id)->sum('amount');
-                $paidAmount += VenmoPayment::where('order_id', $order->id)->sum('amount');
-                $paidAmount += PaypalPayment::where('order_id', $order->id)->sum('amount');
-                $paidAmount += PurchaseorderReceipt::where('order_id', $order->id)->sum('amount');
-                $paidAmount += OtherPayment::where('order_id', $order->id)->sum('amount');
-
-                $order->paid_amount = $paidAmount;
-                $order->pending_amount = $order->order_total - $paidAmount;
-
-                return $order->pending_amount > 0;
-            });
-
-            // Sort by id descending
-            $pendingOrders = $pendingOrders->sortByDesc('id')->values();
-
-
-
-            // dd($activities);
-            return view('dashboard', [
-                'orders' => $orders,
-                'users' => $users,
-                'organizations' => $organizations,
-                'sports' => $sports,
-                'totals' => $totals,
-                'days' => $days,
-                'categoryTotals' => $categoryTotals,
-                'total2024' => $total2024,
-                'currentMonthTotal' => $currentMonthTotal,
-                'lastMonthTotal' => $lastMonthTotal,
-                'percentageChange' => $percentageChange,
-                'changeType' => $changeType,
-                'newPercentageChange' => $newPercentageChange,
-                'percentageQuote' => $percentageQuote,
-                'currentMonthQuote' => $currentMonthQuote,
-                'lastMonthQuote' => $lastMonthQuote,
-                'changeQuoteType' => $changeQuoteType,
-                'newpercentageQuote' => $newpercentageQuote,
-                'percentageProduction' => $percentageProduction,
-                'currentMonthProduction' => $currentMonthProduction,
-                'lastMonthProduction' => $lastMonthProduction,
-                'changeProductionType' => $changeProductionType,
-                'newpercentageProduction' => $newpercentageProduction,
-                'percentageShipping' => $percentageShipping,
-                'currentMonthShipping' => $currentMonthShipping,
-                'lastMonthShipping' => $lastMonthShipping,
-                'changeShippingType' => $changeShippingType,
-                'newpercentageShipping' => $newpercentageShipping,
-                'total2023' => $total2023,
-                'total2022' => $total2022,
-                'total2021' => $total2021,
-                'orderStatus' => $orderStatus,
-                'factories' => $factories,
-                'firstTenItems' => $totalOrders,
-                'orderTotalCount' => $orderTotalCount,
-                'orderStatusId1Count' => $orderStatusId1Count,
-                'orderStatusId3Count' => $orderStatusId3Count,
-                'orderStatusId4Count' => $orderStatusId4Count,
-                'orderStatusId7Count' => $orderStatusId7Count,
-                'activities' => $activities,
-                'currentMonthOrderCount' => $currentMonthOrderCount,
-                'currentMonthQuoteCount' => $currentMonthQuoteCount,
-                'currentMonthProductionCount' => $currentMonthProductionCount,
-                'currentMonthShippingCount' => $currentMonthShippingCount,
-                'lastYearLastMonthTotal' => $lastYearLastMonthTotal,
-                'lastYearLastMonthQuote' => $lastYearLastMonthQuote,
-                'lastYearLastMonthShipping' => $lastYearLastMonthShipping,
-                'salesUsers' => $salesUsers,
-                'chartData' => $chartData,
-                'labels' => $labels,
-                'TrasnsactionsArray' => $TrasnsactionsArray,
-                'pendingOrders' => $pendingOrders
-            ]);
+                ->get()
+            : collect();
+
+        $users = User::select('id', 'name')->where('active', 1)->orderBy('name')->get();
+        $dashboardLeadSources = LeadSource::where('active', 1)->orderBy('lead_source_name')->get(['id', 'lead_source_name']);
+        return view('dashboard', compact(
+            'users', 'calendarSalesReps', 'dashboardLeadSources', 'salesBreakdown', 'quoteBreakdown', 'productionBreakdown', 'receivableBreakdown',
+            'currentMonthOrderCount', 'currentMonthTotal', 'changeType', 'newPercentageChange', 'lastYearLastMonthTotal', 'lastYearInternalTotal',
+            'currentMonthQuoteCount', 'currentMonthQuote', 'changeQuoteType', 'newpercentageQuote', 'lastYearLastMonthQuote',
+            'currentMonthProductionCount', 'currentMonthProduction',
+            'currentMonthShippingCount', 'currentMonthShipping', 'changeShippingType', 'newpercentageShipping', 'lastYearLastMonthShipping',
+            'productionOrdersThisMonth', 'factoriesCalendar'
+        ));
     }
-
     private function factoryDashboard(Request $request)
     {
             $this->userGroupFactories();
@@ -2112,14 +1532,24 @@ class HomeController extends Controller
             $startOfMonth = Carbon::now()->startOfMonth()->format('Y-m-d');
             $endOfMonth = Carbon::now()->endOfMonth()->format('Y-m-d');
 
+            $activityUsersRoleId = Role::where('name', 'Activity Users')->value('id');
+            $calendarSalesReps = $activityUsersRoleId
+                ? User::select('id', 'name')
+                    ->where('active', 1)
+                    ->whereJsonContains('role_id', (string) $activityUsersRoleId)
+                    ->orderBy('name')
+                    ->get()
+                : collect();
+            $calendarRepIds = $calendarSalesReps->pluck('id')->push($userId)->unique()->values()->all();
+
             $orderQueryProductionCalendar = Order::with('organizationDetails', 'userDetails', 'contactDetails', 'statusDetails', 'teamStoreDetails', 'orderItems.factoryDetails');
 
             $productionOrdersThisMonth = $orderQueryProductionCalendar
                 ->whereNotIn('organization_id', $this->inventoryOrgIds)
                 ->where('active', 1)
-                ->where(function ($query) use ($userId) {
-                    $query->where('user_id', $userId)
-                        ->orWhere('order_procesing_user_id', $userId);
+                ->where(function ($query) use ($calendarRepIds) {
+                    $query->whereIn('user_id', $calendarRepIds)
+                        ->orWhereIn('order_procesing_user_id', $calendarRepIds);
                 })
                 ->whereNotIn('order_status_id', [7, 4, 1])
                 ->orderBy('id', 'DESC')
@@ -2160,7 +1590,8 @@ class HomeController extends Controller
                 'TrasnsactionsArray' => $TrasnsactionsArray,
                 'productionOrdersThisMonth' => $productionOrdersThisMonth,
                 'factoriesCalendar' => $factoriesCalendar,
-                'activitiesMeetingCalendar' => $activitiesMeetingCalendar
+                'activitiesMeetingCalendar' => $activitiesMeetingCalendar,
+                'calendarSalesReps' => $calendarSalesReps
             ]);
     }
 
@@ -2785,7 +2216,7 @@ class HomeController extends Controller
             $TrasnsactionsArray = [];
             foreach ($otherPayments as $otherPayment) {
                 $orderPaymentsArray = [];
-                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'shipping', 'order_total', 'organization_id')->where('id', $otherPayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
+                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'sales_tax_rate', 'shipping', 'order_total', 'organization_id')->where('id', $otherPayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
                 $organization_name =  $orderDetails[0]->organizationDetails['organization_name'];
 
 
@@ -2803,7 +2234,7 @@ class HomeController extends Controller
             }
             foreach ($PoReceipts as $PoReceipt) {
                 $orderPaymentsArray = [];
-                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'shipping', 'order_total', 'organization_id')->where('id', $PoReceipt->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
+                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'sales_tax_rate', 'shipping', 'order_total', 'organization_id')->where('id', $PoReceipt->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
                 $organization_name =  $orderDetails[0]->organizationDetails['organization_name'];
 
                 $order_payment_status = $this->PaymentService->getPaymentStatus($PoReceipt->order_id)['payment_status'];
@@ -2820,7 +2251,7 @@ class HomeController extends Controller
 
             foreach ($onlinePayments as $onlinePayment) {
                 $orderPaymentsArray = [];
-                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'shipping', 'order_total', 'organization_id')->where('id', $onlinePayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
+                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'sales_tax_rate', 'shipping', 'order_total', 'organization_id')->where('id', $onlinePayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
                 $organization_name =  $orderDetails[0]->organizationDetails['organization_name'];
 
                 $order_payment_status = $this->PaymentService->getPaymentStatus($onlinePayment->order_id)['payment_status'];
@@ -2836,7 +2267,7 @@ class HomeController extends Controller
 
             foreach ($checkPayments as $checkPayment) {
                 $orderPaymentsArray = [];
-                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'shipping', 'order_total', 'organization_id')->where('id', $checkPayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
+                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'sales_tax_rate', 'shipping', 'order_total', 'organization_id')->where('id', $checkPayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
                 $organization_name =  $orderDetails[0]->organizationDetails['organization_name'];
 
                 $order_payment_status = $this->PaymentService->getPaymentStatus($checkPayment->order_id)['payment_status'];
@@ -2853,7 +2284,7 @@ class HomeController extends Controller
 
             foreach ($venmoPayments as $venmoPayment) {
                 $orderPaymentsArray = [];
-                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'shipping', 'order_total', 'organization_id')->where('id', $venmoPayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
+                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'sales_tax_rate', 'shipping', 'order_total', 'organization_id')->where('id', $venmoPayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
                 $organization_name =  $orderDetails[0]->organizationDetails['organization_name'];
 
                 $order_payment_status = $this->PaymentService->getPaymentStatus($venmoPayment->order_id)['payment_status'];
@@ -2870,7 +2301,7 @@ class HomeController extends Controller
 
             foreach ($paypalPayments as $paypalPayment) {
                 $orderPaymentsArray = [];
-                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'shipping', 'order_total', 'organization_id')->where('id', $paypalPayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
+                $orderDetails = Order::select('order_no', 'sub_total', 'artwork', 'discount_hidation', 'discountType', 'discount', 'sales_tax', 'sales_tax_rate', 'shipping', 'order_total', 'organization_id')->where('id', $paypalPayment->order_id)->with(['organizationDetails:id,organization_name,sales_tax'])->get();
                 $organization_name =  $orderDetails[0]->organizationDetails['organization_name'];
 
                 $order_payment_status = $this->PaymentService->getPaymentStatus($paypalPayment->order_id)['payment_status'];
@@ -3528,14 +2959,24 @@ class HomeController extends Controller
             $startOfMonth = Carbon::now()->startOfMonth()->format('Y-m-d');
             $endOfMonth = Carbon::now()->endOfMonth()->format('Y-m-d');
 
+            $activityUsersRoleId = Role::where('name', 'Activity Users')->value('id');
+            $calendarSalesReps = $activityUsersRoleId
+                ? User::select('id', 'name')
+                    ->where('active', 1)
+                    ->whereJsonContains('role_id', (string) $activityUsersRoleId)
+                    ->orderBy('name')
+                    ->get()
+                : collect();
+            $calendarRepIds = $calendarSalesReps->pluck('id')->push($userId)->unique()->values()->all();
+
             $orderQueryProductionCalendar = Order::with('organizationDetails', 'userDetails', 'contactDetails', 'statusDetails', 'teamStoreDetails', 'orderItems.factoryDetails');
 
             $productionOrdersThisMonth = $orderQueryProductionCalendar
                 ->whereNotIn('organization_id', $this->inventoryOrgIds)
                 ->where('active', 1)
-                ->where(function ($query) use ($userId) {
-                    $query->where('user_id', $userId)
-                        ->orWhere('order_procesing_user_id', $userId);
+                ->where(function ($query) use ($calendarRepIds) {
+                    $query->whereIn('user_id', $calendarRepIds)
+                        ->orWhereIn('order_procesing_user_id', $calendarRepIds);
                 })
                 ->whereNotIn('order_status_id', [7, 4, 1])
                 ->orderBy('id', 'DESC')
@@ -3576,7 +3017,8 @@ class HomeController extends Controller
                 'TrasnsactionsArray' => $TrasnsactionsArray,
                 'productionOrdersThisMonth' => $productionOrdersThisMonth,
                 'factoriesCalendar' => $factoriesCalendar,
-                'activitiesMeetingCalendar' => $activitiesMeetingCalendar
+                'activitiesMeetingCalendar' => $activitiesMeetingCalendar,
+                'calendarSalesReps' => $calendarSalesReps
             ]);
         } else if ($user->hasRole([1, 2, 3, 4])) {
             $authUsers = User::where('user_role_id', 2)->get();
@@ -4725,10 +4167,11 @@ class HomeController extends Controller
 
     public function filterActivities(Request $request)
     {
+        $request->validate(['date' => 'nullable|date_format:Y-m-d']);
         $userId = $request->input('userId');
 
 
-        $today = Carbon::today()->toDateString();
+        $today = $request->input('date') ?: Carbon::today()->toDateString();
 
         $activity = Activity::where('assigned_to', $userId)
             ->where('is_done', 0)
@@ -6113,5 +5556,146 @@ class HomeController extends Controller
         $html = view('pages.admin_dashboard.sales_month_modal', compact('orders', 'monthName', 'year', 'user'))->render();
 
         return response()->json(['html' => $html]);
+    }
+    public function dashboardOverviewData(Request $request)
+    {
+        abort_unless($request->user()->hasRole('Super Admin Dashboard'), 403);
+        $request->validate([
+            'panel' => 'required|in:leads,samples,monthly,received,pending',
+            'page' => 'nullable|integer|min:1', 'source' => 'nullable|integer',
+            'month' => 'nullable|integer|between:1,12', 'search' => 'nullable|string|max:100',
+            'start' => 'nullable|date_format:Y-m-d', 'end' => 'nullable|date_format:Y-m-d',
+        ]);
+        switch ($request->panel) {
+            case 'leads': return $this->dashboardLeads($request);
+            case 'samples': return $this->dashboardSamples($request);
+            case 'monthly': return $this->dashboardMonthly($request);
+            default: return $this->dashboardPayments($request);
+        }
+    }
+
+    private function dashboardLeads(Request $request)
+    {
+        $start = now()->startOfYear()->addMonths(((int) ($request->month ?: now()->month)) - 1);
+        $page = Organization::with(['userDetails:id,name', 'leadSourceDetails:id,lead_source_name'])
+            ->where('active', 1)->whereDoesntHave('orders')
+            ->where('created_at', '>=', $start)->where('created_at', '<', $start->copy()->addMonth())
+            ->when($request->filled('source'), fn ($query) => $query->where('lead_source', $request->source))
+            ->latest('id')->paginate(5, ['id', 'organization_name', 'user_id', 'lead_source']);
+        return response()->json([
+            'data' => $page->getCollection()->map(fn ($lead) => [
+                'organization' => $lead->organization_name, 'owner' => optional($lead->userDetails)->name ?: '—',
+                'source' => optional($lead->leadSourceDetails)->lead_source_name ?: '—',
+            ]), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'total' => $page->total(),
+        ]);
+    }
+
+    private function dashboardSamples(Request $request)
+    {
+        $start = $request->input('start', now()->startOfMonth()->toDateString());
+        $end = $request->input('end', now()->endOfMonth()->toDateString());
+        $query = OrganizationSampleShipment::with('organization:id,organization_name')
+            ->whereHas('organization', fn ($query) => $query->where('active', 1));
+        if ($start) $query->where('received_date', '>=', $start);
+        if ($end) $query->where('received_date', '<', Carbon::parse($end)->addDay()->toDateString());
+        $page = $query->orderByDesc('received_date')->orderByDesc('id')->paginate(5);
+        $productIds = $page->getCollection()->flatMap(fn ($shipment) => collect($shipment->products ?: [])->pluck('product_id'))->filter()->unique();
+        $names = SubProduct::whereIn('id', $productIds)->pluck('product_name', 'id');
+        $sizes = \App\Models\Size::whereIn('id', $page->getCollection()->flatMap(fn ($shipment) => collect($shipment->products ?: [])->pluck('size_id'))->filter()->unique())->pluck('size_name', 'id');
+        $fabrics = \App\Models\Fabric::whereIn('id', $page->getCollection()->flatMap(fn ($shipment) => $shipment->fabric_swatches ?: [])->filter()->unique())->pluck('fabric_name', 'id');
+        return response()->json([
+            'data' => $page->getCollection()->map(function ($shipment) use ($names, $sizes, $fabrics) {
+                $products = collect($shipment->products ?: []);
+                return ['id' => $shipment->id, 'organization' => optional($shipment->organization)->organization_name ?: '—',
+                    'items' => $products->map(fn ($product) => ['product' => $names->get($product['product_id'] ?? null, 'Unknown product'), 'size' => $sizes->get($product['size_id'] ?? null, 'Not specified')])->values(),
+                    'swatches' => collect($shipment->fabric_swatches ?: [])->map(fn ($id) => $fabrics->get($id, 'Unknown fabric'))->values(),
+                    'date' => $shipment->received_date ? $shipment->received_date->format('n/j/Y') : '—',
+                    'products' => $products->map(fn ($product) => $names->get($product['product_id'] ?? null, 'Unknown product'))->unique()->implode(', ') ?: ($shipment->fabric_swatches ? 'Fabric swatches' : 'No samples recorded'),
+                    'count' => $products->count()];
+            }), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'total' => $page->total(),
+        ]);
+    }
+
+    private function dashboardMonthly(Request $request)
+    {
+        $start = Carbon::parse($request->input('start') ?: now()->startOfMonth())->startOfDay();
+        $end = Carbon::parse($request->input('end') ?: now()->endOfMonth())->startOfDay();
+        abort_if($end->lt($start), 422, 'End date must be on or after start date.');
+        $users = User::select('id', 'name')->where('active', 1)->whereJsonContains('role_id', '3')
+            ->whereNotIn('id', [1, 2, 5, 28, 38, 63, 81, 83, 84, 96, 97, 102, 106, 108, 113, 114])->orderBy('name')->get();
+        $testIds = Organization::whereRaw('LOWER(organization_name) = ?', ['test'])->pluck('id');
+        $base = Order::where('active', 1)->whereNotNull('production_date')
+            ->whereRaw('LOWER(order_description) NOT LIKE ?', ['%remake%'])
+            ->whereNotIn('organization_id', $testIds)->where('organization_id', '!=', 1377)
+            ->whereIn('order_status_id', [3, 4, 8])
+            ->whereHas('organizationDetails', fn ($query) => $query->where('internal_team', 0))
+            ;
+        $rangeTotals = function ($from, $to) use ($base) {
+            return (clone $base)
+                ->whereRaw('STR_TO_DATE(production_date, "%m/%d/%Y") >= ?', [$from->toDateString()])
+                ->whereRaw('STR_TO_DATE(production_date, "%m/%d/%Y") < ?', [$to->copy()->addDay()->toDateString()])
+                ->selectRaw('user_id, SUM(order_total) as total')->groupBy('user_id')->pluck('total', 'user_id');
+        };
+        $totals = $rangeTotals($start, $end);
+        $previousTotals = $rangeTotals($start->copy()->subYearNoOverflow(), $end->copy()->subYearNoOverflow());
+        $rows = $users->map(function ($user) use ($totals, $previousTotals) {
+            $current = (float) $totals->get($user->id, 0);
+            $previous = (float) $previousTotals->get($user->id, 0);
+            return ['name' => $user->name, 'current' => $current, 'previous' => $previous, 'difference' => $current - $previous];
+        });
+        return response()->json(['data' => $rows, 'total' => round($rows->sum('current'), 2)]);
+    }
+
+    private function dashboardPaymentRows()
+    {
+        // Preserve the existing dashboard's inclusion rules for all six payment sources.
+        $union = null;
+        foreach ([PaymentLog::class, CheckPayment::class, VenmoPayment::class, PaypalPayment::class, PurchaseorderReceipt::class, OtherPayment::class] as $model) {
+            $query = DB::table((new $model)->getTable())->select('order_id', 'amount', 'created_at');
+            if ($model === PaymentLog::class) $query->where('response_code', '1');
+            if ($union === null) $union = $query;
+            else $union->unionAll($query);
+        }
+        return $union;
+    }
+
+    private function dashboardPayments(Request $request)
+    {
+        $received = $request->panel === 'received';
+        $start = $request->input('start', now()->startOfMonth()->toDateString());
+        $end = $request->input('end', now()->endOfMonth()->toDateString());
+        $payments = DB::query()->fromSub($this->dashboardPaymentRows(), 'payments');
+        // Received totals cover receipts in the selected period; pending balances use all payments.
+        if ($received) {
+            if ($start) $payments->where('created_at', '>=', $start . ' 00:00:00');
+            if ($end) $payments->where('created_at', '<', Carbon::parse($end)->addDay()->toDateString());
+        }
+        $totals = $payments->selectRaw('order_id, SUM(amount) as received_amount, MAX(created_at) as payment_date')->groupBy('order_id');
+        $orders = (new Order)->getTable();
+        $organizations = (new Organization)->getTable();
+        $query = DB::table($orders . ' as o')->leftJoinSub($totals, 'p', 'p.order_id', '=', 'o.id')
+            ->leftJoin($organizations . ' as org', 'org.id', '=', 'o.organization_id')
+            ->select('o.id', 'o.order_no', 'org.id as organization_id', 'org.organization_name', 'o.order_total')
+            ->selectRaw('COALESCE(p.received_amount, 0) as received_amount, o.order_total - COALESCE(p.received_amount, 0) as pending_amount');
+        if ($received) $query->whereNotNull('p.order_id')->orderByDesc('p.payment_date');
+        else {
+            $query->where('o.order_status_id', 3)->whereRaw('o.order_total > COALESCE(p.received_amount, 0)');
+            app(OrderTypeTotalsService::class)->filterReceivableOrders($query);
+        }
+        if (!$received) {
+            if ($start) $query->where('o.created_at', '>=', $start . ' 00:00:00');
+            if ($end) $query->where('o.created_at', '<', Carbon::parse($end)->addDay()->toDateString());
+        }
+        if ($request->filled('search')) {
+            $search = '%' . $request->search . '%';
+            $query->where(function ($query) use ($search) {
+                $query->where('o.id', 'like', $search)->orWhere('o.order_no', 'like', $search)
+                    ->orWhere('org.organization_name', 'like', $search)->orWhere('o.phone_no', 'like', $search);
+            });
+        }
+        $total = DB::query()->fromSub((clone $query)->reorder(), 'filtered_payments')
+            ->sum($received ? 'received_amount' : 'pending_amount');
+        $page = $query->orderByDesc('o.id')->paginate(5);
+        return response()->json(['data' => $page->items(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'total' => round((float) $total, 2)]);
     }
 }

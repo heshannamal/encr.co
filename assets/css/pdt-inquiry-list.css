@@ -1,0 +1,66 @@
+.inquiry-list-widget{position:fixed;right:22px;bottom:24px;z-index:1045;font-family:Arial,sans-serif;color:#002447}.inquiry-list-widget button{cursor:pointer}#inquiryListToggle{display:flex;align-items:center;gap:8px;border:1px solid #ccd9e2;background:white;padding:11px 14px;box-shadow:0 3px 18px #24374622;border-radius:4px;color:#002447}#inquiryListToggle b{background:#12a598;color:white;border-radius:20px;padding:3px 7px;font-size:11px}#inquiryListDropdown{position:absolute;bottom:56px;right:0;width:min(370px,calc(100vw - 24px));background:white;border:1px solid #dce3e8;box-shadow:0 12px 32px #24374633;border-radius:5px;padding:15px}#inquiryListDropdown header{display:flex;justify-content:space-between;align-items:center}#inquiryListDropdown header button{border:0;background:none;font-size:23px;color:#718494}[data-inquiry-items]{max-height:45dvh;overflow:auto}[data-inquiry-items] article{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #edf1f4;font-size:13px}[data-inquiry-items] article span{flex:1;overflow-wrap:anywhere}[data-inquiry-items] article button{border:0;background:none;font-size:21px;color:#718494}[data-request-inquiry]{width:100%;background:#3ed2b3;color:white;border:0;padding:11px;margin-top:14px;text-transform:uppercase;font-weight:700}[data-request-inquiry]:disabled{opacity:.5;cursor:not-allowed}[data-inquiry-notice]{font-size:12px;color:#087e74}.inquiry-list-widget [hidden]{display:none!important}@media(max-width:600px){.inquiry-list-widget{right:12px;bottom:16px}}
+
+/* Inquiry action sits beside Apparel Catalog in the shared catalog header. */
+.customer-header-action-group{gap:12px;overflow:visible!important}
+.inquiry-list-widget{position:relative;right:auto;bottom:auto;flex:0 0 auto;z-index:1045}
+#inquiryListToggle{position:relative;border:0;background:transparent;box-shadow:none;padding:7px;color:#333f48;min-width:38px;min-height:38px}
+#inquiryListToggle>span{display:none}#inquiryListToggle svg{width:25px;height:25px}
+#inquiryListToggle b{position:absolute;right:-5px;top:-3px;background:#be3a34;color:#fff;font-size:10px;line-height:16px;min-width:16px;padding:0 4px;text-align:center}
+#inquiryListToggle:hover{color:#be3a34}#inquiryListToggle:focus-visible{outline:2px solid #333f48;outline-offset:3px}
+#inquiryListDropdown{top:calc(100% + 12px);bottom:auto;right:0;text-align:left;font-family:Arial,sans-serif}
+[data-request-inquiry]{background:#333f48;border-radius:4px}[data-request-inquiry]:hover{background:#212529}[data-inquiry-notice]{color:#536675}
+@media(max-width:600px){.inquiry-list-widget{right:auto;bottom:auto}.customer-header-action-group{gap:8px}#inquiryListDropdown{position:fixed;top:auto;bottom:auto;right:12px;max-height:75dvh;overflow-y:auto}}
+
+[data-inquiry-items] article.inquiry-product-card{display:flex;align-items:center;gap:12px;border:1px solid #e0e5e9;border-radius:5px;padding:10px;margin:9px 0;background:#fff}.inquiry-product-thumb{width:60px;height:68px;flex:0 0 60px;background:#f4f6f8;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden}.inquiry-product-thumb img{width:100%;height:100%;object-fit:contain}.inquiry-product-thumb span{font-size:10px;color:#8794a2;text-align:center}[data-inquiry-items] article.inquiry-product-card>span{font-weight:600;line-height:1.5}[data-inquiry-items] article.inquiry-product-card>button{align-self:flex-start;padding:0 3px}
+
+#inquiryListDropdown{padding:12px 14px}[data-inquiry-items] article.inquiry-product-card{padding:7px 9px;gap:10px;margin:7px 0}.inquiry-product-thumb{width:40px;height:44px;flex-basis:40px}[data-inquiry-items] article.inquiry-product-card>span{font-size:12px}[data-inquiry-items] article.inquiry-product-card>button{align-self:center}[data-request-inquiry]{margin-top:8px;padding:9px;font-size:12px}[data-inquiry-notice]:empty{display:none}
+
+#inquiryMethodDialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #dce3e8;border-radius:6px;padding:22px;background:white;color:#333f48}#inquiryMethodDialog::backdrop{background:#23374788}#inquiryMethodDialog header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}#inquiryMethodDialog h2{font-size:19px;line-height:1.4;margin:0}#inquiryMethodDialog header button{border:0;background:none;font-size:25px;color:#718494;cursor:pointer}.inquiry-method-options{display:grid;gap:12px}.inquiry-method-options button{display:block;text-align:left;border:1px solid #dce3e8;background:white;border-radius:5px;padding:18px;color:#333f48;cursor:pointer}.inquiry-method-options button:hover{border-color:#333f48;background:#f7f9fa}.inquiry-method-options strong{display:block;font-size:16px;margin-bottom:6px}.inquiry-method-options span{display:block;font-size:13px;line-height:1.5;color:#718494}#inquiryMethodDialog [hidden]{display:none!important}#inquiryMethodDialog [data-customizer-product-choice]{margin-top:18px}#inquiryMethodDialog label{display:block;font-size:13px;margin-bottom:8px}#inquiryMethodDialog select{width:100%;padding:10px;border:1px solid #ccd9e2;border-radius:4px}#inquiryMethodDialog [data-open-selected-customizer]{margin-top:10px;background:#333f48;color:white;padding:10px 16px;border:0;border-radius:4px;cursor:pointer}body:has(#inquiryMethodDialog[open]){overflow:hidden}
+
+#inquiryMethodDialog{width:min(500px,calc(100vw - 24px));padding:20px 8px 8px;border:0;border-radius:8px;box-shadow:0 12px 36px #24374633}#inquiryMethodDialog header{padding:0 12px;margin-bottom:20px}#inquiryMethodDialog h2{font-size:13px;font-weight:400}.inquiry-method-options{gap:14px}.inquiry-method-options button{padding:20px;border-radius:10px}.inquiry-method-options strong{font-size:18px;margin-bottom:4px}.inquiry-method-options span{color:#333f48;font-size:12px}#inquiryMethodDialog [data-customizer-product-choice]{padding:0 12px 12px}
+
+#inquiryMethodDialog{padding:20px}
+#inquiryMethodDialog header{padding:0;margin:0 0 16px;align-items:center;gap:16px}
+#inquiryMethodDialog h2{line-height:1.5}
+#inquiryMethodDialog [data-close-inquiry-method]{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;padding:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;outline:none;color:#718494;font-size:24px;line-height:1;cursor:pointer}
+#inquiryMethodDialog [data-close-inquiry-method]:focus-visible{outline:2px solid #718494;outline-offset:2px}
+#inquiryMethodDialog .inquiry-method-options{gap:12px}
+#inquiryMethodDialog .inquiry-method-options button{padding:18px;text-align:left}
+#inquiryMethodDialog [data-customizer-product-choice]{padding:0;margin-top:16px}
+@media(max-width:520px){#inquiryMethodDialog{padding:16px}#inquiryMethodDialog .inquiry-method-options button{padding:15px}}
+
+#inquiryMethodDialog{width:min(700px,calc(100vw - 32px));padding:26px}
+#inquiryMethodDialog header{margin-bottom:20px}
+#inquiryMethodDialog h2{font-size:16px}
+#inquiryMethodDialog .inquiry-method-options{gap:16px}
+#inquiryMethodDialog .inquiry-method-options button{padding:24px}
+#inquiryMethodDialog .inquiry-method-options strong{font-size:20px;margin-bottom:9px}
+#inquiryMethodDialog .inquiry-method-options span{font-size:14px;line-height:1.65}
+@media(max-width:600px){#inquiryMethodDialog{padding:18px}#inquiryMethodDialog .inquiry-method-options button{padding:18px}#inquiryMethodDialog .inquiry-method-options strong{font-size:18px}}
+
+#salesContactDialog{width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #dce3e8;border-radius:6px;padding:22px;color:#333f48}#salesContactDialog::backdrop{background:#23374788}#salesContactDialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}#salesContactDialog h2{font-size:19px;margin:0}#salesContactDialog header button{border:0;background:none;font-size:24px;color:#718494;box-shadow:none;cursor:pointer}#salesContactDialog p{font-size:13px;line-height:1.6}#salesContactDialog label{display:block;font-size:12px;font-weight:600;margin-top:14px}#salesContactDialog input{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #ccd9e2;border-radius:4px;margin-top:6px;font-size:14px}#salesContactDialog footer{display:flex;justify-content:flex-end;margin-top:20px}#salesContactDialog footer button{background:#333f48;border:0;border-radius:4px;padding:10px 18px;color:white;cursor:pointer}#salesContactDialog [hidden]{display:none!important}body:has(#salesContactDialog[open]){overflow:hidden}@media(max-width:600px){#salesContactDialog input{font-size:16px}}
+
+#inquiryResultBanner{position:fixed;top:18px;right:18px;z-index:11000;display:flex;align-items:flex-start;gap:16px;width:min(520px,calc(100vw - 36px));box-sizing:border-box;padding:16px 18px;border:1px solid #a8dfd5;background:#e0f5f2;color:#087e74;border-radius:5px;box-shadow:0 5px 22px #24374622;font:14px/1.6 Arial,sans-serif}#inquiryResultBanner span{flex:1}#inquiryResultBanner button{border:0;background:transparent;color:#087e74;font-size:24px;line-height:1;padding:0;cursor:pointer}#salesContactDialog .sales-contact-error{background:#fff0f0;color:#a32b2b;border:1px solid #efc5c5;padding:10px 12px;border-radius:4px}#salesContactDialog .sales-contact-progress{color:#536675}
+
+/* Choice cards respond to pointer and keyboard interaction. */
+#inquiryMethodDialog .inquiry-method-options button{position:relative;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease;overflow:hidden}
+#inquiryMethodDialog .inquiry-method-options button::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:#be3a34;transform:scaleY(0);transition:transform .18s ease;transform-origin:center}
+@media(hover:hover){#inquiryMethodDialog .inquiry-method-options button:hover{transform:translateY(-3px);background:#faf7f7;border-color:#c98b87;box-shadow:0 8px 20px #333f4814}#inquiryMethodDialog .inquiry-method-options button:hover::before{transform:scaleY(1)}}
+#inquiryMethodDialog .inquiry-method-options button:focus-visible{outline:2px solid #be3a34;outline-offset:3px;background:#faf7f7;box-shadow:0 6px 18px #333f4814}
+#inquiryMethodDialog .inquiry-method-options button:focus-visible::before{transform:scaleY(1)}
+#inquiryMethodDialog .inquiry-method-options button:active{transform:translateY(0);box-shadow:0 2px 6px #333f4814}
+@media(prefers-reduced-motion:reduce){#inquiryMethodDialog .inquiry-method-options button,#inquiryMethodDialog .inquiry-method-options button::before{transition:none}#inquiryMethodDialog .inquiry-method-options button:hover{transform:none}}
+
+/* A moving glow follows the card edge without covering its content. */
+@property --inquiry-glow-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+#inquiryMethodDialog .inquiry-method-options button::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--inquiry-glow-angle),transparent 0deg,transparent 240deg,#be3a3455 280deg,#f2746c 315deg,#be3a34 340deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;pointer-events:none;opacity:0;transition:opacity .2s ease}
+@keyframes inquiry-border-glow{to{--inquiry-glow-angle:360deg}}
+@media(hover:hover){#inquiryMethodDialog .inquiry-method-options button:hover::after{opacity:1;animation:inquiry-border-glow 2.4s linear infinite}}
+#inquiryMethodDialog .inquiry-method-options button:focus-visible::after{opacity:1;animation:inquiry-border-glow 2.4s linear infinite}
+@media(prefers-reduced-motion:reduce){#inquiryMethodDialog .inquiry-method-options button::after{animation:none!important;transition:none}}
+
+#salesContactDialog [data-close-sales-contact]{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;padding:0;border:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;outline:none;color:#718494;font-size:24px;line-height:1;cursor:pointer}
+#salesContactDialog [data-close-sales-contact]:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
+#salesContactDialog [data-close-sales-contact]:focus-visible{outline:2px solid #718494;outline-offset:3px}
+
+#inquiryMethodDialog .inquiry-method-options button[hidden]{display:none!important}

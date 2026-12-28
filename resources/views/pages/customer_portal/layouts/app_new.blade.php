@@ -64,7 +64,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    z-index: 9999;
+    z-index: 99999;
 
     /* Smooth Transition Setup */
     transition: opacity 0.6s ease-out, visibility 0.6s ease-out;
@@ -512,7 +512,28 @@ body.pace-done .encore-loader {
     }
 }
 
+@media (max-width: 768px) {
 
+    input:focus,
+    textarea:focus,
+    select:focus,
+    .form-control:focus,
+    .invoice-inputs:focus,
+    .select2-selection__rendered:focus,
+    .select2-selection:focus,
+    .select2-search__field:focus {
+        font-size: 16px !important;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .select2-container .select2-search__field {
+        font-size: 16px !important;
+    }
+
+}
 
 </style>
 </head>

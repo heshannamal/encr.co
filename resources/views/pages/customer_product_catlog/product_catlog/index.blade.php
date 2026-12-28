@@ -510,6 +510,164 @@
         padding-right: 20%;
     }
 }
+
+@media (max-width: 768px) {
+    .customer-filter-toggle {
+        display: none;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   Mobile
+   --------------------------------------------------------- */
+
+@media (max-width: 768px) {
+
+    html,
+    body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden !important;
+    }
+
+    .sec {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    /* Remove negative Bootstrap row overflow */
+    .sec > .row,
+    .sec .row {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    /* Percentage padding was creating oversized content */
+    .sport-section > .col-lg-12 {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
+    .sport-section .sports-container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .style-section > .col-lg-12 {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
+    /* Category section */
+    .category-section .cat-div {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    /* Gender */
+    .gender-section > .col-lg-12 {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
+    /* Prevent fixed-width elements from expanding screen */
+    .width-150 {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Sport images */
+    .sport_img {
+        max-width: 100% !important;
+    }
+
+    /* Search */
+    .search_main_div {
+        width: 100%;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    /* Target the OUTER category section */
+    .sec.category-section:has(.search_main_div) {
+        display: flex !important;
+        flex-direction: column !important;
+        padding-top: 8rem !important;
+    }
+
+    /* Search */
+    .sec.category-section:has(.search_main_div) > .search_main_div {
+        order: 1 !important;
+    }
+
+    /* Category cards */
+    .sec.category-section:has(.search_main_div) > .main_card_category {
+        order: 2 !important;
+    }
+
+    /* Bottom links */
+    .sec.category-section:has(.search_main_div) > div:last-child {
+        order: 3 !important;
+    }
+    .mobile_footer_gap {
+        gap: 10px 0px;
+    }
+}
+
+/* Mobile - Always show category name */
+@media (max-width: 768px) {
+
+    .category-card .category-overlay {
+        height: 100% !important;
+        opacity: 1 !important;
+        bottom: 0;
+        align-items: flex-end;
+        padding-bottom: 15px;
+        background: linear-gradient(
+            to top,
+            rgba(0, 0, 0, 0.75),
+            rgba(0, 0, 0, 0) 60%
+        );
+    }
+
+    .category-card .category-name {
+        transform: translateY(0) !important;
+        opacity: 1 !important;
+        color: #fff !important;
+        font-weight: 600;
+        font-size: 16px;
+    }
+    .mobile_padding_unset {
+        padding: unset !important;
+    }
+
+}
+
+.category-card.slider-card {
+    width: 100%;
+    height: 33em !important;
+    min-height: 33em !important;
+    overflow: hidden;
+    position: relative;
+}
+
+.category-card.slider-card img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: none;
+}
+
+.category-card.slider-card img.active {
+    display: block !important;
+}
+
 </style>
 
 <div class="navbar" style=" background-color:white; z-index:99;">
@@ -629,26 +787,8 @@
         </div>
     </div>
 
-    <div style="padding: 0px 30%;">
-        <div class="row" style="text-align: center; padding-bottom: 20px;">
-            <div class="col-lg-4">
-                <div>
-                <a href="{{ route('commonFabricPage') }}"
-                    target="_blank"
-                    class="view-all-fabrics">
-                        <span class="view_fabric">View Our Fabrics</span>
-                </a>
-                </div>
-            </div>
-            <div class="col-lg-4">
-                <div>
-                    <a href="{{ route('embellishmentPage') }}"
-                        target="_blank"
-                        class="view-all-embellishment">
-                            <span class="view_fabric">View Our Embellishments</span>
-                    </a>
-                </div>
-            </div>
+    <div class="mobile_padding_unset" style="padding: 0px 30%;">
+        <div class="row mobile_footer_gap" style="text-align: center; padding-bottom: 20px;">
             <div class="col-lg-4">
                 <div>
                     @foreach ($main_categories as $main_categorie)
@@ -667,6 +807,25 @@
                     @endforeach
                 </div>
             </div>
+            <div class="col-lg-4">
+                <div>
+                <a href="{{ route('commonFabricPage') }}"
+                    target="_blank"
+                    class="view-all-fabrics">
+                        <span class="view_fabric">View Our Fabrics</span>
+                </a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div>
+                    <a href="{{ route('embellishmentPage') }}"
+                        target="_blank"
+                        class="view-all-embellishment">
+                            <span class="view_fabric">View Our Embellishments</span>
+                    </a>
+                </div>
+            </div>
+
         </div>
     </div>
 

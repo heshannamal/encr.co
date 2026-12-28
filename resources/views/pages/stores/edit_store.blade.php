@@ -1218,6 +1218,7 @@
         .container-fluid.store-unique-styles {
             padding-left: 10px !important;
             padding-right: 10px !important;
+            padding-top: 43px;
         }
         .container-fluid.store-unique-styles .row {
             margin-left: 0px !important;
@@ -1558,8 +1559,12 @@
             display: none !important;
         }
         #mobile_catalog_actions.mobile-bottom-bar {
-        display: none !important;
-    }
+            display: none !important;
+        }
+        /* Hide the mobile expanded row (Price + Edit/Clone/Delete) on desktop */
+        .store-product-mobile-row-expanded {
+            display: none !important;
+        }
     }
 
 </style>
@@ -1579,21 +1584,6 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <div class="container-fluid mb-5 content-position store-unique-styles">
     <div class="se-pre-con"></div>
-
-    <!-- Mobile Header -->
-    <!-- <div class="d-block d-md-none" style="position: relative; background-color: #ffffff; border-bottom: 1px solid #e8e8e8; padding: 1rem 10px; margin: 1rem -10px 1rem -10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); min-height: auto;"> -->
-    <div class="d-block d-md-none" style="position: relative; background-color: #ffffff; border-bottom: 1px solid #e8e8e8; padding: 1rem 10px; margin: 0 -10px 1rem -10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); min-height: auto;">
-        <!-- Back button -->
-        <a href="{{ isset($is_new) && $is_new ? route('stores') : route('store.overview', ['id' => $store->id]) }}"
-        style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); color: #555; font-size: 1.25rem; padding: 1rem 10px; z-index: 2; text-decoration: none;">
-            <i class="fa fa-arrow-left"></i>
-        </a>
-        <!-- Centered title -->
-        <h2 class="font-weight-bold text-center m-0"
-            style="color: #333; font-size: 1.25rem; padding: 0 2rem; line-height: 1.6rem;">
-            {{ isset($is_new) && $is_new ? 'Create Team Store' : 'Edit Team Store' }}
-        </h2>
-    </div>
 
             <div class="col-md-12 content-position">
                 <div style="border-radius: 0rem; background-color:transparent;border:none">
@@ -1888,23 +1878,25 @@
                                                                 </div>
                                                                 <div class="col-md-12" id="manage-coupons-area">
                                                                     @foreach ($store->StoreAddedCoupons as $coupon)
-                                                                        <div class="container mb-2" style="background-color: #f1f1f1c4; position: relative;">
-                                                                            <button type="button" class="close" aria-label="Close" style="position: absolute; top: 5px; right: 5px;">
-                                                                                <span aria-hidden="true">&times;</span>
-                                                                            </button>
-                                                                            <p style="color: grey;margin-bottom:.1rem;padding-top: .5rem;font-size: .8rem;">{{$coupon->storeCouponsDetails->coupon_name}}</p>
-                                                                            <p style="color:#b3b3b3;margin-bottom:0;padding-bottom:0;font-size:.75rem;">
-                                                                                {{
-                                                                                    $coupon->storeCouponsDetails->type === 'free_shipping' ? 'Free Shipping' :
-                                                                                    ($coupon->storeCouponsDetails->type === 'flat_from_sub' ? '$'.$coupon->storeCouponsDetails->amount.' Off From Sub total' :
-                                                                                    ($coupon->storeCouponsDetails->type === 'percentage_from_sub' ? $coupon->storeCouponsDetails->amount.'% Off From Sub total' :
-                                                                                    ($coupon->storeCouponsDetails->type === 'flat_from_grand' ? '$'.$coupon->storeCouponsDetails->amount.' Off From Grand total' :
-                                                                                    ($coupon->storeCouponsDetails->type === 'percentage_from_grand' ? $coupon->storeCouponsDetails->amount.'% Off From Grand total' : '')
-                                                                                    )))
-                                                                                }}
-                                                                            </p>
-                                                                            <p style="color:#b3b3b3;margin-bottom:.1rem;padding-bottom:.5rem;font-size:.75rem;">{{$coupon->storeCouponsDetails->coupon_code}} &nbsp;&nbsp; <i class="fa fa-clone" aria-hidden="true" style="cursor: pointer" onclick="copyCouponCode('{{$coupon->storeCouponsDetails->coupon_code}}')"></i></p>
-                                                                        </div>
+                                                                        @if($store->id == $coupon->store_id && isset($coupon->storeCouponsDetails))
+                                                                            <div class="container mb-2" style="background-color: #f1f1f1c4; position: relative;">
+                                                                                <button type="button" class="close" aria-label="Close" style="position: absolute; top: 5px; right: 5px;">
+                                                                                    <span aria-hidden="true">&times;</span>
+                                                                                </button>
+                                                                                <p style="color: grey;margin-bottom:.1rem;padding-top: .5rem;font-size: .8rem;">{{$coupon->storeCouponsDetails->coupon_name}}</p>
+                                                                                <p style="color:#b3b3b3;margin-bottom:0;padding-bottom:0;font-size:.75rem;">
+                                                                                    {{
+                                                                                        $coupon->storeCouponsDetails->type === 'free_shipping' ? 'Free Shipping' :
+                                                                                        ($coupon->storeCouponsDetails->type === 'flat_from_sub' ? '$'.$coupon->storeCouponsDetails->amount.' Off From Sub total' :
+                                                                                        ($coupon->storeCouponsDetails->type === 'percentage_from_sub' ? $coupon->storeCouponsDetails->amount.'% Off From Sub total' :
+                                                                                        ($coupon->storeCouponsDetails->type === 'flat_from_grand' ? '$'.$coupon->storeCouponsDetails->amount.' Off From Grand total' :
+                                                                                        ($coupon->storeCouponsDetails->type === 'percentage_from_grand' ? $coupon->storeCouponsDetails->amount.'% Off From Grand total' : '')
+                                                                                        )))
+                                                                                    }}
+                                                                                </p>
+                                                                                <p style="color:#b3b3b3;margin-bottom:.1rem;padding-bottom:.5rem;font-size:.75rem;">{{$coupon->storeCouponsDetails->coupon_code}} &nbsp;&nbsp; <i class="fa fa-clone" aria-hidden="true" style="cursor: pointer" onclick="copyCouponCode('{{$coupon->storeCouponsDetails->coupon_code}}')"></i></p>
+                                                                            </div>
+                                                                        @endif
                                                                     @endforeach
                                                                 </div>
                                                             </div>
@@ -2185,13 +2177,16 @@
                                                                                     <option value="2">Select 2</option>
                                                                                 </select>
                                                                             </div> --}}
-                                                                            <div class="col-md-12 sub-header-style mt-2">
+                                                                            <div class="col-md-6 sub-header-style mt-3">
                                                                                 Minimum Order Quantity
-                                                                            </div>
-                                                                            <div class="col-md-6 mt-2 mb-3">
                                                                                 <input type="number" min="1" step="1" class="form-control info-form-input"  id="store_product_moq" name="store_product_moq">
                                                                             </div>
-                                                                            <div class="col-md-12 sub-header-style mb-1 mt-1">
+                                                                            <div class="col-md-6 sub-header-style mt-3">
+                                                                                Maximum Order Quantity
+                                                                                <input type="number" min="1" step="1" class="form-control info-form-input"  id="store_product_maxoq" name="store_product_maxoq">
+                                                                            </div>
+
+                                                                            <div class="col-md-12 sub-header-style mb-1 mt-3">
                                                                                 Product Shipping Weight
                                                                             </div>
                                                                             <div class="col-md-12">
@@ -4068,6 +4063,7 @@ $(document).on('click', '#mobile_delete_store_btn', function () {
         // $('#store_product_tax_category').val('');
         $('#store_product_shipping_weight').val('');
         $('#store_product_moq').val('');
+        $('#store_product_maxoq').val('');
         $('#store_product_default_price').val('0.00');
 
         $('input[name="store_product_availability"]').prop('checked', false);
@@ -4434,6 +4430,11 @@ $(document).on('click', '#mobile_delete_store_btn', function () {
 
         // Accordion expand/collapse on mobile view
         $(document).on('click', '.store-product-row-toggle', function(e) {
+            // Ignore click if user clicked on checkbox or image view
+            if (window.innerWidth >= 768) {
+                return;
+            }
+
             // Ignore click if user clicked on checkbox or image view
             if ($(e.target).is('input[type="checkbox"]') || $(e.target).closest('.view_store_product').length || $(e.target).is('i.remove_store_product') || $(e.target).is('i.clone_store_product')) {
                 return;
@@ -5545,7 +5546,10 @@ $(document).on('click', '#mobile_delete_store_btn', function () {
                         success: function (response) {
                             $('#store_product_id').val(response.id || '').trigger('product_value_trigger');
                             $('#product_id').val(response.product_id || '');
-                            $('#store_product_default_name').val(response.product_default_name || response.products.product_name);
+                            // $('#store_product_default_name').val(response.product_default_name || response.products.product_name);
+                            $('#store_product_default_name').val(
+                                response?.product_default_name || response?.products?.product_name || ''
+                            );
                             $('#store_product_name').val(response.product_name || '');
                             $('#mandotary').prop('checked', response.mandotary == 1);
 
@@ -5557,6 +5561,7 @@ $(document).on('click', '#mobile_delete_store_btn', function () {
                             // $('#store_product_tax_category').val(response.tax_category || '').trigger('change');
                             $('#store_product_shipping_weight').val(response.shipping_weight || '');
                             $('#store_product_moq').val(response.moq || 1);
+                            $('#store_product_maxoq').val(response.maxoq || '');
                             let priceValue = Number(response.default_price) || 0;
                             $('#store_product_default_price').val(priceValue.toFixed(2));
 

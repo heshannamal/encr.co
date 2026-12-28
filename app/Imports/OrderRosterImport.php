@@ -151,7 +151,7 @@ class OrderRosterImport implements ToCollection
                                 for($q=0; $q<$sizedItemsQty; $q++){
                                     $numseqKey = 'numseq_' . $this->numberToWords($lastSeqNo);
                                     $playerseqKey = 'player_'. $this->numberToWords($lastSeqNo);
-                                    if($sizedItemsNo){
+                                    if($sizedItemsNo !== null && $sizedItemsNo !== ''){
                                         $playerNoArr[$numseqKey] = $sizedItemsNo;
                                     }
                                     if($sizedItemsName){
@@ -206,13 +206,8 @@ class OrderRosterImport implements ToCollection
         }
 
         $order = Order::find($this->orderId);
-        $organization = Organization::find($order->organization_id);
         $orderSubTotal = OrderItem::where('order_id', $this->orderId)->sum('total');
-        if ($organization->sales_tax_active == 1) {
-            $salesTax = $organization->sales_tax;
-        } else {
-            $salesTax = 0;
-        }
+        $salesTax = $order->sales_tax_rate ?? 0;
         $orderSalesTax = ($orderSubTotal / 100) * $salesTax;
         $orderShipping = $order->shipping ?? '';
         $orderArtwork = $order->artwork ?? '';
@@ -234,7 +229,7 @@ class OrderRosterImport implements ToCollection
             $errorMessages[] = 'Quantity field is required';
         }
         if ($orderItem->individual_no == 0 && $orderItem->individual_name == 0) {
-            if ($playerNumber) {
+            if ($playerNumber !== null && $playerNumber !== '') {
                 $errorMessages[] = 'Player numbers are not allowed';
             }
 
@@ -247,7 +242,7 @@ class OrderRosterImport implements ToCollection
             }
 
         } elseif ($orderItem->individual_no == 1 && $orderItem->individual_name == 0) {
-            if (!$playerNumber) {
+            if ($playerNumber === null || $playerNumber === '') {
                 $errorMessages[] = 'Player number is required';
             }
             if ($playerName) {
@@ -258,7 +253,7 @@ class OrderRosterImport implements ToCollection
             }
 
         } elseif ($orderItem->individual_no == 0 && $orderItem->individual_name == 1) {
-            if ($playerNumber) {
+            if ($playerNumber !== null && $playerNumber !== '') {
                 $errorMessages[] = 'Player numbers are not allowed';
             }
             if (!$playerName) {
@@ -269,7 +264,7 @@ class OrderRosterImport implements ToCollection
             }
 
         } elseif ($orderItem->individual_no == 1 && $orderItem->individual_name == 1) {
-            if (!$playerNumber) {
+            if ($playerNumber === null || $playerNumber === '') {
                 $errorMessages[] = 'Player number is required';
             }
             if (!$playerName) {

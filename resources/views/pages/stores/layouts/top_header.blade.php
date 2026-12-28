@@ -68,7 +68,7 @@
 /* ===== Mobile-only overrides (does not affect PC view) ===== */
 @media (max-width: 767px) {
     .store_header_wrap {
-        margin-top: -10 !important;
+        margin-top: 44px !important;
         padding-top: 0 !important;
         background: #fff;
         border-radius: 14px;

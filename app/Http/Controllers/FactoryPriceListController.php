@@ -125,54 +125,64 @@ class FactoryPriceListController extends Controller
     }
 
 
-    public function manufacturerPrice(Request $request) {
-        // dd($request); // You can remove this after debugging
-        $changes = $request->input('changes'); // Array of changes with sub_product_no and multiple prices
+    public function manufacturerPrice(Request $request)
+    {
+        $changes = $request->input('changes', []);
         $currentDate = Carbon::now();
 
         foreach ($changes as $change) {
-            $sub_product_no = $change['sub_product_no'];
 
-            // Define the price types you want to update
+            $sub_product_no = $change['sub_product_no'];
+            if (array_key_exists('weight', $change)) {
+
+                $subProduct = SubProduct::where(
+                    'sub_product_no',
+                    $sub_product_no
+                )->first();
+
+                if ($subProduct) {
+                    $subProduct->weight = $change['weight'];
+                    $subProduct->save();
+                }
+            }
             $priceTypes = [
                 'Manufacturer_price' => 5,
-                'Platinum_price' => 4,
-                'Gold_price' => 3,
-                'Silver_price' => 2,
-                'General_price' => 1
+                'Platinum_price'     => 4,
+                'Gold_price'         => 3,
+                'Silver_price'       => 2,
+                'General_price'      => 1,
             ];
 
             foreach ($priceTypes as $priceKey => $priceType) {
-                // Get the price value for the current price type
-                if(isset($change[$priceKey])){
 
-                    $price = $change[$priceKey];
-
-                    // Find the existing active price record for the sub_product_no and price type
-                    $subProductPrice = SubProductPrice::where('active', 1)
-                                                      ->where('price_type', $priceType)
-                                                      ->where('sub_product_no', $sub_product_no)
-                                                      ->first();
-
-                    if ($subProductPrice) {
-                        // Deactivate the old price
-                        $subProductPrice->active = 0;
-                        $subProductPrice->save();
-                    }
-
-                    // Create a new price entry for the sub_product_no and price type
-                    $newSubProductPrice = new SubProductPrice();
-                    $newSubProductPrice->sub_product_no = $sub_product_no;
-                    $newSubProductPrice->price = $price;
-                    $newSubProductPrice->price_type = $priceType;
-                    $newSubProductPrice->active = 1;
-                    $newSubProductPrice->start_date = $currentDate->format('Y-m-d');
-                    $newSubProductPrice->save();
+                if (!array_key_exists($priceKey, $change)) {
+                    continue;
                 }
+
+                $price = $change[$priceKey];
+                $subProductPrice = SubProductPrice::where('active', 1)
+                    ->where('price_type', $priceType)
+                    ->where('sub_product_no', $sub_product_no)
+                    ->first();
+
+                if ($subProductPrice) {
+                    $subProductPrice->active = 0;
+                    $subProductPrice->save();
+                }
+
+                $newSubProductPrice = new SubProductPrice();
+                $newSubProductPrice->sub_product_no = $sub_product_no;
+                $newSubProductPrice->price = $price;
+                $newSubProductPrice->price_type = $priceType;
+                $newSubProductPrice->active = 1;
+                $newSubProductPrice->start_date = $currentDate->format('Y-m-d');
+                $newSubProductPrice->save();
             }
         }
 
-        return response()->json(['message' => 'Prices updated successfully']);
+        return response()->json([
+            'message' => 'Prices and weight updated successfully'
+        ]);
     }
 
 

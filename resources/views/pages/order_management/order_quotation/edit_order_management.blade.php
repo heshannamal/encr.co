@@ -195,9 +195,9 @@
     .second-nav-place {
         width: 100%;
         height: 50px;
-        margin-top: 10px;
+        /* margin-top: 10px; */
         position: relative;
-        top: -35px;
+        /* top: -35px; */
         background-color: transparent
     }
     .btn-place {
@@ -351,7 +351,7 @@
     }
     .btn-top {
         position: relative;
-        top: -23px;
+        /* top: -23px; */
     }
 
     .btn-padding {
@@ -472,6 +472,267 @@
         border: unset;
         outline: none;
     }
+
+    @media (min-width: 769px){
+        .back_home_mobile {
+            display:none !important;
+        }
+
+    }
+    @media (max-width: 768px){
+        .back_home_mobile {
+            padding-bottom: 20px;
+        }
+        .home-btn-color-mobile {
+            color: #475569 !important;
+            font-size: 11px;
+        }
+        .home-btn-color-mobile:hover {
+            color: #777777 !important;
+        }
+        .header-layout {
+            margin-bottom: 20px !important;
+        }
+        .second-nav-place {
+            margin-top: 30px;
+        }
+        .tab_bar_mobile {
+            width: 100% !important;
+        }
+        .btn-place {
+            top: unset;
+        }
+        .nav-btn {
+            left: unset;
+        }
+        .second-nav-place .row.col-md-7.btn-place{
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .tab_bar_mobile{
+            width: 100% !important;
+            margin: 0 auto;
+        }
+
+        .tab_bar_mobile .nav-link{
+            flex: 1 1 0;
+            text-align: center;
+            font-size: 11px !important;
+        }
+
+        .nav-btn{
+            width: 100%;
+            left: 0;
+        }
+        .mobile_nav_tab {
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px 0 #0000001a;
+        }
+        .nav-tabs .nav-link.active, .nav-tabs .nav-item.show .nav-link {
+            border: unset;
+            border-bottom: 1px solid black !important;
+        }
+        .tab_bar_mobile .nav-link {
+            border-bottom: unset !important;
+            font-size: 9px !important;
+        }
+    }
+    @media (max-width:768px){
+
+    .mobile-action-row{
+        display:grid !important;
+        grid-template-columns: repeat(2, 1fr);
+        gap:10px;
+        align-items:center;
+        padding: 0px 15px !important;
+    }
+
+    /* Row 1 */
+    .mobile-action-row > div:nth-child(1){
+        grid-column: 1;
+        margin-left: unset !important;
+        width: 100% !important;
+        border-right: unset !important;
+    }
+
+    .mobile-action-row > div:nth-child(2){
+        grid-column: 2;
+        justify-self: start;
+        width: 100% !important;
+        border-right: unset !important;
+    }
+
+    /* Row 2 */
+    .mobile-action-row > div:nth-child(3){
+        grid-column: 1;
+        width: 100% !important;
+        margin-left: 0 !important;
+        border-right: none !important;
+        width: 100% !important;
+        border-right: unset !important;
+    }
+
+    .mobile-action-row > div:nth-child(4){
+        grid-column: 2;
+        width: 100% !important;
+        border-right: none !important;
+        width: 100% !important;
+        border-right: unset !important;
+    }
+
+    .mobile-action-row button{
+        width:100% !important;
+        text-align:center !important;
+        background-color: white !important;
+        padding: 8px 0px;
+        /* border: 1px solid #D1D5DB !important; */
+    }
+    .mobile-action-row .dropdown-toggle{
+        position:static !important;
+        right:auto !important;
+        top:auto !important;
+        margin-top:0 !important;
+    }
+    .dropdown_mobile {
+        right: unset !important;
+        top: unset !important;
+        width: 100%;
+    }
+    .mobile_card_body {
+        padding: 2rem 0px;
+    }
+    .mobile_12_col_1 {
+        padding-left: unset;
+        padding-right: unset;
+    }
+    .mobile_12_col_2 {
+        padding-left: 13px;
+        padding-right: 14px;
+    }
+    .mobile_12_col_3 {
+
+    }
+    .div-right-position {
+        padding-left: unset !important;
+        padding-right: unset !important;
+    }
+    .mobile_order_details_div {
+        width: unset !important;
+        left: unset !important;
+        padding-left: unset !important;
+        padding-right: unset !important;
+    }
+    .card-body {
+        padding: 2rem 0%;
+        padding-bottom: unset;
+    }
+
+    /* Export Button */
+    .functionalityBtn{
+        background: #ffffff !important;
+        border: 1px solid #dcdcdc !important;
+        border-radius: 10px;
+        color: #555 !important;
+        font-size: 10px !important;
+        font-weight: 600;
+        letter-spacing: .5px;
+        padding: 7px 15px;
+        transition: all .25s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+
+    .functionalityBtn:hover{
+        /* background: #2dce89 !important; */
+        /* color: #fff !important; */
+        border-color: #2dce89 !important;
+        transform: translateY(-2px);
+        /* box-shadow: 0 8px 18px rgba(45,206,137,.25); */
+    }
+
+    .functionalityBtn:focus{
+        box-shadow: 0 0 0 0.2rem rgba(45,206,137,.25);
+    }
+
+    /* Dropdown Menu */
+    .dropdown-menu{
+        border: none !important;
+        border-radius: 14px;
+        padding: 8px;
+        min-width: 200px;
+        margin-top: 8px;
+        box-shadow: 0 15px 35px rgba(0,0,0,.18);
+        animation: exportDropdown .18s ease;
+        overflow: hidden;
+    }
+
+    /* Dropdown Animation */
+    @keyframes exportDropdown{
+        from{
+            opacity:0;
+            transform:translateY(-8px) scale(.96);
+        }
+        to{
+            opacity:1;
+            transform:translateY(0) scale(1);
+        }
+    }
+
+    /* Dropdown Items */
+    .dropdown-item{
+        display:flex;
+        align-items:center;
+        border-radius:10px;
+        padding:10px 14px;
+        font-size:13px !important;
+        font-weight:500;
+        color:#555;
+        transition:.2s ease;
+        cursor:pointer;
+    }
+
+    .dropdown-item:not(:last-child){
+        margin-bottom:4px;
+    }
+
+    .dropdown-item:hover{
+        background:#2dce89;
+        color:#2dce89;
+        transform:translateX(5px);
+    }
+
+    .dropdown-item:focus{
+        background:#2dce89;
+        color:#fff;
+    }
+
+    /* Small Separator (Optional) */
+    .dropdown-item + .dropdown-item{
+        border-top:1px solid #f3f3f3;
+    }
+
+    /* Arrow */
+    .dropdown-toggle::after{
+        margin-left:8px;
+        transition:.25s;
+    }
+
+    .show > .dropdown-toggle::after{
+        transform:rotate(180deg);
+    }
+}
+
+@media (max-width:400px){
+    .tab_bar_mobile .nav-link {
+        border-bottom: unset !important;
+        font-size: 8px !important;
+    }
+}
+
 </style>
 
 @section('back-btn')
@@ -481,6 +742,25 @@
         <a href="{{route('orders')}}" class="home-btn-color" title="Back to Orders">BACK TO ORDERS</a>
     @endif
 @endsection
+
+@section('back-btn-Mobile')
+    {{-- <a href="{{ route('home') }}" class="home-btn-color-mobile" title="Back to home">< BACK TO HOME</a> --}}
+    @if ($orderTrait->isInventoryOrder($orders[0]->organization_id))
+        <a href="{{route('inventory_orders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK</a>
+    @else
+        @if($orders[0]->plorder == 1)
+            <a href="{{route('plorders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK</a>
+        @else
+        <a href="{{route('orders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK</a>
+        @endif
+    @endif
+@endsection
+
+<div class="col-md-12 back_home_mobile">
+    <strong>
+        @yield('back-btn-Mobile')
+    </strong>
+</div>
 
 <div class="second-nav-place">
     <div class="col-md-12">
@@ -502,9 +782,9 @@
                             </span>
                         </div> --}}
                         <div class="col-md-12">
-                            <section id="tabs">
+                            <section id="tabs" class="mobile_nav_tab">
                                 <nav>
-                                    <div class="nav nav-btn nav-tabs nav-fill wrapper002" id="nav-tab" role="tablist" style="width: 65%;border:none !important">
+                                    <div class="nav nav-btn nav-tabs nav-fill wrapper002 tab_bar_mobile" id="nav-tab" role="tablist" style="width: 65%;border:none !important">
                                         @if (request()->has('active_tab')) <input type="hidden" value="{{ request()->get('active_tab') }}" id="active_tab_id" /> @endif
 
                                         @if (request()->has('notify_field')) <input type="hidden" value="{{ request()->get('notify_field') }}" id="notify_field_id" /> @endif
@@ -547,7 +827,7 @@
 
 <div class="col-md-12 btn-top btn-z container-fluid">
 
-<div class="row" style="background-color: transparent;
+<div class="row mobile-action-row" style="background-color: transparent;
                             padding: 1%;
                             border-radius: 1rem;
                             margin: .1%;
@@ -569,7 +849,7 @@
 
             </div>
             <div style="border-right: 1px solid #b2b2b2">
-                <div class="dropdown">
+                <div class="dropdown dropdown_mobile">
                     <button class="btns-text btns-style btns-card dropdown-toggle functionalityBtn" type="button" id="generateDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size: 0.7rem;color: #b2b2b2;background: none;margin-top: 13%;outline:unset; cursor:pointer;position: relative;right:125%;top: 3px;" title="Export">
                         EXPORT
                     </button>
@@ -1016,7 +1296,7 @@
                 var orderId = $(this).val();
 
                 $('#link_container').html('');
-                $('#link_container').html('<input type="text" id="customer_roster_link" class="invoice-inputs" value="https://encr.co/roster/'+orderId+'" style="width: 80%; background-color: white;" />');
+                $('#link_container').html('<input type="text" id="customer_roster_link" class="invoice-inputs" value="https://encr.co/customer_portal/order_view/'+orderId+'" style="width: 80%; background-color: white;" />');
                 // $('#link_container').html('<input type="text" class="invoice-inputs" value="http://localhost/roster/'+orderId+'" style="width: 50%;" />');
                 //$('#copy_link_btn').show();
                 // $('html, body').animate({ scrollTop: $('#link_container').offset().top }, 'slow');

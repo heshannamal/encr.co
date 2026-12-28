@@ -24,6 +24,308 @@
     .gray_font_footer{
         font-size: 1rem;
     }
+
+    /* =========================================================
+   COMPACT MODERN MOBILE FOOTER
+   ========================================================= */
+
+@media (max-width: 767.98px) {
+
+    .common-footer {
+        width: 100% !important;
+        margin-top: 15px !important;
+        padding: 20px 14px !important;
+        overflow: hidden !important;
+    }
+
+    .common-footer .section_new,
+    .common-footer .section_new > .col-lg-12 {
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .common-footer .section_new > .col-lg-12 > .row {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+
+    /* =========================
+       LOGO
+       ========================= */
+
+    .common-footer .col-lg-4:first-child {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 0 15px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        border-bottom: 1px solid rgba(255,255,255,.15) !important;
+    }
+
+    .common-footer .primary_logo_footer {
+        display: block !important;
+        max-width: 125px !important;
+        max-height: 50px !important;
+        width: auto !important;
+        height: auto !important;
+        object-fit: contain !important;
+    }
+
+
+    /* =========================
+       CONTACT DETAILS
+       ========================= */
+
+    .common-footer .col-lg-4:nth-child(2) {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 15px 0 2px !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(2) > div {
+        width: 100% !important;
+        padding-top: 0 !important;
+        margin: 0 !important;
+
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: stretch !important;
+        justify-content: space-between !important;
+    }
+
+    .common-footer .email_con_details {
+        width: 32% !important;
+        padding: 7px 4px !important;
+        margin: 0 !important;
+
+        text-align: center !important;
+
+        border: none !important;
+        border-radius: 7px !important;
+        background: rgba(255,255,255,.06) !important;
+    }
+
+    .common-footer .email_con_details b {
+        display: block !important;
+        margin-bottom: 2px !important;
+
+        font-size: 11px !important;
+        font-weight: 600 !important;
+    }
+
+    .common-footer .email_con_details a,
+    .common-footer .email_con_details span {
+        display: block !important;
+
+        font-size: 10px !important;
+        line-height: 1.25 !important;
+
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+    }
+
+
+    /* =========================
+       SUBSCRIBE
+       ========================= */
+
+    .common-footer .col-lg-4:nth-child(3) {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 14px 0 0 !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) > div:first-child {
+        padding-top: 0 !important;
+        text-align: center !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) > div:first-child b {
+        font-size: 16px !important;
+        font-weight: 600 !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) > div:nth-child(2) {
+        padding: 3px 8px 0 !important;
+        text-align: center !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) > div:nth-child(2) span {
+        font-size: 10px !important;
+        line-height: 1.3 !important;
+    }
+
+
+    /* =========================
+       EMAIL + BUTTON
+       ========================= */
+
+    .common-footer .col-lg-4:nth-child(3) > .row {
+        width: 100% !important;
+        padding: 10px 0 0 !important;
+        margin: 0 !important;
+
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .common-footer #team-store-subscriber {
+        width: calc(100% - 90px) !important;
+        height: 38px !important;
+
+        padding: 6px 9px !important;
+
+        border-radius: 7px !important;
+
+        font-size: 13px !important;
+    }
+
+    .common-footer .sub_btn {
+        width: 82px !important;
+        height: 38px !important;
+
+        margin-left: 8px !important;
+        margin-top: 0 !important;
+
+        padding: 5px 7px !important;
+
+        border-radius: 7px !important;
+
+        font-size: 11px !important;
+        font-weight: 600 !important;
+    }
+
+
+    /* =========================
+       SOCIAL ICONS
+       ========================= */
+
+    .common-footer .col-lg-4:nth-child(3) > .row:last-child {
+        width: 100% !important;
+
+        padding-top: 12px !important;
+        padding-bottom: 0 !important;
+
+        margin: 0 !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) > .row:last-child a {
+        width: 32px !important;
+        height: 32px !important;
+
+        margin: 0 4px !important;
+        padding: 0 !important;
+
+        border-radius: 50% !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        background: rgba(255,255,255,.08) !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) > .row:last-child i {
+        margin: 0 !important;
+        font-size: 17px !important;
+    }
+}
+
+
+/* =========================================================
+   EXTRA SMALL PHONES
+   ========================================================= */
+
+@media (max-width: 380px) {
+
+    .common-footer {
+        padding: 17px 9px 11px !important;
+    }
+
+    .common-footer .col-lg-4:first-child {
+        padding-bottom: 12px !important;
+    }
+
+    .common-footer .primary_logo_footer {
+        max-width: 110px !important;
+        max-height: 42px !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(2) {
+        padding-top: 12px !important;
+    }
+
+    .common-footer .email_con_details {
+        padding: 6px 2px !important;
+    }
+
+    .common-footer .email_con_details b {
+        font-size: 10px !important;
+    }
+
+    .common-footer .email_con_details a,
+    .common-footer .email_con_details span {
+        font-size: 9px !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) {
+        padding-top: 11px !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) > div:first-child b {
+        font-size: 15px !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) > div:nth-child(2) span {
+        font-size: 9px !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) > .row {
+        padding-top: 8px !important;
+    }
+
+    .common-footer #team-store-subscriber,
+    .common-footer .sub_btn {
+        height: 36px !important;
+    }
+
+    .common-footer #team-store-subscriber {
+        width: calc(100% - 82px) !important;
+        font-size: 12px !important;
+    }
+
+    .common-footer .sub_btn {
+        width: 74px !important;
+        font-size: 10px !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) > .row:last-child {
+        padding-top: 9px !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) > .row:last-child a {
+        width: 29px !important;
+        height: 29px !important;
+    }
+
+    .common-footer .col-lg-4:nth-child(3) > .row:last-child i {
+        font-size: 15px !important;
+    }
+}
+
     /* End Theme colour change */
 </style>
 @php

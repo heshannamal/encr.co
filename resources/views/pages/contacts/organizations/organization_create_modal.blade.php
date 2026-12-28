@@ -42,6 +42,13 @@ width: 75% !important;
         color: white !important;
         cursor: pointer;
     }
+
+    @media (max-width:768px){
+        #organization_create_modal .select2-container {
+            position: inherit !important;
+        }
+    }
+
 </style>
 <div class="modal fade" id="organization_create_modal" role="dialog" aria-labelledby="modal-default" aria-hidden="true">
     <div class="modal-dialog modal- modal-dialog-centered modal-lg" role="document">

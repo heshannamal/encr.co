@@ -62,6 +62,7 @@ use App\Models\Project;
 use App\Models\PmSection;
 use App\Models\PmSectionDiscussion;
 use App\Models\PmSectionSubDiscussion;
+use App\Services\EmailNotificationBuilderService;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\File;
 use ZipArchive;
@@ -108,7 +109,7 @@ class OrderDetailsController extends Controller
     private $smptPort = '465';
     private $smptHost = 'mail.encr.co';
     private $mailUsername = 'info@encr.co';
-    private $mailPassword = 'Encr.co@ec123';
+    private $mailPassword = 'keSno2-vuxnif-dubdyc';
 
     protected $inventoryOrgIds;
 
@@ -134,9 +135,9 @@ class OrderDetailsController extends Controller
 
         $emptyInvoice = $orderId;
 
-        $orderDetailsQuery = Order::with('organizationDetails', 'contactDetails');
+        $orderDetailsQuery = Order::with('organizationDetails', 'contactDetails', 'studioOrderItems');
 
-        $ordersQuery = Order::with('organizationDetails', 'userDetails', 'statusDetails', 'contactDetails', 'contactOrganizations.contacts');
+        $ordersQuery = Order::with('organizationDetails', 'userDetails', 'statusDetails', 'contactDetails', 'contactOrganizations.contacts', 'studioOrderItems');
 
             if($oderSearch == 'factory'){
                 $orderDetailsQuery->with(['orderItems'=>function($qry) use($factoryIds){
@@ -308,9 +309,9 @@ class OrderDetailsController extends Controller
         if ($payment == 0 && $orderTotal > 0) {
             $paymentStatus = 0; // Pending
 
-        } else if ($payment < round($orderDetails[0]->order_total, 2) && $payment > 0) {
+        } else if (0 < round(($orderDetails[0]->order_total - $payment) , 1) && $payment > 0) {
             $paymentStatus = 1; // Partial
-            $balnceToBePaid = $orderDetails[0]->order_total - $payment;
+            $balnceToBePaid = round(($orderDetails[0]->order_total - $payment) , 1);
             $processingFee = round(($cardPayment + $paypalPayement)*3/103 , 2);
 
         } else {
@@ -615,6 +616,22 @@ class OrderDetailsController extends Controller
         }
 
         return true;
+    }
+
+    public function downloadQcChart($orderId, $orderItemId, \App\Services\QcChart $chart)
+    {
+        $this->userGroupFactories();
+        $query = OrderItem::with('order.organizationDetails', 'subProduct', 'orderItemDetails.sizeDetails')
+            ->where('order_id', $orderId);
+        if ($this->oderSearch === 'factory') {
+            $query->whereIn('factory_id', $this->factoryIds);
+        }
+
+        $item = $query->findOrFail($orderItemId);
+        return response($chart->render($item), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="QC_Chart_' . $item->id . '.pdf"',
+        ]);
     }
 
     public function orderItemview($orderId, $orderitemId){
@@ -1481,30 +1498,6 @@ class OrderDetailsController extends Controller
         $notifyChanges = $request->notify_changes;
         parse_str(str_replace([',', '[', ']'], ['&', '[\'', '\']'], $notifyChanges), $notifyFieldArr);
 
-        // $blankProductArray = [];
-        // foreach($request->product as $productDetails){
-        //     if($productDetails['blanks'] > 0){
-        //         $blankProductArray[$productDetails['orderNo']] = $productDetails['blanks'];
-        //     }
-        //     // $OrderItemsDetail = OrderItemsDetail::find($productDetails['orderNo']);
-        //     // $OrderItemsDetail->blanks = $productDetails['blanks'];
-        // }
-        // dump($blankProductArray);
-        // foreach($request->playerName as $playerDetails){
-        //     dump($playerDetails);
-        //     if(isset($playerDetails['blank_players'])){
-        //     // $blankPlayerArray = [];
-        //     //     foreach($playerDetails['blank_players'] as $key => $blankPlayerDetail){
-        //     //         $blankPlayerArray = [$key][$blankPlayerDetail];
-        //     //     }
-        //         dump($playerDetails['blank_players']);
-        //         dump(json_encode($playerDetails['blank_players']));
-        //     }
-        // }
-        // dd($request->orderItem);
-
-//         if(isset($notifyFieldArr['orderItem'])){
-    // dd($request);
             $editedInProductionMap = [];
             $itemSnapshots         = [];
             foreach($request->orderItem as $orderItems){
@@ -1525,14 +1518,14 @@ class OrderDetailsController extends Controller
                     $this->notifyFactoryUsersByEmail($orderItem, $request->item_is_urgent);
                 }
 
+                if($orderItem->order_status_id == 3 && $orderItems['order_status_id'] == 1){
+                    $this->notifyFactoryUsers($orderItem, $request->item_is_urgent);
+                    $this->notifyFactoryUsersByEmail($orderItem, $request->item_is_urgent);
+                }
+
                 $editedInProduction = ($orderItem->order_status_id == 3 && $orderItems['order_status_id'] == 3);
 
 
-                if($editedInProduction){
-                    if(isset($request->notify_changes)){
-                        $this->notifyEditsFactoryUsers($orderItem, $request->notify_changes);
-                    }
-                }
 
                 $changed_sub_product = SubProduct::where('sub_product_no' , $orderItems['styleName'])->first();
                 $orderItem->product_id = $changed_sub_product->parent_product_id;
@@ -1712,15 +1705,11 @@ class OrderDetailsController extends Controller
 
 
                 // $order = Order::find($orderItem->order_id);
-                $organization = Organization::find($order->organization_id);
-                $orderSubTotal = OrderItem::where('order_id', $orderItem->order_id)->where('active', 1)->sum('total');
+                $orderSubTotal = OrderItem::where('order_id', $orderItem->order_id)->where('active', 1)->where('is_studio_item', 0)->sum('total');
+                $orderSubTotalStudio = OrderItem::where('order_id', $orderItem->order_id)->where('active', 1)->where('is_studio_item', 1)->sum('total');
 
 
-                if ($organization->sales_tax_active == 1) {
-                    $salesTax = $organization->sales_tax;
-                } else {
-                    $salesTax = 0;
-                }
+                $salesTax = $order->sales_tax_rate ?? 0;
                 // $orderSalesTax = ($orderSubTotal / 100) * $salesTax;
                 // $orderShipping = $order->shipping ?? 0.00;
                 // $orderArtwork = $order->artwork ?? 0.00;
@@ -1743,6 +1732,7 @@ class OrderDetailsController extends Controller
                 //     $discountAmount = 0.00;
                 // }
                 $order->sub_total = $orderSubTotal;
+                $order->studio_item_sub_total = $orderSubTotalStudio ?? '0.00';
                 // $order->order_total = $orderSubTotal + $orderFeesTotal;
                 // $order->sales_tax = $orderSalesTax;
                 $order->update();
@@ -2521,6 +2511,17 @@ class OrderDetailsController extends Controller
                         $playerNameChangesByItem[$orderItemId] ?? [],
                         $numseqChangesByItem[$orderItemId] ?? []
                     );
+
+                    $this->notifyEditsFactoryUsers(
+                        $snapshot['item'],
+                        $snapshot['changed'],
+                        $snapshot['orig'],
+                        $sizeQtyChangesByItem[$orderItemId] ?? [],
+                        $request->notify_changes,
+                        $request->item_is_urgent,
+                        $playerNameChangesByItem[$orderItemId] ?? [],
+                        $numseqChangesByItem[$orderItemId] ?? []
+                    );
                 }
             }
 
@@ -2554,12 +2555,7 @@ class OrderDetailsController extends Controller
         $subtotal = $order_update->sub_total;
         $orderSalesTax = $order_update->sales_tax ?? 0.00;
 
-        $organization = Organization::find($order_update->organization_id);
-        if ($organization->sales_tax_active == 1) {
-            $salesTax = $organization->sales_tax;
-        } else {
-            $salesTax = 0;
-        }
+        $salesTax = $order_update->sales_tax_rate ?? 0;
 
         $orderShipping = $order_update->shipping ?? 0.00;
         $orderArtwork = $order_update->artwork ?? 0.00;
@@ -3219,6 +3215,7 @@ class OrderDetailsController extends Controller
     public function shippingupdate(Request $request){
         // $mainArr = [];
         $updatedItems = [];
+        $deliveryDate = null;
 
         $reload = 'no';
         try{
@@ -3248,6 +3245,8 @@ class OrderDetailsController extends Controller
 
                                 if(isset($subChildItem['est_delivery_date'])){
                                     $subChildItem['est_delivery_date'] = Carbon::parse($subChildItem['est_delivery_date'])->format('Y-m-d');
+                                    $deliveryDate = $subChildItem['est_delivery_date'];
+
                                 }
 
                                 $resp = ShippingFacade::store($subChildItem);
@@ -3275,6 +3274,7 @@ class OrderDetailsController extends Controller
 
                             if(isset($subItem['est_delivery_date'])){
                                 $subItem['est_delivery_date'] = Carbon::parse($subItem['est_delivery_date'])->format('Y-m-d');
+                                $deliveryDate = $subItem['est_delivery_date'];
                             }
                             $resp = ShippingFacade::store($subItem);
                             // $mainArr[] = $subItem;
@@ -3289,7 +3289,7 @@ class OrderDetailsController extends Controller
 
             if($request->save_type == 'notify_save'){
                 ShippingFacade::sendNotificationToSales($request->order_id, $request->selected_ship_ids);
-                ShippingFacade::sendNotificationEmailToSales($request->order_id, $request->selected_ship_ids);
+                ShippingFacade::sendNotificationEmailToSales($request->order_id, $request->selected_ship_ids, $deliveryDate);
             }
             // return json_encode($mainArr);
             return json_encode([$reload,'Shipping Details Updated']);
@@ -3396,7 +3396,7 @@ class OrderDetailsController extends Controller
             ->latest('id')
             ->get();
 
-           
+
 
             $copyOnClick = "(function(el){"
                 . "var v=el.getAttribute('data-tracking');"
@@ -3483,7 +3483,7 @@ class OrderDetailsController extends Controller
                                     '{organization_name}'  => optional($orderDetails->organizationDetails)->organization_name ?? '',
                                     '{order_no}'           => $orderDetails->order_no,
                                     '{order_link}'         => url("order_details/edit/{$requestOrder}/shipping"),
-                                    '{in_hand_due_date}'   => $inHandDueDateRaw ? Carbon::parse($inHandDueDateRaw)->format('M d, Y') : '-',
+                                    '{in_hand_due_date}' => $this->formatNotificationDate($inHandDueDateRaw),
                                     '{shipment_item_rows}' => $itemRowsHtml,
                                 ],
                                 [
@@ -3552,6 +3552,40 @@ class OrderDetailsController extends Controller
 
 
        //return view('emailNotification.email');
+    }
+
+    private function formatNotificationDate($value): string
+    {
+        if (blank($value)) {
+            return '-';
+        }
+
+        if ($value instanceof \DateTimeInterface) {
+            return Carbon::instance($value)->format('M d, Y');
+        }
+
+        $value = trim((string) $value);
+
+        $formats = [
+            'Y-m-d H:i:s',
+            'Y-m-d',
+            'm-d-Y',
+            'm/d/Y',
+        ];
+
+        foreach ($formats as $format) {
+            try {
+                $date = Carbon::createFromFormat($format, $value);
+
+                if ($date !== false) {
+                    return $date->format('M d, Y');
+                }
+            } catch (\Throwable $exception) {
+                // Try the next supported format.
+            }
+        }
+
+        return '-';
     }
 
     public function saveDraftNotification(Request $request) {
@@ -3923,11 +3957,11 @@ class OrderDetailsController extends Controller
         $leadSalesPerson = $order->user_id;
 
         // $usersHave = User::whereHas("roles", function($q) { $q->where("id", 9); })->whereNotIn('id', [94])->where('active', 1);
-        $usersHave = $users = User::whereIn('id', [5, 2]);
+        $usersHave = $users = User::whereIn('id', [5]);
         $usersHaveGrouped = User::where('id', $leadSalesPerson)->union($usersHave)->get();
 
         // $usersHaveGroupedIds = User::whereHas("roles", function($q) { $q->where("id", 9); })->whereNotIn('id', [94])->where('active', 1)->get()->pluck('id');
-        $usersHaveGroupedIds = $users = User::whereIn('id', [5, 2])->get()->pluck('id');
+        $usersHaveGroupedIds = $users = User::whereIn('id', [5])->get()->pluck('id');
 
         $usersHaveNoGroup = User::where('active', 1)->whereNotIn('id', $usersHaveGroupedIds)->where('id', '!=', $leadSalesPerson)->orderBy('name')->get();
 
@@ -4006,7 +4040,7 @@ class OrderDetailsController extends Controller
             }
             if($item->factory_id == 3){     // BII Factory
                 $userRoleId = 7;  // BII
-                array_push($data["cc"], 'alissha@encorebrand.com');
+                // array_push($data["cc"], 'alissha@encorebrand.com');
             }
             if($item->factory_id == 7){     // UET Factory
                 $userRoleId = 8;  // UET
@@ -4072,7 +4106,7 @@ class OrderDetailsController extends Controller
     {
         // new function
         if (!isset($item->factory_id)) {
-            return; 
+            return;
         }
 
         $orderDetails = Order::with('organizationDetails')->find($item->order_id);
@@ -4081,9 +4115,9 @@ class OrderDetailsController extends Controller
         }
 
         $orderId = $item->order_id;
-        $commaSeparatedIds = (string) $item->id; 
+        $commaSeparatedIds = (string) $item->id;
 
-      
+
         $itemListHtml = '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:13px;color:#1f2937;border-bottom:1px solid #f3f4f6">
             <div style="font-weight:600;color:#111827">' . e($item->productDetails->product_name ?? 'Item') . '</div>
             <div style="color:#6b7280">Qty: ' . e($item->qty ?? '-') . '</div>
@@ -4098,7 +4132,7 @@ class OrderDetailsController extends Controller
             ? 'key_urgent_order_moved_to_production'
             : 'key_order_production';
 
-        $notification_builder = new NotificationBuilderService();    
+        $notification_builder = new NotificationBuilderService();
         $notification_builder->sendNotification(
             $templateKey,
             [
@@ -4117,7 +4151,172 @@ class OrderDetailsController extends Controller
             [
                 'order_id'                   => $orderDetails->id,
                 'order_item_id'              => $commaSeparatedIds,
-                'is_urgent'                  => $isUrgent,
+                'order_ex_fac_date'          => $item->ex_factory_date ?? $orderDetails->ex_factory_date,
+                'order_in_hand_due_date'     => $item->in_hand_due_date ?? $orderDetails->due_date,
+                'target_notification_field' => $templateKey,
+                'new_notification'           => 1,
+            ]
+        );
+    }
+
+    public function notifyFactoryUsersByEmailOnQuotes($item){
+        if(isset($item->factory_id)){
+            $data["cc"] = [];
+
+            if($item->factory_id == 2){     // PBS Factory
+                $userRoleId = 5;  // PBS
+            }
+            if($item->factory_id == 1){     // WDC Factory
+                $userRoleId = 6;  // WDC
+            }
+            if($item->factory_id == 3){     // BII Factory
+                $userRoleId = 7;  // BII
+                // array_push($data["cc"], 'alissha@encorebrand.com');
+            }
+            if($item->factory_id == 7){     // UET Factory
+                $userRoleId = 8;  // UET
+            }
+            if($item->factory_id == 10){     // ZYS Factory
+                $userRoleId = 11;  // ZYS
+            }
+            if($item->factory_id == 16){     // Test Factory
+                $userRoleId = 12;  // Test
+            }
+
+            $orderDetails = Order::find($item->order_id);
+
+            $users =  User::select('id', 'email')->whereHas("roles", function($q) use($userRoleId) {
+                                            $q->where("id", $userRoleId);
+                                        })
+                                        ->whereNotIn('id', [Auth::user()->id])->where('active', 1)->get();
+
+            foreach($users as $user){
+
+
+                config(['mail.host' => $this->smptHost]);
+                config(['mail.port' => $this->smptPort]);
+                config(['mail.encryption' => $this->smptEncryption]);
+                config(['mail.username' => $this->mailUsername]); //logged user email
+                config(['mail.password' => $this->mailPassword]); //logged user email pass
+
+                $fromSettings = [
+                    'address' => $this->mailUsername,
+                    'name' => 'Encore Custom',
+                ];
+                config(['mail.from' => $fromSettings]);
+
+                $teamName = '<p style="margin-top: 0.1rem;">Team Name: '.$orderDetails->organizationDetails->organization_name.'</p>';
+                $exFactDate = '<p style="margin-top: 0.1rem;">Ex Factory Date: '.$orderDetails->ex_factory_date.'</p>';
+                $inHandDate = '<p style="margin-top: 0.1rem;">In Hand Due Date: '.$orderDetails->due_date.'</p>';
+
+                $data["to"] = $user->email;
+                $data["subject"] = 'Order Encore Quote | Order - #'.$orderDetails->order_no.' | Team - '.$orderDetails->organizationDetails->organization_name;
+                $data["body"] = '<table>'. $teamName . $exFactDate . $inHandDate .'</table><p>Order item '.$item->productDetails->product_name.' has been moved to quotes regarding order <a target="_blank" href="https://encr.co/order_details/edit/'.$item->order_id.'/order?active_tab='.$item->id.'">#'.$orderDetails->order_no.'</a></p>';
+
+                // Mail::send('emailNotification.factory_notification', $data, function ($message) use ($data) {
+                //     $message->to($data["to"]);
+                //     $message->cc($data["cc"]);
+                //     $message->subject($data["subject"]);
+                // });
+            }
+            $factoryArray[] = $item->factory_id;
+            $newOrderItems[] = $item;
+            email_Notify()->sendEmailFromTemplate('key_email_production_order_to_quotes_system_user', [
+                'orderId' => $item->order_id,
+                'orderNo' => $orderDetails->order_no,
+                'organizationname' => $orderDetails->organizationDetails->organization_name,
+                'send_relevent_factory' => true,
+                'factorys_array' => $factoryArray,
+                'new_order_items' => $newOrderItems,
+            ]);
+
+            email_Notify()->sendEmailFromTemplate('key_email_production_order_to_quotes_factory_user', [
+                'orderId' => $item->order_id,
+                'orderNo' => $orderDetails->order_no,
+                'organizationname' => $orderDetails->organizationDetails->organization_name,
+                'send_relevent_factory' => true,
+                'factorys_array' => $factoryArray,
+                'new_order_items' => $newOrderItems,
+            ]);
+        }
+    }
+
+
+    public function notifyFactoryUsersOnQuotes($item)
+    {
+        // new function
+        if (!isset($item->factory_id)) {
+            return;
+        }
+
+        $orderDetails = Order::with('organizationDetails')->find($item->order_id);
+        if (!$orderDetails) {
+            return;
+        }
+
+        $orderId = $item->order_id;
+        $commaSeparatedIds = (string) $item->id;
+
+
+        $itemListHtml = '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:13px;color:#1f2937;border-bottom:1px solid #f3f4f6">
+            <div style="font-weight:600;color:#111827">' . e($item->productDetails->product_name ?? 'Item') . '</div>
+            <div style="color:#6b7280">Qty: ' . e($item->qty ?? '-') . '</div>
+        </div>';
+
+        $discussionLink = route('orders.info', ['id' => $orderDetails->id, 'type' => 'management']);
+        $rosterLink     = url('orders/csv/' . $orderDetails->id);
+        $techpackLink   = url('orders/DownloadTestPrint/' . $commaSeparatedIds);
+        $playerReport   = route('store.generatePlayerCSV', ['id' => $orderDetails->id]);
+
+        $templateKey = 'key_production_order_to_quotes_system_user';
+
+        $notification_builder = new NotificationBuilderService();
+        $notification_builder->sendNotification(
+            $templateKey,
+            [
+                '{order_number}'      => $orderDetails->order_no,
+                '{order_link}'        => url("order_details/edit/{$orderId}/order") . '?active_tab=order',
+                '{ex_factory_date}'   => $item->ex_factory_date ?? $orderDetails->ex_factory_date,
+                '{in_hand_due_date}'  => $item->in_hand_due_date ?? $orderDetails->due_date,
+                '{organization_name}' => optional($orderDetails->organizationDetails)->organization_name ?? '',
+                '{order_description}' => $orderDetails->order_description ?? '',
+                '{order_items_list}'  => $itemListHtml,
+                '{techpack_link}'     => $techpackLink,
+                '{roster_link}'       => $rosterLink,
+                '{discussion_link}'   => $discussionLink,
+                '{playerReport}'      => $playerReport,
+            ],
+            [
+                'order_id'                   => $orderDetails->id,
+                'order_item_id'              => $commaSeparatedIds,
+                'order_ex_fac_date'          => $item->ex_factory_date ?? $orderDetails->ex_factory_date,
+                'order_in_hand_due_date'     => $item->in_hand_due_date ?? $orderDetails->due_date,
+                'target_notification_field' => $templateKey,
+                'new_notification'           => 1,
+            ]
+        );
+
+        $templateKey2 = 'key_production_order_to_quotes_factory_user';
+
+        $notification_builder2 = new NotificationBuilderService();
+        $notification_builder2->sendNotification(
+            $templateKey2,
+            [
+                '{order_number}'      => $orderDetails->order_no,
+                '{order_link}'        => url("order_details/edit/{$orderId}/order") . '?active_tab=order',
+                '{ex_factory_date}'   => $item->ex_factory_date ?? $orderDetails->ex_factory_date,
+                '{in_hand_due_date}'  => $item->in_hand_due_date ?? $orderDetails->due_date,
+                '{organization_name}' => optional($orderDetails->organizationDetails)->organization_name ?? '',
+                '{order_description}' => $orderDetails->order_description ?? '',
+                '{order_items_list}'  => $itemListHtml,
+                '{techpack_link}'     => $techpackLink,
+                '{roster_link}'       => $rosterLink,
+                '{discussion_link}'   => $discussionLink,
+                '{playerReport}'      => $playerReport,
+            ],
+            [
+                'order_id'                   => $orderDetails->id,
+                'order_item_id'              => $commaSeparatedIds,
                 'order_ex_fac_date'          => $item->ex_factory_date ?? $orderDetails->ex_factory_date,
                 'order_in_hand_due_date'     => $item->in_hand_due_date ?? $orderDetails->due_date,
                 'target_notification_field' => $templateKey,
@@ -4274,170 +4473,159 @@ class OrderDetailsController extends Controller
         ]);
     }
 
-    public function notifyEditsFactoryUsers($item, $fields){
-      $fieldArr = explode("," ,$fields);
-        if(isset($item->factory_id)){
-            $data["cc"] = [];
+    public function notifyEditsFactoryUsers(
+        OrderItem $orderItem,
+        array $itemChangedValues  = [],
+        array $itemOriginalValues = [],
+        array $sizeQtyChanges     = [],
+        $notifyChanges = null,
+        $isUrgent = 0,
+        array $playerNameChanges  = [],
+        array $numseqChanges      = []
+    ) {
+        if (!isset($orderItem->factory_id)) {
+            return;
+        }
 
-            if($item->factory_id == 2){     // PBS Factory
-                $userRoleId = 5;  // PBS
+        $order = Order::with(['organizationDetails', 'contactDetails'])->find($orderItem->order_id);
+        if (!$order) {
+            return;
+        }
+
+        $productName = $orderItem->display_name ?? optional($orderItem->productDetails)->product_name ?? '-';
+        $changes = [];
+
+        $whitelist = [
+            'sub_product_no'        => 'Style Name',
+            'display_name'          => 'Display Name',
+            'fabric_id'              => 'Fabric',
+            'secondary_fabric_id'    => 'Second Fabric',
+            'embellishment_type_id'  => 'Embellishment',
+            'clouser_type'           => 'Clouser Type',
+            'ex_factory_date'        => 'Ex Factory Date',
+            'in_hand_due_date'       => 'In Hand Due Date',
+            'est_delivery_date'      => 'Est Delivery Date',
+            'factory_id'             => 'Factory',
+            'ex_factory_id'          => 'Ex-Factory Address',
+            'order_status_id'        => 'Item Status',
+            'unit_price'             => 'Unit Price',
+            'tracking_no'            => 'Tracking No',
+            'tracking_link'          => 'Tracking Link',
+            'item_description'       => 'Item Description',
+            'is_urgent'              => 'Urgent Status',
+            'test_print_needed'      => 'Test Print Needed',
+            'test_print_due_date'    => 'Test Print Due Date',
+            'individual_no'          => 'Individual Number',
+            'individual_name'        => 'Individual Name',
+            'double_sided'           => 'Reversible',
+            'pockets'                => 'Pockets',
+            'zipper_pockets'         => 'Zipper Pockets',
+            'contrast_stratching'    => 'Contrast Stitching',
+            'printing_over_sems'     => 'Printing Over Seams',
+            'dynamic_details'        => 'Dynamic Details',
+        ];
+
+        foreach ($itemChangedValues as $field => $newValue) {
+            if (!isset($whitelist[$field])) {
+                continue;
             }
-            if($item->factory_id == 1){     // WDC Factory
-                $userRoleId = 6;  // WDC
+            $oldValue = $itemOriginalValues[$field] ?? null;
+            if ($this->valuesAreEqual($oldValue, $newValue)) {
+                continue;
             }
-            if($item->factory_id == 3){     // BII Factory
-                $userRoleId = 7;  // BII
-                array_push($data["cc"], 'alissha@encorebrand.com');
-            }
-            if($item->factory_id == 7){     // UET Factory
-                $userRoleId = 8;  // UET
-            }
-            if($item->factory_id == 10){     // ZYS Factory
-                $userRoleId = 11;  // ZYS
-            }
-            if($item->factory_id == 16){     // Test Factory
-                $userRoleId = 12;  // Test
-            }
+            $changes[$field] = [
+                'label'    => $whitelist[$field],
+                'previous' => $this->resolveNotificationFieldValue($field, $oldValue),
+                'current'  => $this->resolveNotificationFieldValue($field, $newValue),
+            ];
+        }
 
-            $orderDetails = Order::find($item->order_id);
-
-            $users =  User::select('id', 'email')->whereHas("roles", function($q) use($userRoleId) {
-                                            $q->where("id", $userRoleId);
-                                        })
-                                        ->whereNotIn('id', [Auth::user()->id])->where('active', 1)->get();
-
-            foreach($users as $user){
-                foreach($fieldArr as $field){
-                    $notificationTxt = '';
-
-                    if(Str::contains($field, 'styleName')) {
-                        $notificationTxt = 'Styles Name';
-                    }elseif(Str::contains($field, 'fabric')) {
-                        $notificationTxt = 'Fabric';
-                    }elseif(Str::contains($field, 'secondary_fabric')) {
-                        $notificationTxt = 'Second Fabric';
-                    }elseif(Str::contains($field, 'estabilishment')) {
-                        $notificationTxt = 'Embellishment';
-                    }elseif(Str::contains($field, 'open_date')) {
-                        $notificationTxt = 'Open Date';
-                    }elseif(Str::contains($field, 'close_date')) {
-                        $notificationTxt = 'Close Date';
-                    }elseif(Str::contains($field, 'ex_factory_date')) {
-                        $notificationTxt = 'Ex Factory Date';
-                    }elseif(Str::contains($field, 'in_hand_by')) {
-                        $notificationTxt = 'In Hand Due Date';
-                    }elseif(Str::contains($field, 'quality_control')) {
-                        $notificationTxt = 'Quality Control';
-                    }elseif(Str::contains($field, 'order_status_id')) {
-                        $notificationTxt = 'Order Status';
-                    }elseif(Str::contains($field, 'factory')) {
-                        $notificationTxt = 'Factory';
-                    }elseif(Str::contains($field, 'team_name')) {
-                        $notificationTxt = 'Team Name';
-                    }elseif(Str::contains($field, 'ex_factory_id')) {
-                        $notificationTxt = 'Ex-Factory Address';
-                    }elseif(Str::contains($field, 'unitprice')) {
-                        $notificationTxt = 'Unit Price';
-                    }elseif(Str::contains($field, 'tracking_no')) {
-                        $notificationTxt = 'Tracking No';
-                    }elseif(Str::contains($field, 'tracking_link')) {
-                        $notificationTxt = 'Tracking Link';
-                    }elseif(Str::contains($field, 'order_status_id')) {
-                        $notificationTxt = 'Order status';
-                    }elseif(Str::contains($field, 'user_id')) {
-                        $notificationTxt = 'Sales Rep';
-                    }elseif(Str::contains($field, 'new_shipping_address')) {
-                        $notificationTxt = 'Customer Shipping Address';
-                    }elseif(Str::contains($field, 'order_description')) {
-                        $notificationTxt = 'Order Description';
-                    }elseif(Str::contains($field, 'order_status_id')) {
-                        $notificationTxt = 'Item Status';
-                    }elseif(Str::contains($field, 'double_sided')) {
-                        $notificationTxt = 'Reversible';
-                    }elseif(Str::contains($field, 'individual_no')) {
-                        $notificationTxt = 'Individual Number';
-                    }elseif(Str::contains($field, 'pockets')) {
-                        $notificationTxt = 'Pockets';
-                    }elseif(Str::contains($field, 'zipper_pockets')) {
-                        $notificationTxt = 'Zipper Pockets';
-                    }elseif(Str::contains($field, 'contrast_stratching')) {
-                        $notificationTxt = 'Contrast Stratching';
-                    }elseif(Str::contains($field, 'printing_over_sems')) {
-                        $notificationTxt = 'Printing Over Sems';
-                    }elseif(Str::contains($field, 'dynamic_details')) {
-                        $notificationTxt = 'Dynamic Details';
-                    }elseif(Str::contains($field, 'individual_name')) {
-                        $notificationTxt = 'Individual Name';
-                    }elseif(Str::contains($field, 'mock_up_images')) {
-                        $notificationTxt = 'Mock Up Images';
-                    }elseif(Str::contains($field, 'teck_pack_files')) {
-                        $notificationTxt = 'Tech Pack Files';
-                    }elseif(Str::contains($field, 'teck_pack_images_')) {
-                        $notificationTxt = 'Tech Pack Images';
-                    }elseif(Str::contains($field, 'production_layout_images')) {
-                        $notificationTxt = 'Production Layout Images';
-                    }elseif(Str::contains($field, 'test_print_images_')) {
-                        $notificationTxt = 'Test Print Images';
-                    }elseif(Str::contains($field, 'product_picture_raw_images_')) {
-                        $notificationTxt = 'Raw Photos';
-                    }elseif(Str::contains($field, 'numseq')) {
-                        $notificationTxt = 'Number Sequence';
-                    }elseif(Str::contains($field, 'playerName')) {
-                        $notificationTxt = 'Player Name';
-                    }elseif(Str::contains($field, 'item_description')) {
-                        $notificationTxt = 'Item Description';
-                    }elseif(Str::contains($field, 'product_picture_edited_images')) {
-                        $notificationTxt = 'Edited Photos';
-                    }else{
-                        $notificationTxt = 'Order item '.$item->productDetails->product_name.'has been edited by '.Auth::user()->name.' regarding order #'.$orderDetails->order_no;
-                    }
-
-                    // $notification = new Notification();
-                    // $notification->notification_title = 'Edited | Order - #'.$orderDetails->order_no.' | Item - '.$item->productDetails->product_name;
-                    // $notification->notification_message = $notificationTxt . ' on Order item '.$item->productDetails->product_name.' has been edited by '.Auth::user()->name.' regarding order #'.$orderDetails->order_no;
-                    // $notification->user_id = $user->id;
-                    // $notification->is_order_edit = 1;
-                    // $notification->order_id = $item->order_id;
-                    // $notification->order_item_id = $item->id;
-                    // $notification->target_field = $field;
-                    // $notification->save();
-
-                    config(['mail.host' => $this->smptHost]);
-                    config(['mail.port' => $this->smptPort]);
-                    config(['mail.encryption' => $this->smptEncryption]);
-                    config(['mail.username' => $this->mailUsername]); //logged user email
-                    config(['mail.password' => $this->mailPassword]); //logged user email pass
-
-                    $fromSettings = [
-                        'address' => $this->mailUsername,
-                        'name' => 'Encore Custom',
-                    ];
-                    config(['mail.from' => $fromSettings]);
-
-                    $data["to"] = $user->email;
-                    $data["subject"] = 'New Order Encore Production | Order - #'.$orderDetails->order_no.' | Team - '.$orderDetails->organizationDetails->organization_name;
-                    $data["body"] = $notificationTxt . 'on Order item '.$item->productDetails->product_name.' has been edited by '.Auth::user()->name.' regarding order <a target="_blank" href="https://encr.co/order_details/edit/'.$item->order_id.'/order?active_tab='.$item->id.'">#'.$orderDetails->order_no.'</a></p>';
-
-                    // Mail::send('emailNotification.factory_notification', $data, function ($message) use ($data) {
-                    //     $message->to($data["to"]);
-                    //     $message->cc($data["cc"]);
-                    //     $message->subject($data["subject"]);
-                    // });
+        foreach ($numseqChanges as $detailId => $fields) {
+            foreach ($fields as $field => $diff) {
+                if ($this->valuesAreEqual($diff['old'] ?? null, $diff['new'] ?? null)) {
+                    continue;
                 }
+                $sizeName = optional(\App\Models\Size::find($diff['size_id'] ?? null))->size_name;
+                $seqNo    = $this->wordSuffixToNumber(str_replace('numseq_', '', $field));
+                $label    = trim(($sizeName ? $sizeName . ' - ' : '') . 'Number #' . ($seqNo ?? ''));
+
+                $changes['numseq_' . $detailId . '_' . $field] = [
+                    'label'    => $label,
+                    'previous' => ($diff['old'] ?? '') !== '' ? $diff['old'] : '-',
+                    'current'  => ($diff['new'] ?? '') !== '' ? $diff['new'] : '-',
+                ];
             }
         }
-        $factoryArray[] = $item->factory_id;
-        $newOrderItems[] = $item;
-        email_Notify()->sendEmailFromTemplate('key_email_edit_item_details', [
-            'orderId' => $item->order_id,
-            'orderNo' => $orderDetails->order_no,
-            'organizationname' => $orderDetails->organizationDetails->organization_name,
+
+
+        foreach ($sizeQtyChanges as $detailId => $diff) {
+            if ($this->valuesAreEqual($diff['old'] ?? null, $diff['new'] ?? null)) {
+                continue;
+            }
+            $sizeName = optional(\App\Models\Size::find($diff['size_id'] ?? null))->size_name ?? 'Unknown Size';
+
+            $changes['size_qty_' . $detailId] = [
+                'label'    => $sizeName,
+                'previous' => ($diff['old'] ?? '') !== '' ? $diff['old'] : '-',
+                'current'  => $diff['new'] ?? '-',
+            ];
+        }
+
+        foreach ($playerNameChanges as $detailId => $fields) {
+            foreach ($fields as $field => $diff) {
+                if ($this->valuesAreEqual($diff['old'] ?? null, $diff['new'] ?? null)) {
+                    continue;
+                }
+                $sizeName = optional(\App\Models\Size::find($diff['size_id'] ?? null))->size_name;
+
+                if (strpos($field, 'blank_player_') === 0) {
+                    $playerNo = ((int) str_replace('blank_player_', '', $field)) + 1;
+                    $label    = trim(($sizeName ? $sizeName . ' - ' : '') . 'Blank Player ' . $playerNo);
+                } else {
+                    $playerNo = $this->wordSuffixToNumber(str_replace('player_', '', $field));
+                    $label    = trim(($sizeName ? $sizeName . ' - ' : '') . 'Player ' . ($playerNo ?? ''));
+                }
+
+                $changes['player_' . $detailId . '_' . $field] = [
+                    'label'    => $label,
+                    'previous' => ($diff['old'] ?? '') !== '' && $diff['old'] !== null ? $diff['old'] : '-',
+                    'current'  => ($diff['new'] ?? '') !== '' && $diff['new'] !== null ? $diff['new'] : '-',
+                ];
+            }
+        }
+
+        if (empty($changes)) {
+            return; // nothing meaningful changed, don't send an empty email
+        }
+
+
+        $changeRows = '';
+        foreach ($changes as $change) {
+           $changeRows .= '<tr>'
+            . '<td style="padding:12px 16px;font-size:13px;color:#111827;font-weight:700;border-bottom:1px solid #f0f0f0;word-break:break-word;">' . e($change['label']) . '</td>'
+            . '<td style="padding:12px 16px;font-size:13px;color:#6b7280;border-bottom:1px solid #f0f0f0;word-break:break-word;">' . e($change['previous']) . '</td>'
+            . '<td style="padding:12px 16px;font-size:13px;color:#111827;font-weight:700;border-bottom:1px solid #f0f0f0;word-break:break-word;">' . e($change['current']) . '</td>'
+            . '</tr>';
+        }
+
+        $orderItemDetail = OrderItemsDetail::where('order_item_id', $orderItem->id)->first();
+        $sizeName = $orderItemDetail->size_name ?? null;
+
+        app(EmailNotificationBuilderService::class)->sendEmailFromTemplate('key_email_edit_item_details', [
+            'orderId'            => $orderItem->order_id,
+            'order_number'       => $order->order_no,
+            'organization_name'  => optional($order->organizationDetails)->organization_name ?? '',
+            'customer_details'   => trim(optional($order->contactDetails)->first_name . ' ' . optional($order->contactDetails)->last_name),
+            'product_name'       => $productName,
+            'size_name'          => $sizeName,
+            'qty'                => $orderItem->qty,
+            'edited_by'          => Auth::user()->name,
+            'edited_on'          => Carbon::now()->format('F j, Y'),
+            'changes_rows'       => $changeRows,
             'send_relevent_factory' => true,
-            'factorys_array' => $factoryArray,
-            'new_order_items' => $newOrderItems,
-            'notification_text' => $notificationTxt,
-            'user_name' => Auth::user()->name,
-            'order_link' => "https://encr.co/order_details/edit/'.$item->order_id.'/order?active_tab='.$item->id.'",
+            'factorys_array'     => [$orderItem->factory_id],
+            'new_order_items'    => [$orderItem],
+            'order_link'         => url("order_details/edit/{$orderItem->order_id}/order") . '?active_tab=' . $orderItem->id,
         ]);
     }
 
@@ -5392,13 +5580,8 @@ class OrderDetailsController extends Controller
             $orderItem->update();
 
             $order = Order::find($request->order_id);
-            $organization = Organization::find($order->organization_id);
             $orderSubTotal = OrderItem::where('order_id', $request->order_id)->sum('total');
-            if ($organization->sales_tax_active == 1) {
-                $salesTax = $organization->sales_tax;
-            } else {
-                $salesTax = 0;
-            }
+            $salesTax = $order->sales_tax_rate ?? 0;
             $orderSalesTax = ($orderSubTotal / 100) * $salesTax;
             $orderShipping = $order->shipping ?? '';
             $orderArtwork = $order->artwork ?? '';
@@ -5767,12 +5950,7 @@ class OrderDetailsController extends Controller
             $subtotal = $order->sub_total;
             $orderSalesTax = $order->sales_tax ?? 0.00;
 
-            $organization = Organization::find($order->organization_id);
-            if ($organization->sales_tax_active == 1) {
-                $salesTax = $organization->sales_tax;
-            } else {
-                $salesTax = 0;
-            }
+            $salesTax = $order->sales_tax_rate ?? 0;
 
             $OrderPaymentUpdateLog->tax_rate = $salesTax ?? 0.00;
             $OrderPaymentUpdateLog->save();
@@ -5841,7 +6019,7 @@ class OrderDetailsController extends Controller
                     ?? '-';
                 $sizeName = $shippingDetail->size_name ?? '-';
                 $player   = trim(($shippingDetail->player_name ?? '') . ' ' .
-                    (!empty($shippingDetail->player_number) ? '#' . $shippingDetail->player_number : ''));
+                    ($shippingDetail->player_number !== null && $shippingDetail->player_number !== '' ? '#' . $shippingDetail->player_number : ''));
 
                 $pdf->addRow([
                     'product'            => $productName,

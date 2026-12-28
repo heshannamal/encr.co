@@ -118,7 +118,7 @@ Route::get('/pdt/dxf/{file}', function ($file) {
     abort_unless(file_exists($path), 404);
 
     return response()->file($path, [
-        'Access-Control-Allow-Origin' => 'https://dev.encr.co',
+        'Access-Control-Allow-Origin' => 'https://design.encr.co',
         'Access-Control-Allow-Methods' => 'GET',
     ]);
 
@@ -130,7 +130,7 @@ Route::get('/pdt/models/{file}', function ($file) {
     abort_unless(file_exists($path), 404);
 
     return response()->file($path, [
-        'Access-Control-Allow-Origin' => 'https://dev.encr.co',
+        'Access-Control-Allow-Origin' => 'https://design.encr.co',
         'Access-Control-Allow-Methods' => 'GET',
     ]);
 
@@ -142,6 +142,43 @@ Route::post('storage-share/{token}/unlock', [App\Http\Controllers\UserStorageCon
 Route::get('storage-share/{token}/download', [App\Http\Controllers\UserStorageController::class, 'publicDownload'])->name('user-storage.public.download');
 
 Route::group(['middleware' => 'auth'], function () {
+    Route::prefix('pdt-workflow-settings')->name('pdt.workflow-settings.')->middleware('can:view pdt workflow settings')->group(function(){
+        Route::get('/',[\App\Http\Controllers\PdtWorkflowSettingsController::class,'index'])->name('index');
+        Route::put('/',[\App\Http\Controllers\PdtWorkflowSettingsController::class,'update'])->name('update');
+    });
+
+    Route::prefix('marketing/pdt-customer-requests')->name('pdt.customer-intakes.')->middleware('can:view pdt design requests')->group(function(){
+        Route::get('/{intake}',[\App\Http\Controllers\PdtCustomerIntakeController::class,'show'])->name('show');
+        Route::get('/{intake}/files/{file}',[\App\Http\Controllers\PdtCustomerIntakeController::class,'attachment'])->where('file','[0-9]+')->name('attachment');
+        Route::get('/{intake}/previews/{file}',[\App\Http\Controllers\PdtCustomerIntakeController::class,'preview'])->where('file','[0-9]+')->name('preview');
+        Route::post('/{intake}/request-design',[\App\Http\Controllers\PdtCustomerIntakeController::class,'forward'])->name('forward');
+    });
+
+    Route::prefix('pdt-design-settings')->name('pdt.design-settings.')->middleware('can:view pdt design settings')->group(function(){
+        Route::get('/',[\App\Http\Controllers\PdtDesignSettingsController::class,'index'])->name('index');
+        Route::get('/products/{product}',[\App\Http\Controllers\PdtDesignSettingsController::class,'index'])->name('product');
+        Route::patch('/designs/{template}',[\App\Http\Controllers\PdtDesignSettingsController::class,'update'])->name('update');
+        Route::delete('/designs/{template}',[\App\Http\Controllers\PdtDesignSettingsController::class,'destroy'])->name('destroy');
+        Route::post('/designs/{template}/restore',[\App\Http\Controllers\PdtDesignSettingsController::class,'restore'])->name('restore');
+    });
+
+    // Design Concept Requests
+    Route::get('marketing/pdt-customer-requests/{intake}/emails',[\App\Http\Controllers\PdtInquiryEmailController::class,'index'])->name('pdt.customer-intakes.emails');
+    Route::get('marketing/pdt-customer-requests/{intake}/emails/{email}/html',[\App\Http\Controllers\PdtInquiryEmailController::class,'html'])->name('pdt.customer-intakes.emails.html');
+    Route::post('marketing/pdt-customer-requests/{intake}/emails',[\App\Http\Controllers\PdtInquiryEmailController::class,'store'])->middleware('throttle:10,1')->name('pdt.customer-intakes.emails.send');
+    Route::prefix('marketing/pdt-design')->name('pdt.design-requests.')->middleware('can:view pdt design requests')->group(function(){
+        Route::get('/',[\App\Http\Controllers\PdtDesignRequestController::class,'index'])->name('index');
+        Route::post('/',[\App\Http\Controllers\PdtDesignRequestController::class,'store'])->name('store');
+        Route::get('/{designRequest}/chat',[\App\Http\Controllers\PdtRequestChatController::class,'index'])->name('chat');
+        Route::post('/{designRequest}/chat',[\App\Http\Controllers\PdtRequestChatController::class,'store'])->name('chat.store');
+        Route::get('/{designRequest}/workspace',[\App\Http\Controllers\PdtDesignRequestController::class,'workspace'])->name('workspace');
+    Route::get('/{designRequest}',[\App\Http\Controllers\PdtDesignRequestController::class,'show'])->name('show');
+        Route::get('/{designRequest}/products/{item}/designs',[\App\Http\Controllers\PdtDesignRequestController::class,'designs'])->name('designs');
+        Route::post('/{designRequest}/products/{item}/designs',[\App\Http\Controllers\PdtDesignRequestController::class,'addDesigns'])->name('add-designs');
+        Route::delete('/{designRequest}/products/{item}/designs/{template}',[\App\Http\Controllers\PdtDesignRequestController::class,'removeDesign'])->name('remove-design');
+        Route::patch('/{designRequest}/products/{item}/designs/{template}/redesign',[\App\Http\Controllers\PdtDesignRequestController::class,'redesign'])->name('redesign');
+        Route::patch('/{designRequest}/status',[\App\Http\Controllers\PdtDesignRequestController::class,'status'])->name('status');
+    });
 
     //PDT
     Route::get('/pdt',  [App\Http\Controllers\PdtController::class, 'index'])->name('pdt.index');
@@ -295,6 +332,9 @@ Route::group(['middleware' => 'auth'], function () {
 	Route::get('order_details/edit/{id}', [App\Http\Controllers\OrderDetailsController::class, 'edit']);
 	Route::get('order_details/edit/{id}/{type}', [App\Http\Controllers\OrderDetailsController::class, 'edit'])->name('orders.info');
 	Route::get('order_details/item/view/{orderid}/{orderItemId}', [App\Http\Controllers\OrderDetailsController::class, 'orderItemview'])->name('orderitem.info');
+	Route::get('order_details/item/qc-chart/{orderid}/{orderItemId}', [App\Http\Controllers\OrderDetailsController::class, 'downloadQcChart'])
+		->middleware(['can:manage orders', 'can:view order items', 'can:generate pdf order detail'])
+		->name('orderitem.qc-chart');
 	Route::post('order_details/mention_users', [App\Http\Controllers\OrderDetailsController::class, 'mentionUsers']);
 	Route::post('order_sequence/update', [App\Http\Controllers\OrderDetailsController::class, 'update'])->name('order_sequence.update');
 	Route::post('order_details/reorder_items', [App\Http\Controllers\OrderDetailsController::class, 'reorderItems'])->name('order_details.reorder_items');
@@ -345,6 +385,7 @@ Route::post(
     // remake orders
     Route::post('order/add_to_remake_list', [App\Http\Controllers\OrderRemakeController::class, 'add_to_remake_list'])->name('order.add_to_remake_list');
     Route::post('order/remake_items', [App\Http\Controllers\OrderRemakeController::class, 'remake_items'])->name('order.remake_items');
+    Route::post('order/remake_studio_item', [App\Http\Controllers\OrderRemakeController::class, 'remake_studio_item'])->name('order.remake_studio_item');
     Route::get('order/view_remake_list/{id}', [App\Http\Controllers\OrderRemakeController::class, 'view_remake_list'])->name('order.view_remake_list');
     Route::get('order/count_remake_items/{id}', [App\Http\Controllers\OrderRemakeController::class, 'count_remake_items'])->name('order.count_remake_items');
     Route::get('order/remove_remake_items/{id}', [App\Http\Controllers\OrderRemakeController::class, 'remove_remake_items'])->name('order.remove_remake_items');
@@ -357,6 +398,51 @@ Route::post(
     Route::get('orders/organization_without_activities_export', [App\Http\Controllers\OrderController::class, 'organization_without_activities_export'])->name('orders.organization_without_activities_export');
 
 
+    // Studio Items page
+    Route::get('orders/studio', [App\Http\Controllers\StudioOrderController::class, 'index'])->name('studio.index');
+    Route::post('orders/studio/kits', [App\Http\Controllers\StudioOrderController::class, 'storeKit'])->name('studio.kits.store');
+    Route::post('orders/studio/kits/{kit}/items', [App\Http\Controllers\StudioOrderController::class, 'addItemsToKit'])->name('studio.kits.items');
+    Route::delete('orders/studio/kits/{kit}', [App\Http\Controllers\StudioOrderController::class, 'destroyKit'])->name('studio.kits.destroy');
+    Route::post('orders/studio/shoots', [App\Http\Controllers\StudioOrderController::class, 'storeShoot'])->name('studio.shoots.store');
+    Route::post('orders/studio/shoots/{shoot}/items', [App\Http\Controllers\StudioOrderController::class, 'addItemsToShoot'])->name('studio.shoots.items');
+    Route::delete('orders/studio/shoots/{shoot}', [App\Http\Controllers\StudioOrderController::class, 'destroyShoot'])->name('studio.shoots.destroy');
+
+    // Shoot Schedule
+    Route::get('orders/shoot-shedule', [App\Http\Controllers\StudioOrderController::class, 'shootSchedule'])->name('studio.shoot.schedule');
+    Route::patch('orders/shoot-shedule/{shoot}/date', [App\Http\Controllers\StudioOrderController::class, 'updateShootDate'])->name('studio.shoot.schedule.date');
+    Route::patch('orders/shoot-shedule/{shoot}/name', [App\Http\Controllers\StudioOrderController::class, 'updateShootName'])->name('studio.shoot.schedule.name');
+    Route::patch('orders/shoot-shedule/{shoot}/time', [App\Http\Controllers\StudioOrderController::class, 'updateShootTime'])->name('studio.shoot.schedule.time');
+    Route::patch('orders/shoot-shedule/{shoot}/note', [App\Http\Controllers\StudioOrderController::class, 'updateShootNote'])->name('studio.shoot.schedule.note');
+    Route::patch('orders/shoot-shedule/{shoot}/items/{item}/model', [App\Http\Controllers\StudioOrderController::class, 'updateShootItemModel'])->name('studio.shoot.schedule.item.model');
+    Route::delete('orders/shoot-shedule/{shoot}/items/{item}', [App\Http\Controllers\StudioOrderController::class, 'removeShootItem'])->name('studio.shoot.schedule.item.remove');
+
+
+    Route::get('orders/shoot-models-list', [App\Http\Controllers\StudioOrderController::class, 'shootModels'])->name('studio.shoot.models');
+    Route::get('orders/shoot-models/create', [App\Http\Controllers\StudioOrderController::class, 'shootModelCreate'])->name('studio.shoot.create');
+    Route::get('orders/shoot-models/{id}', [App\Http\Controllers\StudioOrderController::class, 'shootModelProfile'])->name('studio.shoot.models.profile');
+    Route::post('orders/shoot-models', [App\Http\Controllers\StudioOrderController::class, 'storeShootModel'])->name('studio.shoot.models.store');
+    Route::patch('orders/shoot-models/{fashionModel}', [App\Http\Controllers\StudioOrderController::class, 'updateShootModel'])->name('studio.shoot.models.update');
+    Route::delete('orders/shoot-models/{fashionModel}', [App\Http\Controllers\StudioOrderController::class, 'destroyShootModel'])->name('studio.shoot.models.destroy');
+    Route::patch('orders/shoot-models/{fashionModel}/measurements', [App\Http\Controllers\StudioOrderController::class, 'updateShootModelMeasurements'])->name('studio.shoot.models.measurements');
+
+    // Profile photo + model images
+    Route::post('orders/shoot-models/{fashionModel}/photo', [App\Http\Controllers\StudioOrderController::class, 'updateShootModelPhoto'])->name('studio.shoot.models.photo');
+    Route::post('orders/shoot-models/{fashionModel}/images/{side}', [App\Http\Controllers\StudioOrderController::class, 'storeShootModelImage'])->where('side', 'front|right|left|back')->name('studio.shoot.models.images.store');
+    Route::delete('orders/shoot-models/{fashionModel}/images/{side}', [App\Http\Controllers\StudioOrderController::class, 'destroyShootModelImage'])->where('side', 'front|right|left|back')->name('studio.shoot.models.images.destroy');
+
+    // Previous photoshoot photos
+    Route::post('orders/shoot-models/{fashionModel}/photoshoot-photos', [App\Http\Controllers\StudioOrderController::class, 'storeShootModelPhotos'])->name('studio.shoot.models.photos.store');
+    Route::delete('orders/shoot-models/{fashionModel}/photoshoot-photos', [App\Http\Controllers\StudioOrderController::class, 'clearShootModelPhotos'])->name('studio.shoot.models.photos.clear');
+    Route::delete('orders/shoot-models/{fashionModel}/photoshoot-photos/{photo}', [App\Http\Controllers\StudioOrderController::class, 'destroyShootModelPhoto'])->name('studio.shoot.models.photos.destroy');
+
+    Route::get('orders/shoot-past', [App\Http\Controllers\StudioOrderController::class, 'pastPhotoShoot'])->name('studio.past.photoshoot');
+
+    Route::get('orders/studio-chat/shoot/{shoot}', [App\Http\Controllers\StudioOrderController::class, 'shootChat'])->name('studio.chat.shoot');
+    Route::get('orders/studio-chat/item/{item}', [App\Http\Controllers\StudioOrderController::class, 'itemChat'])->name('studio.chat.item');
+
+    Route::get('orders/studio-settings', [App\Http\Controllers\StudioOrderController::class, 'studioSettings'])->name('studio.settings');
+    Route::get('orders/studio-settings/projects/{project}/sections', [App\Http\Controllers\StudioOrderController::class, 'studioSettingsSections'])->name('studio.settings.sections');
+    Route::post('orders/studio-settings', [App\Http\Controllers\StudioOrderController::class, 'updateStudioSettings'])->name('studio.settings.update');
 
 	Route::get('email', [App\Http\Controllers\AppsController::class, 'TestIndexEmails']);
 
@@ -408,7 +494,94 @@ Route::post(
     Route::post('people/update/address', [App\Http\Controllers\PeopleController::class, 'SavePeopleAddress'])->name('people.SavePeopleAddress');
 
 	// Organizations
-    
+
+    Route::get('orders/temporary/unpaid-sales-tax', function (\App\Services\PaymentService $payments) {
+        $orders = collect();
+        \App\Models\Order::with('organizationDetails')
+            ->where('active', 1)->where('order_status_id', '<>', 7)
+            ->where('order_total', '>', 0)->where('order_no', 'not like', 'TSR%')
+            ->chunkById(200, function ($batch) use ($payments, $orders) {
+                foreach ($batch as $order) {
+                    if ($payments->getPaymentStatus($order->id)['payment_status'] !== \App\Services\PaymentService::STATUS_PAID) {
+                        $orders->push($order);
+                    }
+                }
+            });
+
+        return view('temporary-unpaid-order-sales-tax', compact('orders'));
+    })->middleware('can:view sales tax reports')->name('reports.unpaid_order_sales_tax');
+
+    Route::patch('orders/temporary/unpaid-sales-tax/{order}', function (
+        $order, \App\Services\PaymentService $payments
+    ) {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($order, $payments) {
+            $record = \App\Models\Order::whereKey($order)->lockForUpdate()->firstOrFail();
+            abort_unless($record->active == 1 && $record->order_status_id != 7, 404);
+            abort_if($payments->getPaymentStatus($record->id)['payment_status'] === \App\Services\PaymentService::STATUS_PAID,
+                422, 'This order is already paid.');
+            abort_unless($record->organizationDetails, 422, 'This order has no organization.');
+            $record->syncOrganizationSalesTaxRate();
+            $record->save();
+        });
+
+        return redirect()->route('reports.unpaid_order_sales_tax')
+            ->with('tax_sync_status', 'Sales tax rate synced for order #'.$order.'.');
+    })->middleware(['can:view sales tax reports', 'can:edit organizations'])
+        ->name('reports.unpaid_order_sales_tax.sync');
+
+    Route::post('organizations/california-tax-details', function (\Illuminate\Http\Request $request) {
+        abort_unless(auth()->user()->can('edit organizations') || auth()->user()->can('add organizations'), 403);
+        $data = $request->validate([
+            'shipping_street' => 'required|string|max:255',
+            'shipping_city' => 'required|string|max:255',
+            'shipping_state' => 'required|string|max:255',
+            'shipping_postal_code' => 'required|string|max:255',
+            'shipping_country' => 'nullable|string|max:255',
+        ]);
+        $organization = new \App\Models\Organization($data);
+        abort_unless($organization->usesCaliforniaSalesTax(), 422, 'This lookup requires a California address.');
+
+        return response()->json(app(\App\Services\CaliforniaSalesTax::class)->detailsFor($organization));
+    })->name('organizations.california_tax_details');
+
+    // Temporary report for correcting missing or zero organization sales tax rates.
+    Route::get('organizations/temporary/active-sales-tax', function () {
+        $organizations = \App\Models\Organization::query()
+            ->where('active', 1)
+            ->where('sales_tax_active', 1)
+            ->has('orders')
+            ->where(function ($query) {
+                $query->whereNull('sales_tax')->orWhere('sales_tax', 0);
+            })
+            ->orderBy('organization_name')
+            ->get(['id', 'organization_name', 'shipping_street', 'shipping_city', 'shipping_state',
+                'shipping_postal_code', 'shipping_country', 'sales_tax', 'sales_tax_active']);
+
+        return view('temporary-active-sales-tax', compact('organizations'));
+    })->middleware('can:view sales tax reports')->name('reports.organization_sales_tax');
+
+    Route::patch('organizations/temporary/active-sales-tax/{organization}', function (
+        \Illuminate\Http\Request $request,
+        \App\Models\Organization $organization
+    ) {
+        abort_unless($organization->active == 1 && $organization->orders()->exists(), 404);
+
+        $data = $request->validate([
+            'shipping_street' => 'present|nullable|string|max:255',
+            'shipping_city' => 'present|nullable|string|max:255',
+            'shipping_state' => 'present|nullable|string|max:255',
+            'shipping_postal_code' => 'present|nullable|string|max:255',
+            'shipping_country' => 'present|nullable|string|max:255',
+            'sales_tax' => 'present|nullable|numeric|between:0,100',
+            'sales_tax_active' => 'required|boolean',
+        ]);
+
+        $organization->update($data);
+
+        return redirect()->route('reports.organization_sales_tax')
+            ->with('tax_report_status', 'Saved changes for '.$organization->organization_name.'.');
+    })->middleware(['can:view sales tax reports', 'can:edit organizations'])
+        ->name('reports.organization_sales_tax.update');
 	Route::get('organizations/{type?}', [App\Http\Controllers\OrganizationController::class, 'index'])->name('organizations');
 	Route::get('OrganizationExport', [App\Http\Controllers\OrganizationController::class, 'OrganizationExport'])->name('organizations.OrganizationExport');
 	Route::get('organizations/get_people_list', [App\Http\Controllers\OrganizationController::class, 'getPeopleList'])->name('organizations.get_people_list');
@@ -417,12 +590,16 @@ Route::post(
 	Route::post('organizations/create', [App\Http\Controllers\OrganizationController::class, 'create'])->name('organizations.create');
     Route::post('organizations/create_json', [App\Http\Controllers\OrganizationController::class, 'createJson'])->name('organizations.create_json');
     Route::get('organizations/info/{id}', [App\Http\Controllers\OrganizationController::class, 'info'])->name('organizations.info');
+    Route::post('organizations/{id}/sample-shipment', [App\Http\Controllers\OrganizationController::class, 'saveSampleShipment'])->name('organizations.sample_shipment.save');
+    Route::post('organizations/{id}/sample-shipment/deliver', [App\Http\Controllers\OrganizationController::class, 'markSampleShipmentDelivered'])->name('organizations.sample_shipment.deliver');
+    Route::post('organizations/{id}/sample-shipment/upload-image', [App\Http\Controllers\OrganizationController::class, 'uploadSampleShipmentImage'])->name('organizations.sample_shipment.upload_image');
 	Route::get('organizations/sort_by_alphabet/{id}', [App\Http\Controllers\OrganizationController::class, 'sortByAlphabet']);
 	Route::get('organizations/edit/{organizationId}', [App\Http\Controllers\OrganizationController::class, 'edit']);
 	Route::post('organizations/update', [App\Http\Controllers\OrganizationController::class, 'update'])->name('organizations.update');
 	Route::get('organizations/delete/{organizationId}', [App\Http\Controllers\OrganizationController::class, 'delete'])->name('organizations.delete');
 	Route::get('organizations/export/export_csv', [App\Http\Controllers\OrganizationController::class, 'exportCsv'])->name('organizations.export_csv');
 	Route::post('organizations/layout', [App\Http\Controllers\OrganizationController::class, 'layout'])->name('organizations.layout');
+    // Route::get('organizations/details')
 
     Route::get('organizations/address/{organizationId}', [App\Http\Controllers\OrganizationController::class, 'address'])->name('organizations.address');
     Route::get('organizations/is_done/{id}/{status}', [App\Http\Controllers\OrganizationController::class, 'isDone'])->name('organizations.is_done');
@@ -434,6 +611,7 @@ Route::post(
     Route::get('export_Payments_statements_pdf', [App\Http\Controllers\OrganizationController::class, 'exportAccountStatmentPDF'])->name('organizations.exportAccountStatmentPDF');
     // Route::get('fill/summary_at_payment_data', [App\Http\Controllers\OrganizationController::class, 'fill_Payments_statement_data']);
 
+    Route::get('fill/migrateOrganizationSampleShipments', [App\Http\Controllers\OrganizationController::class, 'migrateOldSampleShipments'])->name('organizations.samples.migrate_old');
     Route::get('fill/unpaid_invoice_record', [App\Http\Controllers\OrganizationController::class, 'unpaid_invoice_record']);
     // Route::get('fill/updateBulkPayments', [App\Http\Controllers\OrganizationController::class, 'updateBulkPayments']);
     Route::get('fill/updateTSRPayments', [App\Http\Controllers\OrganizationController::class, 'updateTSRPayments']);
@@ -505,6 +683,7 @@ Route::post(
     // Route::get('store/individual_item/{id}', [App\Http\Controllers\StoreController::class, 'individual_item'])->name('store.individual_item');
     Route::get('store/product-report-download', [App\Http\Controllers\StoreController::class, 'downloadProductReport'])->name('store.product_report.download');
     Route::get('store/product-report-pdf', [App\Http\Controllers\StoreController::class, 'downloadProductReportPDF'])->name('store.product_report.pdf');
+    Route::post('store/save-shipping-details-ajax', [App\Http\Controllers\TeamStorePaymentController::class, 'save_shipping_details_ajax'])->name('store.save_shipping_details_ajax');
 
     Route::get('update_store_order_no', [App\Http\Controllers\StoreController::class, 'update_store_order_no'])->name('store.update_store_order_no');
 
@@ -573,32 +752,71 @@ Route::post(
     Route::post('store/delete_product_image', [App\Http\Controllers\StoreController::class, 'delete_product_image'])->name('store.delete_product_image');
     Route::post('store/add_new_coupon', [App\Http\Controllers\StoreController::class, 'add_new_coupon'])->name('store.add_new_coupon');
 
+    Route::post('store/{store}/coach-payment/prepare',[App\Http\Controllers\StoreCoachPaymentController::class, 'prepare'])->name('store.coach_payment.prepare');
+
     Route::post('store/updateStoreStatusEmailSettings', [App\Http\Controllers\StoreController::class, 'updateStoreStatusEmailSettings'])->name('store.updateStoreStatusEmailSettings');
 
     Route::post('store/update_store_theme', [App\Http\Controllers\StoreController::class, 'update_store_theme'])->name('store.update_store_theme');
     Route::get('store/get_theme_settings', [App\Http\Controllers\StoreController::class, 'get_theme_settings'])->name('store.get_theme_settings');
 
     Route::get('store/test_store_notifications', [App\Http\Controllers\StoreController::class, 'testStoreNotification'])->name('store.test_store_notifications');
-
-    // Shippo
+    Route::get('store/showCartItems', [App\Http\Controllers\CustomerTeamStoreController::class, 'showCartItems'])->name('store.showCartItems');
 
     Route::get('shippo/create_shipment/{order_no}', [App\Http\Controllers\ShippoController::class, 'createShipment'])->name('shippo.create_shipment');
     Route::post('shippo/create_shipments', [App\Http\Controllers\ShippoController::class, 'createShipmentsBulk'])->name('shippo.create_shipments_bulk');
-
-    Route::get('usps/create_shipment/{order_no}', [App\Http\Controllers\USPSController::class, 'createShipment'])->name('usps.create_shipment');
-    Route::post('usps/create_shipments', [App\Http\Controllers\USPSController::class, 'createShipmentsBulk'])->name('usps.create_shipments_bulk');
-
     Route::get('shippo/create_label/{order_no}', [App\Http\Controllers\ShippoController::class, 'create_label'])->name('shippo.create_label');
-    // Route::get('shippo/create_order/{order_no}', [App\Http\Controllers\ShippoController::class, 'createOrder'])->name('shippo.create_order');
     Route::get('shippo/create_lable', [App\Http\Controllers\ShippoController::class, 'create_lable'])->name('shippo.create_lable');
-    Route::get('usps/create_lable', [App\Http\Controllers\USPSController::class, 'create_lable'])->name('usps.create_lable');
-
-    Route::get('/admin/import-usps-labels', [App\Http\Controllers\USPSController::class, 'showImportForm'])->name('admin.usps-labels.import');
-
-    Route::post('/admin/usps-labels/import', [App\Http\Controllers\USPSController::class, 'import'])->name('admin.usps-labels.import.store');
-
     Route::get('shippo/download_packing_slips', [App\Http\Controllers\ShippoController::class, 'download_packing_slips'])->name('shippo.download_packing_slips');
 
+    // USPS shipment creation
+    Route::get('usps/create_shipment/{order_no}', [App\Http\Controllers\USPSController::class, 'createShipment'])->name('usps.create_shipment');
+
+    Route::post('usps/create_shipments', [App\Http\Controllers\USPSController::class, 'createShipmentsBulk'])->name('usps.create_shipments_bulk');
+
+    // USPS import
+    Route::get('/admin/import-usps-labels',[App\Http\Controllers\USPSController::class, 'showImportForm'])->name('admin.usps-labels.import');
+
+    Route::post('/admin/usps-labels/import',[App\Http\Controllers\USPSController::class, 'import'])->name('admin.usps-labels.import.store');
+
+    Route::post('/admin/usps-labels/import/save',[App\Http\Controllers\USPSController::class, 'saveImportedLabels'])->name('admin.usps-labels.import.save');
+
+    // USPS label management
+    // IMPORTANT: label purchase is POST only.
+    Route::post('usps/create_lable', [App\Http\Controllers\USPSController::class, 'create_lable'])->name('usps.create_lable');
+
+    Route::get('usps/labels/{id}/manager-data', [App\Http\Controllers\USPSController::class, 'labelManagerData'])->name('usps.label.manager-data');
+
+    Route::post('usps/labels/{id}/save-draft', [App\Http\Controllers\USPSController::class, 'saveDraftLabel'])->name('usps.label.save-draft');
+
+    Route::get('usps/labels/{id}/view', [App\Http\Controllers\USPSController::class, 'viewLabel'])->name('usps.label.view');
+
+    Route::get('usps/labels/{id}/download', [App\Http\Controllers\USPSController::class, 'downloadLabel'])->name('usps.label.download');
+
+    Route::get('usps/labels/{id}/print', [App\Http\Controllers\USPSController::class, 'printLabel'])->name('usps.label.print');
+
+    Route::post('usps/labels/{id}/edit', [App\Http\Controllers\USPSController::class, 'editPurchasedLabel'])->name('usps.label.edit');
+
+    Route::post('usps/labels/{id}/reprint', [App\Http\Controllers\USPSController::class, 'reprintLabel'])->name('usps.label.reprint');
+
+    Route::post('usps/labels/{id}/cancel-refund', [App\Http\Controllers\USPSController::class, 'cancelOrRefundLabel'])->name('usps.label.cancel-refund');
+
+    Route::post('usps/labels/{id}/replace', [App\Http\Controllers\USPSController::class, 'prepareReplacementLabel'])->name('usps.label.replace');
+
+    Route::post('usps/labels/bulk-create', [App\Http\Controllers\USPSController::class, 'bulkCreateLabels'])->name('usps.label.bulk-create');
+
+    Route::post('usps/labels/bulk-download', [App\Http\Controllers\USPSController::class, 'bulkDownloadLabels'])->name('usps.label.bulk-download');
+
+    Route::post('usps/labels/bulk-print', [App\Http\Controllers\USPSController::class, 'bulkPrintLabels'])->name('usps.label.bulk-print');
+
+    Route::get('usps/labels/{id}/manage', [App\Http\Controllers\USPSController::class,'labelManagerPage'])->name('usps.label.manage');
+
+    Route::get('usps/labels/manage-selected', [App\Http\Controllers\USPSController::class,'bulkLabelManagerPage'])->name('usps.label.bulk-manage');
+
+    Route::post('usps/labels/{id}/quote', [App\Http\Controllers\USPSController::class,'quoteLabelPostage'])->name('usps.label.quote');
+
+    Route::post('usps/labels/{id}/review/recover',[App\Http\Controllers\USPSController::class,'recoverReviewRequiredLabel'])->name('usps.label.review-recover');
+
+    Route::post('usps/labels/{id}/review/cancel-refund',[App\Http\Controllers\USPSController::class,'cancelReviewRequiredLabel'])->name('usps.label.review-cancel-refund');
 
 //email templates
     Route::get('email/templates', [App\Http\Controllers\EmailTemplateController::class, 'index'])->name('email.templates');
@@ -652,6 +870,9 @@ Route::post(
     Route::get('/admin-leave/get-employees', [App\Http\Controllers\HRAdminLeaveController::class, 'getEmployees']);
     Route::get('/admin-leave/get-user-leave-types', [App\Http\Controllers\HRAdminLeaveController::class, 'getUserLeaveTypes']);
     Route::post('/admin-leave/store',[App\Http\Controllers\HRAdminLeaveController::class, 'store']);
+
+
+   require __DIR__ . '/marketing.php';
 
 // Settings
     // Activity
@@ -1100,6 +1321,8 @@ Route::get(
     Route::post('/dopay/online', [App\Http\Controllers\PaymentController::class, 'handleonlinepay'])->name('dopay.online');
     // Route::post('payment/check', [App\Http\Controllers\PaymentController::class, 'check'])->name('payment.check');
 
+    Route::get('payment/receipt/{type}/{id}/download',[App\Http\Controllers\PaymentController::class, 'downloadPaymentReceiptPdf'])->name('payment.receipt.download');
+
     // Cheque Payment
     Route::post('payment/check', [App\Http\Controllers\ChequePaymentController::class, 'check'])->name('payment.check');
     Route::post('payment/check_approve', [App\Http\Controllers\ChequePaymentController::class, 'checkApprove'])->name('payment.check_approve');
@@ -1167,6 +1390,9 @@ Route::get(
     Route::get('syncing/{Msgid}/{count}/{OrgId}', [App\Http\Controllers\EmailController::class, 'syncingMailToOrg'])->name('syncing.mailToOrg');
     Route::get('/email-updates-count', [App\Http\Controllers\EmailController::class, 'emailUpdatesCount']);
 
+    Route::get('/navbar/cached-counts', App\Http\Controllers\NavbarCachedCountsController::class)->name('navbar.cached-counts');
+    Route::post('/navbar/refresh-counts', [App\Http\Controllers\NavbarCachedCountsController::class, 'refreshCounts'])->name('navbar.refresh-counts');
+
 
 
 	Route::post('/emails', [App\Http\Controllers\EmailController::class, 'getEmails'])->name('getEmails');
@@ -1204,6 +1430,8 @@ Route::get('email/info-debugg/{id?}', [App\Http\Controllers\EmailController::cla
 
 
 	Route::get('transactions', [App\Http\Controllers\TransactionController::class, 'allTransactionPayments'])->name('allTransactions');
+	Route::post('transaction/refund_excess', [App\Http\Controllers\TransactionController::class, 'refund_excess'])->name('transaction.refund_excess');
+    Route::get('transaction/refund_details', [App\Http\Controllers\TransactionController::class,'refund_details'])->name('transaction.refund_details');
 	Route::get('transaction/payments/invoice/{id}', [App\Http\Controllers\PaymentController::class, 'printPaymentRecept']);
 	Route::get('tax_report', [App\Http\Controllers\TransactionController::class, 'tax_report'])->name('tax_report');
 	Route::post('tax_report/export', [App\Http\Controllers\TransactionController::class, 'export'])->name('tax_report.export');
@@ -1211,6 +1439,7 @@ Route::get('email/info-debugg/{id?}', [App\Http\Controllers\EmailController::cla
 	Route::get('transaction/get_order_payments', [App\Http\Controllers\TransactionController::class, 'get_order_payments']);
 	Route::get('transaction/get_payment_receipt_data', [App\Http\Controllers\TransactionController::class, 'get_payment_receipt_data']);
 	Route::get('transaction/get_store_payment_log_details', [App\Http\Controllers\TransactionController::class, 'get_store_payment_log_details'])->name('transaction.store_payment_log_details');
+    Route::get('/transaction/search-store-payment-logs',[App\Http\Controllers\TransactionController::class, 'search_store_payment_logs'])->name('transaction.search_store_payment_logs');
 
     Route::get('/quickbooks/connect', [App\Http\Controllers\QuickBooksController::class, 'connect']);
     Route::get('/quickbooks/callback', [App\Http\Controllers\QuickBooksController::class, 'callback']);
@@ -1335,6 +1564,8 @@ Route::get('email/info-debugg/{id?}', [App\Http\Controllers\EmailController::cla
 
     //Project Section Discussion Comment
     Route::post('project_management_section_discussion_comment/store', [App\Http\Controllers\ProjectController::class, 'projectManagementSectionDiscussionCommentStore'])->name('project_management_section_discussion_comment.store');
+    Route::post('project_management_section_discussion_comment/save_draft', [App\Http\Controllers\ProjectController::class, 'projectManagementSectionDiscussionCommentSaveDraft'])->name('project_management_section_discussion_comment.save_draft');
+    Route::get('project_management_section_discussion_comment/get_draft/{discussion_id}/{discussion_type}', [App\Http\Controllers\ProjectController::class, 'projectManagementSectionDiscussionCommentGetDraft'])->name('project_management_section_discussion_comment.get_draft');
     Route::post('project_management_section_discussion_comment/update/{id}', [App\Http\Controllers\ProjectController::class, 'projectManagementSectionDiscussionCommentUpdate'])->name('project_management_section_discussion_comment.update');
     Route::get('project_management_section_discussion_comment/delete/{id}', [App\Http\Controllers\ProjectController::class, 'projectManagementSectionDiscussionCommentDelete'])->name('project_management_section_discussion_comment.delete');
     Route::post('project_management_section_discussion_comment/file_upload', [App\Http\Controllers\ProjectController::class, 'projectManagementSectionDiscussionCommentFileUpload'])->name('project_management_section_discussion_comment.file_upload');
@@ -1383,6 +1614,17 @@ Route::get('email/info-debugg/{id?}', [App\Http\Controllers\EmailController::cla
     Route::get('user_log/get_detail/{id}/{type}', [App\Http\Controllers\UserController::class,'getLogDetail'])->name('user_log.get_detail');
     Route::post('user_log/delete', [App\Http\Controllers\UserController::class,'deleteLogDetail'])->name('user_log.delete');
     Route::post('user_log/export', [App\Http\Controllers\UserController::class,'user_log_export'])->name('user_log.export');
+
+    // Roster Logs
+    Route::get('roster_log/index', [App\Http\Controllers\RosterLogController::class,'roster_log'])->name('roster_log.index');
+    Route::get('roster_log/get_detail/{id}/{type}', [App\Http\Controllers\RosterLogController::class,'getLogDetail'])->name('roster_log.get_detail');
+    // Route::post('roster_log/delete', [App\Http\Controllers\RosterLogController::class,'deleteLogDetail'])->name('roster_log.delete');
+    // Route::post('roster_log/export', [App\Http\Controllers\RosterLogController::class,'roster_log_export'])->name('roster_log.export');
+
+    // Order Logs
+    Route::get('order_log/index', [App\Http\Controllers\OrderLogController::class, 'order_log'])->name('order_log.index');
+    Route::get('order_log/item/{orderId}/{orderItemId}', [App\Http\Controllers\OrderLogController::class, 'item_log'])->name('order_log.item');
+    Route::get('order_log/history/{orderId}/{type}/{recordId}/{field}',[App\Http\Controllers\OrderLogController::class, 'history'])->name('order_log.history');
 
     // Accounting - Generate Invoice
     Route::get('generate_invoice', [App\Http\Controllers\GenerateInvoiceController::class, 'index'])->name('generate_invoice');
@@ -1439,6 +1681,9 @@ Route::get('email/info-debugg/{id?}', [App\Http\Controllers\EmailController::cla
     Route::get('admin_product_catalog', [App\Http\Controllers\CustomerPortalController::class, 'portal'])->name('admin_product_catlog');
     Route::get('admin_product_catalog/products/{id}/{type}', [App\Http\Controllers\CustomerPortalController::class, 'portal_product'])->name('portal_product');
     Route::match(['get', 'post'],'adminProductFilter', [App\Http\Controllers\CustomerPortalController::class, 'adminProductFilter'])->name('adminProductFilter');
+    Route::match(['get', 'post'],'admin_product_catalog_product_filter1', [App\Http\Controllers\CustomerPortalController::class, 'admin_product_catalog_product_filter1'])->name('admin_product_catlog_product_filter1');
+    Route::match(['get', 'post'], 'admin_product_catalog_product_search', [App\Http\Controllers\CustomerPortalController::class, 'admin_product_catalog_product_search'])->name('admin_product_catalog_product_search.products');
+    Route::get('admin_product_catalog_product_productDetails/{id}', [App\Http\Controllers\CustomerPortalController::class, 'admin_product_catalog_product_productDetails'])->name('admin_product_catalog_product_productDetails.show');
     Route::get('productSearchAdminCatalog/search', [App\Http\Controllers\CustomerPortalController::class, 'productSearchAdminCatalog'])->name('productSearchAdminCatalog');
 
     Route::get('superadmin/enquiries-data', [App\Http\Controllers\HomeController::class, 'getEnquiriesData'])->name('superadmin.enquiries.data');
@@ -1452,7 +1697,6 @@ Route::get('email/info-debugg/{id?}', [App\Http\Controllers\EmailController::cla
 
     //customer catalog enquiries
     Route::get('enquiries', [App\Http\Controllers\EnquiryController::class, 'enquiries'])->name('enquiries');
-    Route::get('subscribers', [App\Http\Controllers\EnquiryController::class, 'subscribers'])->name('subscribers');
     Route::get('/enquiries/{id}', [App\Http\Controllers\EnquiryController::class, 'getEnquiry'])->name('enquiries.get');
 
     //Reports
@@ -1470,13 +1714,26 @@ Route::get('email/info-debugg/{id?}', [App\Http\Controllers\EmailController::cla
     Route::post('get_canceled_order_report', [App\Http\Controllers\ReportController::class, 'get_canceled_order_report_data'])->name('get_canceled_order_report_data');
     Route::get('customer_sales', [App\Http\Controllers\ReportController::class, 'cu_sales_summary'])->name('reports.cu_sales_summary');
     Route::post('get_cu_sales_summary_data', [App\Http\Controllers\ReportController::class, 'get_cu_sales_summary_data'])->name('get_cu_sales_summary_data');
+    Route::get('remake_order_item_report', [App\Http\Controllers\ReportController::class, 'remake_order_item_report'])->name('reports.remake_order_item_report');
+    Route::post('get_remake_order_item_report_data', [App\Http\Controllers\ReportController::class, 'get_remake_order_item_report_data'])->name('get_remake_order_item_report_data');
+    Route::post('remake_order_item_report/complete', [App\Http\Controllers\ReportController::class, 'complete_remake_order_items'])
+        ->name('reports.remake_order_item_report.complete');
     Route::get('compared_Reports', [App\Http\Controllers\ReportController::class, 'compared_Reports'])->name('reports.compared_Reports');
     Route::post('get_summary_report_data', [App\Http\Controllers\ReportController::class, 'get_summary_report_data'])->name('get_summary_report_data');
     Route::post('make_compare_report', [App\Http\Controllers\ReportController::class, 'make_compare_report'])->name('make_compare_report');
 
     Route::post('/sales-tax/export', function (\Illuminate\Http\Request $request) {
-        $fileName = 'Sales_Tax_Report_'.date('Y-m-d_H-i-s').'.xlsx';
-        return Excel::download(new SalesTaxReportExport($request->start_date, $request->end_date), $fileName);
+        $fileName = 'Sales_Tax_Report_' . date('Y-m-d_H-i-s') . '.xlsx';
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\SalesTaxReportExport(
+                $request->input('start_date'),
+                $request->input('end_date'),
+                $request->input('county'),
+                $request->input('city')
+            ),
+            $fileName
+        );
     })->name('sales.tax.export');
 
 	Route::get('Sales_Tax_Report', [App\Http\Controllers\ReportController::class, 'Sales_Tax_Report'])->name('reports.Sales_Tax_Report');
@@ -1533,6 +1790,7 @@ Route::get('email/info-debugg/{id?}', [App\Http\Controllers\EmailController::cla
     Route::post('sheduleSearchOrder', [App\Http\Controllers\ReportOrderSheduleSheetController::class, 'sheduleSearchOrder'])->name('sheduleSearchOrder');
 
     // Dashboard Update
+    Route::get('dashboard/overview-data', [App\Http\Controllers\HomeController::class, 'dashboardOverviewData'])->name('dashboard.overview-data');
     Route::get('barChartUpdateDashboard/{selectedYear}', [App\Http\Controllers\HomeController::class, 'barChartUpdateDashboard'])->name('barChartUpdateDashboard');
     Route::get('filterTotalOrders', [App\Http\Controllers\HomeController::class, 'filterTotalOrders'])->name('filterTotalOrders');
     Route::post('orderSearchOrder', [App\Http\Controllers\HomeController::class, 'orderSearchOrder'])->name('orderSearchOrder');
@@ -1756,6 +2014,11 @@ Route::get('get_inhanddates', [App\Http\Controllers\CustomWorkController::class,
 Route::get('get_password', [App\Http\Controllers\CustomWorkController::class, 'get_password']);
 
 
+Route::post('/design-intake/sales-contact',[\App\Http\Controllers\PdtCustomerIntakeController::class,'salesContact'])->middleware('throttle:5,10')->name('pdt.customer-intake.sales-contact');
+Route::get('/design-intake/workspace',[\App\Http\Controllers\PdtCustomerIntakeController::class,'workspace'])->name('pdt.customer-intake.workspace');
+Route::get('/design-intake/products/{product}/customize',[\App\Http\Controllers\PdtCustomerIntakeController::class,'customize'])->name('pdt.customer-intake.customize');
+Route::get('/design-intake',[\App\Http\Controllers\PdtCustomerIntakeController::class,'create'])->name('pdt.customer-intake.create');
+Route::post('/design-intake',[\App\Http\Controllers\PdtCustomerIntakeController::class,'store'])->middleware('throttle:5,10')->name('pdt.customer-intake.store');
 Route::get('customer_catalog', [App\Http\Controllers\CustomerProductCatlogController::class, 'index'])->name('customer_catlog');
 Route::match(['get', 'post'],'product_filter', [App\Http\Controllers\CustomerProductCatlogController::class, 'productFilter'])->name('product_filter1');
 Route::match(['get', 'post'],'productFilter', [App\Http\Controllers\CustomerProductCatlogController::class, 'product_filter'])->name('productFilter1');
@@ -1899,3 +2162,18 @@ Route::get('/php-ca-check', function () {
             : false,
     ];
 });
+
+Route::middleware('auth')
+    ->prefix('store-order-recovery')
+    ->name('store-order-recovery.')
+    ->group(function () {
+        Route::get('/', [App\Http\Controllers\StoreOrderRecoveryController::class, 'index'])
+            ->name('index');
+
+        Route::post('/{orderId}/cart/{cartId}/sync', [App\Http\Controllers\StoreOrderRecoveryController::class, 'syncCartItem'])
+            ->name('sync-cart-item');
+
+
+        Route::post('/{orderId}/create-first-receipt', [App\Http\Controllers\StoreOrderRecoveryController::class, 'createFirstReceipt'])
+            ->name('create-first-receipt');
+    });

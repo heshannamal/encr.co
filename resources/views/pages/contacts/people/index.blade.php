@@ -2,6 +2,19 @@
 
 @section('content')
 <style>
+    .mobile_main_div_1 {
+        padding: 0 !important;
+    }
+    .mobile_card_unset {
+        margin-top: 3rem !important;
+        margin-bottom: 0 !important;
+    }
+    .main-content .card-body {
+        padding: 1rem !important;
+    }
+    .main-content .card-body > .row:first-child {
+        margin-top: 0 !important;
+    }
     .profile-pic img {
         width: 50px;
         height: 50px;
@@ -284,6 +297,1019 @@
     table.dataTable thead .sorting:after, table.dataTable thead .sorting_asc:after, table.dataTable thead .sorting_desc:after, table.dataTable thead .sorting_asc_disabled:after, table.dataTable thead .sorting_desc_disabled:after {
         right: .7rem !important;
     }
+
+    @media (max-width: 768px) {
+    #organization_table_wrapper {
+        display: none !important;
+    }
+}
+.org-mobile-cards {
+    display: none;
+    padding: 10px;
+}
+.org-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+.org-header h5 {
+    margin: 0;
+    font-size: 16px;
+}
+.org-header small {
+    color: #777;
+}
+.org-body p {
+    margin: 3px 0;
+    font-size: 13px;
+}
+.org-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #555;
+    padding-top: 10px;
+    border-top: 1px solid rgb(227, 227, 227);
+}
+    @media (min-width: 769px){
+        .back_home_mobile {
+            display:none !important;
+        }
+    }
+/* MOBILE ONLY */
+@media (max-width: 768px) {
+    .org-mobile-cards {
+        display: block;
+        padding: unset;
+    }
+    /* .table-responsive {
+        display: none;
+    } */
+    .back_home_mobile {
+        /* padding-bottom: 20px; */
+        display: block;
+    }
+    .mobile_display_none {
+        display: none;
+    }
+    .mobile_card_unset {
+        background-color: transparent;
+    }
+    .mobile_filter_search_div_1 {
+        margin-top: unset !important;
+    }
+    .mobile_rows_per_page {
+        margin: 5px 0px;
+        background-color: white;
+        padding: 10px;
+        border-radius: 10px;
+        margin-left: unset !important;
+        /* border: 1px solid var(--color-azure-84-2, #D1D5DB); */
+    }
+    .mobile_border_unset {
+        border-bottom: unset !important;
+    }
+    .mobile_main_buttons {
+        /* margin: 5px 0px; */
+        padding: 5px 0px;
+        border-radius: 6px;
+        margin-left: unset !important;
+        margin-right: unset !important;
+    }
+    .mobile_main_div_1 {
+        padding: 0px 20px;
+    }
+    .mobile_csv_btn {
+        width: 50%;
+        padding-right: 10px;
+    }
+    .mobile_csv {
+        height: auto !important;
+        border-radius: 8px;
+    }
+    .mobile_table_layout_btn {
+        display: none !important;
+    }
+    .selectbox-div {
+        border: unset !important;
+    }
+    .mobile_margin_unset {
+        margin-right: unset !important;
+        margin-left: unset !important;
+    }
+    .mobile_table_padding {
+        padding: unset;
+        margin-top: unset !important;
+    }
+    .org-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        /* padding-bottom: 10px; */
+        border-bottom: 1px solid rgb(233, 233, 233);
+        margin-bottom: 10px;
+    }
+    .org-info {
+        flex: 1;
+        min-width: 0;
+    }
+    .org-info h5 {
+        margin: 0;
+    }
+    .org-info p a{
+        margin: 4px 0 0;
+        font-size: 0.875rem;
+        color: #0D9488;
+        word-break: break-word;
+    }
+    .org-header small {
+        flex-shrink: 0;
+        white-space: nowrap;
+        color: #000000;
+        font-size: 0.875rem;
+        padding: 5px 13px;
+        background-color: rgb(240, 240, 240);
+        border-radius: 15px;
+    }
+    .mobile_organizatin_name {
+        color: black;
+    }
+    .org-body span,
+    .org-body strong {
+        display: block;
+    }
+    .org-body span {
+        font-size: 12px;
+        color: #6c757d;
+        margin-bottom: 4px;
+    }
+    .org-body strong {
+        font-size: 15px;
+        font-weight: 600;
+    }
+    .mobile_padding_unset {
+        padding: unset !important;
+        padding-bottom: 15px !important;
+    }
+    .mobile_display_block {
+        display: block;
+    }
+    /* Tax Status Badge */
+    .tax-badge{
+        display:inline-block;
+        padding: 4px 15px;
+        border-radius: 13px;
+        font-size:12px;
+        font-weight:600;
+        color:#15803D;
+    }
+    .tax-active{
+        background:#cfffe0; /* Green */
+    }
+    .tax-inactive{
+        background:#ef4444; /* Red */
+    }
+    /* Date Labels */
+    .label-text{
+        color:#9ca3af;
+        font-size:11px;
+        font-weight:500;
+    }
+    .value-text{
+        color:#111827;
+        font-size:12px;
+        font-weight:600;
+    }
+    /* Info Button */
+    .info-btn{
+        display: inline-block;
+        padding: 7px 12px;
+        background: #EFF6FF;
+        color: #2563EB !important;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all .25s ease;
+        border: 1px solid #BFDBFE;
+        width: 100%;
+        text-align: center;
+    }
+    .info-btn:hover{
+        background:#1d4ed8;
+        color:#fff !important;
+        text-decoration:none;
+    }
+}
+
+/* =========================================================
+   PEOPLE TABLE - MOBILE CARD VIEW
+   ========================================================= */
+
+@media (max-width: 767.98px) {
+
+    /* -----------------------------------------------------
+       TABLE CONTAINER
+       ----------------------------------------------------- */
+
+    #alphabet-filter {
+        display: none;
+    }
+
+    #people_table {
+        width: 100% !important;
+        margin: 0 !important;
+
+        border: 0 !important;
+        border-collapse: separate !important;
+        border-spacing: 0 14px !important;
+
+        display: table !important;
+    }
+
+    /* -----------------------------------------------------
+       HIDE TABLE HEADER
+       ----------------------------------------------------- */
+
+    #people_table thead {
+        display: none !important;
+    }
+
+    #people_table tbody {
+        display: block !important;
+        width: 100% !important;
+    }
+
+
+    /* =====================================================
+       EACH TR = CARD
+       ===================================================== */
+
+    #people_table tbody tr {
+        position: relative !important;
+
+        display: grid !important;
+
+        grid-template-columns: 1fr 1fr !important;
+
+        grid-template-areas:
+            "name lead-source"
+            "organization organization"
+            "email email"
+            "work personal"
+            "street zip" !important;
+
+        width: 100% !important;
+
+        margin: 0 0 14px 0 !important;
+        padding: 0 !important;
+
+        background: #ffffff !important;
+
+        border: 1px solid #e4e7eb !important;
+        border-radius: 14px !important;
+
+        overflow: hidden !important;
+
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06) !important;
+
+        color: #717070 !important;
+    }
+
+
+    /* =====================================================
+       COMMON TD
+       ===================================================== */
+
+    #people_table tbody tr td {
+        position: relative !important;
+
+        min-width: 0 !important;
+
+        display: flex !important;
+        align-items: flex-start !important;
+
+        border: 0 !important;
+
+        background: transparent !important;
+
+        color: #999 !important;
+
+        font-size: 13px !important;
+        line-height: 1.35 !important;
+
+        white-space: normal !important;
+        word-break: break-word !important;
+    }
+
+
+    /* =====================================================
+       1ST ROW
+       FIRST NAME + LAST NAME
+       ===================================================== */
+
+    /* =====================================================
+    1ST ROW - FIRST NAME + LAST NAME
+    ===================================================== */
+
+    #people_table tbody tr td.first-name {
+        grid-area: name !important;
+
+        display: inline-flex !important;
+        width: auto !important;
+
+        padding: 15px 3px 11px 14px !important;
+
+        font-size: 15px !important;
+        font-weight: 700 !important;
+
+        color: #252525 !important;
+
+        align-items: center !important;
+
+        border-bottom: 1px solid #e5e7eb !important;
+    }
+
+
+    /* Last name comes immediately after first name */
+
+    #people_table tbody tr td.last-name {
+        grid-area: name !important;
+
+        display: inline-flex !important;
+        width: auto !important;
+
+        padding: 15px 14px 11px 15px !important;
+
+        font-size: 15px !important;
+        font-weight: 700 !important;
+
+        color: #252525 !important;
+
+        align-items: center !important;
+
+        border-bottom: 1px solid #e5e7eb !important;
+    }
+
+
+    /* -----------------------------------------------------
+       BORDER BELOW FIRST ROW
+       ----------------------------------------------------- */
+
+    #people_table tbody tr td.first-name,
+    #people_table tbody tr td.last-name {
+        border-bottom: unset !important;
+    }
+
+
+    /* =====================================================
+       2ND ROW
+       TITLE + LEAD SOURCE
+       ===================================================== */
+
+    #people_table tbody tr td.title {
+        grid-area: title !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+
+        padding: 10px 7px 11px 14px !important;
+
+        font-size: 13px !important;
+        color: #999 !important;
+        display: none !important;
+    }
+
+    #people_table tbody tr td.title::before {
+        /* content: "Title" !important; */
+
+        display: block !important;
+
+        margin-bottom: 3px !important;
+
+        font-size: 10px !important;
+        font-weight: 600 !important;
+
+        text-transform: uppercase !important;
+        letter-spacing: 0.3px !important;
+
+        color: #000000 !important;
+    }
+
+
+    #people_table tbody tr td.lead-source {
+        grid-area: lead-source !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+
+        padding: 0px 14px 11px 7px !important;
+
+        font-size: 13px !important;
+        color: #999 !important;
+
+        text-align: right !important;
+        top: 10px;
+    }
+
+    #people_table tbody tr td.lead-source::before {
+        /* content: "Lead Source" !important; */
+
+        display: block !important;
+
+        margin-bottom: 3px !important;
+
+        font-size: 10px !important;
+        font-weight: 600 !important;
+
+        text-transform: uppercase !important;
+        letter-spacing: 0.3px !important;
+
+        color: #000000 !important;
+    }
+
+
+    /* =====================================================
+       3RD ROW
+       ORGANIZATION
+       ===================================================== */
+
+    #people_table tbody tr td.organization-id {
+        grid-area: organization !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+
+        padding: 11px 14px 10px 14px !important;
+
+        border-top: 1px solid #f2f2f2 !important;
+
+        font-size: 13px !important;
+        font-weight: 500 !important;
+
+        color: #999 !important;
+    }
+
+    #people_table tbody tr td.organization-id::before {
+        content: "Organization" !important;
+
+        display: block !important;
+
+        margin-bottom: 4px !important;
+
+        font-size: 10px !important;
+        font-weight: 600 !important;
+
+        text-transform: uppercase !important;
+        letter-spacing: 0.3px !important;
+
+        color: #000000 !important;
+    }
+
+
+    /* =====================================================
+       4TH ROW
+       EMAIL
+       ===================================================== */
+
+    #people_table tbody tr td.email {
+        grid-area: email !important;
+
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+
+        margin: 3px 10px 9px 10px !important;
+
+        padding: 10px 12px !important;
+
+        background: #f4f5f6 !important;
+
+        border-radius: 8px !important;
+
+        font-size: 13px !important;
+
+        color: #555 !important;
+
+        overflow: hidden !important;
+    }
+
+    /* -----------------------------------------------------
+       EMAIL ICON
+       ----------------------------------------------------- */
+
+    #people_table tbody tr td.email::before {
+        content: "\f0e0" !important;
+        font-family: "Font Awesome 5 Free" !important;
+        font-weight: 900 !important;
+
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        flex: 0 0 28px !important;
+        width: 28px !important;
+        height: 28px !important;
+
+        margin-right: 9px !important;
+
+        font-size: 13px !important;
+        color: #6a6a6a !important;
+        background: #edf3fa !important;
+
+        border-radius: 8px !important;
+        transition: all 0.2s ease !important;
+    }
+
+
+    /* =====================================================
+       5TH ROW
+       WORK NO
+       ===================================================== */
+
+    #people_table tbody tr td.phone-no:nth-child(6) {
+        grid-area: work !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+
+        padding: 8px 7px 12px 14px !important;
+
+        font-size: 13px !important;
+        color: #999 !important;
+    }
+
+    #people_table tbody tr td.phone-no:nth-child(6)::before {
+        content: "Work No" !important;
+
+        display: block !important;
+
+        margin-bottom: 3px !important;
+
+        font-size: 10px !important;
+        font-weight: 600 !important;
+
+        text-transform: uppercase !important;
+        letter-spacing: 0.3px !important;
+
+        color: #000000 !important;
+    }
+
+
+    /* =====================================================
+       5TH ROW
+       PERSONAL NO
+       ===================================================== */
+
+    #people_table tbody tr td.phone-no:nth-child(7) {
+        grid-area: personal !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+
+        padding: 8px 14px 12px 7px !important;
+
+        font-size: 13px !important;
+        color: #999 !important;
+    }
+
+    #people_table tbody tr td.phone-no:nth-child(7)::before {
+        content: "Personal No" !important;
+
+        display: block !important;
+
+        margin-bottom: 3px !important;
+
+        font-size: 10px !important;
+        font-weight: 600 !important;
+
+        text-transform: uppercase !important;
+        letter-spacing: 0.3px !important;
+
+        color: #000000 !important;
+    }
+
+
+    /* =====================================================
+       6TH ROW
+       SHIPPING STREET
+       ===================================================== */
+
+    #people_table tbody tr td.shipping-street {
+        grid-area: street !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+
+        padding: 8px 7px 14px 14px !important;
+
+        font-size: 13px !important;
+        color: #999 !important;
+    }
+
+    #people_table tbody tr td.shipping-street::before {
+        content: "Shipping Street" !important;
+
+        display: block !important;
+
+        margin-bottom: 3px !important;
+
+        font-size: 10px !important;
+        font-weight: 600 !important;
+
+        text-transform: uppercase !important;
+        letter-spacing: 0.3px !important;
+
+        color: #000000 !important;
+    }
+
+
+    /* =====================================================
+       6TH ROW
+       SHIPPING ZIP
+       ===================================================== */
+
+    #people_table tbody tr td.shipping-zip {
+        grid-area: zip !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+
+        padding: 8px 14px 14px 7px !important;
+
+        font-size: 13px !important;
+        color: #999 !important;
+    }
+
+    #people_table tbody tr td.shipping-zip::before {
+        content: "Shipping ZIP" !important;
+
+        display: block !important;
+
+        margin-bottom: 3px !important;
+
+        font-size: 10px !important;
+        font-weight: 600 !important;
+
+        text-transform: uppercase !important;
+        letter-spacing: 0.3px !important;
+
+        color: #000000 !important;
+    }
+
+
+    /* =====================================================
+       HIDE OTHER FIELDS ON MOBILE
+       ===================================================== */
+
+    #people_table tbody tr td.shipping-city,
+    #people_table tbody tr td.shipping-state,
+    #people_table tbody tr td.shipping-country,
+    #people_table tbody tr td.created-at,
+    #people_table tbody tr td.updated-at,
+    #people_table tbody tr td.user-id {
+        display: none !important;
+    }
+
+
+    /* =====================================================
+       WHOLE CARD CLICKABLE
+       ===================================================== */
+
+    #people_table tbody tr td.first-name {
+        position: static !important;
+    }
+
+    #people_table tbody tr td.first-name .info {
+        position: absolute !important;
+
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+
+        z-index: 999 !important;
+
+        display: block !important;
+
+        width: 100% !important;
+        height: 100% !important;
+
+        font-size: 0 !important;
+
+        color: transparent !important;
+
+        text-decoration: none !important;
+
+        cursor: pointer !important;
+    }
+
+
+    /* =====================================================
+       KEEP CARD TEXT ABOVE NORMAL LAYERS
+       ===================================================== */
+
+    #people_table tbody tr td {
+        /* z-index: 1 !important; */
+    }
+
+    #people_table tbody tr td.first-name .info {
+        z-index: 999 !important;
+    }
+
+
+    /* =====================================================
+       FIRST NAME LINK - NO DEFAULT STYLING
+       ===================================================== */
+
+    #people_table tbody tr td.first-name .info:hover,
+    #people_table tbody tr td.first-name .info:focus,
+    #people_table tbody tr td.first-name .info:active {
+        text-decoration: none !important;
+        color: transparent !important;
+    }
+
+
+    /* =====================================================
+       CARD TOUCH EFFECT
+       ===================================================== */
+
+    #people_table tbody tr {
+        transition:
+            transform 0.15s ease,
+            box-shadow 0.15s ease !important;
+    }
+
+    #people_table tbody tr:active {
+        transform: scale(0.99) !important;
+    }
+    .container-fluid {
+        padding-right: 5px;
+        padding-left: 5px;
+    }
+    /* Empty fields -> show "-" */
+    #people_table tbody tr td.organization-id:empty::after,
+    #people_table tbody tr td.phone-no:empty::after,
+    #people_table tbody tr td.shipping-street:empty::after,
+    #people_table tbody tr td.shipping-zip:empty::after {
+        content: "-" !important;
+        color: #999 !important;
+        font-size: 13px !important;
+    }
+    .contect-position {
+        top: 0px;
+    }
+    .mobile_rows_per_page_2 {
+        background-color: transparent;
+        padding: 5px 10px;
+        border-radius: 7px;
+        text-align: right;
+    }
+    .mobile_per_row {
+        display: none;
+    }
+}
+
+
+
+@media screen and (max-width: 767.98px) {
+
+    /* Main row */
+    .mobile_filter_search_div_1 {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+    }
+
+    /* Rows per page wrapper */
+    .mobile_rows_per_page_2 {
+        display: flex !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Hide label only */
+    .mobile_rows_per_page_2 .mobile_per_row {
+        display: none !important;
+    }
+
+    /* Select box */
+    .mobile_rows_per_page_2 .selectbox-div {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        padding: 0 4px !important;
+    }
+
+    .mobile_rows_per_page_2 #row_per_page {
+        width: 65px !important;
+        min-width: 65px !important;
+        height: 32px !important;
+        font-size: 12px !important;
+        padding: 4px !important;
+    }
+
+    /* Search area */
+    .mobile_filter_search_div_1 > .mobile_rows_per_page:not(.mobile_rows_per_page_2) {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 10px 0 !important;
+        padding: 0 5px !important;
+    }
+
+    /* Buttons area */
+    .mobile_main_buttons {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 5px !important;
+    }
+
+    .mobile_main_buttons .btn-inside-table {
+        width: 100% !important;
+        table-layout: auto !important;
+    }
+
+    /* Hide Table Layout */
+    .mobile_main_buttons .mobile_table_layout_btn {
+        display: none !important;
+    }
+
+    /* Keep CSV and ADD buttons visible */
+    .mobile_main_buttons .mobile_csv_btn,
+    .mobile_main_buttons td:last-child {
+        display: table-cell !important;
+        white-space: nowrap !important;
+        padding: 0 3px !important;
+    }
+
+    .mobile_main_buttons .mobile_csv,
+    .mobile_main_buttons .btn-green-filled {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+        font-size: 10px !important;
+        padding: 7px 6px !important;
+    }
+
+    /* Position rows-per-page selector on the right of ADD */
+    .mobile_rows_per_page_2 {
+        order: 3 !important;
+    }
+
+    .mobile_main_buttons {
+        order: 2 !important;
+    }
+    .header-layout {
+        margin-bottom: 15px !important;
+        background-color: transparent !important;
+    }
+}
+
+@media (min-width: 769px) {
+    .mobile_filter_search_div_1 {
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+    .mobile_filter_search_div_1 > .mobile_main_buttons {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+        margin-left: auto !important;
+        margin-right: 0 !important;
+    }
+
+    /* remove empty spacer cell */
+    .mobile_main_buttons .btn-inside-table td:first-child:empty {
+        display: none;
+    }
+
+    .mobile_main_buttons .btn-inside-table {
+        width: auto !important;
+        table-layout: auto;
+    }
+    .mobile_main_buttons .btn-inside-table td {
+        vertical-align: middle;
+        padding: 0 3px;
+        white-space: nowrap;
+    }
+    .mobile_main_buttons .btn-inside-table td:last-child {
+        padding-right: 0;
+    }
+
+    /* shared base */
+    .mobile_main_buttons .btn-inside-table button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: auto !important;
+        min-width: 0;
+        height: 2.1rem;
+        padding: 0 .9rem !important;
+        margin: 0 !important;
+        font-size: .65rem !important;
+        font-weight: 700;
+        line-height: 1;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0,0,0,.12);
+        transition: background-color .15s, box-shadow .15s, color .15s;
+    }
+
+    /* remove inline width/margin on Add People */
+    .mobile_main_buttons #add_people {
+        width: auto !important;
+        margin-right: 0 !important;
+    }
+}
+
+/* CSV Export = grey filled */
+.btn-inside-table .btn-grey-text {
+    background-color: #B3B3B3;
+    color: #fff;
+    border: 1px solid #B3B3B3;
+}
+.btn-inside-table .btn-grey-text:hover {
+    background-color: #818181;
+    border-color: #818181;
+}
+.btn-inside-table .btn-grey-text:focus {
+    background-color: #818181;
+    border-color: #47D6B6;
+    box-shadow: 0 0 0 2px #B5EFE2;
+}
+.btn-inside-table .btn-grey-text:active {
+    background-color: #B3B3B3 !important;
+    border-color: #B3B3B3 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.25);
+}
+
+/* Table Layout = minimal */
+.btn-inside-table .btn-grey-filled {
+    background-color: #F5F5F5;
+    color: #B3B3B3;
+    border: 1px solid #DEDEDE;
+}
+.btn-inside-table .btn-grey-filled:hover {
+    background-color: #F5F5F5;
+    color: #818181;
+    border-color: #CAC9C9;
+}
+.btn-inside-table .btn-grey-filled:focus {
+    background-color: #F5F5F5;
+    border-color: #47D6B6;
+    box-shadow: 0 0 0 2px #B5EFE2;
+}
+.btn-inside-table .btn-grey-filled:active {
+    box-shadow: 0 3px 6px rgba(0,0,0,.2);
+}
+
+/* Add People = primary green */
+.btn-inside-table .btn-green-filled {
+    background-color: #47D6B6;
+    color: #fff;
+    border: 1px solid #47D6B6;
+}
+.btn-inside-table .btn-green-filled:hover {
+    background-color: #39AB92;
+    border-color: #39AB92;
+}
+.btn-inside-table .btn-green-filled:focus {
+    background-color: #39AB92;
+    border-color: #39AB92;
+    box-shadow: 0 0 0 3px #B5EFE2;
+}
+.btn-inside-table .btn-green-filled:active {
+    background-color: #47D6B6 !important;
+    border-color: #47D6B6 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.25);
+}
+.btn-inside-table button:disabled {
+    background-color: #E9F7F4;
+    border-color: #E9F7F4;
+    color: #fff;
+    box-shadow: none;
+}
 </style>
 
 <div class="container-fluid mb-5 contect-position">
@@ -293,7 +1319,21 @@
         <a href="{{ route('home') }}" class="home-btn-color" title="Back to home">BACK TO HOME</a>
     @endsection
 
-    <div class="col-md-12 mt-4">
+    @section('order-header')
+        <span>PEOPLES</span>
+    @endsection
+
+     @section('back-btn-Mobile')
+        <a href="{{ route('home') }}" class="home-btn-color" title="Back to home">< BACK </a>
+    @endsection
+
+    <div class="col-md-12 back_home_mobile">
+        <strong>
+            @yield('back-btn-Mobile')
+        </strong>
+    </div>
+
+    <!-- <div class="col-md-12 mt-4 mobile_per_row"> -->
         {{-- <div class="row">
             <div class="col-md-2 ml-auto text-right">
                 @can('create people')
@@ -347,7 +1387,7 @@
                 </div>
             </div>
         </div> --}}
-    </div>
+    <!-- </div> -->
 
     {{-- <div class="col-md-12 btn-top" style="display: none">
         <div class="row ">
@@ -379,8 +1419,8 @@
         </div>
     </div> --}}
 
-    <div class="col-md-12">
-        <div class="card">
+    <div class="col-md-12 mobile_main_div_1">
+        <div class="card mobile_card_unset">
             {{-- <div class="card-header">
                 <div class="card-header-danger col-md-12">
                     <div class="row">
@@ -432,12 +1472,12 @@
             </div> --}}
 
             <div class="card-body" style="padding: 0rem;">
-                <div class="row mt-3">
-                    <div class="col-lg-3 mt-1 ml-1 row align-items-center">
-                        <div class="col-lg-8" style="font-size: .8rem;color:#B3B3B3;font-weight: 500;">
+                <div class="row mt-3 mobile_filter_search_div_1 mobile_margin_unset">
+                    <div class="col-lg-3 mt-1 ml-1 row align-items-center mobile_rows_per_page mobile_rows_per_page_2">
+                        <div class="col-lg-8 col-7 mobile_per_row" style="font-size: .8rem;color:#B3B3B3;font-weight: 500;">
                             Show rows per page
                         </div>
-                        <div class="col-lg-4 selectbox-div">
+                        <div class="col-lg-4 col-12 selectbox-div">
                             <select class="dropdown-style-grey" name="row_per_page" id="row_per_page">
                                 <option value="50">50</option>
                                 <option value="75">75</option>
@@ -445,28 +1485,28 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-lg-3 ml-auto">
+                    <div class="col-lg-3 mobile_rows_per_page ml-auto">
                         <div class="row">
-                            <div class="col-lg-1" style="border-bottom: 1px solid #B3B3B3 !important;">
+                            <div class="col-lg-1 col-1 mobile_border_unset" style="border-bottom: 1px solid #B3B3B3;">
                                 <i class="fa fa-search" aria-hidden="true" style="font-size: 19px;color: #B3B3B3;top: 23%;position: relative;"></i>
                             </div>
-                            <div class="col-lg-10 text-center" style="border-bottom: 1px solid #B3B3B3 !important;">
+                            <div class="col-lg-10 col-10 mobile_border_unset text-center" style="border-bottom: 1px solid #B3B3B3;">
                                 <input class="searchbox-layout"  type="text" id="searchbox" placeholder="Search People">
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4 ml-auto mr-3">
+                    <div class="col-md-4 ml-auto mr-3  mobile_main_buttons">
                         <table style="width: 100%" class="btn-inside-table">
                             <tr>
-                                <td style="width: 15%"></td>
-                                <td>
+                                <td class="mobile_table_layout_btn" style="width: 15%"></td>
+                                <td class="mobile_csv_btn">
                                     @can('export people')
-                                        <button class="btn-grey-text"  title="Export CSV" id="export_csv" data-href="{{ route('people.export_csv') }}" onclick="exportTasks(event.target);">
+                                        <button class="btn-grey-text mobile_csv"  title="Export CSV" id="export_csv" data-href="{{ route('people.export_csv') }}" onclick="exportTasks(event.target);">
                                             CSV Export
                                         </button>
                                     @endcan
                                 </td>
-                                <td>
+                                <td class="mobile_table_layout_btn">
                                     @can('view team store orders')
                                         <button class="btn-grey-filled" data-toggle="modal" data-target="#layout_modal">
                                             Table Layout
@@ -475,7 +1515,7 @@
                                 </td>
                                 <td>
                                     @can('create people')
-                                        <button class="btn-green-filled" style="outline: unset;width:80%;margin-right: 1.2rem;" id="add_people" title="Add New People">
+                                        <button class="btn-green-filled mobile_csv" style="outline: unset;width:80%;margin-right: 1.2rem;" id="add_people" title="Add New People">
                                             ADD PEOPLE&nbsp;&nbsp;<i class="fa fa-plus" aria-hidden="true"></i>
                                         </button>
                                     @endcan
@@ -500,7 +1540,7 @@
                         </div>
                     </div> --}}
                 </div>
-                <div class="col-md-12 mt-3">
+                <div class="col-md-12 mt-3 mobile_table_padding">
                     <div class="table-responsive">
                         <div id="alphabet-filter"></div>
                         <table class="table align-items-center cell-border table-responsive" id="people_table">
@@ -525,7 +1565,7 @@
 
                             <tbody id="people_table_body">
                                 @foreach ($peoples as $people)
-                                <tr style="color: #717070">
+                                <tr style="color: #717070" class="info" data-value="{{$people->id}}">
                                     <td class="first-name"><a href="#" style="rgba(50, 50, 50, 1) !important" class="info" data-value="{{$people->id}}">{{$people->first_name}}</a></td>
                                     <td class="last-name">{{$people->last_name}}</td>
                                     <td class="title">{{$people->title}}</td>
@@ -556,7 +1596,7 @@
                     </div>
                 </div>
                 <div class="col-md-12 mt-2">
-                    <div style="float: right">
+                    <div style="float: right" class="mobile_pagination_float">
                         {{ $peoples->onEachSide(5)->withQueryString()->links('layouts.paginationlinks') }}
                     </div>
                 </div>

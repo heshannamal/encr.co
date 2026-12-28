@@ -394,6 +394,551 @@
             flex-wrap: wrap;
         }
     }
+.mobile-view-badge {
+    display: none;
+}
+ 
+
+.email-copy-icon {
+    display: none;
+}
+ 
+@media (max-width: 767px) {
+ 
+    /* ---------- Page wrapper ---------- */
+    .emp-page-wrapper {
+        padding: 0 10px 30px 10px;
+    }
+ 
+    .emp-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        margin-bottom: 14px;
+        background: #f7f8fb;
+        border-radius: 14px;
+
+        padding: 14px;
+        box-sizing: border-box;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+    }
+ 
+    .emp-toolbar-left {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 8px;
+    }
+ 
+    .emp-rows-label,
+    .emp-rows-select,
+    .emp-toolbar-left .select2-container,
+    #pageLengthSelect + .select2-container {
+        display: none !important;
+    }
+ 
+    .emp-search-wrapper {
+        width: 100%;
+    }
+ 
+    .emp-search-input {
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 10px;
+        padding: 10px 14px 10px 34px;
+        font-size: 14px;
+    }
+ 
+    /* Buttons + toggle row: wrap into a clean 2-column layout */
+    .emp-toolbar-right {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        width: 100%;
+    }
+ 
+    .emp-toolbar-right .emp-btn,
+    .emp-toolbar-right .emp-btn-primary {
+        flex: 1 1 0;
+        min-width: 0;
+        box-sizing: border-box;
+        text-align: center;
+        border-radius: 8px;
+        padding: 10px 6px;
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+ 
+    .emp-toolbar-right .hide-task-toggle {
+        display: flex !important;
+        order: 2; /* moved below Export CSV / Add Employee (both default to order: 0) */
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        border-radius: 12px !important;
+        background: #fff !important;
+        border: none !important;
+        box-shadow: none !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 14px 16px !important;
+        box-sizing: border-box;
+        margin-right: 0px !important;
+    }
+ 
+    /* Hide the real eye icons — we no longer show them, we only
+       read their "d-none" class (see above) to drive the text
+       and switch below. */
+    .hide-task-toggle .fa-eye,
+    .hide-task-toggle .fa-eye-slash {
+        display: none !important;
+    }
+ 
+    /* Text label (left side). Default = "visible" wording;
+       overridden below when the hidden-icon is the active one. */
+    .hide-task-toggle::before {
+        content: "Inactive users are visible";
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+    }
+ 
+    .hide-task-toggle:has(.hide-eye-close:not(.d-none))::before {
+        content: "Inactive users are hidden";
+    }
+ 
+    /* Real switch (right side), drawn as one element: a pill
+       track with a circular "knob" baked into its background via
+       a radial-gradient, positioned left (OFF) or right (ON). */
+    .hide-task-toggle::after {
+        content: "";
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        background:
+            radial-gradient(circle 9px at 12px 12px, #fff 100%, transparent 0) no-repeat,
+            #ccc;
+        transition: background 0.2s ease;
+    }
+ 
+    .hide-task-toggle:has(.hide-eye-close:not(.d-none))::after {
+        background:
+            radial-gradient(circle 9px at 32px 12px, #fff 100%, transparent 0) no-repeat,
+            #2b2b3d;
+    }
+
+    .emp-toolbar-right button[data-target="#layout_modal"] {
+        display: none !important;
+    }
+ 
+    /* ---------- Table info bar ---------- */
+    #empTableInfo {
+        font-size: 12px;
+    }
+ 
+    /* ---------- Turn the table into a list of cards ---------- */
+    .emp-card {
+        background: transparent;
+        box-shadow: none;
+        border-radius: 0;
+        overflow: visible;
+    }
+ 
+    #employee_summary_table_div {
+        overflow: visible;
+    }
+ 
+    #employee_summary_table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+ 
+    /* Hide the column headings — the design has no header row on mobile */
+    #employee_summary_table thead {
+        display: none;
+    }
+ 
+    #employee_summary_table,
+    #employee_summary_table tbody {
+        display: block;
+        width: 100%;
+    }
+ 
+    /* Each row becomes one card */
+    #employee_summary_table tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        background: #fff;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+        padding: 14px;
+        margin-bottom: 12px;
+    }
+ 
+    #employee_summary_table tbody td {
+        display: block;
+        border: none !important;
+        padding: 8px 10px !important;
+        width: 100%;
+        box-sizing: border-box; /* keeps padding from pushing columns wider than the card */
+    }
+ 
+    /* Hide the columns that aren't in the mobile design */
+    #employee_summary_table tbody td.employee-mobile,
+    #employee_summary_table tbody td.employee-job_title,
+    #employee_summary_table tbody td.employee-department,
+    #employee_summary_table tbody td.employment_status,
+    #employee_summary_table tbody td.Created-At,
+    #employee_summary_table tbody td.Updated-At,
+    #employee_summary_table tbody td:nth-child(n+13) {
+        display: none;
+    }
+ 
+    /* Order the visible cells: Name -> ID -> Email -> Status/Permissions/Login */
+    #employee_summary_table tbody td.employee-name {
+        order: 1;
+        flex: 1 1 100%;
+        position: relative; /* needed so the new "View" badge below can sit top-right */
+        padding-right: 70px !important; /* keeps the name text from running under the View button */
+    }
+ 
+
+    .mobile-view-badge {
+        display: flex;
+        position: absolute;
+        top: 0;
+        right: 0;
+        align-items: center;
+        gap: 4px;
+        background: #f2f3f6;
+        border-radius: 20px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #444;
+        cursor: pointer;
+        z-index: 2;
+    }
+ 
+    .mobile-view-badge i {
+        font-size: 11px;
+        color: #444;
+    }
+
+    .mobile-view-badge:active {
+        background: #444;
+        color: #fff;
+    }
+ 
+    .mobile-view-badge:active i {
+        color: #fff;
+    }
+ 
+    #employee_summary_table tbody td.emp-id-cell {
+        order: 2;
+        flex: 1 1 100%;
+        text-align: left !important;
+        font-size: 11px;
+        color: #999;
+        font-weight: 500;
+        margin-top: -33px;
+        padding-left: 27px !important;
+    }
+ 
+    /* Your own manually-added rule — kept exactly as you set it */
+    td.text-center.emp-id-cell {
+        margin-left: 34px;
+    }
+ 
+    #employee_summary_table tbody td.employee-email {
+        order: 3;
+        flex: 1 1 100%;
+        text-align: left !important;
+        margin-top: 10px;
+    }
+ 
+
+    #employee_summary_table tbody td.employee-status,
+    #employee_summary_table tbody td.employee-groups,
+    #employee_summary_table tbody td.employee-actions {
+        flex: 1 1 33.33%;
+        max-width: 33.33%;
+        margin-top: 12px;
+    }
+ 
+    #employee_summary_table tbody td.employee-status { order: 4; padding-right: 6px !important; padding-top: 6px !important; }
+    #employee_summary_table tbody td.employee-groups { order: 5; padding: 0 3px !important; }
+    #employee_summary_table tbody td.employee-actions { order: 6; padding-left: 6px !important; }
+ 
+    /* Small gray labels above Status / Permissions / Login As, like the design */
+    #employee_summary_table tbody td.employee-status::before,
+    #employee_summary_table tbody td.employee-groups::before,
+    #employee_summary_table tbody td.employee-actions::before {
+        display: block;
+        font-size: 10px;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+        font-weight: 600;
+    }
+ 
+    #employee_summary_table tbody td.employee-status::before { content: "Status"; }
+    #employee_summary_table tbody td.employee-groups::before { content: "Permissions"; }
+    #employee_summary_table tbody td.employee-actions::before { content: "Login As"; }
+ 
+    #employee_summary_table tbody td.employee-groups {
+        order: 5;
+        padding: 0 3px !important;
+        padding-top: 9px !important;
+    }
+ 
+
+    #employee_summary_table tbody td.employee-name {
+        padding-top: 0 !important;
+    }
+ 
+    .emp-employee-cell {
+        align-items: flex-start;
+        gap: 6px; /* was 8px — tightens the space between avatar and text */
+    }
+ 
+    .emp-name-text {
+        display: block;
+        line-height: 1.15;
+        margin-top: 1px; /* tiny nudge so it lines up with the top of the avatar */
+    }
+ 
+    .emp-employee-cell .user_dp {
+        width: 36px;
+        height: 36px;
+    }
+ 
+    /* Your own manually-added rule — kept exactly as you set it */
+    .emp-name-text {
+        font-size: 14px;
+        padding-left: 8px;
+    }
+ 
+    /* Email pill, styled like the light box in the screenshot — now
+       laid out as a row so the email text sits on the left and the
+       new copy icon sits on the right, matching the screenshot. */
+    .employee-email {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: #f4faf4;
+        border: 1px solid #e1efe1;
+        border-radius: 10px;
+        padding: 12px 14px !important;
+        font-size: 13px;
+       
+       
+    }
+ 
+    .employee-email .email-text {
+        word-break: break-all;
+        font-size: 15px;
+        color: #1a6b3f;
+    }
+    
+
+ 
+    /* The small white "copy" button on the right of the email box —
+       hidden by default (see the rule near the top of this file),
+       shown here only on mobile. */
+    .email-copy-icon {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+        background: #fff;
+        border: 1px solid #d7e6d7;
+        border-radius: 7px;
+        color: #6b7280;
+        font-size: 12px;
+        cursor: pointer;
+    }
+ 
+    .badge-active,
+    .badge-blocked {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        height: 34px !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+        line-height: normal !important;
+        font-size: 10px;
+        padding: 0 10px !important;
+        border-radius: 8px;
+        background: #10B981;
+        color: #fff;
+    }
+ 
+    /* Permissions "View" — dark pill button */
+    .employee-groups .view-groups-link {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 34px !important;
+        margin: 0 !important;
+        background: #6B7280;
+        color: #fff;
+        border-radius: 8px;
+        padding: 0 4px !important;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        width: 100%;
+        box-sizing: border-box !important;
+    }
+ 
+    /* The plain <div> that wraps the "View" pill — no set height of
+       its own, so it must be forced to hug the pill's 28px exactly,
+       otherwise extra breathing room here throws the row off again. */
+    .employee-groups > div {
+        display: flex !important;
+        align-items: center !important;
+        height: 28px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+ 
+    /* Login As — blue pill button */
+    .employee-actions .action-icons {
+        justify-content: center !important;
+        align-items: center !important;
+        height: 28px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+ 
+    .employee-actions .view_account {
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px;
+        justify-content: center !important;
+        height: 34px !important;
+        margin: 0 !important;
+        background: #3B82F6;
+        color: #fff;
+        border-radius: 8px;
+        padding: 0 4px !important;
+        font-size: 10px;
+        font-weight: 600;
+        width: 100%;
+        box-sizing: border-box;
+        text-transform: uppercase;
+    }
+ 
+    .employee-actions .view_account i {
+        color: #fff;
+        font-size: 12px;
+    }
+ 
+    /* ---------- Pagination bar ---------- */
+    .emp-pagination {
+        justify-content: center;
+        flex-wrap: wrap;
+        padding: 10px 0;
+    }
+ 
+    .emp-pagination button {
+        width: 26px;
+        height: 26px;
+        font-size: 11px;
+    }
+ 
+    /* ---------- Modals (group/permissions + table layout) ---------- */
+    .modal-dialog {
+        margin: 10px;
+        max-width: calc(100% - 20px);
+    }
+ 
+    .form-field {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+ 
+    .form-lable {
+        width: 100%;
+        margin-bottom: 6px;
+    }
+ 
+    .permissions-list {
+        column-count: 1;
+    }
+
+    .back_home_mobile {
+        padding-left: 12px;
+        padding-bottom: 12px;
+    }
+
+    #employee_summary_table tbody td.employee-status,
+    #employee_summary_table tbody td.employee-groups,
+    #employee_summary_table tbody td.employee-actions {
+        background: #E7E9EB;
+        border-top: 1px solid #d1d5db;
+        border-bottom: 1px solid #d1d5db;
+    }
+
+    #employee_summary_table tbody td.employee-status {
+        border-left: 1px solid #d1d5db;
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+    }
+
+    #employee_summary_table tbody td.employee-actions {
+        border-right: 1px solid #d1d5db;
+        border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px;
+    }
+
+    #employee_summary_table tbody td.employee-status, #employee_summary_table tbody td.employee-groups, #employee_summary_table tbody td.employee-actions {
+        background: #FAFBFC;
+        border-top: 1px solid #E7E9EB !important;
+        border-bottom: 1px solid #E7E9EB !important;
+        border-left: 1px solid #E7E9EB !important;
+        border-right: 1px solid #E7E9EB !important;
+    }
+
+
+    
+}
+
+
+
+
+    @media (max-width: 768px) {
+        .email-text::before {
+            content: "\2709";
+            margin-right: 6px;
+            font-size: 19px;
+            vertical-align: middle;
+            color: #6b7280;
+        }
+
+    
+    }
+
+    @media (min-width: 768px) {
+        .back_home_mobile {
+            display: none;
+        }
+    }
+   
+
 </style>
 
 @if ($errors->any())
@@ -411,6 +956,18 @@
 @section('back-btn')
 <a href="{{ route('home') }}" class="home-btn-color" title="Back to home">BACK TO HOME</a>
 @endsection
+
+@section('back-btn-Mobile')
+    <a href="javascript:void(0);" onclick="goBackOnePage()" class="home-btn-color-mobile" title="Back">
+        < BACK
+    </a>
+@endsection
+
+<div class="back_home_mobile">
+    <strong>
+        @yield('back-btn-Mobile')
+    </strong>
+</div>
 
 <div class="emp-page-wrapper">
 
@@ -1027,7 +1584,12 @@
                     'data-uid="' + employee.id + '" style="cursor:pointer;">' +
                     '<img src="' + profile_path + '" class="user_dp" alt="">' +
                     '<span class="emp-name-text">' + employee.name + '</span>' +
+                    '<span class="mobile-view-badge"><i class="fas fa-eye"></i> View</span>' +
                     '</div>';
+ 
+                var emailColumn = '<span class="email-text">' + employee.email + '</span>' +
+                    '<span class="email-copy-icon" data-email="' + employee.email + '" title="Copy email">' +
+                    '<i class="fas fa-copy"></i></span>';
 
                 var groupbtn = '<div style="display:flex;gap:8px;justify-content:center;">' +
                     '<div class="view-groups-link permission_view" data-uid="' + employee.id + '">' +
@@ -1052,7 +1614,7 @@
                 employeetable.row.add([
                     empId,
                     employeeColumn,
-                    employee.email,
+                    emailColumn,
                     mobile,
                     job_title,
                     department,
@@ -1087,8 +1649,45 @@
         });
 
         $(document).on('click', '.edit_account', function() {
+            if ($(window).width() <= 767) {
+                return;
+            }
             var userId = $(this).data('uid');
             window.location.href = "{{ route('HR.employee_view', ':id') }}".replace(':id', userId);
+        });
+
+        $(document).on('click', '.mobile-view-badge', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var userId = $(this).closest('.edit_account').data('uid');
+            window.location.href = "{{ route('HR.employee_view', ':id') }}".replace(':id', userId);
+        });
+
+        $(document).on('click', '.email-copy-icon', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+ 
+            var icon = $(this);
+            var email = icon.data('email');
+ 
+            function showCopied() {
+                var original = icon.html();
+                icon.html('<i class="fas fa-check"></i>');
+                setTimeout(function() {
+                    icon.html(original);
+                }, 1200);
+            }
+ 
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(email).then(showCopied);
+            } else {
+                var temp = $('<input>');
+                $('body').append(temp);
+                temp.val(email).select();
+                document.execCommand('copy');
+                temp.remove();
+                showCopied();
+            }
         });
 
         // Permissions view - opens in new tab
@@ -1438,6 +2037,14 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+    }
+
+    function goBackOnePage() {
+        if (document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
+            window.history.back();
+        } else {
+            window.location.href = "{{ route('home') }}";
+        }
     }
 </script>
 

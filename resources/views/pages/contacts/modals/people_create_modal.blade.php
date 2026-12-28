@@ -14,6 +14,56 @@
         display: flex;
         flex-direction: column;
     }
+    #import_modal, #re_order_modal, #people_create_modal {
+    --p600: #47D6B6; --p800: #39AB92; --p400: #B5EFE2; --p100: #E9F7F4;
+    --n800: #4E4C4C; --n300: #DEDEDE; --n400: #CAC9C9;
+}
+
+/* Buttons (shared) */
+#import_modal .modal-footer .btn,
+#re_order_modal .btn-custom,
+#people_create_modal .btn-custom {
+    font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+    padding: .55rem 1.4rem; border-radius: 4px; outline: none !important;
+    transition: background-color .15s, border-color .15s, box-shadow .15s;
+}
+
+/* Primary */
+#import_modal .btn-success, #re_order_modal .btn-success.btn-custom, #people_create_modal .btn-success.btn-custom {
+    background: var(--p600) !important; border: 1px solid var(--p600) !important;
+    color: #fff !important; box-shadow: 0 2px 4px rgba(71,214,182,.35) !important;
+}
+#import_modal .btn-success:hover, #re_order_modal .btn-success.btn-custom:hover, #people_create_modal .btn-success.btn-custom:hover {
+    background: var(--p800) !important; border-color: var(--p800) !important;
+}
+#import_modal .btn-success:focus, #re_order_modal .btn-success.btn-custom:focus, #people_create_modal .btn-success.btn-custom:focus {
+    background: var(--p800) !important; border-color: var(--p600) !important;
+    box-shadow: 0 0 0 2px rgba(71,214,182,.35) !important;
+}
+#import_modal .btn-success:active, #re_order_modal .btn-success.btn-custom:active, #people_create_modal .btn-success.btn-custom:active {
+    background: var(--p600) !important; box-shadow: 3px 3px 0 var(--p400) !important;
+}
+#import_modal .btn-success:disabled, #re_order_modal .btn-success.btn-custom:disabled, #people_create_modal .btn-success.btn-custom:disabled {
+    background: var(--p100) !important; border-color: var(--p100) !important;
+    box-shadow: none !important; cursor: not-allowed;
+}
+
+/* Minimal */
+#import_modal .btn-secondary, #re_order_modal .btn-secondary.btn-custom, #people_create_modal .btn-secondary.btn-custom {
+    background: #FCFCFC !important; border: 1px solid var(--n300) !important;
+    color: var(--n800) !important; box-shadow: 0 2px 4px rgba(0,0,0,.08) !important;
+}
+#import_modal .btn-secondary:hover, #re_order_modal .btn-secondary.btn-custom:hover, #people_create_modal .btn-secondary.btn-custom:hover,
+#import_modal .btn-secondary:active, #re_order_modal .btn-secondary.btn-custom:active, #people_create_modal .btn-secondary.btn-custom:active {
+    background: #F5F5F5 !important; border-color: var(--n400) !important;
+}
+#import_modal .btn-secondary:focus, #re_order_modal .btn-secondary.btn-custom:focus, #people_create_modal .btn-secondary.btn-custom:focus {
+    border-color: var(--p600) !important; box-shadow: 0 0 0 2px rgba(71,214,182,.25) !important;
+}
+#import_modal .btn-secondary:disabled, #re_order_modal .btn-secondary.btn-custom:disabled, #people_create_modal .btn-secondary.btn-custom:disabled {
+    background: #F8F8F8 !important; border-color: #F1F1F1 !important;
+    color: var(--n400) !important; box-shadow: none !important; cursor: not-allowed;
+}
 </style>
 <div class="modal fade" id="people_create_modal" tabindex="-1" role="dialog" aria-labelledby="modal-default" aria-hidden="true">
     <div class="modal-dialog modal- modal-dialog-centered modal-lg" role="document">

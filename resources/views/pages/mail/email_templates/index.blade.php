@@ -193,6 +193,825 @@ input:checked + .toggle-container .toggle-circle {
         /* margin-left: 20px; Adjust as necessary */
     }
 
+/* ================================
+   MOBILE TEMPLATE RESPONSIVE VIEW
+================================ */
+
+@media(max-width:768px){
+
+
+    /* Top Search + Create Button */
+    .btn-inside-table{
+        display:block !important;
+        width:100% !important;
+    }
+
+
+    .btn-inside-table tr{
+        display:flex;
+        flex-direction:column;
+        width:100%;
+    }
+
+
+    .btn-inside-table td{
+        width:100% !important;
+        padding:8px 0 !important;
+        text-align:center !important;
+    }
+
+
+    .btn-inside-table td:first-child{
+        display:none;
+    }
+
+
+    .btn-inside-table .row{
+        margin:0 !important;
+        display:flex;
+        align-items:center;
+    }
+
+
+    .btn-inside-table .col-lg-1{
+        width:15%;
+        padding:0;
+    }
+
+
+    .btn-inside-table .col-lg-10{
+        width:85%;
+        padding:0;
+    }
+
+
+    #create_template_btn{
+        width:100%;
+        height:38px;
+        font-size:.75rem;
+    }
+
+
+
+    /* Action buttons top */
+    .drive-controls{
+        float:none !important;
+        display:flex;
+        flex-wrap:wrap;
+        gap:5px;
+    }
+
+
+    .drive-controls button{
+        flex:1;
+        font-size:11px !important;
+    }
+
+
+
+    /* Tabs */
+    .template-bar-new-tab-bar,
+    .template-bar-new-tab-bar:hover,
+    .template-bar-new-tab-bar.active{
+
+        width:50% !important;
+        font-size:.75rem;
+        padding:10px 5px;
+    }
+
+
+    .col-md-12[style*="border-bottom"]{
+        display:flex;
+    }
+
+
+
+
+    /* =====================
+       DATATABLE CARD VIEW
+    ======================*/
+
+
+    .mobile-card-table{
+        border:none !important;
+        width:100% !important;
+    }
+
+
+
+    /* Header checkbox area */
+    .mobile-card-table thead{
+        display:block !important;
+    }
+
+
+    .mobile-card-table thead tr{
+        display:block;
+        background:white !important;
+        color:#333 !important;
+        height:auto !important;
+        border:none !important;
+        margin-bottom:15px;
+    }
+
+
+    .mobile-card-table thead th{
+        display:none;
+    }
+
+
+    .mobile-card-table thead th:first-child{
+        display:block;
+        width:95% !important;
+        text-align:left !important;
+        padding:10px !important;
+        /* border-radius:10px;
+        background:#f8f9fa; */
+        border-top: 1px solid rgb(218, 218, 218);
+    }
+
+
+    /* .mobile-card-table thead th:first-child:after{
+        content:"Select All Templates";
+        margin-left:10px;
+        font-size:14px;
+        color:#555;
+        font-weight:600;
+    } */
+
+
+
+
+    /* Body */
+
+    .mobile-card-table tbody{
+        display:block;
+        width:100%;
+    }
+
+
+    .mobile-card-table tbody tr{
+
+        display:block !important;
+        background:white;
+        border-radius:15px;
+        padding:15px;
+        margin-bottom:15px;
+
+        box-shadow:0 3px 12px rgba(0,0,0,.08);
+
+        border:1px solid #eeeeee;
+
+    }
+
+
+
+    .mobile-card-table tbody td{
+
+        display:block !important;
+
+        width:100% !important;
+
+        border:none !important;
+
+        padding:8px 0 !important;
+
+        text-align:left !important;
+
+        font-size:13px;
+
+    }
+
+
+
+
+
+    /* checkbox left */
+
+    .mobile-card-table tbody td:first-child{
+
+        display:block !important;
+
+        position:absolute;
+        top: 0px;
+    }
+
+
+    .mobile-card-table tbody tr{
+
+        position:relative;
+
+    }
+
+
+    .mobile-card-table tbody td:first-child .form-check{
+
+        margin:0;
+
+    }
+
+
+
+
+    /* All other content */
+
+    .mobile-card-table tbody td:not(:first-child){
+
+        padding-left:0;
+
+    }
+
+
+
+
+    /* Label */
+
+    .mobile-card-table tbody td:before{
+
+        display:block;
+
+        font-size:12px;
+
+        font-weight:700;
+
+        color:#9CA3AF;
+
+        margin-bottom:4px;
+
+        text-align:left;
+
+    }
+
+
+
+
+    .mobile-card-table tbody td:nth-child(2):before{
+        content:"Title";
+    }
+
+
+    .mobile-card-table tbody td:nth-child(3):before{
+        content:"Email Subject";
+    }
+
+
+
+
+    /* Bottom information row */
+
+
+    .mobile-card-table tbody td:nth-child(4),
+    .mobile-card-table tbody td:nth-child(5),
+    .mobile-card-table tbody td:nth-child(6),
+    .mobile-card-table tbody td:nth-child(7){
+
+        width:50% !important;
+
+        display:inline-block !important;
+
+        vertical-align:top;
+
+    }
+
+
+
+    .mobile-card-table tbody td:nth-child(4):before{
+        content:"Status";
+    }
+
+
+    .mobile-card-table tbody td:nth-child(5):before{
+        content:"Created Date";
+    }
+
+
+    .mobile-card-table tbody td:nth-child(6):before{
+        content:"Created By";
+    }
+
+
+    .mobile-card-table tbody td:nth-child(7):before{
+        content:"Action";
+    }
+
+
+
+    /* make bottom section flex */
+
+    .mobile-card-table tbody tr{
+
+        display:flex !important;
+
+        flex-wrap:wrap;
+        padding-top: 30px;
+
+    }
+
+
+
+    .mobile-card-table tbody td:nth-child(1),
+    .mobile-card-table tbody td:nth-child(2),
+    .mobile-card-table tbody td:nth-child(3){
+
+        width:100% !important;
+
+    }
+
+
+
+    .mobile-card-table tbody td:nth-child(4),
+    .mobile-card-table tbody td:nth-child(5),
+    .mobile-card-table tbody td:nth-child(6),
+    .mobile-card-table tbody td:nth-child(7){
+
+        width:50% !important;
+
+    }
+
+
+
+
+    /* Long text */
+
+    .mobile-card-table a{
+
+        display:block;
+
+        max-width:90%;
+
+        overflow:hidden;
+
+        text-overflow:ellipsis;
+
+        white-space:nowrap;
+
+    }
+
+
+
+    /* Buttons */
+
+    .mobile-card-table button{
+
+        font-size:11px !important;
+
+        padding:5px 8px !important;
+
+    }
+
+
+
+    /* Remove datatable overflow */
+
+    .dataTables_wrapper{
+        overflow:hidden !important;
+        background-color: white;
+        padding: 10px;
+        border-radius: 8px;
+    }
+    .template-table-layouts tbody {
+        display: block;
+        width: 100%;
+    }
+    .mobile_search_icon {
+        border-bottom: unset !important;
+    }
+    .mobile_search_main_div {
+        background-color: white;
+        margin-bottom: 5px;
+        border-radius: 7px;
+        padding-right: 10px !important;
+    }
+    .card {
+        background-color: transparent;
+    }
+    .mobile_search_input {
+        border-bottom: unset !important;
+    }
+    .mobile_margin_lr_5rem {
+        margin-left: .5rem !important;
+        margin-right: .5rem !important;
+    }
+    .mobile_delete_btn {
+        margin-left: unset !important;
+    }
+    .mobile_selected_btn_div {
+        padding-left: 15px !important;
+    }
+    .mobile_tab_div_row {
+        margin: unset !important;
+        padding-left: .5rem;
+        padding-right: .5rem;
+    }
+    .mobile_template_tab {
+        padding: unset;
+    }
+    .mobile_template_tab_2 {
+        padding: unset;
+    }
+    .mobile_check_box {
+        text-align: left !important;
+    }
+    #my_list_table_wrapper .row .col-md-6{
+        width: 50% !important;
+    }
+    #public_list_table_wrapper .row .col-md-6{
+        width: 50% !important;
+    }
+    #public_template_tab_content {
+        padding: unset;
+    }
+    .select2 {
+        width: 25% !important;
+    }
+    .dataTables_length {
+        width: 50%;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    /* Field labels - black */
+    .mobile-card-table tbody td:before {
+        color: #000000 !important;
+        font-weight: 700 !important;
+    }
+
+    /* Select All checkbox and label */
+    .mobile-card-table thead th:first-child {
+        width: 100% !important;
+        padding: 10px !important;
+        text-align: left !important;
+    }
+
+    .mobile-card-table thead th:first-child .form-check {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin: 0 !important;
+    }
+
+    .mobile-card-table thead th:first-child .form-check label {
+        margin: 0 0 0 5px !important;
+        color: #000000 !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+    }
+
+    /* Individual checkbox + template title */
+    .mobile-card-table tbody td:first-child {
+        position: absolute !important;
+        top: 10px !important;
+        left: 30px !important;
+        width: auto !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        z-index: 2;
+    }
+
+    .mobile-card-table tbody td:first-child .form-check {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin: 0 !important;
+    }
+
+    .mobile-card-table tbody td:first-child .form-check label {
+        margin: 0 !important;
+    }
+
+    /* Template title beside checkbox */
+    .mobile-card-table tbody td:first-child .mobile-checkbox-title {
+        display: inline-block !important;
+        max-width: calc(100vw - 100px) !important;
+        color: #000000 !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        padding-top: 7px;
+    }
+
+    /* Avoid title appearing twice */
+    .mobile-card-table tbody td:nth-child(2):before {
+        content: "Title" !important;
+        color: #000000 !important;
+    }
+
+    /* Empty data placeholder */
+    .mobile-card-table tbody td.mobile-empty-value {
+        color: #000000 !important;
+    }
+    /* Desktop: hide All Select label */
+    .mobile-card-table thead th:first-child .form-check-label {
+        font-size: 0 !important;
+    }
+
+    /* Mobile: show All Select label */
+    @media (max-width: 768px) {
+        .mobile-card-table thead th:first-child .form-check-label {
+            font-size: 13px !important;
+            color: #000 !important;
+            font-weight: 600 !important;
+            margin-left: 5px !important;
+        }
+
+        #my_list_table thead th:first-child .form-check-label::after,
+        #public_list_table thead th:first-child .form-check-label::after {
+            content: "All Select";
+        }
+    }
+
+}
+
+
+@media (max-width: 768px) {
+
+    /* =========================================
+       MOBILE CARD - CHECKBOX + TITLE
+       ========================================= */
+
+    .mobile-card-table tbody tr {
+        cursor: pointer;
+    }
+
+    /* Checkbox column */
+    .mobile-card-table tbody td:first-child {
+        position: absolute !important;
+        top: 10px !important;
+        left: 30px !important;
+        width: auto !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        z-index: 3;
+    }
+
+    .mobile-card-table tbody td:first-child .form-check {
+        display: flex !important;
+        align-items: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Title column: hide its normal position */
+    .mobile-card-table tbody td:nth-child(2) {
+        position: absolute !important;
+        top: 10px !important;
+        left: 42px !important;
+        width: calc(100% - 54px) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: 20px;
+        z-index: 2;
+    }
+
+    /* Hide the Title label */
+    .mobile-card-table tbody td:nth-child(2)::before {
+        content: none !important;
+        display: none !important;
+    }
+
+    /* Title link beside checkbox */
+    .mobile-card-table tbody td:nth-child(2) a {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+
+        color: #000 !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 22px !important;
+
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        text-align: left !important;
+    }
+
+    /* Leave room for checkbox + title */
+    .mobile-card-table tbody tr {
+        padding-top: 42px !important;
+    }
+
+    /* Don't show the title twice.
+       The title is already beside the checkbox. */
+    .mobile-card-table tbody td:nth-child(2) {
+        height: 0 !important;
+    }
+
+    /* Subject should start below the title */
+    .mobile-card-table tbody td:nth-child(3) {
+        margin-top: 0 !important;
+    }
+
+    /* =========================================
+       EMPTY VALUES: DISPLAY _
+       ========================================= */
+
+    .mobile-card-table tbody td.mobile-empty-value {
+        color: #000 !important;
+    }
+
+    .mobile-card-table tbody td.mobile-empty-value:empty::after {
+        content: "_" !important;
+        display: inline-block !important;
+        color: #000 !important;
+    }
+
+    /* Handle cells that contain only whitespace */
+    .mobile-card-table tbody td:not(:has(*)):not(:has(a)):not(:has(button)):empty::after {
+        content: "_" !important;
+        display: inline-block !important;
+        color: #000 !important;
+    }
+
+}
+
+#template_create_modal .modal-footer .btn {
+    min-width: 90px;
+    padding: .45rem 1.2rem;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-radius: 5px;
+    color: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,.15);
+    transition: background-color .15s, box-shadow .15s;
+}
+
+/* Save = Primary */
+#template_create_modal .modal-footer .btn-success {
+    background-color: #47D6B6;   /* Default */
+    border-color: #47D6B6;
+}
+#template_create_modal .modal-footer .btn-success:hover,
+#template_create_modal .modal-footer .btn-success:focus {
+    background-color: #38AD93;   /* Hover / Focused */
+    border-color: #38AD93;
+}
+#template_create_modal .modal-footer .btn-success:focus {
+    box-shadow: 0 0 0 3px #B0EFE2;
+}
+#template_create_modal .modal-footer .btn-success:active {
+    background-color: #47D6B6 !important;   /* Active */
+    border-color: #47D6B6 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.25);
+}
+#template_create_modal .modal-footer .btn-success:disabled {
+    background-color: #E9F7F4;   /* Disabled */
+    border-color: #E9F7F4;
+    color: #fff;
+    box-shadow: none;
+}
+
+/* Close = Destructive */
+#template_create_modal .modal-footer .btn-danger {
+    background-color: #D60000;   /* Default */
+    border-color: #D60000;
+}
+#template_create_modal .modal-footer .btn-danger:hover,
+#template_create_modal .modal-footer .btn-danger:focus {
+    background-color: #BB0000;   /* Hover / Focused */
+    border-color: #BB0000;
+}
+#template_create_modal .modal-footer .btn-danger:focus {
+    box-shadow: 0 0 0 3px #EE9999;
+}
+#template_create_modal .modal-footer .btn-danger:active {
+    background-color: #D60000 !important;   /* Active */
+    border-color: #D60000 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.25);
+}
+#template_create_modal .modal-footer .btn-danger:disabled {
+    background-color: #FAE6E6;   /* Disabled */
+    border-color: #FAE6E6;
+    box-shadow: none;
+}
+@media (min-width: 769px) {
+    .mobile_margin_lr_5rem {
+        position: relative;
+    }
+
+    .mobile_selected_btn_div {
+        position: absolute;
+        top: 1rem;
+        left: 0;
+        right: auto;
+        width: auto;
+        max-width: 33%;
+        padding: 0 !important;
+        flex: none;
+        /* z-index: 2; */
+    }
+
+    .mobile_selected_btn_div .drive-controls {
+        float: none !important;
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .mobile_selected_btn_div .drive-controls .btn {
+        margin: 0 !important;
+        white-space: nowrap;
+        flex: 0 0 auto;
+    }
+    /* .content-position {
+        margin-top: -35px;
+    } */
+    #create_template_btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: auto !important;
+        height: 2.1rem;
+        padding: 0 .9rem !important;
+        margin: 0 !important;
+        font-size: .65rem !important;
+        font-weight: 700;
+        line-height: 1;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0,0,0,.12);
+        transition: background-color .15s, box-shadow .15s, color .15s;
+    }
+}
+
+#create_template_btn.btn-green-filled {
+    background-color: #47D6B6;
+    color: #fff;
+    border: 1px solid #47D6B6;
+}
+#create_template_btn.btn-green-filled:hover {
+    background-color: #39AB92;
+    border-color: #39AB92;
+}
+#create_template_btn.btn-green-filled:focus {
+    background-color: #39AB92;
+    border-color: #39AB92;
+    box-shadow: 0 0 0 3px #B5EFE2;
+}
+#create_template_btn.btn-green-filled:active {
+    background-color: #47D6B6 !important;
+    border-color: #47D6B6 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.25);
+}
+.template-add.btn {
+    background-color: #fff;
+    color: #47D6B6;
+    border: 1px solid #47D6B6;
+    border-radius: 5px;
+    font-size: .6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    box-shadow: 0 2px 4px rgba(0,0,0,.1);
+    transition: background-color .15s, box-shadow .15s;
+}
+
+/* Hover */
+.template-add.btn:hover {
+    background-color: #DAF7F0;   /* Primary/300 */
+    color: #38AD93;              /* Primary/900 */
+    border-color: #38AD93;
+}
+
+/* Focused */
+.template-add.btn:focus {
+    background-color: #DAF7F0;
+    color: #38AD93;
+    border-color: #B5EFE2;       /* Primary/400 */
+    box-shadow: 0 0 0 3px #E6F2F0;
+}
+
+/* Active (pressed) */
+.template-add.btn:active {
+    background-color: #fff !important;
+    color: #47D6B6 !important;
+    border-color: #47D6B6 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.2);
+}
+
+/* Disabled */
+.template-add.btn:disabled {
+    background-color: #fff;
+    color: #E9F7F4;              /* Primary/d/100 */
+    border-color: #E9F7F4;
+    box-shadow: none;
+}
 </style>
 
 
@@ -211,17 +1030,17 @@ input:checked + .toggle-container .toggle-circle {
         <input type="hidden" value="" id="publicCheckboxes">
         <input type="hidden" value="" id="myTemplateCheckboxes">
         <input type="hidden" value="" id="myListAddedCheckboxes">
-    <div class="row mx-4">
+    <div class="row mx-4 mobile_margin_lr_5rem">
         <div class="col-12 ml-auto text-right  mt-3">
             <table class="btn-inside-table template-table-layouts" style="width: 100%">
                 <tr>
                     <td style="width: 33.33%"></td>
-                    <td style="width: 33.33%">
+                    <td class="mobile_search_main_div" style="width: 33.33%">
                         <div class="row">
-                            <div class="col-lg-1" style="border-bottom: 1px solid #B3B3B3 !important;">
+                            <div class="col-lg-1 mobile_search_icon" style="border-bottom: 1px solid #B3B3B3">
                                 <i class="fa fa-search" aria-hidden="true" style="font-size: 19px;color: #B3B3B3;top: 23%;position: relative;"></i>
                             </div>
-                            <div class="col-lg-10 text-center" style="border-bottom: 1px solid #B3B3B3 !important;">
+                            <div class="col-lg-10 text-center mobile_search_input" style="border-bottom: 1px solid #B3B3B3;">
                                 <input class="searchbox-layout"  type="text" id="searchbox" placeholder="Search Template">
                             </div>
                         </div>
@@ -234,16 +1053,16 @@ input:checked + .toggle-container .toggle-circle {
                 </tr>
             </table>
         </div>
-        <div class="col-md-12" style="padding-left: 0px">
+        <div class="col-md-12 mobile_selected_btn_div" style="padding-left: 0px">
             <div class="drive-controls activity-top-controls mt-3 mb-3 float-left">
-                    <button type="submit" onclick="deleteSelected()" class="btn btn-secondary btn-sm ml-1" title="Delete Selected" style="background-color: rgb(255 121 116);color:white;display:none" id="delete_selected"><i class="fa fa-times-circle" aria-hidden="true"></i><small>Delete Selected</small></button>
+                    <button type="submit" onclick="deleteSelected()" class="btn btn-secondary btn-sm ml-1 mobile_delete_btn" title="Delete Selected" style="background-color: rgb(255 121 116);color:white;display:none" id="delete_selected"><i class="fa fa-times-circle" aria-hidden="true"></i><small>Delete Selected</small></button>
                     <button type="submit" onclick="removeFromList()" class="btn btn-secondary btn-sm mr-1" title="Remove From List" id="remove_from_list" style="background-color: #fb9e7c;color: white;display:none"><i class="far fa-times-circle"></i><small>Remove From List</small></button>
                     <button type="submit" onclick="addToMyList()" class="btn btn-secondary btn-sm" title="Add To My List" id="add_to_my_lists" style="background-color: #7caafb;color: white;display:none"><i class="far fa-check-circle"></i><small>Add To My List</small></button>
             </div>
         </div>
     </div>
         <div class="col-md-12" style="padding: 1rem;">
-            <div class="row">
+            <div class="row mobile_tab_div_row">
                 <div class="col-md-12 mb-3" style="padding-left: 0px;border-bottom: 2px solid #b3b3b3;">
                     <button type="button" id="activity-tab-active-button" class="template-bar-new-tab-bar">MY TEMPLATES</button>
                     <button type="button" class="template-bar-new-tab-bar active">PUBLIC TEMPLATES</button>
@@ -251,13 +1070,13 @@ input:checked + .toggle-container .toggle-circle {
             </div>
         </div>
     <div class="row mx-4">
-    <div class="col-md-12 template_tab" id="my_template_tab_content">
-        <div class="col-12 mt-1 mb-1 template-unique-styles" style="border-bottom: 1px solid #c5c5c5;">
-            <table class="table table-responsive table-style template-table-layouts" id="my_list_table">
+    <div class="col-md-12 template_tab mobile_template_tab" id="my_template_tab_content">
+        <div class="col-12 mt-1 mb-1 template-unique-styles mobile_template_tab_2" style="border-bottom: 1px solid #c5c5c5;">
+            <table class="table table-responsive table-style template-table-layouts mobile-card-table" id="my_list_table">
                 <thead class="table-dark">
                     <tr>
                         <th style="width: 10%;" class="text-center template-no">
-                            <div class="form-check text-center">
+                            <div class="form-check text-center mobile_check_box">
                                 <input type="checkbox" class="form-check-input template-checkbox" id="template_checkbox_my">
                                 <label class="form-check-label" for="template_checkbox_my"></label>
                             </div>
@@ -273,13 +1092,13 @@ input:checked + .toggle-container .toggle-circle {
               </table>
         </div>
     </div>
-    <div class="col-md-12 template_tab" id="public_template_tab_content">
-        <div class="col-12 mt-1 mb-1 template-unique-styles" style="border-bottom: 1px solid #c5c5c5;">
-            <table class="table table-responsive table-style" id="public_list_table">
+    <div class="col-md-12 template_tab mobile_template_tab" id="public_template_tab_content">
+        <div class="col-12 mt-1 mb-1 template-unique-styles mobile_template_tab_2" style="border-bottom: 1px solid #c5c5c5;">
+            <table class="table table-responsive table-style mobile-card-table" id="public_list_table">
                 <thead class="table-dark">
                     <tr>
                         <th style="width: 10%;" class="text-center template-no">
-                            <div class="form-check text-center">
+                            <div class="form-check text-center mobile_check_box">
                                 <input type="checkbox" class="form-check-input template-checkbox" id="template_checkbox_public">
                                 <label class="form-check-label" for="template_checkbox_public"></label>
                             </div>
@@ -302,6 +1121,27 @@ input:checked + .toggle-container .toggle-circle {
 @include('pages.mail.email_templates.create')
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+// Mobile only: clicking anywhere on a template card opens Edit Template.
+// $(document).on('click', '.mobile-card-table tbody tr', function (e) {
+//     if (window.matchMedia('(max-width: 768px)').matches) {
+
+//         // Allow checkbox, buttons and other controls to work normally.
+//         if ($(e.target).closest('input, button, label, select, .form-check').length) {
+//             return;
+//         }
+
+//         var $editLink = $(this).find('td:nth-child(2) .template_id-edit');
+
+//         if ($editLink.length) {
+//             $editLink.trigger('click');
+//         }
+//     }
+// });
+
+</script>
 <script>
     makeTables();
     function makeTables() {
@@ -346,7 +1186,7 @@ input:checked + .toggle-container .toggle-circle {
 
         var templatesArray = Object.values(data);
         templatesArray.forEach((item) => {
-            var checkbox = '<div class="form-check text-center">'+
+            var checkbox = '<div class="form-check text-center mobile_check_box">'+
                                 '<input type="checkbox" class="form-check-input template-checkbox" data-is_public="true" data-is_my_template="false" data-is_my_list_added="false" id="template_checkbox_' + item.id + '" value="' + item.id + '">'+
                                 '<label class="form-check-label" for="template_checkbox_' + item.id + '"></label>'+
                             '</div>';
@@ -369,7 +1209,7 @@ input:checked + .toggle-container .toggle-circle {
         });
         table.clear().draw();
         emailTemplates.forEach((item) => {
-            var checkbox = '<div class="form-check text-center">'+
+            var checkbox = '<div class="form-check text-center mobile_check_box">'+
                                 '<input type="checkbox" class="form-check-input template-checkbox" data-is_public="false" data-is_my_template="true" data-is_my_list_added="false" id="template_checkbox_' + item.id + '" value="' + item.id + '">'+
                                 '<label class="form-check-label" for="template_checkbox_' + item.id + '"></label>'+
                             '</div>';
@@ -380,7 +1220,7 @@ input:checked + .toggle-container .toggle-circle {
         });
 
         addedEmailTemplates.forEach((item) => {
-            var checkbox = '<div class="form-check text-center">'+
+            var checkbox = '<div class="form-check text-center mobile_check_box">'+
                                 '<input type="checkbox" class="form-check-input template-checkbox" data-is_public="false" data-is_my_template="false" data-is_my_list_added="true" id="template_checkbox_' + item.email_template.id + '" value="' + item.email_template.id + '">'+
                                 '<label class="form-check-label" for="template_checkbox_' + item.email_template.id + '"></label>'+
                             '</div>';

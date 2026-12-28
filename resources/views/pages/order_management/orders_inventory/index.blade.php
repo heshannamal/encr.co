@@ -89,9 +89,9 @@
     .btn-top {
         top: -1.2rem;
     }
-    .btm-bottom {
+    /* .btm-bottom {
         top: -1.9rem;
-    }
+    } */
     .filter-btn-padding {
         padding-left: unset;
     }
@@ -280,6 +280,7 @@
         font-weight: 700;
         font-size: .7rem;
         cursor: pointer;
+        border-radius: 5px;
     }
     .btn-grey-text{
         outline: unset !important;
@@ -292,6 +293,7 @@
         cursor: pointer;
         background-color: transparent;
         border: 1px solid #b3b3b3;
+        border-radius: 5px;
     }
     .btn-grey-filled{
         outline: unset !important;
@@ -303,6 +305,7 @@
         font-weight: 700;
         font-size: .7rem;
         cursor: pointer;
+        border-radius: 5px;
     }
     .dropdown-style-grey{
         border: none;
@@ -503,6 +506,7 @@
         font-size: .7rem !important;
         height: 2.1rem;
         font-size: .7rem !important;
+        border-radius: 5px;
     }
     body {
         font-family: 'Open Sans', 'sans-serif' !important;
@@ -857,49 +861,63 @@
             background-color: #ffc1076d !important;
             color: #ffc107 !important;
             font-weight: 600;
+            /* width: 90%; */
         }
         .paid_badge {
             background-color: #6de7b295 !important;
             color: #2dce89 !important;
             font-weight: 600;
+            /* width: 90%; */
         }
         .pending_badge {
             background-color: #f5365c54 !important;
             color: #f5365c !important;
             font-weight: 600;
+            width: 90%;
         }
         .production_badge_card {
             color: #16A34A;
             background-color: #F0FDF4;
+            /* width: 90%; */
         }
         .quote_badge_card {
             background-color: rgba(30, 58, 96, 0.18);
+            /* width: 90%; */
             color: #1E3A5F;
         }
         .fullfilled_badge_card {
             background-color: #EEF2FF;
             color: #4338CA;
+            /* width: 90%; */
         }
         .cancelled_badge_card {
             color: #E02020;
             background-color: #FEF2F2;
+            /* width: 90%; */
         }
         .order_name_section {
             border-bottom: 0.5px solid rgba(128, 128, 128, 0.26);
             padding-bottom: 10px;
         }
         .detail-label {
-            color: #94A3B8;
+            color: #000000;
             font-size: 13px;
+            font-weight: 600;
         }
         .detail-value {
-            color: #475569;
+            color: #999;
             font-size: 13px;
+        }
+        .total_green_value {
+            color: #13de5e !important;
+        }
+        .total_bolt {
+            font-weight: 700!important;
         }
         .card_total_section {
             padding: 10px 0px;
-            background-color: rgba(241, 245, 249, 0.33);
-            box-shadow: 0px 4px 4px 0px #0000000D inset;
+            /* background-color: rgba(241, 245, 249, 0.33); */
+            /* box-shadow: 0px 4px 4px 0px #0000000D inset; */
         }
         .sales-rep-row{
             padding-bottom: 5px;
@@ -929,6 +947,20 @@
             padding: 0.1rem 0.6rem;
             font-size: 10px;
             background-color: #11cdef;
+            border-radius: 5px;
+        }
+        .mobile_filter_item select,
+        .mobile_filter_item input {
+            width: 100% !important;
+            height: 23px !important;
+            font-size: 11px !important;
+            border: 0.5px solid gray;
+            border-radius: 4px;
+        }
+
+        .mobile_filter_item input:focus,
+        .mobile_filter_item select:focus {
+            font-size: 16px !important;
         }
     }
 
@@ -944,6 +976,649 @@
         }
      }
 
+
+@media (max-width: 767.98px) {
+
+    .mobile_badge > .row {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        gap: 8px;
+        margin: 0 !important;
+        padding-bottom: 15px !important;
+    }
+
+    .mobile_badge > .row > .col-6 {
+        flex: 1 1 0 !important;
+        width: 0 !important;
+        max-width: none !important;
+        padding: 0 !important;
+        min-width: 0 !important;
+    }
+
+    .mobile_badge .csv_btn,
+    .mobile_badge .add_ts_order_btn,
+    .mobile_badge .add_order_btn {
+        width: 100% !important;
+        height: 42px !important;
+        padding: 0 4px !important;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        font-size: 12px;
+        box-sizing: border-box;
+    }
+
+    /* Empty second column hide කරන්න */
+    .mobile_badge > .row:first-child > .col-6:last-child {
+        display: none !important;
+    }
+
+    /* Buttons තුනම එක row එකකට ගන්න */
+    .mobile_badge > .row {
+        display: flex !important;
+    }
+
+    .mobile_badge > .row:nth-child(2) {
+        display: contents !important;
+    }
+
+    .mobile_badge > .row:nth-child(2) > .col-6 {
+        display: contents !important;
+    }
+
+    .mobile_badge {
+        display: flex !important;
+        gap: 8px;
+        align-items: stretch;
+    }
+
+    .mobile_badge > .row:first-child {
+        display: contents !important;
+    }
+}
+
+/* Desktop - existing layout එකට බලපෑමක් නැහැ */
+@media (max-width: 767.98px) {
+
+    .order-action-buttons {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        gap: 8px;
+        width: 100%;
+        margin: 0 !important;
+        padding: 0 0 15px 0 !important;
+        box-sizing: border-box;
+    }
+
+    .order-action-buttons .order-action-item {
+        flex: 1 1 0 !important;
+        width: 0;
+        min-width: 0;
+        display: flex;
+    }
+
+    .order-action-buttons .order-action-item button {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 42px !important;
+        padding: 0 3px !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        font-size: 11px !important;
+        box-sizing: border-box;
+    }
+
+    .order-action-buttons .order-action-item button i {
+        font-size: 12px !important;
+        flex-shrink: 0;
+    }
+    .order-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 8px;
+}
+
+.order-id-section {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+}
+
+.order-id-section .edit-order {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.order-flag {
+    display: flex;
+    align-items: center;
+}
+
+.status-section {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.status-name,
+.payment-status {
+    display: flex;
+    align-items: center;
+}
+
+.organization-name {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
+.organization-name a {
+    display: block;
+    width: 100%;
+}
+.fa-star {
+color: #ededed !important;
+}
+}
+
+@media (max-width: 768px) {
+
+    .organization-name {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+        word-break: normal !important;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .organization-name a {
+        display: block !important;
+        width: 100% !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    /* Header topic එක සහ Back button එක එකම row එකක */
+    .header1 {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px;
+        width: 100% !important;
+    }
+
+    /* Back button එක වම් පැත්තට ගන්න */
+    .back_home_mobile {
+        display: none !important;
+        order: -1;
+        flex-shrink: 0;
+        padding-bottom: 0 !important;
+        margin-right: 5px;
+    }
+
+    .back_home_mobile strong {
+        display: block;
+        white-space: nowrap;
+    }
+
+    .home-btn-color-mobile {
+        display: inline-block;
+        white-space: nowrap;
+        text-decoration: none !important;
+    }
+
+    /* Header topic එකට ඉතිරි ඉඩ ලබා දෙන්න */
+    .header1 > strong {
+        min-width: 0;
+        flex: 1;
+    }
+
+    #header {
+        display: block;
+    }
+}
+    .desktop_filter > .row {
+        flex-wrap: nowrap;
+    }
+    .desktop_filter > .row > .col-md-2.filter-field {
+        flex: 1 1 0;
+        max-width: none;
+        min-width: 0;
+    }
+    .desktop_filter > .row > .row {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        align-items: center;
+        margin-left: 0.5rem;
+        margin-right: 0;
+    }
+    .desktop_filter > .row > .row > .col-1 {
+        flex: 0 0 auto;
+        max-width: none;
+        width: auto;
+        padding: 0 4px;
+    }
+    .default-pagination,
+    .pagination-wrapper {
+        padding-bottom: 1.5rem;
+    }
+    
+    .main-content .container-fluid {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+    .main-content .container-fluid > .col-md-12 {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    .row {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    /* Inventory Detail Modal UI (aligned with Encore-Cloud system theme) */
+    #inventory_detail_modal .modal-content {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 14px 38px rgba(0, 0, 0, 0.16);
+        overflow: visible;
+    }
+    #inventory_detail_modal .modal-header {
+        background-color: #ffffff;
+        border-bottom: 1px solid #e9ecef;
+        padding: 1rem 1.5rem;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        align-items: center;
+    }
+    #inventory_detail_modal .inventory-modal-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #323232;
+        margin: 0;
+    }
+    #inventory_detail_modal .inventory-order-no-pill {
+        background-color: #f4f6f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        padding: 0.3rem 0.95rem;
+        white-space: nowrap;
+    }
+    #inventory_detail_modal .inventory-order-no-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #717070;
+    }
+    #inventory_detail_modal .inventory-order-no-value {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #323232;
+        margin-left: 0.35rem;
+    }
+    #inventory_detail_modal .modal-header .close {
+        margin: 0;
+        padding: 0.25rem 0.5rem;
+        font-size: 1.35rem;
+        line-height: 1;
+        color: #717070;
+        opacity: 0.8;
+        border-radius: 4px;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    #inventory_detail_modal .modal-header .close:hover {
+        background-color: #f1f5f9;
+        color: #323232;
+        opacity: 1;
+    }
+    #inventory_detail_modal .modal-body {
+        padding: 1.25rem 1.5rem !important;
+        background-color: #ffffff;
+        border-bottom-left-radius: 8px;
+        border-bottom-right-radius: 8px;
+    }
+    #inventory_detail_modal .inventory-items-table-wrap {
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        max-height: 320px;
+        overflow-y: auto;
+    }
+    #inventory_detail_modal .inventory-items-table-wrap.is-split {
+        max-height: 200px;
+    }
+    #inventory_detail_modal .inventory-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.45rem;
+    }
+    #inventory_detail_modal .inventory-collapsible-header {
+        cursor: pointer;
+        user-select: none;
+        padding: 0.45rem 0.75rem;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    #inventory_detail_modal .inventory-collapsible-header:hover {
+        background-color: #f1f5f9;
+        border-color: #cbd5e1;
+    }
+    #inventory_detail_modal .inventory-collapse-chevron {
+        font-size: 0.72rem;
+        color: #64748b;
+        transition: transform 0.2s ease;
+        width: 12px;
+        text-align: center;
+    }
+    #inventory_detail_modal .inventory-collapsible-header.is-expanded .inventory-collapse-chevron {
+        transform: rotate(90deg);
+        color: #323232;
+    }
+    #inventory_detail_modal .inventory-section-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #323232;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    #inventory_detail_modal .inventory-section-count {
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.18rem 0.6rem;
+        border-radius: 999px;
+    }
+    #inventory_detail_modal .inventory-section-count.is-added {
+        background-color: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+    #inventory_detail_modal .inventory-section-count.is-pending {
+        background-color: #fffbeb;
+        color: #b45309;
+        border: 1px solid #fde68a;
+    }
+    #inventory_detail_modal .inventory-type-pill {
+        display: inline-block;
+        background-color: #e6faf5;
+        color: #0f766e;
+        border: 1px solid #99e9d8;
+        border-radius: 999px;
+        padding: 0.2rem 0.65rem;
+        font-size: 0.73rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    #inventory_detail_modal .inventory-items-table tbody tr.is-added-row {
+        background-color: #fafdfd;
+    }
+    #inventory_detail_modal .inventory-validation-alert,
+    #inventory_detail_modal .inventory-feedback-alert {
+        margin-bottom: 0.85rem;
+        padding: 0.55rem 0.9rem;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    #inventory_detail_modal .inventory-validation-alert {
+        background-color: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+    }
+    #inventory_detail_modal .inventory-feedback-alert {
+        background-color: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+    #inventory_detail_modal .inventory-status-banner.status-partial {
+        background-color: #fffbeb;
+        color: #b45309;
+        border: 1px solid #fde68a;
+    }
+    #inventory_detail_modal .inventory-items-table {
+        margin-bottom: 0;
+    }
+    #inventory_detail_modal .inventory-items-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background-color: rgba(50, 50, 50, 1);
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        border: none;
+        padding: 0.65rem 0.9rem !important;
+        vertical-align: middle;
+    }
+    #inventory_detail_modal .inventory-items-table tbody td {
+        padding: 0.6rem 0.9rem !important;
+        font-size: 0.85rem !important;
+        color: #323232 !important;
+        vertical-align: middle;
+        border-top: 1px solid #edf2f7;
+    }
+    #inventory_detail_modal .inventory-items-table tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    #inventory_detail_modal .inventory-items-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+    #inventory_detail_modal .inventory-items-table tbody tr.is-selected {
+        background-color: #eefbf7;
+    }
+    #inventory_detail_modal .inventory-item-checkbox,
+    #inventory_detail_modal #select_all_inventory_items {
+        width: 16px;
+        height: 16px;
+        accent-color: #47D6B6;
+        vertical-align: middle;
+        cursor: pointer;
+    }
+    #inventory_detail_modal .inventory-status-banner {
+        margin-top: 0.85rem;
+        padding: 0.55rem 0.9rem;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+    }
+    #inventory_detail_modal .inventory-status-banner.status-sent {
+        background-color: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+    #inventory_detail_modal .inventory-status-banner.status-added {
+        background-color: #f1f5f9;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+    }
+    #inventory_detail_modal .inventory-status-banner.status-rejected {
+        background-color: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+    }
+    #inventory_detail_modal .inventory-modal-footer-bar {
+        background-color: #f8f9fa;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 0.75rem 1rem;
+        margin-top: 1rem;
+        text-align: left;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+    #inventory_detail_modal .inventory-selected-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background-color: #e6faf5;
+        color: #0f766e;
+        border: 1px solid #99e9d8;
+        border-radius: 999px;
+        padding: 0.35rem 0.8rem;
+        font-size: 0.76rem;
+        font-weight: 600;
+        white-space: nowrap;
+        line-height: 1.2;
+    }
+    #inventory_detail_modal .inventory-footer-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-left: auto;
+    }
+    #inventory_detail_modal .inventory-type-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0;
+    }
+    #inventory_detail_modal .inventory-type-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #525f7f;
+        margin-bottom: 0;
+        white-space: nowrap;
+        width: auto;
+    }
+    #inventory_detail_modal .inventory-type-select-wrap {
+        width: 215px;
+        min-width: 195px;
+    }
+    #inventory_detail_modal .inventory-type-select-wrap select.form-control {
+        height: 36px !important;
+        padding: 0.35rem 0.65rem;
+        font-size: 0.82rem;
+        color: #323232;
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+    }
+    #inventory_detail_modal .select2.select2-container {
+        width: 100% !important;
+        display: block !important;
+        border: none !important;
+        border-radius: 5px !important;
+    }
+    #inventory_detail_modal .select2-container--default .select2-selection--single {
+        height: 36px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 5px !important;
+        background-color: #ffffff !important;
+        display: flex !important;
+        align-items: center !important;
+        padding: 0 28px 0 10px !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #inventory_detail_modal .select2-container--default.select2-container--open .select2-selection--single,
+    #inventory_detail_modal .select2-container--default.select2-container--focus .select2-selection--single {
+        border-color: #47D6B6 !important;
+        box-shadow: 0 0 0 3px rgba(71, 214, 182, 0.18) !important;
+        outline: none !important;
+    }
+    #inventory_detail_modal .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #323232 !important;
+        font-size: 0.82rem !important;
+        line-height: 34px !important;
+        padding: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+    #inventory_detail_modal .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 34px !important;
+        right: 6px !important;
+    }
+    #inventory_detail_modal .select2-dropdown {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 5px !important;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12) !important;
+        z-index: 1060 !important;
+    }
+    #inventory_detail_modal .select2-results__option {
+        font-size: 0.82rem !important;
+        padding: 6px 10px !important;
+    }
+    #inventory_detail_modal .select2-results__option--highlighted[aria-selected] {
+        background-color: #47D6B6 !important;
+        color: #ffffff !important;
+    }
+    #inventory_detail_modal .inventory-action-btns {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    #inventory_detail_modal .inventory-action-btns .btn {
+        height: 36px;
+        width: auto !important;
+        padding: 0 14px !important;
+        font-size: 0.78rem !important;
+        font-weight: 600;
+        border-radius: 5px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        margin: 0 !important;
+        white-space: nowrap;
+        box-shadow: none;
+    }
+    #inventory_detail_modal .btn-inventory-primary {
+        background-color: #47D6B6;
+        border-color: #47D6B6;
+        color: #ffffff;
+    }
+    #inventory_detail_modal .btn-inventory-primary:hover {
+        background-color: #36be9f;
+        border-color: #36be9f;
+        color: #ffffff;
+    }
+    #inventory_detail_modal .btn-inventory-cancel {
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #525f7f;
+    }
+    #inventory_detail_modal .btn-inventory-cancel:hover {
+        background-color: #e2e8f0;
+        border-color: #cbd5e1;
+        color: #323232;
+    }
 </style>
 
 <div class="container-fluid mb-5">
@@ -955,10 +1630,10 @@
     @endsection
 
     @section('back-btn-Mobile')
-        <a href="{{ route('home') }}" class="home-btn-color-mobile" title="Back to home">< BACK TO HOME</a>
+        <a href="{{ route('home') }}" class="home-btn-color-mobile" title="Back to home">< BACK</a>
     @endsection
 
-    <div class="mb-5">
+    {{-- <div class="mb-5"> --}}
         {{-- <div class="row">
             <div class="col-lg-4 row ml-auto justify-content-end" style="margin-right: .49%;">
                 <div class="col-lg-5" style="position: relative;left: 5%;">
@@ -973,7 +1648,7 @@
                 </div>
             </div>
         </div> --}}
-    </div>
+    {{-- </div> --}}
     {{-- <div class="card-header col-md-12 mt-4 card filter ">
         <div class="col-md-12 ">
             <div class="row wrapper001">
@@ -1129,7 +1804,7 @@
             </table>
         </div>
 
-        <div class="mobile_badge" style="padding-bottom: unset;">
+        {{-- <div class="mobile_badge" style="padding-bottom: unset;">
             <div class="row" style="margin: unset; padding-bottom: 15px;">
                 <div class="col-6" style="padding-left: unset;">
                     @can('add orders')
@@ -1160,7 +1835,44 @@
                 </div>
 
             </div>
+        </div> --}}
+        <div class="mobile_badge order-action-buttons" style="padding-bottom: unset;">
+
+            @can('view team store orders')
+                <div class="order-action-item">
+                    <button class="btn-green-outlined add_ts_order_btn"
+                            data-toggle="modal"
+                            data-target="#import_modal"
+                            title="Import Team Store Orders">
+                        <i class="fa fa-plus"></i>&nbsp;&nbsp; TS ORDER
+                    </button>
+                </div>
+            @endcan
+
+            @can('create order')
+                <div class="order-action-item">
+                    <button class="btn-green-filled add_order_btn"
+                            onclick="addNewOrder()"
+                            title="Add New Orders">
+                        <i class="fa fa-plus" aria-hidden="true"></i>&nbsp;&nbsp; ORDER
+                    </button>
+                </div>
+            @endcan
+
+            @can('add orders')
+                <div class="order-action-item">
+                    <button class="btn-grey-text csv_btn"
+                            id="export_csv"
+                            data-href="{{ route('orders.export_csv') }}"
+                            onclick="exportTasks(event.target);"
+                            title="Export CSV">
+                        <i class="fa-solid fa-download"></i>&nbsp;&nbsp;CSV
+                    </button>
+                </div>
+            @endcan
+            
         </div>
+
 
         <div class="mobile_filters row  mt-2 mb-2 align-items-center filter-row-mobile">
 
@@ -1184,7 +1896,7 @@
                 </select>
             </div>
 
-            <div class="mobile_filter_item">
+            {{-- <div class="mobile_filter_item">
                 <label>Sales Rep</label>
                 <select class="form-control dropdown-style-grey left-border" id="sales_rep_id_mobile">
                     <option value="all" selected>all</option>
@@ -1207,7 +1919,7 @@
                 <input type="text"
                     id="picked_date_mobile"
                     class="summary-datepicker invoice-inputs left-border dropdown-style-grey">
-            </div>
+            </div> --}}
 
 
             <div class="mobile_filter_item buttons">
@@ -1759,14 +2471,22 @@
 </div>
 
 {{-- Inventory Detail Modal --}}
-<div class="modal fade" id="inventory_detail_modal" role="dialog" aria-labelledby="modal-default" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-md" role="document">
+<div class="modal fade" id="inventory_detail_modal" role="dialog" aria-labelledby="modal-title-inventory" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title" id="modal-title-default">Order Details</h3>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">×</span>
-                </button>
+                <div style="flex: 1 1 0;">
+                    <h3 class="modal-title inventory-modal-title" id="modal-title-inventory">Order Details</h3>
+                </div>
+                <div class="inventory-order-no-pill d-flex align-items-center justify-content-center" id="inventory_modal_order_no_wrapper">
+                    <span class="inventory-order-no-label">Order #</span>
+                    <span class="inventory-order-no-value" id="order_number"></span>
+                </div>
+                <div class="d-flex justify-content-end" style="flex: 1 1 0;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
             </div>
 
             <div class="modal-body" id="inventory_detail_modal_body">
@@ -1946,7 +2666,13 @@
 
         $('#factory_id').val(factoryId);
         $('#status_id').val(statusId);
+
+        // Set the same values for mobile filters
+        $('#factory_id_mobile').val(factoryId);
+        $('#status_id_mobile').val(statusId);
+
         $('#searchbox').val(orgTxt);
+        $('#searchbox-mobile').val(orgTxt);
 
         // Order Table Layout
         filterTable(factoryId, statusId, orgTxt, paginateNo);
@@ -2096,12 +2822,22 @@
             // orderTable.search(this.value).draw();
             // displayTable();
         });
+        $('#searchbox-mobile').on('focusout', function() {
+            setFilterValues();
+        });
 
         $("#searchbox").on('keypress', function(event) {
 		    if (event.keyCode == 13) {
                 setFilterValues();
             }
         });
+
+        $('#searchbox-mobile').on('keypress', function(event) {
+            if (event.which == 13) {
+                setFilterValues();
+            }
+        });
+
 
         // Edit Order
         $("body").on("click", ".edit-order", function(){
@@ -2140,18 +2876,59 @@
             setFilterValues();
         });
 
-        $('#filter_save_option').on('click', function(){
-            var factoryId = $('#factory_id').val();
-            var statusId = $('#status_id').val();
-            var filterObj = {};
-                filterObj['factory_id'] = factoryId;
-                filterObj['status_id'] = statusId;
+        // $('#filter_save_option').on('click', function(){
+        //     var factoryId = $('#factory_id').val();
+        //     var statusId = $('#status_id').val();
+        //     var filterObj = {};
+        //         filterObj['factory_id'] = factoryId;
+        //         filterObj['status_id'] = statusId;
 
-            localStorage.setItem('inventory_orders_filter_options', JSON.stringify(filterObj));
+        //     localStorage.setItem('inventory_orders_filter_options', JSON.stringify(filterObj));
+
+        //     setUrlParameter(factoryId, statusId);
+        //     // filterTable(factoryId, statusId, 1);
+        // });
+
+
+        $('body').on('click', '#filter_save_option', function(){
+            var isMobile = window.matchMedia('(max-width: 767.98px)').matches;
+
+            var factoryId = isMobile
+                ? $('#factory_id_mobile').val()
+                : $('#factory_id').val();
+
+            var statusId = isMobile
+                ? $('#status_id_mobile').val()
+                : $('#status_id').val();
+
+            var filterObj = {
+                factory_id: factoryId,
+                status_id: statusId
+            };
+
+            localStorage.setItem(
+                'inventory_orders_filter_options',
+                JSON.stringify(filterObj)
+            );
 
             setUrlParameter(factoryId, statusId);
-            // filterTable(factoryId, statusId, 1);
         });
+
+        function initInventoryTypeSelect2() {
+            var $select = $('#inventory_detail_modal .select2-inventory-type');
+            if (!$select.length || typeof $.fn.select2 !== 'function') {
+                return;
+            }
+            if ($select.hasClass('select2-hidden-accessible')) {
+                $select.select2('destroy');
+            }
+            $select.select2({
+                dropdownParent: $('#inventory_detail_modal'),
+                width: '100%',
+                minimumResultsForSearch: 6,
+                placeholder: 'Select an Inventory Type'
+            });
+        }
 
         // View Inventory details
         $("body").on('click', '.add-inventory', function(){
@@ -2163,9 +2940,112 @@
                 method:'GET',
                 success: function (data){
                     $('#inventory_detail_modal_body').html(data);
+                    var orderNo = $('#inventory_detail_form').data('order-no') || '';
+                    $('#inventory_detail_modal #order_number').text(orderNo);
+                    updateInventorySelectedItemsCount();
                     $('#inventory_detail_modal').modal('show');
                 }
             });
+        });
+
+        $('#inventory_detail_modal').on('shown.bs.modal', function () {
+            initInventoryTypeSelect2();
+        });
+
+        function updateInventorySelectedItemsCount() {
+            var $checkboxes = $('#inventory_detail_modal .inventory-item-checkbox');
+            var checked = $checkboxes.filter(':checked').length;
+            var $label = $('#inventory_detail_modal #selected_inventory_items_label');
+            var $countText = $label.find('.selected-count-text');
+
+            $checkboxes.each(function () {
+                $(this).closest('tr').toggleClass('is-selected', $(this).is(':checked'));
+            });
+
+            if (checked > 0) {
+                $countText.text(checked + (checked === 1 ? ' item selected' : ' items selected'));
+                $label.removeClass('d-none');
+            } else {
+                $countText.text('0 items selected');
+                $label.addClass('d-none');
+            }
+        }
+
+        function showInventoryModalAlert(type, message) {
+            var $validation = $('#inventory_detail_modal #inventory_modal_validation_alert');
+            var $feedback = $('#inventory_detail_modal #inventory_modal_feedback_alert');
+            $validation.addClass('d-none');
+            $feedback.addClass('d-none');
+
+            if (!message) {
+                return;
+            }
+            var $target = type === 'success' ? $feedback : $validation;
+            $target.find('.inventory-alert-text').text(message);
+            $target.removeClass('d-none');
+        }
+
+        function updateOrderTableInventoryBadge(orderId, status) {
+            var $badges = $('.add-inventory[data-value="' + orderId + '"]');
+            if (!$badges.length) {
+                return;
+            }
+            $badges.removeClass('badge-info badge-warning badge-success badge-light badge-danger');
+            if (parseInt(status, 10) === 1) {
+                $badges.addClass('badge-success').text('Sent To Inventory');
+            } else if (parseInt(status, 10) === 4) {
+                $badges.addClass('badge-warning').text('Partially Sent');
+            } else if (parseInt(status, 10) === 2) {
+                $badges.addClass('badge-light').text('In Inventory');
+            } else if (parseInt(status, 10) === 3) {
+                $badges.addClass('badge-danger').text('Rejected By Inventory');
+            } else {
+                $badges.addClass('badge-info').html('<i class="fas fa-plus"></i> Add To Inventory');
+            }
+        }
+
+        // Toggle collapsible Added Items section when status is Partially Sent (4)
+        $("body").on('click keydown', '#inventory_detail_modal .inventory-collapsible-header', function(e){
+            if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') {
+                return;
+            }
+            if (e.type === 'keydown') {
+                e.preventDefault();
+            }
+            var $header = $(this);
+            var targetSelector = $header.data('target');
+            var $target = $(targetSelector);
+            if (!$target.length) {
+                return;
+            }
+            var willExpand = !$header.hasClass('is-expanded');
+            $header.toggleClass('is-expanded', willExpand);
+            $header.attr('aria-expanded', willExpand ? 'true' : 'false');
+            $target.stop(true, true).slideToggle(180);
+        });
+
+        // Select / deselect all items in Inventory Detail Modal
+        $("body").on('change', '#select_all_inventory_items', function(){
+            var isChecked = $(this).is(':checked');
+            $('#inventory_detail_modal .inventory-item-checkbox').prop('checked', isChecked);
+            updateInventorySelectedItemsCount();
+            showInventoryModalAlert('error', '');
+        });
+
+        $("body").on('change', '#inventory_detail_modal .inventory-item-checkbox', function(){
+            var total = $('#inventory_detail_modal .inventory-item-checkbox').length;
+            var checked = $('#inventory_detail_modal .inventory-item-checkbox:checked').length;
+            $('#select_all_inventory_items').prop('checked', total > 0 && total === checked);
+            updateInventorySelectedItemsCount();
+            showInventoryModalAlert('error', '');
+        });
+
+        $("body").on('change', '#inventory_detail_modal #inventory_type_id', function(){
+            showInventoryModalAlert('error', '');
+        });
+
+        $("body").on('reset', '#inventory_detail_form', function(){
+            setTimeout(updateInventorySelectedItemsCount, 0);
         });
 
         // View Inventory details
@@ -2187,8 +3067,61 @@
             });
         });
 
-        $('body').on('submit', '#inventory_detail_form', function(){
-            $(".se-pre-con").fadeIn('fast');
+        $('body').on('submit', '#inventory_detail_form', function(e){
+            e.preventDefault();
+
+            var $form = $(this);
+            var selectedCount = $('#inventory_detail_modal .inventory-item-checkbox:checked').length;
+            var inventoryTypeId = $('#inventory_detail_modal #inventory_type_id').val();
+
+            if (selectedCount === 0 && !inventoryTypeId) {
+                showInventoryModalAlert('error', 'Please select at least one item and choose an Inventory Type.');
+                return false;
+            }
+            if (selectedCount === 0) {
+                showInventoryModalAlert('error', 'Please select at least one item to add to inventory.');
+                return false;
+            }
+            if (!inventoryTypeId) {
+                showInventoryModalAlert('error', 'Please select an Inventory Type.');
+                return false;
+            }
+
+            showInventoryModalAlert('error', '');
+
+            var $submitBtn = $form.find('#btn_add_to_inventory');
+            var originalBtnHtml = $submitBtn.html();
+            $submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Adding...');
+
+            $.ajax({
+                url: $form.attr('action'),
+                method: 'POST',
+                data: $form.serialize(),
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                success: function (response) {
+                    if (response && response.html) {
+                        $('#inventory_detail_modal_body').html(response.html);
+                        initInventoryTypeSelect2();
+                        updateInventorySelectedItemsCount();
+                        if (response.message) {
+                            showInventoryModalAlert('success', response.message);
+                        }
+                        if (response.order_id && typeof response.status !== 'undefined') {
+                            updateOrderTableInventoryBadge(response.order_id, response.status);
+                        }
+                    }
+                },
+                error: function (xhr) {
+                    $submitBtn.prop('disabled', false).html(originalBtnHtml);
+                    var errorMsg = (xhr.responseJSON && xhr.responseJSON.message)
+                        ? xhr.responseJSON.message
+                        : 'Failed to add selected items to inventory. Please try again.';
+                    showInventoryModalAlert('error', errorMsg);
+                }
+            });
         });
 
         // Sort by Alphabet
@@ -2313,17 +3246,19 @@
                 var inventory_status = '';
                 if (data[i].order_status_id == 4) {
                     // inventory_status = '<button type="button" class="btn btn-sm btn-info add-inventory" value="'+data[i].id+'">Add To Inventory</button>';
-                    inventory_status = '<span class="badge badge-info add-inventory pointer" data-value="'+data[i].id+'"><i class="fas fa-plus"></i> Add To Inventory</button>';
+                    inventory_status = '<span class="badge badge-info add-inventory pointer" data-value="'+data[i].id+'"><i class="fas fa-plus"></i> Add To Inventory</span>';
                     if (inventory_details) {
                         if (inventory_details.status == 1) {
                             // inventory_status = '<button type="button" class="btn btn-sm btn-success add-inventory" value="'+data[i].id+'">Sent</button>';
-                            inventory_status = '<span class="badge badge-success add-inventory pointer" data-value="'+data[i].id+'">Sent To Inventory</button>';
+                            inventory_status = '<span class="badge badge-success add-inventory pointer" data-value="'+data[i].id+'">Sent To Inventory</span>';
                         } else if (inventory_details.status == 2) {
                             // inventory_status = '<button type="button" class="btn btn-sm btn-default add-inventory" value="'+data[i].id+'">Added</button>';
-                            inventory_status = '<span class="badge badge-light add-inventory pointer" data-value="'+data[i].id+'">In Inventory</button>';
+                            inventory_status = '<span class="badge badge-light add-inventory pointer" data-value="'+data[i].id+'">In Inventory</span>';
                         } else if (inventory_details.status == 3) {
                             // inventory_status = '<button type="button" class="btn btn-sm btn-danger add-inventory" value="'+data[i].id+'">Rejected</button>';
-                            inventory_status = '<span class="badge badge-danger add-inventory pointer" data-value="'+data[i].id+'">Rejected By Inventory</button>';
+                            inventory_status = '<span class="badge badge-danger add-inventory pointer" data-value="'+data[i].id+'">Rejected By Inventory</span>';
+                        } else if (inventory_details.status == 4) {
+                            inventory_status = '<span class="badge badge-warning add-inventory pointer" data-value="'+data[i].id+'">Partially Sent</span>';
                         }
                     }
                 }
@@ -2499,6 +3434,7 @@
 
             let factory = [];
             let est_shipping_date = 'N/A';
+            let ordertotalQty = 0;
 
             if(item.order_items){
                 item.order_items.forEach(orderItem => {
@@ -2506,6 +3442,7 @@
                     if(orderItem.factory_details){
                         factory.push(orderItem.factory_details.factory_code);
                     }
+                    ordertotalQty += parseFloat(orderItem.qty) || 0;
 
                 });
             }
@@ -2588,39 +3525,47 @@
             <div class="card mb-4 order-card" data-id="${item.id}">
                 <div class="card-body">
 
-                    <div class="d-flex align-items-center w-100 order_name_section" style="gap: 13px;">
+                    <div class="order_name_section">
 
-                        <!-- Flag -->
-                        <div class="pe-2">
-                            ${color_picker}
-                        </div>
+                        <div class="order-top-row">
 
-                        <!-- Order No + Organization -->
-                        <div class="flex-grow-1">
-                            <div class="fw-bold">
-                                <a href="#" class="edit-order" data-value="${item.id}">
+                            <!-- Left: Order No + Star -->
+                            <div class="order-id-section">
+
+                                <a href="#"
+                                class="edit-order"
+                                data-value="${item.id}">
                                     #${item.order_no}
                                 </a>
+
+                                <div class="order-flag">
+                                    ${color_picker}
+                                </div>
+
                             </div>
 
-                            <div class="organization-name">
-                                <a href="{{url('organizations/info/${item.organization_details.id}')}}"
-                                style="color: black; text-decoration: none;"
-                                target="_blank">
-                                    ${organizationName}
-                                </a>
+                            <!-- Right: Status + Payment in same row -->
+                            <div class="status-section">
+
+                                <div class="status-name">
+                                    ${orderStatusCard}
+                                </div>
+
+                                <div class="payment-status">
+                                    ${paymentStatus}
+                                </div>
+
                             </div>
+
                         </div>
 
-                        <!-- Status + Payment -->
-                        <div class="text-end status-section">
-                            <div class="status-name">
-                                ${orderStatusCard}
-                            </div>
-
-                            <div class="payment-status">
-                                ${paymentStatus}
-                            </div>
+                        <!-- Organization Name: Full Width -->
+                        <div class="organization-name">
+                            <a href="{{ url('organizations/info') }}/${item.organization_details.id}"
+                            style="color: black; text-decoration: none;"
+                            target="_blank">
+                                ${organizationName}
+                            </a>
                         </div>
 
                     </div>
@@ -2636,18 +3581,28 @@
                                 </div>
 
                                 <div class="col-6 mb-2">
-                                    <div class="detail-label">DUE DATE</div>
+                                    <div class="detail-label">IN HAND DUE</div>
                                     <div class="detail-value">${item.due_date}</div>
                                 </div>
 
                                 <div class="col-6 mb-2">
-                                    <div class="detail-label">OPEN DATE</div>
-                                    <div class="detail-value">${item.open_date}</div>
+                                    <div class="detail-label">SENT TO PRODUCTION</div>
+                                    <div class="detail-value">${item.production_date ?? '-'}</div>
                                 </div>
 
                                 <div class="col-6 mb-2">
                                     <div class="detail-label">EX FACTORY</div>
                                     <div class="detail-value">${est_shipping_date}</div>
+                                </div>
+
+                                <div class="col-6 mb-2">
+                                    <div class="detail-label">FULL ITEM QTY</div>
+                                    <div class="detail-value">${ordertotalQty}</div>
+                                </div>
+
+                                <div class="col-6 mb-2">
+                                    <div class="detail-label">SUB TOTAL</div>
+                                    <div class="detail-value">$${parseFloat(item.sub_total).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
                                 </div>
 
                             </div>
@@ -2665,14 +3620,15 @@
                                     <div class="detail-value">$${parseFloat(item.artwork).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
                                 </div>
 
+
                                 <div class="col-4 mb-2" style="text-align: center;">
-                                    <div class="detail-label"> PROCESSING</div>
-                                    <div class="detail-value">$${parseFloat(item.processing_fee).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
+                                    <div class="detail-label">SALES TAX</div>
+                                    <div class="detail-value">$${parseFloat(item.sales_tax).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
                                 </div>
 
                                 <div class="col-4 mb-2" style="text-align: center;">
-                                    <div class="detail-label"> TEAM STORE</div>
-                                    <div class="detail-value">${team_store_file}</div>
+                                    <div class="detail-label">SHIPPING</div>
+                                    <div class="detail-value">$${parseFloat(item.shipping).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
                                 </div>
 
                             </div>
@@ -2680,20 +3636,21 @@
 
                                 <div class="col-4 mb-2" style="text-align: center;">
                                     <div class="detail-label">TOTAL</div>
-                                    <div class="detail-value">$${Number(item.order_total).toFixed(2)}</div>
+                                    <div class="detail-value total_green_value total_bolt">$${Number(item.order_total).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
                                 </div>
 
                                 <div class="col-4 mb-2" style="text-align: center;">
-                                    <div class="detail-label">SUB TOTAL</div>
-                                    <div class="detail-value">$${parseFloat(item.sub_total).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
+                                    <div class="detail-label"> PAID $</div>
+                                    <div class="detail-value total_green_value">$${parseFloat(item.payment_status.total_payment).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
                                 </div>
 
                                 <div class="col-4 mb-2" style="text-align: center;">
-                                    <div class="detail-label">TAX</div>
-                                    <div class="detail-value">$${parseFloat(item.sales_tax).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
+                                    <div class="detail-label"> PROCESSING</div>
+                                    <div class="detail-value total_green_value">$${parseFloat(item.processing_fee).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,")}</div>
                                 </div>
 
                             </div>
+
                         </div>
 
                     </div>
@@ -3395,19 +4352,55 @@
     };
 
     function setFilterValues(){
-        var factoryId = $('#factory_id').val();
-        var statusId = $('#status_id').val();
-        setUrlParameter(factoryId, statusId);
+        var isMobile = window.matchMedia('(max-width: 767.98px)').matches;
+
+        var factoryId = isMobile
+            ? $('#factory_id_mobile').val()
+            : $('#factory_id').val();
+
+        var statusId = isMobile
+            ? $('#status_id_mobile').val()
+            : $('#status_id').val();
+
+        var orgTxt = isMobile
+            ? $('#searchbox-mobile').val()
+            : $('#searchbox').val();
+
+        setUrlParameter(factoryId, statusId, orgTxt);
     }
 
-    function setUrlParameter(factoryId, statusId){
-        var orgTxt = $("#searchbox").val();
-        var params = { 'fct':factoryId, 'sts':statusId, 'org':orgTxt};
-        // var new_url = '{{ route("orders")}}?' + jQuery.param(params);
-        var new_url = window.location.href.split('?')[0] + '?' + jQuery.param(params);
+
+    // function setUrlParameter(factoryId, statusId){
+    //     var orgTxt = $("#searchbox").val();
+    //     var params = { 'fct':factoryId, 'sts':statusId, 'org':orgTxt};
+    //     // var new_url = '{{ route("orders")}}?' + jQuery.param(params);
+    //     var new_url = window.location.href.split('?')[0] + '?' + jQuery.param(params);
+    //     window.history.pushState('page2', 'Title', new_url);
+    //     location.reload();
+    // }
+
+
+    function setUrlParameter(factoryId, statusId, orgTxt){
+        var isMobile = window.matchMedia('(max-width: 767.98px)').matches;
+
+        if (orgTxt === undefined) {
+            orgTxt = isMobile
+                ? $('#searchbox-mobile').val()
+                : $('#searchbox').val();
+        }
+
+        var params = {
+            'fct': factoryId,
+            'sts': statusId,
+            'org': orgTxt
+        };
+
+        var new_url = window.location.href.split('?')[0] + '?' + $.param(params);
+
         window.history.pushState('page2', 'Title', new_url);
         location.reload();
     }
+
 
     function loadingStart(){
         $(".se-pre-con").fadeIn();

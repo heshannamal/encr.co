@@ -1,3 +1,14 @@
+<style>
+    @media (max-width: 767px) {
+        div#userrole_delete_modal {
+            margin-left: 12px;
+        }
+        .modal-body {
+            margin-left: 9px;
+        }
+    }
+</style>
+
 <div class="modal fade" id="userrole_delete_modal" tabindex="-1" role="dialog" aria-labelledby="modal-default" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document" style="width: 400px; max-width: 400px;">
         <div class="modal-content rounded-0">

@@ -1,4 +1,4 @@
-<tr style="color:rgba(22, 22, 23, 1) !important;border-bottom: 2px solid #d7d7d7;background-color:rgb(246, 246, 246)" id="collapse_<?php echo $backOrderedShipping->order_item_id; ?>" class="collapse text-center">
+<tr style="color:rgba(22, 22, 23, 1) !important;border-bottom: 2px solid #d7d7d7;background-color:rgb(246, 246, 246)" id="collapse_<?php echo $backOrderedShipping->order_item_id; ?>" class="collapse text-center mobile-backorder-detail-card">
     <td style="background-color: white">
         <input type="hidden" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blk][shipping_order_detail_id]" value="{{ $backOrderedShipping->id }}">
         @if ($backOrderedShipping->is_saved == 1)
@@ -79,14 +79,14 @@
         <input type="number" class="invoice-inputs text-center emergency-edit-{{$backOrderedShipping->notify_status}} shipping-input shipping-qty item-shipped-qty-{{ $backOrderedShipping->order_item_id }}" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blk][shipped_qty]" value="{{$shippedQty}}" min="0" max="{{$backOrderedShipping->order_qty}}" data-item-id="{{ $backOrderedShipping->order_item_id }}" onchange="updateBackorderedQty(this)"/>
     </td>
 
-    <td>
+    <td  class="mobile-backorder-qty-cell">
         <input type="number" class="invoice-inputs text-center shipping-input backed-qty item-backed-qty-{{ $backOrderedShipping->order_item_id }}" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blk][back_ordered_qty]" value="{{$backOrderedQty}}" readonly/>
     </td>
 
-    <td>
+    <td class="mobile-backorder-delivery-cell">
         <input type="text" class="invoice-inputs text-center emergency-edit-{{$backOrderedShipping->notify_status}} shipping-datepicker shipping-input itemEstDiliveryDate" placeholder="MM/DD/YY" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blk][est_delivery_date]" value="{{ date_format(date_create($backOrderedShipping->est_delivery_date),"m/d/Y"); }}"/>
     </td>
-    <td>
+    <td class="mobile-backorder-courier-cell">
         <select  class="CourierService CourierService-select invoice-inputs text-center emergency-edit-{{$backOrderedShipping->notify_status}} shipping-input" name="items[{{ $backOrderedShipping->order_item_id }}][{{ $backOrderedShipping->order_item_detail_id }}][blk][CourierService]"   id="CourierService{{  $backOrderedShipping->order_item_detail_id  }}">
             <option value="">Select Courier</option>
             <option value="UPS" @if( $backOrderedShipping->CourierService  == "UPS") selected="selected" @endif>UPS</option>
@@ -95,7 +95,7 @@
             <option value="Other" @if( $backOrderedShipping->CourierService  == "Other") selected="selected" @endif>Other</option>
         </select>
     </td>
-    <td>
+    <td class="mobile-backorder-tracking-cell">
         <input
             type="text"
             {{-- onkeyup="addTrackingNo(this)" --}}
@@ -107,7 +107,7 @@
         />
     </td>
 
-    <td>
+    <td class="mobile-backorder-tracking-link-cell">
         <input
             type="text"
             {{-- onkeyup="addTrackingLink(this)" --}}
@@ -119,7 +119,7 @@
         />
     </td>
 
-    <td style="vertical-align: middle;">
+    <td class="mobile-backorder-notify-cell" style="vertical-align: middle;">
         @if ($backOrderedShipping->notify_status == 1)
             <input type="hidden" class="notified-row">
             <p class="notify-status notify-sent">Sent</p>
@@ -132,7 +132,7 @@
         @endif
     </td>
 
-    <td style="vertical-align: middle;" class="text-center">
+    <td style="vertical-align: middle;" class="text-center mobile-backorder-notified-by-cell">
         {{-- @if ($shipTrait->getShipping($order->id, $backOrderedShipping->order_item_id, $backOrderedShipping->order_item_detail_id, $backOrderedShipping->size_id, 'yes', null, 'notified_by'))
             <p class="notify-user">{{$orderItem->notifiedUser->name}}</p>
         @else --}}

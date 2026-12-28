@@ -3,6 +3,97 @@
 @section('content')
 
 <style>
+    .size-chart-wrapper {
+        position: relative;
+        overflow: hidden;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    .size-chart-wrapper:hover {
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    .size-chart-wrapper .size-chart-hover-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        border-radius: 8px;
+    }
+    .size-chart-wrapper:hover .size-chart-hover-overlay {
+        opacity: 1;
+    }
+
+    /* Size Chart Viewer Modal Styling */
+    #sizeChartModal .modal-dialog {
+        max-width: 90vw;
+        margin: 1.5rem auto;
+    }
+    #sizeChartModal .modal-content {
+        background-color: #18191a;
+        color: #ffffff;
+        border: 1px solid #333;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    #sizeChartModal .modal-header {
+        border-bottom: 1px solid #2d2d2d;
+        padding: 12px 20px;
+    }
+    #sizeChartModal .modal-body {
+        position: relative;
+        background-color: #0f0f10;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 450px;
+        max-height: 80vh;
+        user-select: none;
+        padding: 20px;
+    }
+    #sizeChartModal .size-chart-full-img {
+        max-width: 100%;
+        max-height: 72vh;
+        object-fit: contain;
+        transition: transform 0.15s ease-out;
+        cursor: grab;
+    }
+    #sizeChartModal .size-chart-full-img:active {
+        cursor: grabbing;
+    }
+    .size-chart-controls .btn-zoom {
+        width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 6px !important;
+        font-size: 14px !important;
+        background-color: #2a2b2d;
+        color: #fff;
+        border: 1px solid #3a3b3e;
+        transition: all 0.2s ease;
+    }
+    .size-chart-controls .btn-zoom:hover {
+        background-color: #3a3b3e;
+        color: #fff;
+    }
+    .size-chart-controls .zoom-percentage {
+        min-width: 60px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 600;
+        color: #e0e0e0;
+    }
+
     .top-navbar {
         background-color: white;
         z-index: 99;
@@ -328,6 +419,895 @@
         transition: transform 0.2s ease;
         transform-origin: center center;
     }
+
+    /* =========================================================
+   MOBILE PRODUCT DETAILS - MODERN RESPONSIVE
+   Desktop remains unchanged
+   ========================================================= */
+
+@media (max-width: 767.98px) {
+
+    /* Main wrapper */
+    .forPaymentStyles {
+        /* no effect here - only if shared elsewhere */
+    }
+
+    /* Product page outer container */
+    .col-lg-12[style*="padding-top: 120px"] {
+        width: 100% !important;
+        padding: 85px 20px 15px 20px !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Back button row */
+    .col-lg-12[style*="padding-top: 120px"] > .row.mb-3 {
+        padding-left: 0 !important;
+        margin: 0 0 12px !important;
+    }
+
+    .col-lg-12[style*="padding-top: 120px"] > .row.mb-3 > .col-lg-12 {
+        padding: 0 !important;
+    }
+
+    .col-lg-12[style*="padding-top: 120px"] .sub_btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 68px !important;
+        height: 36px !important;
+        padding: 6px 16px !important;
+        border-radius: 8px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+    }
+
+
+    /* =====================================================
+       PRODUCT MAIN ROW
+       ===================================================== */
+
+    .col-lg-12[style*="padding-top: 120px"] > .row:not(.mb-3) {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        margin: 0 !important;
+        background-color: white;
+        padding: 10px;
+        padding-left: 10px !important;
+        border-radius: 8px;
+    }
+
+
+    /* =====================================================
+       THUMBNAIL COLUMN
+       Move thumbnails BELOW the main image
+       ===================================================== */
+
+    .small_thumbnail {
+        order: 2 !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+
+        padding: 0 !important;
+        margin: 8px 0 0 !important;
+
+        position: relative !important;
+        z-index: 2 !important;
+    }
+
+    .small_thumbnail #defaultThumbnail {
+        width: 100% !important;
+    }
+
+    .small_thumbnail .carousel-thumbnails {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+
+        padding: 3px 2px 7px !important;
+        margin: 0 !important;
+
+        gap: 7px !important;
+
+        scrollbar-width: none !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
+    .small_thumbnail .carousel-thumbnails::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    /* Small thumbnail images */
+    .small_thumbnail .carousel-thumbnails .thumb-img {
+        flex: 0 0 58px !important;
+
+        width: 58px !important;
+        height: 58px !important;
+
+        min-width: 58px !important;
+        min-height: 58px !important;
+
+        padding: 2px !important;
+        margin: 0 !important;
+
+        object-fit: cover !important;
+
+        border: 1px solid transparent !important;
+        border-radius: 8px !important;
+
+        background: #f7f7f7 !important;
+
+        cursor: pointer !important;
+
+        transition:
+            border-color .2s ease,
+            transform .2s ease,
+            box-shadow .2s ease !important;
+    }
+
+    .small_thumbnail .carousel-thumbnails .thumb-img.active-thumb {
+        border: 2px solid #222 !important;
+        box-shadow: 0 2px 7px rgba(0,0,0,.12) !important;
+    }
+
+    .small_thumbnail .carousel-thumbnails .thumb-img:active {
+        transform: scale(.95) !important;
+    }
+
+
+    /* =====================================================
+       MAIN IMAGE
+       ===================================================== */
+
+    .large_thumnail_div {
+        order: 1 !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .large_thumnail_div .carousel {
+        width: 100% !important;
+        max-width: 100% !important;
+
+        margin: 0 auto !important;
+
+        border-radius: 14px !important;
+        overflow: hidden !important;
+
+        background: #f7f7f7 !important;
+    }
+
+    .large_thumnail_div .carousel-inner {
+        width: 100% !important;
+        border-radius: 14px !important;
+    }
+
+    .large_thumnail_div .carousel-item {
+        width: 100% !important;
+        background: #f7f7f7 !important;
+    }
+
+    .large_thumnail_div .zoom-container {
+        width: 100% !important;
+        height: auto !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        overflow: hidden !important;
+        border-radius: 14px !important;
+        background: #f7f7f7 !important;
+    }
+
+    .large_thumnail_div .zoomed-img {
+        display: block !important;
+
+        width: 100% !important;
+        height: auto !important;
+
+        max-height: 390px !important;
+
+        object-fit: contain !important;
+
+        margin: 0 auto !important;
+    }
+
+    /* Hide zoom lens on mobile */
+    .large_thumnail_div .zoom-lens {
+        display: none !important;
+    }
+
+
+    /* =====================================================
+       PRODUCT DETAILS
+       ===================================================== */
+
+    .item_details_div {
+        order: 3 !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+
+        padding: 0 !important;
+        margin: 18px 0 0 !important;
+
+        background: transparent !important;
+
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+    /* Product name */
+    .item_details_div > .mt-3.mb-3 {
+        margin: 0 0 10px !important;
+        margin-bottom: unset !important;
+    }
+
+    .item_details_div > .mt-3.mb-3 br {
+        display: none;
+    }
+    .item_details_div .product_name_txt {
+        display: block !important;
+
+        font-size: 21px !important;
+        line-height: 1.35 !important;
+        font-weight: 700 !important;
+
+        color: #202020 !important;
+    }
+
+
+    /* =====================================================
+       PRICE CARD
+       ===================================================== */
+
+    .item_details_div > .bg-indigo-50 {
+        width: 100% !important;
+
+        padding: 12px 0px !important;
+
+        border-radius: 11px !important;
+
+        box-sizing: border-box !important;
+        background-color: transparent;
+        /* padding-top: unset !important; */
+    }
+
+    .item_details_div > .bg-indigo-50 .text-2xl {
+        font-size: 22px !important;
+        line-height: 1.2 !important;
+    }
+
+
+    /* =====================================================
+       PRICE ADDITIONS
+       ===================================================== */
+
+    .item_details_div > .row.mt-2 {
+        margin: 7px 0 0 !important;
+    }
+
+    .item_details_div > .row.mt-2 > .col-md-12 {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .item_details_div > .row.mt-2 .mt-2 {
+        width: 100% !important;
+
+        margin-top: 6px !important;
+
+        padding: 7px 10px !important;
+
+        border-radius: 7px !important;
+
+        font-size: 11px !important;
+        line-height: 1.3 !important;
+    }
+
+
+    /* =====================================================
+       COLOR VARIANTS
+       ===================================================== */
+
+    .item_details_div > div[style*="padding-top: 10px"] {
+        padding-top: 13px !important;
+        padding-bottom: 3px !important;
+    }
+
+    .item_details_div .color-box {
+        display: inline-block !important;
+
+        width: 27px !important;
+        height: 27px !important;
+
+        margin: 0 6px 5px 0 !important;
+
+        border-radius: 50% !important;
+
+        border: 2px solid #fff !important;
+
+        box-shadow: 0 0 0 1px #d0d0d0 !important;
+
+        vertical-align: middle !important;
+    }
+
+
+    /* =====================================================
+       SUB TEAM
+       ===================================================== */
+
+    .item_details_div .font_size13 {
+        font-size: 12px !important;
+    }
+
+    .item_details_div .size_div {
+        width: 100% !important;
+
+        padding: 0 !important;
+
+        margin-top: 5px !important;
+
+        border: 1px solid #dcdcdc !important;
+        border-radius: 8px !important;
+
+        overflow: hidden !important;
+
+        background: #fff !important;
+    }
+
+    .item_details_div .size_selection {
+        width: 100% !important;
+
+        min-height: 42px !important;
+
+        padding: 8px 10px !important;
+
+        border: none !important;
+        outline: none !important;
+
+        font-size: 16px !important;
+
+        background: #fff !important;
+    }
+
+
+    /* =====================================================
+       SINGLE ITEM CARD
+       ===================================================== */
+
+    .item_details_div > .card {
+        width: 100% !important;
+
+        margin-top: 16px !important;
+
+        padding: 0 !important;
+
+        border: 1px solid #e6e6e6 !important;
+        border-radius: 12px !important;
+
+        background: #fff !important;
+
+        box-shadow: 0 3px 14px rgba(0,0,0,.045) !important;
+    }
+
+    .item_details_div > .card > .nav-tabs {
+        margin: 0 !important;
+
+        padding: 0 12px !important;
+
+        border-bottom: 1px solid #ededed !important;
+    }
+
+    .item_details_div > .card > .nav-tabs .nav-link {
+        padding: 11px 3px !important;
+
+        border: none !important;
+
+        font-size: 12px !important;
+        font-weight: 700 !important;
+    }
+
+    .item_details_div > .card > .nav-tabs .nav-item {
+        border-bottom: 2px solid currentColor !important;
+    }
+
+    .item_details_div > .card > .tab-content {
+        padding: 13px 12px 14px !important;
+    }
+
+    .item_details_div > .card .tab-pane {
+        padding-top: 0 !important;
+    }
+
+
+    /* Size label */
+    .item_details_div .tab-pane .font_size13 {
+        display: inline-block !important;
+
+        margin-bottom: 4px !important;
+
+        font-size: 12px !important;
+        font-weight: 600 !important;
+    }
+
+
+    /* =====================================================
+       QUANTITY
+       ===================================================== */
+
+    .item_details_div .number-input-group {
+        width: 100% !important;
+        /* max-width: 230px !important; */
+
+        height: 42px !important;
+
+        margin-top: 5px !important;
+    }
+
+    .item_details_div .number-input-group .btn {
+        width: 42px !important;
+        height: 42px !important;
+
+        padding: 0 !important;
+
+        font-size: 18px !important;
+        line-height: 42px !important;
+
+        /* border-radius: 0 !important; */
+    }
+
+    .btn.btn-outline-secondary.minus-btn {
+        border-radius: 5px 0px 0px 5px !important;
+    }
+    .btn.btn-outline-secondary.plus-btn {
+        border-radius: 0px 5px 5px 0px !important;
+    }
+    .item_details_div .number_input_single {
+        height: 42px !important;
+
+        text-align: center !important;
+
+        font-size: 16px !important;
+        font-weight: 600 !important;
+
+        border-radius: 0 !important;
+    }
+
+
+    /* MOQ / Max quantity */
+    .item_details_div .gray_font {
+        display: inline-block !important;
+
+        font-size: 10px !important;
+        line-height: 1.5 !important;
+    }
+
+
+    /* =====================================================
+       TOTAL QUANTITY
+       ===================================================== */
+
+    .item_details_div .width250px {
+        width: 100% !important;
+
+        margin: 0 !important;
+        padding: 11px !important;
+    }
+
+    .item_details_div .total_qty {
+        font-size: 13px !important;
+        font-weight: 700 !important;
+    }
+
+
+    /* =====================================================
+       CUSTOMIZE ITEM
+       ===================================================== */
+
+    .item_details_div #customize_number_single,
+    .item_details_div #customize_name_single {
+        width: 100% !important;
+        height: 42px !important;
+
+        margin-top: 5px !important;
+
+        border-radius: 8px !important;
+
+        font-size: 16px !important;
+    }
+
+    .item_details_div .view_available_numbers {
+        display: inline-block !important;
+
+        margin-top: 4px !important;
+
+        font-size: 10px !important;
+    }
+
+
+    /* =====================================================
+       ADD TO CART
+       ===================================================== */
+
+    .item_details_div .add_to_cart_button {
+        width: 100% !important;
+
+        height: 46px !important;
+
+        margin-top: 3px !important;
+
+        padding: 8px 15px !important;
+
+        border: none !important;
+        border-radius: 9px !important;
+
+        font-size: 13px !important;
+        font-weight: 700 !important;
+
+        box-shadow: 0 4px 10px rgba(0,0,0,.10) !important;
+    }
+
+
+    /* =====================================================
+       PRODUCT DETAILS ACCORDION
+       ===================================================== */
+
+    .item_details_div .col-md-12.p-0 {
+        padding-bottom: 10px !important;
+    }
+
+    .item_details_div .description_div {
+        margin-top: 0 !important;
+
+        border: 1px solid #e5e5e5 !important;
+        border-radius: 10px !important;
+
+        box-shadow: none !important;
+
+        overflow: hidden !important;
+    }
+
+    .item_details_div .description_div .en-section-header {
+        min-height: 46px !important;
+
+        padding: 10px 12px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        font-size: 13px !important;
+    }
+
+    .item_details_div .description_div h2 {
+        margin: 0 !important;
+
+        font-size: 13px !important;
+        font-weight: 700 !important;
+    }
+
+    .item_details_div .description-content {
+        margin: 10px 12px !important;
+
+        font-size: 12px !important;
+        line-height: 1.6 !important;
+    }
+
+
+    /* =====================================================
+       AVAILABLE NUMBERS MODAL
+       ===================================================== */
+
+    #display_available_numbers .modal-dialog {
+        width: calc(100% - 24px) !important;
+
+        max-width: none !important;
+
+        margin: 12px auto !important;
+    }
+
+    #display_available_numbers .modal-content {
+        border: none !important;
+        border-radius: 14px !important;
+        overflow: hidden !important;
+    }
+
+    #display_available_numbers .modal-header {
+        padding: 13px 15px !important;
+    }
+
+    #display_available_numbers .modal-title {
+        font-size: 16px !important;
+        font-weight: 700 !important;
+    }
+
+    #display_available_numbers .modal-body {
+        padding: 12px !important;
+    }
+
+    #display_available_numbers .modal-footer {
+        padding: 10px 12px !important;
+    }
+
+    #display_available_numbers .modal-footer button {
+        width: 70px !important;
+        height: 36px !important;
+
+        padding: 5px !important;
+
+        border-radius: 7px !important;
+
+        font-size: 12px !important;
+    }
+
+    #availableNumbersBody {
+        max-height: 45vh !important;
+        overflow-y: auto !important;
+        overflow-x: auto !important;
+    }
+    .padding_l_r_10 {
+        padding: 0px 10px !important;
+    }
+    .mobile_margin_top_10 {
+        margin-top: 10px !important;
+    }
+}
+
+
+/* =========================================================
+   VERY SMALL PHONES
+   ========================================================= */
+
+@media (max-width: 380px) {
+
+    .col-lg-12[style*="padding-top: 120px"] {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+
+    .large_thumnail_div .zoomed-img {
+        max-height: 330px !important;
+    }
+
+    .small_thumbnail .carousel-thumbnails .thumb-img {
+        width: 52px !important;
+        height: 52px !important;
+        min-width: 52px !important;
+        min-height: 52px !important;
+    }
+
+    .item_details_div .product_name_txt {
+        font-size: 19px !important;
+    }
+
+    .item_details_div > .bg-indigo-50 .text-2xl {
+        font-size: 20px !important;
+    }
+
+    .item_details_div .number-input-group {
+        max-width: 210px !important;
+    }
+}
+
+/* =========================================================
+   SIZE CHART MODAL
+   ========================================================= */
+
+#sizeChartModal .modal-dialog {
+    max-width: 90vw;
+    width: 90vw;
+    margin: 1.5rem auto;
+}
+
+#sizeChartModal .modal-content {
+    background-color: #18191a;
+    color: #fff;
+    border: 1px solid #333;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#sizeChartModal .modal-header {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    border-bottom: 1px solid #333;
+}
+
+#sizeChartModal .modal-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-right: auto;
+}
+
+#sizeChartModal .modal-header .close {
+    color: #fff;
+    opacity: .8;
+    font-size: 25px;
+    margin-left: 8px;
+}
+
+#sizeChartModal .modal-header .close:hover {
+    color: #fff;
+    opacity: 1;
+}
+
+#sizeChartModal .modal-body {
+    position: relative;
+
+    padding: 15px;
+
+    background-color: #0f0f10;
+
+    height: 78vh;
+    min-height: 400px;
+
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    user-select: none;
+}
+
+#sizeChartModal .size-chart-image-container {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    cursor: grab;
+}
+
+#sizeChartModal .size-chart-image-container:active {
+    cursor: grabbing;
+}
+
+#sizeChartModal .size-chart-full-img {
+    display: block;
+
+    max-width: 100%;
+    max-height: 100%;
+
+    width: auto;
+    height: auto;
+
+    object-fit: contain;
+
+    transform-origin: center center;
+
+    transition: transform .15s ease-out;
+
+    cursor: grab;
+}
+
+#sizeChartModal .size-chart-full-img:active {
+    cursor: grabbing;
+}
+
+
+/* Zoom buttons */
+
+#sizeChartModal .size-chart-controls {
+    margin-left: 15px;
+}
+
+#sizeChartModal .btn-zoom {
+    width: 36px !important;
+    height: 36px !important;
+
+    padding: 0 !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    border-radius: 6px !important;
+
+    font-size: 13px !important;
+
+    background-color: #2a2b2d !important;
+    color: #fff !important;
+
+    border: 1px solid #3a3b3e !important;
+
+    transition: all .2s ease;
+}
+
+#sizeChartModal .btn-zoom:hover {
+    background-color: #3a3b3e !important;
+    color: #fff !important;
+}
+
+#sizeChartModal .zoom-percentage {
+    min-width: 55px;
+
+    text-align: center;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    color: #e0e0e0;
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 767.98px) {
+
+    #sizeChartModal .modal-dialog {
+        width: calc(100% - 16px) !important;
+        max-width: none !important;
+
+        margin: 8px auto !important;
+    }
+
+    #sizeChartModal .modal-content {
+        border-radius: 10px !important;
+    }
+
+    #sizeChartModal .modal-header {
+        padding: 8px 10px !important;
+    }
+
+    #sizeChartModal .modal-title {
+        font-size: 14px !important;
+    }
+
+    #sizeChartModal .modal-body {
+        height: 80vh !important;
+        min-height: 300px !important;
+
+        padding: 8px !important;
+    }
+
+    #sizeChartModal .size-chart-controls {
+        margin-left: 5px !important;
+    }
+
+    #sizeChartModal .btn-zoom {
+        width: 32px !important;
+        height: 32px !important;
+
+        font-size: 11px !important;
+    }
+
+    #sizeChartModal .zoom-percentage {
+        min-width: 45px !important;
+
+        font-size: 10px !important;
+    }
+
+    #sizeChartModal .modal-header .close {
+        font-size: 22px !important;
+    }
+
+}
+
     /* End Theme colour change */
 
 </style>
@@ -339,6 +1319,12 @@
 </div>
 
 <div class="col-lg-12" style="padding-top: 120px;">
+    <div class="row mb-3"style="padding-left: 6%">
+        <div class="col-lg-12">
+            <a href="{{ makeStoreDomainRoute($store->direct_access_url.(request()->has('view-only') && request()->query('view-only') == 'true' ? '?view-only=true' : '')) }}" class="btn btn-secondary sub_btn" style="background-color: {{ $teamStore->primary_color ?? 'black' }}; border: unset;height: auto;">Back</a>
+        </div>
+
+    </div>
     <div class="row" style="padding-left: 6%">
         <!-- Thumbnail Column -->
         <div class="col-lg-1 col-md-2 col-sm-2 image-position-small small_thumbnail">
@@ -369,6 +1355,13 @@
         @php
             $sumOfAddition = $product->priceAdditions->sum('addition_amount');
             $sumWithAddition = $sumOfAddition + $product->default_price;
+
+            $sizeChart = null;
+            if(isset($product->products) && !empty($product->products->size_chart)) {
+                $sizeChart = asset($product->products->size_chart);
+            }else if(isset($product->products->productDetails) && !empty($product->products->productDetails->size_chart)) {
+                $sizeChart = asset('assets/'.$product->products->productDetails->size_chart);
+            }
         @endphp
 
 
@@ -418,86 +1411,130 @@
                         <a class="nav-link tab-topic active {{ $teamStore->theme == 1 ? 'tab-topic-dark' : '' }}" style="" id="single-tab" data-toggle="tab" href="#tab1" role="tab" aria-controls="tab1" aria-selected="true">Single Item</a>
                     </li>
                 </ul>
-                <div class="tab-content" id="myTabContent">
+                <div class="row">
+                    <div class="col-md-4 mt-3">
+                        <div class="tab-content" id="myTabContent">
 
-                    <div class="tab-pane fade show active" id="tab1" role="tabpanel" aria-labelledby="single-tab" style="padding-top: 7px;">
-                        <!-- Content for Tab 1 -->
-                        <div>
-                            <span class="font_size13">Size</span><br>
+                            <div class="tab-pane fade show active" id="tab1" role="tabpanel" aria-labelledby="single-tab" style="padding-top: 7px;">
+                                <!-- Content for Tab 1 -->
+                                <div>
+                                    <span class="font_size13">Size</span><br>
 
-                            <div class="size_div" style="border: 1px solid #b3b3b3;padding:.1rem">
-                                <select id="productSize" class="size_selection">
-                                    <option value="">Select a size</option>
-                                    @foreach ($product->sizes as $storeProductSize)
-                                        @if ($storeProductSize->size)
-                                            <option value="{{ $storeProductSize->size->id }}">{{ $storeProductSize->size->size_name }}</option>
-                                        @endif
-                                    @endforeach
-                                </select>
+                                    <div class="size_div" style="border: 1px solid #b3b3b3;padding:.1rem">
+                                        <select id="productSize" class="size_selection">
+                                            <option value="">Select a size</option>
+                                            @foreach ($product->sizes as $storeProductSize)
+                                                @if ($storeProductSize->size)
+                                                    <option value="{{ $storeProductSize->size->id }}">{{ $storeProductSize->size->size_name }}</option>
+                                                @endif
+                                            @endforeach
+                                        </select>
+                                    </div>
+
+                                </div>
+
+                                <span style="padding-top: 7px;" class="font_size13">Quantity</span>
+
+                                <div class="input-group number-input-group" style="width: 230px;">
+                                    <div class="input-group-prepend">
+                                        <button type="button" class="btn btn-outline-secondary minus-btn {{ $teamStore->theme == 1 ? 'minPus_btn_dark' : '' }}">-</button>
+                                    </div>
+                                    <input type="number" class="form-control number_input number_input_single {{ $teamStore->theme == 1 ? 'input_dark' : '' }}" id="single_sizes" step="1" value="{{$product->moq}}" min="{{$product->moq}}" max="{{$product->maxoq ?? ''}}">
+                                    <div class="input-group-append">
+                                        <button type="button" class="btn btn-outline-secondary plus-btn {{ $teamStore->theme == 1 ? 'minPus_btn_dark' : '' }}">+</button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <span class="gray_font">Minimum order quantity : </span>
+                                    <span class="gray_font"> {{$product->moq ?? 1}} Item</span>
+                                </div>
+                                <div>
+                                    <span class="gray_font">Maximum order quantity : </span>
+                                    <span class="gray_font"> {{$product->maxoq ?? 'Unlimited'}} Item</span>
+                                </div>
                             </div>
-
+                        </div>
+                        <div class="row" style="margin-left: unset; padding-top: 10px;">
+                            <div style="width: 100%">
+                                <span class="total_qty">Total Quantity</span><span class="total_qty" id="total_qty"> - {{$product->moq}}</span>
+                            </div>
                         </div>
 
-                        <span style="padding-top: 7px;" class="font_size13">Quantity</span>
 
-                        <div class="input-group number-input-group" style="width: 230px;">
-                            <div class="input-group-prepend">
-                                <button type="button" class="btn btn-outline-secondary minus-btn {{ $teamStore->theme == 1 ? 'minPus_btn_dark' : '' }}">-</button>
-                            </div>
-                            <input type="number" class="form-control number_input number_input_single {{ $teamStore->theme == 1 ? 'input_dark' : '' }}" id="single_sizes" step="1" value="{{$product->moq}}" min="{{$product->moq}}">
-                            <div class="input-group-append">
-                                <button type="button" class="btn btn-outline-secondary plus-btn {{ $teamStore->theme == 1 ? 'minPus_btn_dark' : '' }}">+</button>
-                            </div>
+
+                        <div class="padding_l_r_10" style="padding-top: 10px;">
+                            @if ($product->set_individual_name == 1 || $product->set_individual_number == 1)
+                                <span class="font_size13" style="font-weight: 700;">Customize Item</span><br>
+                            @endif
+
+                            @if ($product->set_individual_number == 1 && $product->IndividualNumberDetails)
+                                <span class="font_size13" >Add Number</span><br>
+                                <input title="Number Range : {{ optional($product->IndividualNumberDetails)->min_number }} to {{ optional($product->IndividualNumberDetails)->max_number }} <br>
+                                Number Count : {{ optional($product->IndividualNumberDetails)->min_number_count }} to {{ optional($product->IndividualNumberDetails)->max_number_count }}"
+                                data-bs-toggle="tooltip"
+                                data-bs-html="true"
+                                type="{{ optional($product->IndividualNumberDetails)->number_type === 'custom' ? 'text' : 'number' }}" class="form-control number_input input_width {{ $teamStore->theme == 1 ? 'input_dark' : '' }}" id="customize_number_single"  maxlength="{{$product->IndividualNumberDetails->max_number_count ?? 5}}" min="0" {{$product->IndividualNumberDetails->number_required == 1 ? 'required' : ''}} >
+                                <a href="" class="gray_font view_available_numbers">View number list</a>
+                            @endif
                         </div>
-
-                        <div>
-                            <span class="gray_font">Minimum order quantity : </span>
-                            <span class="gray_font"> {{$product->moq ?? 1}} Item</span>
+                        <div class="padding_l_r_10 mobile_margin_top_10" style="padding-top: 10px;">
+                            @if ($product->set_individual_name == 1 && $product->IndividualNameDetails)
+                                <span class="font_size13" >Add Name</span><br>
+                                <input title="Character Limit : {{ $product->IndividualNameDetails->name_character_limit }}"
+                                data-bs-toggle="tooltip"
+                                data-bs-html="true"
+                                type="text" class="form-control text_input input_width {{ $teamStore->theme == 1 ? 'input_dark' : '' }}" id="customize_name_single" maxlength="{{$product->IndividualNameDetails->name_character_limit ?? 10}}" {{$product->IndividualNameDetails->name_required == 1 ? 'required' : ''}} >
+                                @if ($product->IndividualNameDetails->name_not_for_printing == 1)
+                                    <span class="text-danger" style="font-size: .8rem;">(Not for printing)</span>
+                                @endif
+                            @endif
                         </div>
                     </div>
-                </div>
-                <div class="row width250px" style="margin-left: unset; padding-top: 10px;">
-                    <div style="width: 100%">
-                        <span class="total_qty">Total Quantity</span><span class="total_qty" id="total_qty"> - {{$product->moq}}</span>
-                    </div>
-                </div>
-
-                <div style="padding-top: 10px;">
-                    @if ($product->set_individual_name == 1 || $product->set_individual_number == 1)
-                        <span class="font_size13" style="font-weight: 700;">Customize Item</span><br>
-                    @endif
-
-                    @if ($product->set_individual_number == 1 && $product->IndividualNumberDetails)
-                        <span class="font_size13" >Add Number</span><br>
-                        <input title="Number Range : {{ optional($product->IndividualNumberDetails)->min_number }} to {{ optional($product->IndividualNumberDetails)->max_number }} <br>
-                        Numer Count : {{ optional($product->IndividualNumberDetails)->min_number_count }} to {{ optional($product->IndividualNumberDetails)->max_number_count }}"
-                        data-bs-toggle="tooltip"
-                        data-bs-html="true"
-                        type="{{ optional($product->IndividualNumberDetails)->number_type === 'custom' ? 'text' : 'number' }}" class="form-control number_input input_width {{ $teamStore->theme == 1 ? 'input_dark' : '' }}" id="customize_number_single"  maxlength="{{$product->IndividualNumberDetails->max_number_count ?? 5}}" min="0" {{$product->IndividualNumberDetails->number_required == 1 ? 'required' : ''}} >
-                        <a href="" class="gray_font view_available_numbers">View number list</a>
-                    @endif
-                </div>
-                <div style="padding-top: 10px;">
-                    @if ($product->set_individual_name == 1 && $product->IndividualNameDetails)
-                        <span class="font_size13" >Add Name</span><br>
-                        <input title="Character Limit : {{ $product->IndividualNameDetails->name_character_limit }}"
-                        data-bs-toggle="tooltip"
-                        data-bs-html="true"
-                        type="text" class="form-control text_input input_width {{ $teamStore->theme == 1 ? 'input_dark' : '' }}" id="customize_name_single" maxlength="{{$product->IndividualNameDetails->name_character_limit ?? 10}}" {{$product->IndividualNameDetails->name_required == 1 ? 'required' : ''}} >
-                        @if ($product->IndividualNameDetails->name_not_for_printing == 1)
-                        <span class="text-danger" style="font-size: .8rem;">(Not for printing)</span>
+                    {{-- <div class="col-md-8 mt-3">
+                        @if (!empty($sizeChart))
+                            <div class="size-chart-wrapper position-relative text-center" style="cursor: pointer; margin-left: 7%;" data-toggle="modal" data-target="#sizeChartModal" data-bs-toggle="modal" data-bs-target="#sizeChartModal" title="Click to view size chart">
+                                <img src="{{ $sizeChart }}" alt="Size Chart" class="img-fluid w-100 rounded border size-chart-img-thumb">
+                                <div class="size-chart-hover-overlay">
+                                    <span class="badge badge-dark bg-dark text-white px-3 py-2 shadow">
+                                        <i class="fas fa-search-plus mr-1"></i> Click to view & zoom
+                                    </span>
+                                </div>
+                            </div>
                         @endif
+                    </div> --}}
+                    <div class="col-md-8 mt-3">
+                        @if (!empty($sizeChart))
+                            <div class="size-chart-wrapper position-relative text-center"
+                                style="cursor: pointer; margin-left: 7%;"
+                                data-toggle="modal"
+                                data-target="#sizeChartModal"
+                                title="Click to view & zoom">
 
-                    @endif
+                                <img src="{{ $sizeChart }}"
+                                    alt="Size Chart"
+                                    class="img-fluid w-100 rounded border size-chart-img-thumb">
+
+                                <div class="size-chart-hover-overlay">
+                                    <span class="badge badge-dark bg-dark text-white px-3 py-2 shadow">
+                                        <i class="fas fa-search-plus mr-1"></i>
+                                        Click to view & zoom
+                                    </span>
+                                </div>
+
+                            </div>
+                        @endif
+                    </div>
                 </div>
 
                 @if(!(request()->has('view-only') && request()->query('view-only') == 'true'))
-                    <div style="padding-top: 30px;">
+                    <div class="padding_l_r_10 mobile_margin_top_10" style="padding-top: 30px;">
                         <button class="btn btn-success input_width font_size13 add_to_cart_button" type="button" style="background-color: {{ $teamStore->primary_color ?? 'black' }}; border: unset;">{{ request()->query('item_id') ? 'Update Product' : 'Add To Cart' }}</button>
                     </div>
+                </div>
                 @endif
 
-                <div class="col-md-12 p-0">
+                <div class="col-md-12 p-0 padding_l_r_10">
                     <div style="padding-top: 30px;">
                             <div class="card description_div {{ $teamStore->theme == 1 ? 'store_products_dark' : '' }}">
                                 <div class="en-section-header description-toggle" style="font-size: 16px;">
@@ -570,6 +1607,77 @@
     </div>
 </div>
 
+@if (!empty($sizeChart))
+<div class="modal fade"
+     id="sizeChartModal"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="sizeChartModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title" id="sizeChartModalLabel">
+                    Size Chart
+                </h5>
+
+                <div class="size-chart-controls d-flex align-items-center">
+
+                    <button type="button"
+                            class="btn-zoom size-chart-zoom-out mr-1"
+                            title="Zoom out">
+                        <i class="fas fa-minus"></i>
+                    </button>
+
+                    <span class="zoom-percentage">
+                        100%
+                    </span>
+
+                    <button type="button"
+                            class="btn-zoom size-chart-zoom-in ml-1"
+                            title="Zoom in">
+                        <i class="fas fa-plus"></i>
+                    </button>
+
+                    <button type="button"
+                            class="btn-zoom size-chart-zoom-reset ml-1"
+                            title="Reset zoom">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+
+                </div>
+
+                <button type="button"
+                        class="close ml-2"
+                        data-dismiss="modal"
+                        aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+
+            </div>
+
+            <div class="modal-body size-chart-modal-body">
+
+                <div class="size-chart-image-container">
+
+                    <img src="{{ $sizeChart }}"
+                         alt="Size Chart"
+                         id="sizeChartFullImage"
+                         class="size-chart-full-img">
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+@endif
 
 @php
     $images = $product->images;
@@ -681,11 +1789,11 @@
 
                     if (productNumberDetails.number_type != "custom") {
                         $.each(numberList, function(index, number) {
-                            var isOrderedExists = orderedNumbers.find(function(item) {
+                            var isOrderedExists = orderedNumbers.some(function(item) {
                                 return String(item) === String(number) && response.numberExlusive == 1;
                             });
 
-                            var isExclusive = exclusiveNumbers.find(function(item) {
+                            var isExclusive = exclusiveNumbers.some(function(item) {
                                 return String(item) === String(number);
                             });
 
@@ -710,11 +1818,11 @@
                         });
                     }else{
                         $.each([...orderedNumbers, ...exclusiveNumbers], function(index, number) {
-                            var isOrderedExists = orderedNumbers.find(function(item) {
+                            var isOrderedExists = orderedNumbers.some(function(item) {
                                 return String(item) === String(number) && response.numberExlusive == 1;
                             });
 
-                            var isExclusive = exclusiveNumbers.find(function(item) {
+                            var isExclusive = exclusiveNumbers.some(function(item) {
                                 return String(item) === String(number);
                             });
 
@@ -929,6 +2037,16 @@
 
             $('.number_input_single').on('input', function() {
                 var totalQty = parseInt($(this).val()) || 0;
+                var minQty = parseInt($(this).attr('min')) || 0;
+                var maxQty = parseInt($(this).attr('max'));
+                if (!isNaN(maxQty) && totalQty > maxQty) {
+                    totalQty = maxQty;
+                    $(this).val(maxQty);
+                }
+                if (totalQty < minQty) {
+                    totalQty = minQty;
+                    $(this).val(minQty);
+                }
 
                 $('#total_qty').text(' - '+totalQty);
             });
@@ -1090,7 +2208,7 @@
         formData.append(`varient`, $('.color-box.active').data('variant-value') || null);
         formData.append(`store_product_id`, '{{$product->id}}');
         formData.append(`saved_cart_item_id`, $('#saved_cart_item_id').val());
-        formData.append('customize_number', $('#customize_number_single').val() ? $('#customize_number_single').val() : null);
+        formData.append('customize_number', $('#customize_number_single').val() ?? '');
         formData.append('customize_name', $('#customize_name_single').val() ? $('#customize_name_single').val() : null);
         formData.append(`store_id`, '{{$store->id}}');
         formData.append(`sub_team`, subTeam);
@@ -1204,11 +2322,330 @@
                 .css('border', '2px solid black');
         });
     }
+
+    // Size Chart Modal Zoom & Pan Script
+    (function() {
+        let zoomScale = 1;
+        let isDragging = false;
+        let startX = 0, startY = 0;
+        let translateX = 0, translateY = 0;
+        let lastTranslateX = 0, lastTranslateY = 0;
+
+        function applyTransform() {
+            const $modalImg = $('#sizeChartModalImg');
+            const $zoomText = $('#sizeChartZoomLevel');
+            $modalImg.css('transform', `translate(${translateX}px, ${translateY}px) scale(${zoomScale})`);
+            if ($zoomText.length) {
+                $zoomText.text(Math.round(zoomScale * 100) + '%');
+            }
+        }
+
+        function resetZoomState() {
+            zoomScale = 1;
+            translateX = 0;
+            translateY = 0;
+            lastTranslateX = 0;
+            lastTranslateY = 0;
+            applyTransform();
+        }
+
+        $(document).on('show.bs.modal shown.bs.modal', '#sizeChartModal', function() {
+            resetZoomState();
+        });
+
+        $(document).on('click', '#btnSizeChartZoomIn', function(e) {
+            e.preventDefault();
+            if (zoomScale < 4) {
+                zoomScale = Math.min(4, +(zoomScale + 0.25).toFixed(2));
+                applyTransform();
+            }
+        });
+
+        $(document).on('click', '#btnSizeChartZoomOut', function(e) {
+            e.preventDefault();
+            if (zoomScale > 0.5) {
+                zoomScale = Math.max(0.5, +(zoomScale - 0.25).toFixed(2));
+                if (zoomScale <= 1) {
+                    translateX = 0;
+                    translateY = 0;
+                    lastTranslateX = 0;
+                    lastTranslateY = 0;
+                }
+                applyTransform();
+            }
+        });
+
+        $(document).on('click', '#btnSizeChartZoomReset', function(e) {
+            e.preventDefault();
+            resetZoomState();
+        });
+
+        $(document).on('wheel', '#sizeChartModal .modal-body', function(e) {
+            e.preventDefault();
+            const delta = e.originalEvent.deltaY;
+            if (delta < 0) {
+                if (zoomScale < 4) {
+                    zoomScale = Math.min(4, +(zoomScale + 0.15).toFixed(2));
+                }
+            } else {
+                if (zoomScale > 0.5) {
+                    zoomScale = Math.max(0.5, +(zoomScale - 0.15).toFixed(2));
+                    if (zoomScale <= 1) {
+                        translateX = 0;
+                        translateY = 0;
+                        lastTranslateX = 0;
+                        lastTranslateY = 0;
+                    }
+                }
+            }
+            applyTransform();
+        });
+
+        $(document).on('mousedown touchstart', '#sizeChartModalImg', function(e) {
+            if (zoomScale > 1) {
+                isDragging = true;
+                const pageX = e.type === 'touchstart' ? e.originalEvent.touches[0].pageX : e.pageX;
+                const pageY = e.type === 'touchstart' ? e.originalEvent.touches[0].pageY : e.pageY;
+                startX = pageX - lastTranslateX;
+                startY = pageY - lastTranslateY;
+                $(this).css('cursor', 'grabbing');
+            }
+        });
+
+        $(document).on('mousemove touchmove', function(e) {
+            if (isDragging) {
+                const pageX = e.type === 'touchmove' ? e.originalEvent.touches[0].pageX : e.pageX;
+                const pageY = e.type === 'touchmove' ? e.originalEvent.touches[0].pageY : e.pageY;
+                translateX = pageX - startX;
+                translateY = pageY - startY;
+                applyTransform();
+            }
+        });
+
+        $(document).on('mouseup touchend', function() {
+            if (isDragging) {
+                isDragging = false;
+                lastTranslateX = translateX;
+                lastTranslateY = translateY;
+                $('#sizeChartModalImg').css('cursor', zoomScale > 1 ? 'grab' : 'pointer');
+            }
+        });
+    })();
 </script>
 
+<script>
+$(document).ready(function () {
+
+    let sizeChartZoom = 1;
+    let sizeChartTranslateX = 0;
+    let sizeChartTranslateY = 0;
+
+    const minZoom = 1;
+    const maxZoom = 4;
+    const zoomStep = 0.25;
+
+    function updateSizeChart() {
+
+        const image = $('#sizeChartFullImage');
+
+        image.css(
+            'transform',
+            'translate(' +
+            sizeChartTranslateX +
+            'px, ' +
+            sizeChartTranslateY +
+            'px) scale(' +
+            sizeChartZoom +
+            ')'
+        );
+
+        $('.zoom-percentage').text(
+            Math.round(sizeChartZoom * 100) + '%'
+        );
+    }
+
+
+    /* Zoom In */
+
+    $(document).on('click', '.size-chart-zoom-in', function () {
+
+        if (sizeChartZoom < maxZoom) {
+
+            sizeChartZoom += zoomStep;
+
+            updateSizeChart();
+        }
+    });
+
+
+    /* Zoom Out */
+
+    $(document).on('click', '.size-chart-zoom-out', function () {
+
+        if (sizeChartZoom > minZoom) {
+
+            sizeChartZoom -= zoomStep;
+
+            if (sizeChartZoom < minZoom) {
+                sizeChartZoom = minZoom;
+            }
+
+            if (sizeChartZoom === 1) {
+                sizeChartTranslateX = 0;
+                sizeChartTranslateY = 0;
+            }
+
+            updateSizeChart();
+        }
+    });
+
+
+    /* Reset */
+
+    $(document).on('click', '.size-chart-zoom-reset', function () {
+
+        sizeChartZoom = 1;
+
+        sizeChartTranslateX = 0;
+        sizeChartTranslateY = 0;
+
+        updateSizeChart();
+    });
+
+
+    /* Reset when modal opens */
+
+    $('#sizeChartModal').on('shown.bs.modal', function () {
+
+        sizeChartZoom = 1;
+
+        sizeChartTranslateX = 0;
+        sizeChartTranslateY = 0;
+
+        updateSizeChart();
+    });
+
+
+    /* Reset when modal closes */
+
+    $('#sizeChartModal').on('hidden.bs.modal', function () {
+
+        sizeChartZoom = 1;
+
+        sizeChartTranslateX = 0;
+        sizeChartTranslateY = 0;
+
+        updateSizeChart();
+    });
+
+
+    /* =========================================
+       MOUSE DRAG
+       ========================================= */
+
+    let isDragging = false;
+
+    let startX = 0;
+    let startY = 0;
+
+    let startTranslateX = 0;
+    let startTranslateY = 0;
+
+
+    $(document).on('mousedown', '#sizeChartFullImage', function (e) {
+
+        if (sizeChartZoom <= 1) {
+            return;
+        }
+
+        isDragging = true;
+
+        startX = e.clientX;
+        startY = e.clientY;
+
+        startTranslateX = sizeChartTranslateX;
+        startTranslateY = sizeChartTranslateY;
+
+        e.preventDefault();
+    });
+
+
+    $(document).on('mousemove', function (e) {
+
+        if (!isDragging) {
+            return;
+        }
+
+        sizeChartTranslateX =
+            startTranslateX + (e.clientX - startX);
+
+        sizeChartTranslateY =
+            startTranslateY + (e.clientY - startY);
+
+        updateSizeChart();
+    });
+
+
+    $(document).on('mouseup', function () {
+
+        isDragging = false;
+
+    });
+
+
+    /* =========================================
+       MOBILE TOUCH DRAG
+       ========================================= */
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    let touchStartTranslateX = 0;
+    let touchStartTranslateY = 0;
+
+
+    $(document).on('touchstart', '#sizeChartFullImage', function (e) {
+
+        if (sizeChartZoom <= 1) {
+            return;
+        }
+
+        const touch = e.originalEvent.touches[0];
+
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+
+        touchStartTranslateX = sizeChartTranslateX;
+        touchStartTranslateY = sizeChartTranslateY;
+    });
+
+
+    $(document).on('touchmove', '#sizeChartFullImage', function (e) {
+
+        if (sizeChartZoom <= 1) {
+            return;
+        }
+
+        const touch = e.originalEvent.touches[0];
+
+        sizeChartTranslateX =
+            touchStartTranslateX +
+            (touch.clientX - touchStartX);
+
+        sizeChartTranslateY =
+            touchStartTranslateY +
+            (touch.clientY - touchStartY);
+
+        updateSizeChart();
+
+        e.preventDefault();
+    });
+
+
+});
+</script>
 
 @endsection
-
 
 
 

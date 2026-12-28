@@ -1,3 +1,5 @@
+<!-- project_inner.blade.php -->
+
 @extends('layouts.app', ['activePage' => 'projects', 'titlePage' => __('Project Inner')])
 
 @section('content')
@@ -244,7 +246,7 @@
         border-bottom: 2px solid black !important;
     }
     .bg-box.container-fluid.fix-nav.header-layout{
-        margin-bottom: .5rem !important;
+        margin-bottom: 1rem !important;
     }
 
     .trash_btn {
@@ -272,7 +274,6 @@
     text-overflow: ellipsis;
 }
 
-
 @media (width >= 1240px) {
    #project_name {
         max-width: 290px;
@@ -285,15 +286,273 @@
     }
 }
 
-
 @media (width >= 1508px) {
    #project_name {
         max-width: 460px;
     }
 }
 
+@media (max-width: 767.98px) {
+    .content-position {
+        padding: 10px !important;
+        /* padding-left: 20px !important;
+        padding-right: 20px !important;
+        padding-top: 20px !important;
+        padding-bottom: 20px !important; */
+    }
+
+    /* ── Outer wrapper: transparent shell ── */
+    .project-management-nav {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .project-management-nav .card-body.py-2.px-4 {
+        padding: 0 !important;
+        background: transparent !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    /* Dissolve .row so its children join card-body flex context */
+    .project-management-nav .card-body.py-2.px-4 > .justify-content-center.pr-2.row {
+        display: contents !important;
+    }
+
+    /* ── 1. Empty col: always hidden ── */
+    .project-management-nav .card-body.py-2.px-4 > .justify-content-center.pr-2.row > .col-md-4:first-child {
+        display: none !important;
+    }
+
+    /* ── 2. Search col: order 1 — separate, transparent, above white card ── */
+    .project-management-nav .card-body.py-2.px-4 > .justify-content-center.pr-2.row > .col-md-4.text-center {
+        order: 1 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 8px 0 10px 0 !important;
+        background: transparent !important;
+        display: flex !important;
+        justify-content: center !important;
+        position: relative !important;
+        z-index: 1100 !important;
+    }
+
+    /* Search dropdown floats above ALL other elements when open */
+    .project-management-nav .advance-search {
+        position: relative !important;
+        z-index: 1100 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .project-management-nav .dropdown-menu-custom {
+        z-index: 1200 !important;
+    }
+
+    /* ── 3. Project info: order 2 — white card, rounded top ── */
+    .project-management-nav .d-flex.flex-wrap.justify-content-between.align-items-center.mb-3.mt-2 {
+        order: 2 !important;
+        background: #ffffff !important;
+        border: 1px solid #e8eaed !important;
+        border-bottom: none !important;
+        border-radius: 16px 16px 0 0 !important;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.03) !important;
+        padding: 14px !important;
+        margin: 0 !important;
+        width: 100% !important;
+
+        display: grid !important;
+        grid-template-columns: 1fr auto !important;
+        grid-template-rows: auto auto !important;
+        gap: 12px 8px !important;
+        align-items: center !important;
+        position: relative !important;
+    }
+
+    /* ── 4. Tabs col: order 3 — white card middle strip, below project info ── */
+    .project-management-nav .card-body.py-2.px-4 > .justify-content-center.pr-2.row > .col-md-4.text-right {
+        order: 3 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+        border-left: 1px solid #e8eaed !important;
+        border-right: 1px solid #e8eaed !important;
+        border-bottom: 1px solid #e8eaed !important;
+        padding: 10px 14px !important;
+        display: flex !important;
+        justify-content: center !important;
+    }
+
+    /* ── 5. Tab content: order 4 — white card bottom ── */
+    .project-management-nav .tab-content#projectTabContent {
+        order: 4 !important;
+        display: block !important;
+        background: #ffffff !important;
+        border: 1px solid #e8eaed !important;
+        border-top: none !important;
+        border-radius: 0 0 16px 16px !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05) !important;
+        padding: 12px 14px 18px 14px !important;
+        margin: 0 !important;
+    }
+
+    /* ── Project title grid (icon | name / status | stage) ── */
+    .project-management-nav .project-inner-title {
+        grid-column: 1 !important;
+        grid-row: 1 / span 2 !important;
+        display: grid !important;
+        grid-template-columns: auto 1fr !important;
+        grid-template-rows: auto auto !important;
+        gap: 8px 10px !important;
+        align-items: center !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    .project-management-nav .project-inner-title span:first-of-type {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+
+    .project-management-nav #project_name {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        font-size: 1.1rem !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        max-width: 180px !important;
+    }
+
+    /* Hide separator "|" */
+    .project-management-nav .project-inner-title span:nth-of-type(3) {
+        display: none !important;
+    }
+
+    .project-management-nav .status-badge {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+        justify-self: start !important;
+        padding: 4px 10px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+    }
+
+    .project-management-nav .project-stage-select {
+        grid-column: 2 !important;
+        grid-row: 2 !important;
+        justify-self: start !important;
+        margin-left: 0 !important;
+    }
+
+    /* ── Avatars + toggle group ── */
+    .project-management-nav .project-inner-user-group {
+        grid-column: 2 !important;
+        grid-row: 1 / span 2 !important;
+        position: relative !important;
+        min-width: 90px !important;
+        height: 68px !important;
+        display: block !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: auto !important;
+    }
+
+    .project-management-nav .hide-task-toggle {
+        position: absolute !important;
+        bottom: 0 !important;
+        right: 0 !important;
+        margin: 0 !important;
+    }
+
+    .project-management-nav .project-inner-avatar {
+        position: absolute !important;
+        top: 0 !important;
+        z-index: 1 !important;
+    }
+
+    .project-management-nav .project-inner-avatar:nth-of-type(1) { right: 0 !important; }
+    .project-management-nav .project-inner-avatar:nth-of-type(2) { right: 18px !important; }
+    .project-management-nav .project-inner-avatar:nth-of-type(3) { right: 36px !important; }
+    .project-management-nav .project-inner-avatar:nth-of-type(n+4) { display: none !important; }
+
+    /* ── Tab pills ── */
+    .project-management-nav .project-inner-tabs {
+        border-bottom: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        justify-content: center !important;
+        width: 100% !important;
+    }
+
+    .project-management-nav .project-inner-tabs .d-flex {
+        gap: 8px !important;
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    .project-management-nav .nav-tabs .nav-item {
+        margin-bottom: 0 !important;
+    }
+
+    .project-management-nav .inner_tab {
+        border: 1px solid #e2e8f0 !important;
+        background-color: #f8fafc !important;
+        color: #64748b !important;
+        border-radius: 20px !important;
+        padding: 6px 20px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .project-management-nav .nav-item .nav-link.active {
+        background-color: #1b1c20 !important;
+        color: #ffffff !important;
+        border-color: #1b1c20 !important;
+        border-bottom: 1px solid #1b1c20 !important;
+    }
+
+    .project-management-nav .inner_tab:hover {
+        color: #1b1c20 !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    /* ── Search bar dropdown ── */
+    .project-management-nav .advance-search {
+        position: relative !important;
+        z-index: 1050 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+    }
+
+    .project-management-nav .advance-search .dropdown-menu-custom {
+        background-color: #ffffff !important;
+        z-index: 1060 !important;
+    }
+
+    .project-management-nav .advance-search .custom-tab-content,
+    .project-management-nav .advance-search .custom-tab-pane.active {
+        background-color: #ffffff !important;
+    }
+
+    /* ── Hide Board tab on mobile ── */
+    .project-management-nav .nav-tabs .d-flex .nav-item:last-child {
+        display: none !important;
+    }
+
+    .project-management-nav .tab-content #board.tab-pane {
+        display: none !important;
+    }
+}
+
 </style>
-<div class="container-fluid mb-5 content-position" style="padding-left: 20px !important; padding-right: 20px !important;">
+<div class="container-fluid mb-5 content-position">
     <div class="se-pre-con"></div>
     @section('order-header')
         <span>PROJECT</span>

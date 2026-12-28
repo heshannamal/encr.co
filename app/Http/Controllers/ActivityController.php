@@ -207,6 +207,14 @@ class ActivityController extends Controller
     }
 
     public function create(Request $request){
+        $inquiry=null;
+        if($request->filled('pdt_inquiry_id')){
+            abort_unless(auth()->user()->can('manage activities'),403);
+            $request->validate(['pdt_inquiry_id'=>'required|integer','activity_subject'=>'required|string|max:255','start_date'=>'required|date','activity_user_id'=>'required|integer|exists:users,id']);
+            $inquiry=\App\Models\PdtCustomerDesignIntake::findOrFail($request->pdt_inquiry_id);
+            abort_unless(auth()->user()->can('view pdt inquiry details') || auth()->user()->can('view pdt customer requests') || ($inquiry->design_request_id && \App\Support\PdtDesignRequestAccess::request(auth()->user(),$inquiry->designRequest)),403);
+        }
+
         // $due_date = Carbon::parse(str_replace('-', '/', $request->due_date))->format('Y-m-d');
         $start_date = Carbon::parse(str_replace('-', '/', $request->start_date))->format('Y-m-d');
         if(empty($request->start_time)){
@@ -237,7 +245,12 @@ class ActivityController extends Controller
         $activity->created_by = Auth::user()->id;
         $activity->modified_by = Auth::user()->id;
         $activity->is_done = $is_done;
-        $activity->save();
+        \Illuminate\Support\Facades\DB::transaction(function()use($activity,$inquiry){
+            $activity->save();
+            if($inquiry)app(\App\Services\PdtInquiryActivityTimeline::class)->record($inquiry,$activity);
+        });
+
+
 
         if (!($request->activity_user_id == Auth::user()->id)) {
             $notification_user_id = $request->activity_user_id;
@@ -391,7 +404,7 @@ class ActivityController extends Controller
             $notification_user_id = null;
         }
 
-       
+
         $fieldLabels = [
             'assigned_to' => [
                 'label'   => 'Assign To',

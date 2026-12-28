@@ -1,5 +1,5 @@
 
-<div class="card w-100 d-flex h-100">
+<div class="card w-100 d-flex h-100 mobile_bc_none">
     <div class="row ">
         <div class="col-12 col-lg-6 d-flex   ">
             <div class="card w-100 ">
@@ -58,27 +58,27 @@
             </div>
         </div>
         <div class="col-12 col-lg-6 d-flex ">
-            <div class="card w-100">
+            <div class="card w-100 mobile_margin_bottom_unset">
                 <div class="card-body">
                 <h4 class="card-title mb-4 fw-bold">Timeline</h4>
                 <div class="row g-3">
-                    <div class="col-md-6">
+                    <div class="col-md-6 col-6">
                         <label for="input1" class="form-label">Quote Created Date</label>
                         <input type="text" class="form-control" value='{{ $order->open_date }}' readonly >
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-6 col-6">
                         <label for="input1" class="form-label">In-Hand Due Date</label>
                         <input type="text" class="form-control" value="{{ $order->due_date }}" readonly>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-6 col-6">
                         <label for="input1" class="form-label">Est Delivery Date</label>
                         <input type="text" class="form-control" value='{{ $order->est_delivery_date }}' readonly>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-6 col-6">
                         <label for="input1" class="form-label">Ex Factory Date</label>
                         <input type="text" class="form-control" value='{{ $order->ex_factory_date }}' readonly>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-6 col-6">
                         <label for="input1" class="form-label">Confirmation Date</label>
                         <input type="text" class="form-control" readonly>
                     </div>
@@ -88,7 +88,7 @@
         </div>
     </div>
     <div class="row p-3">
-        <div class="col-12 col-lg-12 d-flex ">
+        <div class="col-12 col-lg-12 d-flex mobile_padding_unset">
             <div class="card w-100">
                 <div class="card-body">
                     <label for="input11" class="form-label">Order Items</label>
@@ -146,7 +146,7 @@
         </div>
     </div>
     <div class="row p-3">
-        <div class="col-12 col-lg-6 d-flex ">
+        <div class="col-12 col-lg-6 d-flex mobile_padding_unset">
             <div class="card w-100">
                 <div class="card-body">
                     <label for="input11" class="form-label">Order Description</label>
@@ -154,7 +154,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-lg-6 d-flex ">
+        <div class="col-12 col-lg-6 d-flex mobile_padding_unset">
             <div class="card w-100">
                  <div class="card-body">
                         <h6 class="card-title mb-4 fw-bold">Payment Summary </h6>
@@ -200,7 +200,7 @@
                             <p class="fw-semi-bold">{{number_format(($order->sub_total + $order->artwork - $discountValue),2)}}</p>
                             </div>
                             <div class="d-flex justify-content-between">
-                            <p class="fw-semi-bold">Sales tax fee {{number_format(($order['organizationDetails']->sales_tax), 2)}}% ($) :</p>
+                            <p class="fw-semi-bold">Sales tax fee {{number_format(($order->sales_tax_rate ?? 0), 2)}}% ($) :</p>
                             <p class="fw-semi-bold">{{number_format($sales_tax, 2)}}</p>
                             </div>
                             <div class="d-flex justify-content-between">

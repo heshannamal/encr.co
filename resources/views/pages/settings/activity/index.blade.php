@@ -103,6 +103,17 @@
         padding: 10px;
         vertical-align: middle !important;
     }
+
+    /* Keep the DataTable fitted to its parent container when columns are hidden/shown. */
+    .new-style-table .table-responsive {
+        width: 100%;
+    }
+
+    .new-style-table #activity_table {
+        width: 100% !important;
+        max-width: 100%;
+        display: table !important;
+    }
     .new-style-table .dataTables_info {
         color:#b3b3b3;
     }
@@ -225,6 +236,672 @@
         border: 1px solid #b3b3b3;
     }
 
+@media (max-width: 678px){
+        .mobile_logged_used_div_1 {
+            padding: unset;
+            width: 70%;
+            padding-left: unset !important;
+        }
+        .mobile_logged_used_select {
+            margin-left: unset !important;
+        }
+        .mobile_activity_count {
+            width: 30%;
+            padding-right: unset;
+            text-align: center;
+        }
+        .mobile_activity_count span {
+            width: 100%;
+        }
+        .mobile_card_div {
+            background-color: transparent;
+        }
+        .mobile_search_div {
+            padding: unset !important;
+        }
+        .mobile_search_div_2 {
+            width: 100% !important;
+        }
+        .dropdown-menu-custom {
+            width: 133% !important;
+        }
+        .mobile_main_buttons_div {
+            margin-top: unset !important;
+        }
+        .mobile_add_active_button {
+            width: 95%;
+        }
+        .mobile_activities_sort {
+            padding: unset;
+            margin-top: unset !important;
+        }
+        .mobile_activities_sort_2 {
+            padding: unset;
+        }
+        .mobile_activities_sort_3 {
+            margin-left: unset !important;
+            gap: 5px;
+        }
+        .mobile_table_div {
+            padding: unset;
+            padding-top: 10px;
+        }
+        /* .dataTables_length {
+            text-align: left !important;
+        } */
+        .mobile_temp_buttons {
+            padding-bottom: 15px;
+        }
+    #activity_table {
+        display: block !important;
+        width: 100% !important;
+    }
+    #activity_table thead {
+        display: block !important;
+    }
+    #activity_table thead tr {
+        display: block !important;
+        background-color: transparent;
+        border-bottom: unset;
+    }
+    #activity_table thead th:not(.activity-done) {
+        display: none !important;
+    }
+    #activity_table thead th.activity-done {
+        display: flex !important;
+        width:100% !important;
+        padding: 10px 15px !important;
+        border:none !important;
+    }
+    #activity_table tbody {
+        display: block !important;
+        width: 100% !important;
+    }
+    #activity_table tbody tr {
+        display:flex !important;
+        flex-direction:column;
+        width: 100% !important;
+        background: #fff;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        padding: 15px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.08);
+    }
+    #activity_table tbody tr td {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        border: none !important;
+        padding: 8px 0 !important;
+        align-items: flex-start !important;
+        white-space: normal !important;
+    }
+    #activity_table tbody tr td:before {
+        width: 100% !important;
+        margin-bottom: 4px;
+        font-weight: 600;
+        color: #525f7f;
+    }
+    /* Labels */
+    #activity_table tbody td.activity-start-date:before {
+        /* content: "Start Date"; */
+    }
+    #activity_table tbody td.activity-assign-to:before {
+        content: "Assign To";
+    }
+    #activity_table tbody td.activity-description:before {
+        /* content: "Subject"; */
+    }
+    #activity_table tbody td.activity-organization:before {
+        content: "Organization";
+    }
+    #activity_table tbody td.activity-notes:before {
+        content: "Notes";
+    }
+    #activity_table tbody td.activity-order-no:before {
+        content: "Order No";
+    }
+    #activity_table tbody td.activity-contact-person:before {
+        content: "Contact Person";
+    }
+    #activity_table tbody td.activity-created-by:before {
+        content: "Created By";
+    }
+    #activity_table tbody td.activity-priority:before {
+        content: "Priority";
+    }
+    /* Checkbox top right */
+    #activity_table tbody td.activity-done {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        width: auto !important;
+        display: block !important;
+        padding:0 !important;
+    }
+    #activity_table tbody tr {
+        position: relative;
+    }
+    /* remove datatable width issue */
+    .dataTables_scroll,
+    .dataTables_scrollBody {
+        width: 100% !important;
+        overflow: visible !important;
+    }
+    #activity_table tbody tr {
+        position: relative;
+        padding: 20px 15px 15px 15px !important;
+    }
+    #activity_table tbody td.activity-description {
+        order: 2;
+    }
+    #activity_table tbody td.activity-start-date {
+        order: 1;
+    }
+    #activity_table tbody td.activity-priority {
+        order: 9;
+    }
+    #activity_table tbody td.activity-assign-to {
+        order: 3;
+    }
+    #activity_table tbody td.activity-organization {
+        order: 4;
+    }
+    #activity_table tbody td.activity-contact-person {
+        order: 7;
+    }
+    #activity_table tbody td.activity-order-no {
+        order: 6;
+    }
+    #activity_table tbody td.activity-notes {
+        order: 5;
+    }
+    #activity_table tbody td.activity-created-by {
+        order: 8;
+    }
+    #activity_table tbody tr {
+        display:flex !important;
+        flex-direction:row;
+        flex-wrap:wrap;
+    }
+    #activity_table tbody td.activity-assign-to,
+    #activity_table tbody td.activity-order-no,
+    #activity_table tbody td.activity-contact-person,
+    #activity_table tbody td.activity-created-by,
+    #activity_table tbody td.activity-priority,
+    #activity_table tbody td.activity-organization {
+        width:50% !important;
+        flex:0 0 50%;
+        box-sizing:border-box;
+        display:flex !important;
+        flex-direction:column !important;
+    }
+    #activity_table tbody td.activity-assign-to:empty::after,
+    #activity_table tbody td.activity-organization:empty::after,
+    #activity_table tbody td.activity-contact-person:empty::after,
+    #activity_table tbody td.activity-created-by:empty::after,
+    #activity_table tbody td.activity-priority:empty::after,
+    #activity_table tbody td.activity-notes:empty::after,
+    #activity_table tbody td.activity-start-date:empty::after,
+    #activity_table tbody td.activity-order-no:empty::after {
+        content:"-";
+        color:#8898aa;
+    }
+    #activity_table tbody td.activity-notes:empty::after {
+        width: 100%;
+        padding: 5px;
+        background-color: rgba(128, 128, 128, 0.12);
+    }
+    .mobile_table_layout {
+        display: none;
+    }
+    .btn-grey-text {
+        padding: .4rem !important;
+    }
+    /* All mobile card labels in black */
+    #activity_table tbody tr td::before {
+        color: #000 !important;
+    }
+
+    #activity_table thead th.activity-done {
+        color: #000 !important;
+    }
+    #activity_table thead th.activity-done {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px;
+        color: #000 !important;
+    }
+
+    #activity_table thead th.activity-done::before {
+        content: "All Select";
+        display: inline-block;
+        color: #000;
+        font-weight: 600;
+        white-space: nowrap;
+        left: 50px !important;
+        position: absolute;
+        top: 13px;
+    }
+    /* Mobile activity card: Subject beside checkbox */
+    #activity_table tbody tr {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+    }
+
+    #activity_table tbody td.activity-done {
+        position: absolute !important;
+        top: 15px !important;
+        left: 15px !important;
+        width: auto !important;
+        display: flex !important;
+        align-items: center !important;
+        padding: 0 !important;
+    }
+
+    #activity_table tbody td.activity-description {
+        order: 0 !important;
+        width: 100% !important;
+        padding-left: 32px !important;
+        padding-top: 0 !important;
+        min-height: 25px;
+    }
+
+    #activity_table tbody td.activity-description::before {
+        content: none !important;
+    }
+
+    #activity_table tbody td.activity-description a.activity-edit {
+        color: #000 !important;
+        font-weight: 600;
+        text-decoration: none;
+    }
+}
+
+
+@media (max-width: 678px) {
+
+    /* Dropdown: full available mobile width */
+    .mobile_search_div .dropdown-menu-custom {
+        width: calc(100vw - 24px) !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        overflow: hidden !important;
+        top: 30px !important;
+    }
+
+    /* Tabs stay at the top in one horizontal row */
+    .mobile_search_div .custom-tab-bar {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+    }
+
+    .mobile_search_div .custom-tab {
+        flex: 1 0 auto !important;
+        white-space: nowrap !important;
+    }
+
+    /* Results appear UNDER the tabs, using full width */
+    .mobile_search_div .custom-tab-content {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        clear: both !important;
+    }
+
+    .mobile_search_div .custom-tab-pane {
+        display: none;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .mobile_search_div .custom-tab-pane.active {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    /* Result list occupies the full content area */
+    .mobile_search_div .custom-tab-pane .list-group {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 55vh !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    .mobile_search_div .custom-tab-pane ul.list-group {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 6px 8px !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Prevent result content from overflowing horizontally */
+    .mobile_search_div .custom-tab-pane li,
+    .mobile_search_div .custom-tab-pane .list-group-item {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        overflow-wrap: anywhere !important;
+        white-space: normal !important;
+    }
+}
+
+@media (max-width: 678px) {
+
+    /* Dropdown container */
+    .mobile_search_div .dropdown-menu-custom {
+        height: auto !important;
+        max-height: 75vh !important;
+        overflow: hidden !important;
+        /* display: block !important; */
+    }
+
+    /* Tabs wrapper */
+    .mobile_search_div .custom-tabs {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: hidden !important;
+    }
+
+    /* Tabs row - fixed 40px height */
+    .mobile_search_div .custom-tab-bar {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+
+        width: 100% !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        max-height: 40px !important;
+
+        padding: 0 5px !important;
+        margin: 0 !important;
+
+        align-items: stretch !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+
+        flex: 0 0 40px !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Each tab */
+    .mobile_search_div .custom-tab {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        height: 40px !important;
+        min-height: 40px !important;
+        max-height: 40px !important;
+
+        padding: 0 10px !important;
+        margin: 0 !important;
+
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Filtered data container - directly below tabs */
+    .mobile_search_div .custom-tab-content {
+        display: block !important;
+        position: relative !important;
+
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+        clear: both !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Hide inactive data panes */
+    .mobile_search_div .custom-tab-pane {
+        display: none !important;
+        position: static !important;
+        float: none !important;
+
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Show only selected tab data */
+    .mobile_search_div .custom-tab-pane.active {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+    }
+
+    /* Scrollable results area */
+    .mobile_search_div .custom-tab-pane .list-group {
+        display: block !important;
+
+        width: 100% !important;
+        height: auto !important;
+        max-height: calc(75vh - 40px) !important;
+
+        margin: 0 !important;
+        padding: 5px 8px !important;
+
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        box-sizing: border-box !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Results list */
+    .mobile_search_div .custom-tab-pane ul.list-group {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Individual results */
+    .mobile_search_div .custom-tab-pane li,
+    .mobile_search_div .custom-tab-pane .list-group-item {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+
+        height: auto !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+        box-sizing: border-box !important;
+    }
+    #activity_table_length {
+    text-align: left;
+    }
+}
+
+@media (max-width: 768px) {
+
+    /* Default font size - 12px */
+    input,
+    textarea,
+    select,
+    .form-control,
+    .invoice-inputs,
+    .select2-selection__rendered,
+    .select2-selection,
+    .select2-container .select2-search__field,
+    .select2-search__field {
+        font-size: 12px !important;
+    }
+
+    /* Focused input - 16px */
+    input:focus,
+    textarea:focus,
+    select:focus,
+    .form-control:focus,
+    .invoice-inputs:focus,
+    .select2-container--focus .select2-selection,
+    .select2-container--open .select2-selection,
+    .select2-container .select2-search__field:focus,
+    .select2-search__field:focus {
+        font-size: 16px !important;
+    }
+
+    /* Select2 selected text */
+    .select2-container--focus .select2-selection__rendered,
+    .select2-container--open .select2-selection__rendered {
+        font-size: 16px !important;
+    }
+}
+
+@media (min-width: 679px) {
+    .mobile_main_buttons_div > .row {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+        align-items: center;
+        margin: 0;
+    }
+    .mobile_main_buttons_div > .row > .col {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+        padding: 0 3px !important;
+    }
+    .mobile_main_buttons_div > .row > .col:last-child {
+        padding-right: 0 !important;
+    }
+
+    /* shared base */
+    .mobile_main_buttons_div button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: auto !important;
+        min-width: 0;
+        height: 2.1rem;
+        padding: 0 .9rem !important;
+        margin: 0 !important;
+        font-size: .65rem !important;
+        font-weight: 700;
+        line-height: 1;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0,0,0,.12);
+        transition: background-color .15s, box-shadow .15s, color .15s;
+    }
+
+    .bg-box {
+        /* padding-bottom: 1rem !important; */
+        margin-bottom: 1rem !important;
+    }
+    #activities_interface {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-top: 0 !important;
+        top: 0 !important;
+    }
+
+    /* the card carries the 1rem padding on all sides */
+    #activities_interface .card {
+        padding: 1rem !important;
+    }
+    #activities_interface .card > .row {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+}
+
+/* Export = grey filled */
+.mobile_main_buttons_div .btn-grey-text {
+    background-color: #B3B3B3;
+    color: #fff;
+    border: 1px solid #B3B3B3;
+}
+.mobile_main_buttons_div .btn-grey-text:hover {
+    background-color: #818181;
+    border-color: #818181;
+}
+.mobile_main_buttons_div .btn-grey-text:focus {
+    background-color: #818181;
+    border-color: #47D6B6;
+    box-shadow: 0 0 0 2px #B5EFE2;
+}
+.mobile_main_buttons_div .btn-grey-text:active {
+    background-color: #B3B3B3 !important;
+    border-color: #B3B3B3 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.25);
+}
+
+/* Table Layout = minimal */
+.mobile_main_buttons_div .styled-button {
+    background-color: #F5F5F5;
+    color: #B3B3B3;
+    border: 1px solid #DEDEDE;
+}
+.mobile_main_buttons_div .styled-button:hover {
+    background-color: #F5F5F5;
+    color: #818181;
+    border-color: #CAC9C9;
+}
+.mobile_main_buttons_div .styled-button:focus {
+    background-color: #F5F5F5;
+    border-color: #47D6B6;
+    box-shadow: 0 0 0 2px #B5EFE2;
+}
+.mobile_main_buttons_div .styled-button:active {
+    box-shadow: 0 3px 6px rgba(0,0,0,.2);
+}
+
+/* Add Activity = primary green */
+.mobile_main_buttons_div .btn-green-filled {
+    background-color: #47D6B6;
+    color: #fff;
+    border: 1px solid #47D6B6;
+}
+.mobile_main_buttons_div .btn-green-filled:hover {
+    background-color: #39AB92;
+    border-color: #39AB92;
+}
+.mobile_main_buttons_div .btn-green-filled:focus {
+    background-color: #39AB92;
+    border-color: #39AB92;
+    box-shadow: 0 0 0 3px #B5EFE2;
+}
+.mobile_main_buttons_div .btn-green-filled:active {
+    background-color: #47D6B6 !important;
+    border-color: #47D6B6 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,.25);
+}
 </style>
 <div class="container-fluid mb-5 content-position">
     <div class="se-pre-con"></div>
@@ -303,25 +980,25 @@
 
     <div class="col-md-12 mt-2 bottom-content"  id="activities_interface">
 
-        <div class="card">
+        <div class="card mobile_card_div">
             <div class="row" style="padding-left: 1rem;padding-right: 1rem;">
                 <div class="col-md-3 mt-3">
                     <div class="row">
-                        <div class="col-md-9" style="padding-left: 5px;">
-                            <select class="form-control ml-2" id="loggedin_user_id">
+                        <div class="col-md-9 mobile_logged_used_div_1" style="padding-left: 5px;">
+                            <select class="form-control ml-2 mobile_logged_used_select" id="loggedin_user_id">
                                 @foreach ($users as $user)
                                 <option value="{{$user->id}}" @if ($user->id == auth()->user()->id) selected @endif>{{$user->name}}</option>
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-3 d-flex align-items-center">
+                        <div class="col-md-3 d-flex align-items-center mobile_activity_count">
                             <span class="btn-secondary btn-sm" style="background-color: rgba(7, 213, 51, 1); color:white"><span id="activity_count"></span>&nbsp;Activities</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-md-5 mt-3 text-center d-flex justify-content-center" style="padding-left: 10px;">
-                    <div class="form-group" style="width: 75%">
+                <div class="col-md-5 mt-3 text-center d-flex justify-content-center mobile_search_div" style="padding-left: 10px;">
+                    <div class="form-group mobile_search_div_2" style="width: 75%">
                         <div class="input-group input-group-alternative" style="border: 1px solid #b3b3b3;">
                             <div class="input-group-prepend">
                                 <span class="input-group-text" style="background-color: transparent;"><i class="ni ni-zoom-split-in"></i></span>
@@ -408,28 +1085,28 @@
                         Table Layout
                     </button>
                 </div> --}}
-                <div class="col-md-4 mt-3 mb-3 text-right">
+                <div class="col-md-4 mt-3 mb-3 text-right mobile_main_buttons_div">
                     <div class="row">
                         <div class="col" style="padding: 0;">
                             <button class="btn-grey-text" href="#" id="export_csv" onclick="exportTasks();"  title="Export CSV">
                                 Export
                             </button>
                         </div>
-                        <div class="col" style="padding: 0;">
+                        <div class="col mobile_table_layout" style="padding: 0;">
                             <button class="styled-button" style="outline: unset;width: 95%;" href="#" data-toggle="modal" data-target="#layout_modal" title="Change Table Layout">
                                 Table Layout
                             </button>
                         </div>
                         <div class="col" style="padding: 0;">
-                            <button class="btn-green-filled" style="outline: unset;" href="#"  id="add_new_activity" title="Add New Activity">
+                            <button class="btn-green-filled mobile_add_active_button" style="outline: unset;" href="#"  id="add_new_activity" title="Add New Activity">
                                 ADD ACTIVITY
                             </button>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-12 mt-2">
+                <div class="col-md-12 mt-2 mobile_activities_sort">
                     <div class="row" style="margin: 0px">
-                        <div class="col-md-4 drive-controls activity-top-controls" style="justify-content: flex-start;padding-left: 0px;display:none">
+                        <div class="col-md-4 drive-controls activity-top-controls mobile_temp_buttons" style="justify-content: flex-start;padding-left: 0px;display:none">
                             <form action="{{ route('activities.mark_as_done') }}" method="POST">
                                 @csrf
                                 <input type="hidden" id="mark_as_done_activites" name="mark_as_done_activites[]" />
@@ -442,8 +1119,8 @@
                             </form>
                             <button type="button" class="btn btn-secondary btn-sm" title="Bulk Options" style="background-color: rgb(108 165 221);color:white" id="mark_to_bulk_options"><i class="fa fa-bars" aria-hidden="true"></i><small>Bulk Options</small></button>
                         </div>
-                        <div class="col-md-8 text-right ml-auto">
-                            <div class="row btn-group btn-group-toggle ml-2" data-toggle="buttons" >
+                        <div class="col-md-8 text-right ml-auto mobile_activities_sort_2">
+                            <div class="row btn-group btn-group-toggle ml-2 mobile_activities_sort_3" data-toggle="buttons" >
                                 <label class="btn btn-sm btn-outline-danger active">
                                     <input type="radio" class="activity-filter"value="1" autocomplete="off"  checked  /><span class="filter-text"> Overdue</span>
                                 </label>
@@ -469,14 +1146,14 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-12 mt-2 new-style-table">
+                <div class="col-md-12 mt-2 new-style-table mobile_table_div">
                     <div class="table-responsive">
                         @if(session('success'))
                             <div  id="success-message" style="display: none">
                                 {{ session('success') }}
                             </div>
                         @endif
-                        <table class="table align-items-center table-responsive " id="activity_table" style="display: inline-table;">
+                        <table class="table align-items-center table-responsive activity-mobile-card-table" id="activity_table" style="">
                             <thead class="header-style">
                                 <th scope="col" class="activity-done">
                                     <div class="custom-control custom-checkbox activity-chechbox-div">
@@ -895,6 +1572,39 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).on('click', '#activity_table tbody tr', function (e) {
+
+    // Mobile screen only
+    if (!window.matchMedia('(max-width: 678px)').matches) {
+        return;
+    }
+
+    // Do not open the modal when clicking the organization link
+    if ($(e.target).closest('td.activity-organization a').length) {
+        return;
+    }
+
+    // Do not interfere with checkbox interactions
+    if ($(e.target).closest('input, label, button, select, textarea').length) {
+        return;
+    }
+
+    // If Subject link itself was clicked, its existing handler will run
+    if ($(e.target).closest('td.activity-description a.activity-edit').length) {
+        return;
+    }
+
+    // Find the Subject link in the clicked card
+    var $subjectLink = $(this).find('td.activity-description a.activity-edit').first();
+
+    if ($subjectLink.length) {
+        $subjectLink.trigger('click');
+    }
+
+});
+</script>
 <script>
     $(document).ready(function() {
             $('.bulk_edit_change').change(function() {
@@ -1410,11 +2120,8 @@
                     var assignee_name = '';
                 }
 
-                if (data[i].user_details) {
-                    var user_name = data[i].user_details.name;
-                } else {
-                    var user_name = '';
-                }
+                var creatorName = data[i].user_details?.name || (data[i].created_by ? 'User #' + data[i].created_by + ' (unavailable)' : 'Not recorded');
+                var user_name = $('<span>').text(creatorName).html();
 
                 var is_checked = '';
 
@@ -1885,6 +2592,13 @@ $.ajax({
             $('.activity-priority').css('display', 'table-cell');
         } else {
             $('.activity-priority').css('display', 'none');
+        }
+
+        // Recalculate DataTables column widths after changing column visibility.
+        if ($.fn.DataTable.isDataTable('#activity_table')) {
+            var table = $('#activity_table').DataTable();
+            table.columns.adjust();
+            $('#activity_table').css('width', '100%');
         }
     }
 

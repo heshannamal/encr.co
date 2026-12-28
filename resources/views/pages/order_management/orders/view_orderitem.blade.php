@@ -575,6 +575,21 @@
         background-color: green;
         transition: width 0.3s;
     }
+
+    #progress-bar.is-indeterminate {
+        width: 35%;
+        transition: none;
+        animation: folder-download-progress 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes folder-download-progress {
+        from { opacity: 0.65; }
+        to { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #progress-bar.is-indeterminate { animation: none; }
+    }
     .form-card-position {
         width: 109%;
         position: relative;
@@ -1330,7 +1345,864 @@ body {
         width: 50%;
 }
 
+@media (min-width: 769px){
+        .back_home_mobile {
+            display:none !important;
+        }
+
+
+    }
+    @media (max-width: 768px){
+        .back_home_mobile {
+            padding-bottom: 20px;
+        }
+        .home-btn-color-mobile {
+            color: #475569 !important;
+            font-size: 11px;
+        }
+        .home-btn-color-mobile:hover {
+            color: #777777 !important;
+        }
+        .header-layout {
+            margin-bottom: 20px !important;
+        }
+        .second-nav-place {
+            margin-top: 30px;
+        }
+        .tab_bar_mobile {
+            width: 100% !important;
+        }
+        .btn-place {
+            top: unset;
+        }
+        .nav-btn {
+            left: unset;
+        }
+        .second-nav-place .row.col-md-7.btn-place{
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .tab_bar_mobile{
+            width: 100% !important;
+            margin: 0 auto;
+        }
+
+        .tab_bar_mobile .nav-link{
+            flex: 1 1 0;
+            text-align: center;
+            font-size: 11px !important;
+        }
+
+        .nav-btn{
+            width: 100%;
+            left: 0;
+        }
+        .mobile_nav_tab {
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px 0 #0000001a;
+        }
+        .nav-tabs .nav-link.active, .nav-tabs .nav-item.show .nav-link {
+            border: unset;
+            border-bottom: 1px solid black !important;
+        }
+        .tab_bar_mobile .nav-link {
+            border-bottom: unset !important;
+            font-size: 9px !important;
+        }
+    }
+    @media (max-width:768px){
+
+    .mobile-action-row{
+        display:grid !important;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px 5px;
+        align-items:center;
+        padding: 0px 15px !important;
+    }
+
+    /* Row 1 */
+    .mobile-action-row > div:nth-child(1){
+        grid-column: 1 / 4;
+        margin-left: unset !important;
+        width: 100% !important;
+        border-right: unset !important;
+    }
+
+    .mobile-action-row > div:nth-child(2){
+        grid-column: 4/7;
+        justify-self:start;
+        /* padding-top: 10px; */
+        width: 100% !important;
+        border-right: unset !important;
+    }
+
+    /* Row 2 */
+    .mobile-action-row > div:nth-child(3){
+        grid-column: 1 / 3;
+        width:100% !important;
+        margin-left:0 !important;
+        border-right:none !important;
+    }
+
+    .mobile-action-row > div:nth-child(4){
+        grid-column: 3/5;
+        width:100% !important;
+        border-right:none !important;
+    }
+
+    /* Row 3 */
+    .mobile-action-row > div:nth-child(5){
+        grid-column:5/7;
+        text-align: center;
+        border-right: unset !important;
+        width:100% !important;
+    }
+
+    .mobile-action-row > div:nth-child(6){
+        grid-column:3/5;
+        width: unset !important;
+    }
+
+    .mobile-action-row > div:nth-child(7){
+        grid-column:5/7;
+        width: unset !important;
+    }
+
+    .mobile-action-row button{
+        width:100% !important;
+        text-align:center !important;
+        background-color: white !important;
+        padding: 8px 0px;
+        /* border: 1px solid #D1D5DB !important; */
+    }
+
+    .mobile-action-row .dropdown-toggle{
+        position:static !important;
+        right:auto !important;
+        top:auto !important;
+        margin-top:0 !important;
+    }
+    .dropdown_mobile {
+        right: unset !important;
+        top: unset !important;
+        width: 100%;
+    }
+    .mobile_card_body {
+        padding: 2rem 0px;
+    }
+    .mobile_12_col_1 {
+        padding-left: unset;
+        padding-right: unset;
+    }
+    .mobile_12_col_2 {
+        padding-left: 13px;
+        padding-right: 14px;
+    }
+    .mobile_12_col_3 {
+
+    }
+    .div-right-position {
+        padding-left: unset !important;
+        padding-right: unset !important;
+    }
+    .mobile_order_details_div {
+        width: unset !important;
+        left: unset !important;
+        padding-left: unset !important;
+        padding-right: unset !important;
+    }
+    .form-card-position {
+        width: 100%;
+        position: relative;
+        left: unset;
+        top: unset;
+    }
+    .card-body {
+        padding: 1rem !important;
+    }
+    .padding_unset_mobile {
+        padding-left: unset !important;
+        padding-right: unset !important;
+    }
+    .padding_unset_mobile_l {
+        padding-left: unset !important;
+        /* padding-right: unset !important; */
+    }
+    .card {
+        border-radius: .375rem;
+    }
+    .mobile_card_div {
+        padding: unset !important;
+        background-color: transparent;
+    }
+    .mobile_new_card_div {
+        padding: 1rem;
+        margin: unset;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0px 1px 3px 0px #0000000A;
+        margin-bottom: 10px;
+    }
+    .mobile_card_div_1 {
+        padding-bottom: unset !important;
+    }
+    .mobile_card_div_2 {
+        padding-top: unset !important;
+    }
+    .mobile_timeline_div {
+        margin-top: 10px !important;
+    }
+    .mobile_tracking_div {
+        margin-top: 10px !important;
+        padding-left: 15px !important;
+    }
+    .mobile_tracking_div_2 {
+        border-radius: 8px;
+    }
+    .tab {
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        white-space: nowrap;
+        border-right: none !important;
+        border-bottom: 1px solid #ddd;
+        padding: 0 !important;
+        margin-bottom: 15px;
+        gap: 5px;
+    }
+
+    .tab button {
+        flex: 1;
+        min-width: fit-content;
+        padding: 10px 15px;
+        font-size: 11px;
+        border: none;
+        background: #f5f5f5;
+        color: #555;
+        transition: .3s;
+        text-align: center !important;
+    }
+
+    .tab button.active {
+        background-color: #e3e3e3 !important;
+        color: #fff;
+        font-weight: 600;
+        border-radius: 5px;
+        border: unset !important;
+        border-right: unset !important;
+        text-align: center;
+    }
+}
+@media(max-width:768px){
+
+    .desktop-player-table{
+        border:0 !important;
+        display: flex !important;
+    }
+
+
+    .desktop-player-table thead,
+    .desktop-player-table tfoot{
+        display:none;
+    }
+
+
+    /* Size card */
+    .desktop-player-table tbody tr.player-size-row{
+        background:white;
+        /* margin-bottom:15px; */
+        border-radius:12px;
+        box-shadow:0 3px 12px rgba(0,0,0,0.12);
+        /* border:1px solid #ddd; */
+    }
+
+
+    .desktop-player-table tbody tr.player-size-row th{
+        width:80% !important;
+        height:50px;
+        background: transparent;
+        padding-left:18px;
+        font-size:15px;
+        text-align: left;
+    }
+    .invoice_details th, .invoice_details td span {
+        padding-top: 10px !important;
+    }
+
+    /* Hide all numbers initially */
+    .mobile-number-row .mobile-player-cell{
+        display:none;
+    }
+
+
+    /* Show numbers after expand */
+    .mobile-number-row.active .mobile-player-cell{
+        display:block;
+    }
+
+
+    /* 5 numbers per row */
+    .mobile-number-row.active{
+        display:flex !important;
+        flex-wrap:wrap;
+    }
+
+
+    .mobile-number-row.active .mobile-player-cell{
+        width:20% !important;
+        padding:5px;
+        border:0 !important;
+    }
+
+
+    .mobile-player-number{
+        width:100%;
+        height:40px;
+        text-align:center;
+    }
+    .mobile-size-name{
+        font-weight:600;
+    }
+    .mobile_row_width_100 {
+        width: 100%;
+        border-left: unset;
+        border-right: unset;
+    }
+    .mobile_row_width_100 input {
+        background-color: rgb(238, 238, 238);
+    }
+    .mobile-number-row {
+        background: white;
+        /* margin-bottom: 15px; */
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+        /* border: 1px solid #ddd; */
+    }
+    .mobile-player-table {
+        margin-left: unset;
+    }
+    .mobile-player-table tbody {
+        width: 100%;
+    }
+}
+
+@media (max-width:767px){
+
+.roster-mobile-wrapper{
+
+    height:auto !important;
+    padding:10px !important;
+
+}
+
+.roster-size-sidebar{
+
+    display:grid;
+
+    grid-template-columns:repeat(3,1fr);
+
+    gap:8px;
+
+    max-width:100% !important;
+
+    height:auto !important;
+
+    background:#fff;
+
+    padding:10px;
+
+    border-radius:12px;
+
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+    width: 100% !important;
+
+}
+
+.roster-size-sidebar button{
+
+    width:100% !important;
+
+    margin:0 !important;
+
+}
+
+.roster-size-btn{
+
+    width:100% !important;
+
+    min-width:unset !important;
+
+    border-radius:10px !important;
+
+    padding:10px 6px !important;
+
+    font-size:12px;
+
+}
+
+.roster-mobile-card{
+
+    height:auto !important;
+
+    /* overflow:visible !important; */
+
+    background:#fff;
+
+    border-radius:16px;
+
+    padding:12px;
+
+    margin-bottom:18px;
+
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+
+}
+
+.roster-mobile-table{
+
+    width:100%;
+
+}
+
+.roster-mobile-table thead{
+
+    display:none;
+
+}
+
+.roster-mobile-table,
+
+.roster-mobile-table tbody,
+
+.roster-mobile-table tr,
+
+.roster-mobile-table td{
+
+    display:block;
+
+    width:100%;
+
+}
+
+.roster-mobile-table tr{
+
+    background:#fafafa;
+
+    border-radius:14px;
+
+    padding:12px;
+
+    margin-bottom:14px;
+
+    box-shadow:0 2px 8px rgba(0,0,0,.06);
+
+}
+
+.roster-mobile-table td{
+
+    border:none !important;
+
+    padding:6px 0 !important;
+
+}
+
+.roster-mobile-table td:nth-child(1)::before{
+
+    content:"Size";
+
+    display:block;
+
+    font-size:11px;
+
+    color:#777;
+
+    font-weight:bold;
+
+    margin-bottom:4px;
+
+}
+
+.roster-mobile-table td:nth-child(2)::before{
+
+    content:"Number";
+
+    display:block;
+
+    font-size:11px;
+
+    color:#777;
+
+    font-weight:bold;
+
+    margin-bottom:4px;
+
+}
+
+.roster-mobile-table td:nth-child(3)::before{
+
+    content:"Player Name";
+
+    display:block;
+
+    font-size:11px;
+
+    color:#777;
+
+    font-weight:bold;
+
+    margin-bottom:4px;
+
+}
+
+.roster-mobile-table input{
+
+    width:100% !important;
+
+}
+
+.invoice-inputs,
+
+.number_player,
+
+.blank_players{
+
+    border-radius:10px !important;
+
+}
+.card .table td {
+    width: unset !important;
+}
+.container-fluid {
+    margin-bottom: unset !important;
+}
+
+}
+@media(max-width:575px){
+
+    .roster-size-sidebar{
+
+        grid-template-columns:repeat(2,1fr);
+
+    }
+    .control-btn-position {
+        display: unset !important;
+    }
+
+}
+
+@media(min-width:576px) and (max-width:767px){
+
+    .roster-size-sidebar{
+
+        grid-template-columns:repeat(3,1fr);
+
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .size-card-title {
+        position: relative !important;
+        padding-right: 28px !important;
+        cursor: pointer;
+    }
+
+    .size-card-title::after {
+        content: "❯";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 12px;
+        color: #999;
+    }
+}
     </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>
+@media (max-width:768px){
+    .flatpickr-calendar {
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.15);
+        border: none;
+    }
+    .flatpickr-months {
+        padding: 10px;
+    }
+    .flatpickr-weekday {
+        font-weight: 600;
+    }
+    .flatpickr-day {
+        border-radius: 50%;
+    }
+    .flatpickr-day.selected {
+        background: #2563eb;
+        border-color: #2563eb;
+    }
+    .flatpickr-day:hover {
+        background: #e8f0ff;
+    }
+    /* @media(max-width:576px){ */
+        .flatpickr-calendar {
+            width: 320px;
+            /* left: 2.5% !important; */
+        }
+    /* } */
+
+
+}
+
+@media (max-width: 768px){
+
+    .mobile-number-row[class*="row1Hidden"],
+    .mobile-number-row[class*="row2Hidden"],
+    .mobile-number-row[class*="row3Hidden"],
+    .mobile-number-row[class*="row4Hidden"] {
+        display:none !important;
+    }
+    .numseq {
+        text-align: center;
+    }
+
+    .order-roster-div{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex-wrap: nowrap;
+    }
+
+    .order-roster{
+        font-size: 15px;
+        white-space: nowrap;
+    }
+
+    .order-roster-div .TOTALqty{
+        width: 55px;
+        padding: 0 !important;
+        font-size: 15px !important;
+        font-weight: 700;
+        text-align: center;
+        background: transparent;
+    }
+    .functionalityBtn {
+        border: unset !important;
+    }
+    .col-md-6.pdf-content {
+        padding: unset;
+    }
+    .col-md-6.img-content {
+        padding: unset;
+    }
+    .tabcontent {
+        padding: unset;
+    }
+    .mobile_factory_photos_tab {
+        padding: 15px 0px !important;
+    }
+    .detail-card-margin {
+        margin: 15px 0px;
+        padding: 15px 0px !important;
+    }
+
+}
+
+@media (max-width:400px){
+    .tab_bar_mobile .nav-link {
+        border-bottom: unset !important;
+        font-size: 8px !important;
+    }
+    .functionalityBtn {
+        border: unset !important;
+        font-size: 10px !important;
+    }
+}
+
+@media (max-width: 767.98px) {
+
+    /* =========================================
+       CONTROL BUTTON CARD
+       ========================================= */
+
+    .modern-control-card {
+        width: 100% !important;
+        padding: 8px !important;
+        margin: 10px 0 !important;
+
+        border: none !important;
+        border-radius: 14px !important;
+
+        box-sizing: border-box !important;
+        padding-right: unset !important;
+    }
+
+
+    /* =========================================
+       BUTTON CONTAINER
+       ========================================= */
+
+    .modern-control-card .control-btns {
+        width: 100% !important;
+
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+
+        gap: 8px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+
+    /* =========================================
+       MOBILE BUTTONS
+       ========================================= */
+
+    .modern-control-card .btn-custom {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+
+        min-height: 46px !important;
+
+        margin: 0 !important;
+        padding: 8px 6px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        border-radius: 10px !important;
+
+        font-size: 12px !important;
+        font-weight: 600 !important;
+
+        white-space: nowrap !important;
+
+        box-sizing: border-box !important;
+
+        transition: all 0.2s ease !important;
+    }
+
+
+    /* =========================================
+       SUBTLE MOBILE HOVER / TOUCH EFFECT
+       ========================================= */
+
+    .modern-control-card .btn-custom:active {
+        transform: scale(0.97) !important;
+    }
+
+
+    /* =========================================
+       LIGHT BUTTONS
+       Print / Download
+       ========================================= */
+
+    .modern-control-card .btn-light {
+        border: 1px solid #dee2e6 !important;
+    }
+
+
+    /* =========================================
+       DELETE
+       Keep existing red color
+       ========================================= */
+
+    .modern-control-card .delete-order {
+        border-radius: 10px !important;
+    }
+
+
+    /* =========================================
+       SAVE
+       Keep existing green color
+       ========================================= */
+
+    .modern-control-card #orderItemSaveBtn {
+        border-radius: 10px !important;
+    }
+    .card.control-btn-card {
+        width: 107%;
+    }
+
+}
+
+@media (min-width: 1750px) {
+    .form-card-position {
+        width: 107%;
+    }
+}
+
+td.numseq-disabled-cell {
+    cursor: not-allowed;
+}
+td.numseq-disabled-cell input.numseq:disabled {
+    pointer-events: none;
+}
+@keyframes numseqBlinkHighlight {
+    0%, 100% {
+        background-color: #ffffff;
+        border-color: #cad1d7;
+        box-shadow: none;
+    }
+    50% {
+        background-color: #ffe082;
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45);
+    }
+}
+input.numseq.numseq-blink {
+    animation: numseqBlinkHighlight 0.55s ease-in-out 3;
+    position: relative;
+    z-index: 2;
+}
+.numseq-guide-tooltip {
+    position: fixed;
+    z-index: 9999;
+    background-color: #1f2937;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    padding: 6px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+}
+.numseq-guide-tooltip.show {
+    opacity: 1;
+}
+.numseq-guide-tooltip::after {
+    content: "";
+    position: absolute;
+    left: var(--arrow-left, 50%);
+    transform: translateX(-50%);
+    border-width: 6px;
+    border-style: solid;
+}
+.numseq-guide-tooltip.placement-top::after {
+    top: 100%;
+    border-color: #1f2937 transparent transparent transparent;
+}
+.numseq-guide-tooltip.placement-bottom::after {
+    bottom: 100%;
+    border-color: transparent transparent #1f2937 transparent;
+}
+
+</style>
 <head>
     <link type="text/css" rel="stylesheet" href="{{ asset('argon') }}/file_inputs/css/fileinput.css">
     <link href="//cdnjs.cloudflare.com/ajax/libs/jquery-confirm/3.3.2/jquery-confirm.min.css" rel="stylesheet" type="text/css" />
@@ -1346,14 +2218,43 @@ body {
             @endif
         @endif
     @endsection
+
+    @section('back-btn-Mobile')
+        {{-- <a href="{{ route('home') }}" class="home-btn-color-mobile" title="Back to home">< BACK TO HOME</a> --}}
+        {{-- @if ($orderTrait->isInventoryOrder($orders[0]->organization_id))
+            <a href="{{route('inventory_orders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK TO ORDERS</a>
+        @else
+            @if($orders[0]->plorder == 1)
+                <a href="{{route('plorders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK TO ORDERS</a>
+            @else
+            <a href="{{route('orders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders">< BACK TO ORDERS</a>
+            @endif
+        @endif --}}
+        @if ($orderTrait->isInventoryOrder($order->organization_id))
+            <a href="{{route('inventory_orders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders"> < BACK</a>
+        @else
+            @if($order->plorder == 1)
+                <a href="{{route('plorders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders"> < BACK</a>
+            @else
+                <a href="{{route('orders')}}" class="home-btn-color home-btn-color-mobile unsave_event_class" title="Back to Orders"> < BACK</a>
+            @endif
+        @endif
+    @endsection
+
+    <div class="col-md-12 back_home_mobile">
+        <strong>
+            @yield('back-btn-Mobile')
+        </strong>
+    </div>
+
     <div class="second-nav-place">
         <div class="col-md-12">
             <div class="row">
                 <div class="row col-md-7 btn-place" id="nav-tab">
                     <div class="col-md-12">
-                        <section id="tabs">
+                        <section id="tabs"  class="mobile_nav_tab">
                             <nav>
-                                <div class="nav nav-btn nav-tabs nav-fill wrapper002" id="nav-tab" role="tablist" style="width: 65%;border:none !important">
+                                <div class="nav nav-btn nav-tabs nav-fill wrapper002 tab_bar_mobile" id="nav-tab" role="tablist" style="width: 65%;border:none !important">
                                     @if (request()->has('active_tab')) <input type="hidden" value="{{ request()->get('active_tab') }}" id="active_tab_id" /> @endif
 
                                     @if (request()->has('notify_field')) <input type="hidden" value="{{ request()->get('notify_field') }}" id="notify_field_id" /> @endif
@@ -1383,7 +2284,7 @@ body {
 
     <div class="col-md-12 btn-top btn-z container-fluid">
 
-        <div class="row" style="background-color: transparent;
+        <div class="row mobile-action-row" style="background-color: transparent;
                                     padding: 1%;
                                     border-radius: 1rem;
                                     margin: .1%;
@@ -1407,7 +2308,7 @@ body {
 
                     </div>
                     <div style="border-right: 1px solid #b2b2b2">
-                        <div class="dropdown">
+                        <div class="dropdown dropdown_mobile">
                             <button class="btns-text btns-style btns-card dropdown-toggle functionalityBtn" type="button" id="generateDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size: 0.7rem;color: #b2b2b2;background: none;margin-top: 13%;outline:unset; cursor:pointer;position: relative;right:125%;top: 3px;" title="Export">
                                 EXPORT
                             </button>
@@ -1423,6 +2324,12 @@ body {
                                 @endcan
                                 @can('generate csv order detail')
                                     <button class="dropdown-item generate_csv_btn" style="outline: unset;font-size: 0.7rem;" value="{{ $order->id }}" title="Download CSV">CSV</button>
+                                @endcan
+                                @can('generate pdf order detail')
+                                    @if($order->orderItems->isNotEmpty())
+                                        <a class="dropdown-item" style="font-size: 0.7rem;" title="Download QC Chart"
+                                           href="{{ route('orderitem.qc-chart', [$order->id, $order->orderItems->first()->id]) }}">QC Chart</a>
+                                    @endif
                                 @endcan
                             </div>
                         </div>
@@ -1459,18 +2366,18 @@ body {
         </div>
         <div class="container-fluid mb-5 btn-top">
             <div class="se-pre-con"></div>
-            <div class="col-md-12" style="margin-top: -12px;">
+            <div class="col-md-12 " style="margin-top: -12px;">
                 <div class="">
                     <div class="card-body">
                         <section id="tabs">
-                            <div class="  col-md-12">
+                            <div class="  col-md-12 padding_unset_mobile">
                                 <div class="row mt-4 ordetails001">
-                                    <div class="col-md-12 ">
+                                    <div class="col-md-12 padding_unset_mobile_l">
                                         <div class="tab-content py-3 px-3 px-sm-0 div-right-position" id="nav-tabContent">
                                             @can('manage orders')
                                                 <div class="tab-pane fade show active" id="invoice_tab" role="tabpanel" aria-labelledby="invoice-tab">
                                                     {{-- @include('pages.order_management.orders.edit') --}}
-                                                    <div class="tab-content py-3 px-3 px-sm-0 content-position" id="nav-tabContent">
+                                                    <div class="tab-content py-3 px-3 px-sm-0 content-position padding_unset_mobile" id="nav-tabContent">
                                                         @can('view order items')
                                                         @php
                                                             $canChangeOrderItemStatus =  '0';
@@ -1504,11 +2411,11 @@ body {
 
                                                                         <div class="row md-12 SpecificDiv">
                                                                             <div class="col-md-12">
-                                                                                <span style="color: black;font-size: 1.4rem;font-weight: 700;">Item&nbsp;</span> <span style="color: grey;font-size: 1.3rem;font-weight: 500;">|&nbsp;#{{ $orderItem->item_no }}</span>
+                                                                                <span style="color: black;font-size: 1.4rem;font-weight: 700;">{{ $orderItem->is_studio_item == 1 ? 'Studio Item' : 'Item' }}&nbsp;</span> <span style="color: grey;font-size: 1.3rem;font-weight: 500;">|&nbsp;#{{ $orderItem->item_no }}</span>
                                                                             </div>
-                                                                            <div class="col-md-6" style="padding: 8px;">
-                                                                                <div class="card" style="padding: 1rem;height: 100%;">
-                                                                                    <div class="row">
+                                                                            <div class="col-md-6 mobile_card_div_1" style="padding: 8px;">
+                                                                                <div class="card mobile_card_div" style="padding: 1rem;height: 100%;">
+                                                                                    <div class="row mobile_new_card_div">
                                                                                         <div class="col-md-6">
                                                                                             <div class="col-md-12 sub_product_styles" style="padding-left: 0px;padding-right: 0px;">
 
@@ -1564,17 +2471,17 @@ body {
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div class="row">
+                                                                                    <div class="row mobile_new_card_div">
                                                                                         <div class="col-md-12 mt-1">
                                                                                             <label for="display_name" class="form-label">Display Name</label>
                                                                                             <input id="display_name" name="orderItem[{{ $orderItem->id }}][display_name]" class="form-control" type="text" value="@if (empty($orderItem->display_name))  @if(isset($displayName) && !empty($displayName)) {{$displayName}} @else {{" "}} @endif @else {{ $orderItem->display_name }} @endif" />
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div class="row" style="padding-left: 0px;">
+                                                                                    <div class="row mobile_new_card_div" style="padding-left: 0px;">
                                                                                         <div class="col-md-12 sub-header-style mt-3 mb-1">
                                                                                             Fabrics
                                                                                         </div>
-                                                                                        <div class="col-md-6">
+                                                                                        <div class="col-md-6 col-6">
                                                                                             <label for="orderItem_primaryFabric_{{ $orderItem->id }}" class="form-label">Primary Fabric</label>
                                                                                             <select class="form-control select2-edit-order"
                                                                                             name="orderItem[{{ $orderItem->id }}][fabric]"
@@ -1590,7 +2497,7 @@ body {
                                                                                             @endforeach
                                                                                         </select>
                                                                                         </div>
-                                                                                        <div class="col-md-6">
+                                                                                        <div class="col-md-6 col-6">
                                                                                             <label for="secondary_fabric" class="form-label">Secondary Fabric</label>
                                                                                             <select class="form-control select2-edit-order"
                                                                                                 name="orderItem[{{ $orderItem->id }}][secondary_fabric]" id="secondary_fabric"
@@ -1604,7 +2511,7 @@ body {
                                                                                                 @endforeach
                                                                                             </select>
                                                                                         </div>
-                                                                                        <div class="col-md-6">
+                                                                                        <div class="col-md-6 col-6">
                                                                                             <label for="orderItem_estabilishment_{{ $orderItem->id }}" class="form-label">Embellishment</label>
                                                                                             @php
                                                                                                 // $type_of_embellishment = str_replace(' ', '', $orderItem->subProduct->type_of_embellishment);
@@ -1624,7 +2531,7 @@ body {
                                                                                                 @endforeach
                                                                                             </select>
                                                                                         </div>
-                                                                                        <div class="col-md-6">
+                                                                                        <div class="col-md-6 col-6">
                                                                                             <label for="factory" class="form-label">Factory</label>
                                                                                                     @php
                                                                                                         // Extract factory codes from $orderItem->productDetails->factory
@@ -1679,7 +2586,7 @@ body {
                                                                                             </select>
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div class="row" style="margin: 0px">
+                                                                                    <div class="row mobile_new_card_div" style="margin: 0px">
                                                                                         <div class="col-md-12 sub-header-style mt-2 mb-2" style="padding-left: 0px">
                                                                                             Attributes
                                                                                         </div>
@@ -1737,7 +2644,7 @@ body {
                                                                                         </div>
                                                                                     </div>
 
-                                                                                    <div class="row mt-2">
+                                                                                    <div class="row mt-2 mobile_new_card_div">
                                                                                         <div class="col-md-6">
                                                                                             <div class="sub-header-style mt-1 mb-2">
                                                                                                 Test print options
@@ -1773,7 +2680,7 @@ body {
                                                                                 </div>
                                                                             </div>
 
-                                                                            <div class="col-md-6" style="padding: 8px;">
+                                                                            <div class="col-md-6 mobile_card_div_2" style="padding: 8px;">
                                                                                 <div class="card" style="padding: 1rem;">
                                                                                     <div class="row">
                                                                                         <div class="col-md-12 header-style mt-2 mb-1">
@@ -1901,7 +2808,7 @@ body {
                                                                                     </div>
 
                                                                                 </div>
-                                                                                <div class="row" style="margin-top: 16px;">
+                                                                                <div class="row mobile_timeline_div" style="margin-top: 16px;">
                                                                                         <div class="col-md-6" style="padding-right: 16px;">
                                                                                             <div class="card">
                                                                                                 <div class="col-md-12 sub-header-style mt-2 mb-1">
@@ -1947,8 +2854,8 @@ body {
                                                                                                 </div>
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="col-md-6" style="padding-left: 0px;">
-                                                                                            <div style="height: 100%;background-color: white;">
+                                                                                        <div class="col-md-6 mobile_tracking_div" style="padding-left: 0px;">
+                                                                                            <div class="mobile_tracking_div_2" style="height: 100%;background-color: white;">
                                                                                             <div class="card cardInsideBox">
                                                                                                 <div class="col-md-12 sub-header-style mt-2 mb-1" style="padding-left: 16px;">
                                                                                                     Item tracking
@@ -2098,7 +3005,7 @@ body {
                                                                                     </div>
 
                                                                                     <div id="factory_photos_tab_{{ $orderItem->id }}" class="tabcontent col-lg-10">
-                                                                                        <div class="card-body" style="padding: .4rem; margin-top:unset; padding-bottom: 1rem;">
+                                                                                        <div class="card-body mobile_factory_photos_tab" style="padding: .4rem; margin-top:unset; padding-bottom: 1rem;">
                                                                                             <div class="row">
                                                                                                 <div class="col-md-12 img-content">
                                                                                                     <div class="row">
@@ -2340,7 +3247,7 @@ body {
                                                                                                 value="{{ $orderItem->id }}" style="display: none;">Paste</button>
                                                                                         </div>
                                                                                         <div class="col-md-12 mt-1 roster-container">
-                                                                                            <table class=" table-font-size invoice_details table-border detail-card-margin" id="product_details_table">
+                                                                                            <table class="table-font-size invoice_details table-border detail-card-margin mobile-player-table desktop-player-table" id="product_details_table">
                                                                                                 <thead>
                                                                                                     <tr  style="background-color: #878787; height: 45px; color: white;">
                                                                                                         {{-- <th class="text-center">BLANK<br>QTY</th> --}}
@@ -2419,8 +3326,8 @@ body {
                                                                                                 @endphp
                                                                                                 <tbody>
                                                                                                     @foreach ($orderItemDetails as $orderItemDetail)
-                                                                                                        <div>
-                                                                                                            <tr class="{{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }}"
+                                                                                                        {{-- <div> --}}
+                                                                                                            <tr class=" player-size-row mobile-number-row mobile_expand_tr {{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }}"
                                                                                                                 @if (in_array($orderItemDetail->size_id, $sizeIdsToHide) && $orderItemDetail->qty == '' && $orderItemDetail->blanks == '')
                                                                                                                     style='display:none'
                                                                                                                 @endif>
@@ -2437,8 +3344,8 @@ body {
                                                                                                                 @if($hiddenTrueFalseRow5 == '') @php $rowsShowingNumbersequence++; @endphp @endif
                                                                                                                 @if($hiddenTrueFalseRow6 == '') @php $rowsShowingNumbersequence = 6; @endphp @endif
                                                                                                                 @if ($orderItemDetail->sizeDetails['size_name'] == 'Extra Size One')
-                                                                                                                    <th style="VERTICAL-ALIGN: MIDDLE;"
-                                                                                                                        class="wi-10 {{ $orderItemDetail->id . 'rowspans' }}"
+                                                                                                                    <th style="VERTICAL-ALIGN: MIDDLE; margin-bottom: 10px; height: unset;"
+                                                                                                                        class="wi-10 size-card-title {{ $orderItemDetail->id . 'rowspans' }}"
                                                                                                                         rowspan="{{ $rowsShowingNumbersequence }}"><input
                                                                                                                             type="text"
                                                                                                                             class="extra-size-font invoice-inputs hi-69 txtSizeName"
@@ -2447,8 +3354,8 @@ body {
                                                                                                                             data-AlradySaved="@if ($orderItem->extra_size == '1') {{ 'Extra Size One' }} @else {{ $orderItem->extra_size }} @endif" />
                                                                                                                     </th>
                                                                                                                 @elseif ($orderItemDetail->sizeDetails['size_name'] == 'Extra Size Two')
-                                                                                                                    <th style="VERTICAL-ALIGN: MIDDLE;"
-                                                                                                                        class="wi-10 {{ $orderItemDetail->id . 'rowspans' }}"
+                                                                                                                    <th style="VERTICAL-ALIGN: MIDDLE; margin-bottom: 10px; height: unset;"
+                                                                                                                        class="wi-10 size-card-title {{ $orderItemDetail->id . 'rowspans' }}"
                                                                                                                         rowspan="{{ $rowsShowingNumbersequence }}"><input
                                                                                                                             type="text"
                                                                                                                             class="extra-size-font invoice-inputs hi-69 txtSizeName"
@@ -2457,8 +3364,8 @@ body {
                                                                                                                             data-AlradySaved="@if ($orderItem->extra_size_two == '1') {{ 'Extra Size Two' }} @else {{ $orderItem->extra_size_two }} @endif" />
                                                                                                                     </th>
                                                                                                                 @elseif ($orderItemDetail->sizeDetails['size_name'] == 'Extra Size Three')
-                                                                                                                    <th style="VERTICAL-ALIGN: MIDDLE;"
-                                                                                                                        class="wi-10 {{ $orderItemDetail->id . 'rowspans' }} "
+                                                                                                                    <th style="VERTICAL-ALIGN: MIDDLE; margin-bottom: 10px; height: unset;"
+                                                                                                                        class="wi-10 size-card-title {{ $orderItemDetail->id . 'rowspans' }} "
                                                                                                                         rowspan="{{ $rowsShowingNumbersequence }}"><input
                                                                                                                             type="text"
                                                                                                                             class="extra-size-font invoice-inputs hi-69 txtSizeName"
@@ -2468,17 +3375,22 @@ body {
                                                                                                                     </th>
                                                                                                                 @else
                                                                                                                     <th style="VERTICAL-ALIGN: MIDDLE; position: relative; left: 10px;"
-                                                                                                                        class="wi-10 {{ $orderItemDetail->id . 'rowspans' }} "
+                                                                                                                        class="wi-10 size-card-title {{ $orderItemDetail->id . 'rowspans' }}"
                                                                                                                         rowspan="{{ $rowsShowingNumbersequence }}">
-                                                                                                                        {{ $orderItemDetail->sizeDetails['size_name'] }}</th>
+
+                                                                                                                        <span class="mobile-size-name">
+                                                                                                                            {{ $orderItemDetail->sizeDetails['size_name'] }}
+                                                                                                                        </span>
+
+                                                                                                                    </th>
                                                                                                                 @endif
 
                                                                                                                 <td style="VERTICAL-ALIGN: MIDDLE;"
-                                                                                                                    class="wi-2 {{ $orderItemDetail->id . 'rowspans' }} right-left-border"
+                                                                                                                    class="wi-2 {{ $orderItemDetail->id . 'rowspans' }} right-left-border mobile_row_width_100"
                                                                                                                     rowspan="{{ $rowsShowingNumbersequence }}">
                                                                                                                     <input
                                                                                                                     style=" border: unset;"
-                                                                                                                        class="form-control hi-69 text-center qtyseq qtyseq{{ $orderItemDetail->id }}"
+                                                                                                                        class="form-control hi-69 text-center qtyseq qtyseq{{ $orderItemDetail->id }} mobile-size-qty"
                                                                                                                         name="product[{{ $orderItemDetail->id }}][qty]"
                                                                                                                         type='text' value='{{ $orderItemDetail->qty }}'
                                                                                                                         data-AlradySaved="{{ $orderItemDetail->qty }}"
@@ -2487,9 +3399,9 @@ body {
 
 
                                                                                                                 @foreach ($numseqFields1 as $field)
-                                                                                                                    <td class="wi-2">
+                                                                                                                    <td class="wi-2 mobile-player-cell">
                                                                                                                         <input type='number'
-                                                                                                                            class="form-control numseq numseqVal{{ $orderItemDetail->id }}"
+                                                                                                                            class="form-control numseq numseqVal{{ $orderItemDetail->id }} mobile-player-number"
                                                                                                                             oninput="limitDigits(this, 6)"
                                                                                                                             name="product[{{ $orderItemDetail->id }}][{{ $field }}]"
                                                                                                                             data-orderItemDetailId="{{ $orderItemDetail->id }}"
@@ -2498,14 +3410,14 @@ body {
                                                                                                                     </td>
                                                                                                                 @endforeach
                                                                                                             </tr>
-                                                                                                            <tr class="{{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }}"
+                                                                                                            <tr class=" mobile-number-row mobile_expand_tr {{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }}"
                                                                                                                 @if (in_array($orderItemDetail->size_id, $sizeIdsToHide) && $orderItemDetail->qty == '' && $orderItemDetail->blanks == '')
                                                                                                                     style='display:none'
                                                                                                                 @endif>
 
 
                                                                                                                 @foreach($numseqFields2 as $field)
-                                                                                                                    <td class="wi-2">
+                                                                                                                    <td class="wi-2 mobile-player-cell">
                                                                                                                         <input type="number"
                                                                                                                             oninput="limitDigits(this, 6)"
                                                                                                                             class="form-control numseq below numseqVal{{ $orderItemDetail->id }}"
@@ -2517,13 +3429,13 @@ body {
                                                                                                                 @endforeach
 
                                                                                                             </tr>
-                                                                                                            <tr class="{{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }} {{ $orderItemDetail->id . 'row1Hidden' }}"
+                                                                                                            <tr class="mobile-number-row {{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }} {{ $orderItemDetail->id . 'row1Hidden' }}"
                                                                                                                 @if (in_array($orderItemDetail->size_id, $sizeIdsToHide) && $orderItemDetail->qty == '' && $orderItemDetail->blanks == '')
                                                                                                                     style='display:none'
                                                                                                                 @endif @php echo $hiddenTrueFalseRow3; @endphp>
 
                                                                                                                 @foreach ($numseqFields3 as $field)
-                                                                                                                    <td class="wi-2">
+                                                                                                                    <td class="wi-2 mobile-player-cell">
                                                                                                                         <input type="number"
                                                                                                                         oninput="limitDigits(this, 6)"
                                                                                                                             class="form-control numseq below1 numseqVal{{ $orderItemDetail->id }}"
@@ -2535,13 +3447,13 @@ body {
                                                                                                                 @endforeach
 
                                                                                                             </tr>
-                                                                                                            <tr class="{{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }} {{ $orderItemDetail->id . 'row2Hidden' }}"
+                                                                                                            <tr class="mobile-number-row {{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }} {{ $orderItemDetail->id . 'row2Hidden' }}"
                                                                                                                 @if (in_array($orderItemDetail->size_id, $sizeIdsToHide) && $orderItemDetail->qty == '' && $orderItemDetail->blanks == '')
                                                                                                                     style='display:none'
                                                                                                                 @endif @php echo $hiddenTrueFalseRow4; @endphp>
 
                                                                                                                 @foreach ($numseqFields4 as $field)
-                                                                                                                    <td class="wi-2">
+                                                                                                                    <td class="wi-2 mobile-player-cell">
                                                                                                                         <input type="number"
                                                                                                                         oninput="limitDigits(this, 6)"
                                                                                                                             class="form-control numseq below2 numseqVal{{ $orderItemDetail->id }}"
@@ -2553,13 +3465,13 @@ body {
                                                                                                                 @endforeach
 
                                                                                                             </tr>
-                                                                                                            <tr class="{{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }} {{ $orderItemDetail->id . 'row3Hidden' }}"
+                                                                                                            <tr class="mobile-number-row {{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }} {{ $orderItemDetail->id . 'row3Hidden' }}"
                                                                                                                 @if (in_array($orderItemDetail->size_id, $sizeIdsToHide) && $orderItemDetail->qty == '' && $orderItemDetail->blanks == '')
                                                                                                                     style='display:none'
                                                                                                                 @endif @php echo $hiddenTrueFalseRow5; @endphp>
 
                                                                                                                 @foreach ($numseqFields5 as $field)
-                                                                                                                    <td class="wi-2">
+                                                                                                                    <td class="wi-2 mobile-player-cell">
                                                                                                                         <input type="number"
                                                                                                                         oninput="limitDigits(this, 6)"
                                                                                                                             class="form-control numseq below3 numseqVal{{ $orderItemDetail->id }}"
@@ -2571,13 +3483,13 @@ body {
                                                                                                                 @endforeach
 
                                                                                                             </tr>
-                                                                                                            <tr class="{{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }} {{ $orderItemDetail->id . 'row4Hidden' }}"
+                                                                                                            <tr class="mobile-number-row {{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }} {{ $orderItemDetail->id . 'row4Hidden' }}"
                                                                                                                 @if (in_array($orderItemDetail->size_id, $sizeIdsToHide) && $orderItemDetail->qty == '' && $orderItemDetail->blanks == '')
                                                                                                                     style='display:none'
                                                                                                                 @endif @php echo $hiddenTrueFalseRow6; @endphp>
 
                                                                                                                 @foreach ($numseqFields6 as $field)
-                                                                                                                    <td class="wi-2">
+                                                                                                                    <td class="wi-2 mobile-player-cell">
                                                                                                                         <input type="number"
                                                                                                                         oninput="limitDigits(this, 6)"
                                                                                                                             class="form-control numseq below4 numseqVal{{ $orderItemDetail->id }}"
@@ -2589,13 +3501,13 @@ body {
                                                                                                                 @endforeach
 
                                                                                                             </tr>
-                                                                                                            <tr class="{{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }}"
+                                                                                                            <tr class=" player-size-row mobile-number-row {{ 'order-' . $orderItemDetail->order_item_id . '-' . $orderItemDetail->size_id }} {{ 'size-' . $orderItemDetail->size_id }}"
                                                                                                                 @if (in_array($orderItemDetail->size_id, $sizeIdsToHide) && $orderItemDetail->qty == '' && $orderItemDetail->blanks == '')
                                                                                                                     style='display:none'
                                                                                                                 @endif>
                                                                                                                 <td colspan="28" style="border-top: 1px solid #bbbbbb;"></td>
                                                                                                             </tr>
-                                                                                                        </div>
+                                                                                                        {{-- </div> --}}
                                                                                                     @endforeach
                                                                                                 </tbody>
                                                                                                 <tfoot>
@@ -2626,16 +3538,16 @@ body {
                                                                                     </div>
                                                                                 </div>
                                                                                 <div style=" padding: 3px; height: 607px;"
-                                                                                    class="cusTab tab-pane fade detail-card-margin" id="orderRosterName_tab_{{ $orderItem->id }}"
+                                                                                    class="cusTab tab-pane fade detail-card-margin roster-mobile-wrapper" id="orderRosterName_tab_{{ $orderItem->id }}"
                                                                                     role="tabpanel" aria-labelledby="orderRosterName_{{ $orderItem->id }}">
 
-                                                                                    <div class="tab formRosterPlayerNames{{ $orderItem->id }}"
+                                                                                    <div class="tab formRosterPlayerNames{{ $orderItem->id }} roster-size-sidebar"
                                                                                         style="height: 600px; max-width: 200px; background-color: white; border: none;">
                                                                                         @php $activeStatus = "active"; @endphp
                                                                                         @foreach ($orderItem->orderItemDetails as $orderItemDetail)
                                                                                             @if ($orderItemDetail->qty > 0 || $orderItemDetail->blanks > 0)
                                                                                                 <button type="button"
-                                                                                                    class="tablinksCustom {{ $activeStatus }} btn btn-secondary btn-custom"
+                                                                                                    class="tablinksCustom {{ $activeStatus }} btn btn-secondary btn-custom roster-size-btn"
                                                                                                     style="width: 100% !important;"
                                                                                                     onclick="openSize(event, 'tab_sizes_{{ $orderItemDetail->id }}')">
                                                                                                     <small>
@@ -2676,13 +3588,13 @@ body {
                                                                                         @endphp
 
                                                                                         @if ($orderItemDetail->qty > 0 || $orderItemDetail->blanks > 0)
-                                                                                            <div id="tab_sizes_{{ $orderItemDetail->id }}" class="tabcontentCustom mt-4"
+                                                                                            <div id="tab_sizes_{{ $orderItemDetail->id }}" class="tabcontentCustom mt-4 roster-mobile-card"
                                                                                                 style="display: block; height: 550px;overflow: hidden;overflow-y: scroll;">
                                                                                                 {{-- <h3 class="ml-1">{{ $orderItemDetail->sizeDetails['size_name'] }}</h3> --}}
                                                                                                 <input type="hidden" name="playerName[{{ $orderItemDetail->id }}][itemId]"
                                                                                                     value="{{ $orderItemDetail->id }}" />
 
-                                                                                                <table class="table ml-1" id="playerName">
+                                                                                                <table class="table ml-1 roster-mobile-table" id="playerName">
                                                                                                     <thead>
                                                                                                         <tr style="background-color: #878787; height: 45px; color: white;">
                                                                                                             <th ><span style="font-size: 0.8rem; font-weight: bold; position: relative; bottom: 5px;">Size Name</span></th>
@@ -2790,8 +3702,8 @@ body {
                                                                                 </div>
                                                                             </div>
                                                                         </div>
-                                                                        <div class="col-md-12" style="padding-left: 11px; margin-left: -3px;padding-right: 0px;">
-                                                                            <div class="card control-btn-card" >
+                                                                        <div class="col-md-12 modern-control-card" style="padding-left: 11px; margin-left: -3px;padding-right: 0px;">
+                                                                            <div class="card control-btn-card " >
                                                                                 <div class="col-md-12 control-btns control-btn-position" style="margin-top: unset;">
                                                                                     @can('delete order items')
                                                                                         {{-- <button type="button" class="btn btn-danger btn-custom delete-order"
@@ -2978,10 +3890,63 @@ body {
     @include('pages.order_management.order_quotation.copy_credentials_modal')
     @include('pages.order_management.orders.item_ex_factory_date_log')
 
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    flatpickr("#item_customer_InHand_date_{{ $orderItem->id }}", {
+        dateFormat: "m-d-Y",
+        defaultDate: "{{ $orderItem->in_hand_due_date }}",
+        altInput: true,
+        altFormat: "m/d/Y",
+        allowInput: true,
+        monthSelectorType: "dropdown"
+    });
+    flatpickr("#item_ex_factory_date_{{ $orderItem->id }}", {
+        dateFormat: "m-d-Y",
+        defaultDate: "{{ $orderItem->ex_factory_date }}",
+        altInput: true,
+        altFormat: "m/d/Y",
+        allowInput: true,
+        monthSelectorType: "dropdown"
+    });
+    flatpickr("#item_encore_packing_date_{{ $orderItem->id }}", {
+        dateFormat: "m-d-Y",
+        defaultDate: "{{ $orderItem->encore_packing_date }}",
+        altInput: true,
+        altFormat: "m/d/Y",
+        allowInput: true,
+        monthSelectorType: "dropdown"
+    });
+
+});
+document.addEventListener('change', function (e) {
+    const fp = e.target._flatpickr;
+
+    // Only run for Flatpickr inputs
+    if (!fp) {
+        return;
+    }
+
+    fp.close();
+
+    // Remove focus from original input
+    fp.input.blur();
+
+    // Remove focus from visible altInput
+    if (fp.altInput) {
+        fp.altInput.blur();
+    }
+}, true);
+</script>
+
     <script src="{{ asset('argon') }}/file_inputs/js/fileinput.js"></script>
     <script src="{{ asset('argon') }}/file_inputs/themes/fas/theme.min.js"></script>
     <script src="//cdnjs.cloudflare.com/ajax/libs/jquery-confirm/3.3.2/jquery-confirm.min.js"></script>
     <script>
+        $(document).on('wheel', 'input[type="number"]', function () {
+            $(this).blur();
+        });
         function limitDigits(el, maxLength) {
             if (el.value.length > maxLength) {
                 el.value = el.value.slice(0, maxLength);
@@ -3561,6 +4526,9 @@ body {
 
         }
         function showProgressModal() {
+            $('#progress-headding').text('Archiving Files...');
+            $('#progress-sub-headding').text('Please wait while your files are being archived into a folder.');
+            $('#progress-text').text('Progress: 0%');
             $('#progress-modal').show();
         }
 
@@ -3598,7 +4566,6 @@ body {
 
                             // If all items are added, download the folder
                             if (completedItems === totalItems) {
-                                $('#progress-text').text(`Please be patient and wait a moment. Do not close this page.`);
                                 downloadFolder(folderPath);
                             }
                         }
@@ -3609,50 +4576,7 @@ body {
                 });
             });
         }
-        function downloadFolder(folderPath) {
-            $('#progress-headding').text('Downloading Files...');
-            $('#progress-sub-headding').text('Please wait while your files are being downloaded.');
-            $('#progress-bar').css('width', 0 + '%');
-            $.ajax({
-                url: '{{ url("/download-folder") }}',
-                method: 'GET',
-                data: {
-                    folderPath: folderPath
-                },
-                xhrFields: {
-                    responseType: 'blob'
-                },
-                xhr: function() {
-                    let xhr = new XMLHttpRequest();
-                    xhr.onprogress = function(event) {
-                        if (event.lengthComputable) {
-                            let percentComplete = (event.loaded / event.total) * 100;
-                            let downloadedMB = (event.loaded / (1024 * 1024)).toFixed(2);
-                            let totalMB = (event.total / (1024 * 1024)).toFixed(2);
-
-                            // Update the progress bar and text
-                            $('#progress-bar').css('width', percentComplete + '%');
-                            $('#progress-text').text(`Downloaded ${downloadedMB} MB of ${totalMB} MB`);
-                        }
-                    };
-                    return xhr;
-                },
-                success: function(blob) {
-                    let link = document.createElement('a');
-                    link.href = window.URL.createObjectURL(blob);
-                    link.download = folderPath.split('/').pop() + '.zip';
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-
-                    hideProgressModal();  // Hide the modal after the download is triggered
-                },
-                error: function() {
-                    alert('Failed to download the folder.');
-                    hideProgressModal();  // Hide the modal even if there's an error
-                }
-            });
-        }
+        @include('pages.order_management._download_folder_script')
         $(document).ready(function(){
             $(".se-pre-con").fadeOut('slow');
             $('.ex-factory').on('change', function(){
@@ -4044,6 +4968,8 @@ body {
                 return $(this).val() != "" && $(this);
             }).addClass("counted");
 
+            updateAllNumseqDisabledStates();
+
             calculateTOTALalQtys();
             calculateTOTALalQtysDefault();
 
@@ -4055,6 +4981,12 @@ body {
                 }else if($(this).val() == ''){
                     $(this).removeClass("counted");
                 }
+
+                var detailId = $(this).attr('data-orderItemDetailId');
+                if (detailId) {
+                    updateNumseqDisabledState(detailId);
+                }
+                hideNumseqGuideTooltip();
 
                 if($(this).closest('td').find('.below').length == 0 && $(this).closest('td').find('.below1').length == 0 && $(this).closest('td').find('.below2').length == 0 && $(this).closest('td').find('.below3').length == 0 && $(this).closest('td').find('.below4').length == 0) {
                     var countedThis = $(this).closest('tr').find('.counted').length; // row 1
@@ -4118,11 +5050,162 @@ body {
                 calculateTOTALalQtys();
             });
 
+            $("body").on('change', '.numseq', function () {
+                var detailId = $(this).attr('data-orderItemDetailId');
+                if (detailId) {
+                    updateNumseqDisabledState(detailId);
+                }
+                hideNumseqGuideTooltip();
+            });
+
+            // Highlight and guide user to the related enabled input when clicking a disabled numseq cell
+            $("body").on('click', 'td.numseq-disabled-cell', function () {
+                var $disabledInput = $(this).find('input.numseq:disabled');
+                if (!$disabledInput.length) {
+                    return;
+                }
+
+                var detailId = $disabledInput.attr('data-orderItemDetailId');
+                if (!detailId) {
+                    return;
+                }
+
+                var $inputs = $('input.numseq.numseqVal' + detailId);
+                var clickedIndex = $inputs.index($disabledInput);
+                var $targetInput = null;
+
+                // Find the nearest preceding enabled empty input in this sequence
+                for (var i = clickedIndex - 1; i >= 0; i--) {
+                    var $candidate = $inputs.eq(i);
+                    if (!$candidate.prop('disabled') && $.trim($candidate.val()) === '') {
+                        $targetInput = $candidate;
+                        break;
+                    }
+                }
+
+                // Fallback: first enabled empty input in this sequence
+                if (!$targetInput) {
+                    $inputs.each(function () {
+                        if (!$(this).prop('disabled') && $.trim($(this).val()) === '') {
+                            $targetInput = $(this);
+                            return false;
+                        }
+                    });
+                }
+
+                if ($targetInput && $targetInput.length) {
+                    highlightRequiredNumseqInput($targetInput);
+                }
+            });
+
+            $(window).on('scroll resize', function () {
+                hideNumseqGuideTooltip();
+            });
+
         //calculate TOTALal qty When Adding Blanks
             $("body").on('input', '.blankseq', function () {
                 calculateTOTALalQtys();
             });
         });
+
+        var numseqBlinkTimer = null;
+        var numseqTooltipTimer = null;
+
+        function hideNumseqGuideTooltip() {
+            if (numseqTooltipTimer) {
+                clearTimeout(numseqTooltipTimer);
+                numseqTooltipTimer = null;
+            }
+            var $tooltip = $('#numseq-guide-tooltip');
+            if ($tooltip.length) {
+                $tooltip.removeClass('show');
+            }
+        }
+
+        function showNumseqGuideTooltip($targetInput, message) {
+            var $tooltip = $('#numseq-guide-tooltip');
+            if (!$tooltip.length) {
+                $tooltip = $('<div id="numseq-guide-tooltip" class="numseq-guide-tooltip" role="tooltip"></div>').appendTo('body');
+            }
+
+            if (numseqTooltipTimer) {
+                clearTimeout(numseqTooltipTimer);
+            }
+
+            $tooltip.text(message).removeClass('placement-top placement-bottom show');
+
+            var rect = $targetInput[0].getBoundingClientRect();
+            var tooltipWidth = $tooltip.outerWidth();
+            var tooltipHeight = $tooltip.outerHeight();
+            var inputCenterX = rect.left + (rect.width / 2);
+
+            var left = inputCenterX - (tooltipWidth / 2);
+            left = Math.max(8, Math.min(left, window.innerWidth - tooltipWidth - 8));
+
+            var top = rect.top - tooltipHeight - 10;
+            var placementClass = 'placement-top';
+            if (top < 8) {
+                top = rect.bottom + 10;
+                placementClass = 'placement-bottom';
+            }
+
+            var arrowLeft = Math.max(10, Math.min(inputCenterX - left, tooltipWidth - 10));
+            $tooltip
+                .css({
+                    left: left + 'px',
+                    top: top + 'px',
+                    '--arrow-left': arrowLeft + 'px'
+                })
+                .addClass(placementClass + ' show');
+
+            numseqTooltipTimer = setTimeout(function () {
+                hideNumseqGuideTooltip();
+            }, 2600);
+        }
+
+        function highlightRequiredNumseqInput($targetInput) {
+            if (numseqBlinkTimer) {
+                clearTimeout(numseqBlinkTimer);
+                numseqBlinkTimer = null;
+            }
+
+            $('input.numseq.numseq-blink').removeClass('numseq-blink');
+
+            $targetInput.focus();
+
+            // Force reflow so rapid consecutive clicks cleanly restart the blink animation
+            void $targetInput[0].offsetWidth;
+            $targetInput.addClass('numseq-blink');
+
+            showNumseqGuideTooltip($targetInput, 'Please fill this field first');
+
+            numseqBlinkTimer = setTimeout(function () {
+                $targetInput.removeClass('numseq-blink');
+                numseqBlinkTimer = null;
+            }, 1700);
+        }
+
+        function updateNumseqDisabledState(orderItemDetailId) {
+            var $inputs = $('input.numseq.numseqVal' + orderItemDetailId);
+            $inputs.each(function (index) {
+                var hasValue = $.trim($(this).val()) !== '';
+                var prevHasValue = index > 0 && $.trim($inputs.eq(index - 1).val()) !== '';
+                var shouldEnable = (index === 0) || hasValue || prevHasValue;
+                $(this).prop('disabled', !shouldEnable);
+                $(this).closest('td').toggleClass('numseq-disabled-cell', !shouldEnable);
+            });
+        }
+
+        function updateAllNumseqDisabledStates() {
+            var processedIds = {};
+            $('body input.numseq').each(function () {
+                var detailId = $(this).attr('data-orderItemDetailId');
+                if (detailId && !processedIds[detailId]) {
+                    processedIds[detailId] = true;
+                    updateNumseqDisabledState(detailId);
+                }
+            });
+        }
         getFiles();
         function calculateTOTALalQtys() {
 
@@ -4239,6 +5322,7 @@ body {
             var elementID = $(this).attr("data-clickedItem");
 
             $.unique(numberSequencesFilled).forEach(clearTextBoxes);
+            updateAllNumseqDisabledStates();
 
             $(".TOTALblanks").each(function() {
                 $(this).val($( this ).attr("data-alradysaved"));
@@ -4298,7 +5382,10 @@ body {
 
             $('.notify_changes').val($.unique(numberSequencesFilled));
 
+            var $disabledNumseqs = $("#formItem"+ItemForm).find('input.numseq:disabled');
+            $disabledNumseqs.prop('disabled', false);
             var dataString = $("#formItem"+ItemForm).serialize();
+            $disabledNumseqs.prop('disabled', true);
             dataString = "saveLeave=yes&"+dataString;
             $.ajax({
                 type: "POST",
@@ -5677,6 +6764,135 @@ body {
                 evt.currentTarget.className += " active";
 
             }
+
+            $(document).on('click', '.player-size-row th', function () {
+
+                var row = $(this).closest('tr');
+
+                var sizeClass = row.attr('class')
+                    .split(' ')
+                    .find(function(c){
+                        return c.indexOf('size-') === 0;
+                    });
+
+                var rows = $('.' + sizeClass);
+
+                rows.toggleClass('active');
+
+            });
+
+            document.addEventListener("DOMContentLoaded", function () {
+
+                if (window.innerWidth <= 768) {
+
+
+                    // hide rows after first two rows initially
+                    document.querySelectorAll('.player-size-row').forEach(function(row){
+
+                        let sizeClass = [...row.classList]
+                            .find(cls => cls.startsWith('size-'));
+
+                        if(!sizeClass) return;
+
+
+                        let rows = document.querySelectorAll('.' + sizeClass);
+
+
+                        rows.forEach(function(item,index){
+
+                            if(index > 1){
+                                item.style.display = "none";
+                            }
+
+                        });
+
+                    });
+
+
+
+                    // input change check
+                    document.querySelectorAll('input.numseq').forEach(function(input){
+
+
+                        input.addEventListener('input',function(){
+
+
+                            let currentRow = this.closest('tr');
+
+
+                            let rows = currentRow.parentElement.querySelectorAll(
+                                '.' + [...currentRow.classList]
+                                .find(cls => cls.startsWith('size-'))
+                            );
+
+
+                            let rowArray = Array.from(rows);
+
+
+
+                            rowArray.forEach(function(row,index){
+
+
+                                let inputs = row.querySelectorAll('input.numseq');
+
+
+                                if(inputs.length == 0){
+                                    return;
+                                }
+
+
+                                let isFull = true;
+
+
+                                inputs.forEach(function(field){
+
+                                    if(field.value.trim() === ''){
+                                        isFull = false;
+                                    }
+
+                                });
+
+
+
+                                let nextRow = rowArray[index + 1];
+
+
+                                if(nextRow){
+
+
+                                    if(isFull){
+
+                                        nextRow.style.setProperty('display', 'flex', 'important');
+
+
+                                    }else{
+
+
+                                        // hide only rows after current
+                                        for(let x=index+1;x<rowArray.length;x++){
+
+                                            rowArray[x].style.display="none";
+
+                                        }
+
+                                    }
+
+
+                                }
+
+
+                            });
+
+
+                        });
+
+
+                    });
+
+
+                }
+
+            });
 
     </script>
 
