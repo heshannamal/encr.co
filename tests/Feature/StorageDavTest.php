@@ -44,6 +44,8 @@ class StorageDavTest extends TestCase
         $this->app->useStoragePath($this->temporary . '/runtime');
         $this->app->instance('env', 'testing');
         $configuration = require dirname(__DIR__, 2) . '/config/user_storage.php';
+        $configuration['driver'] = 'native';
+        $configuration['base_directory'] = 'enco-cloud';
         $configuration['local_root_path'] = $this->temporary;
         $configuration['encore_media_directory'] = 'media';
         $configuration['encore_media_admin_user_id'] = 99;
@@ -289,6 +291,77 @@ class StorageDavTest extends TestCase
         $range = $this->dav('GET', 'My%20Drive/file.txt', '', ['Range' => 'bytes=2-4']);
         $this->assertSame(206, $range->getStatusCode());
         $this->assertSame('234', $this->body($range));
+    }
+
+    public function test_native_storage_does_not_use_cpanel_even_with_old_credentials()
+    {
+        $this->app['config']->set('user_storage.cpanel.host', 'https://old.example.test');
+        $this->app['config']->set('user_storage.cpanel.username', 'old-user');
+        $this->app['config']->set('user_storage.cpanel.api_token', 'unused-test-token');
+        $this->app['config']->set('user_storage.cpanel.domain', 'example.test');
+        $cpanel = new \App\Services\CpanelWebDiskService();
+        $this->assertFalse($cpanel->isConfigured());
+        $this->app['config']->set('user_storage.driver', 'cpanel');
+        $this->assertTrue($cpanel->isConfigured());
+    }
+
+    public function test_native_profiles_keep_existing_paths()
+    {
+        $this->assertSame('enco-cloud/users/user-1', $this->drive->profile($this->user)->web_disk_directory);
+        $this->app['config']->set('user_storage.base_directory', 'different');
+        $this->assertSame(realpath($this->temporary) . DIRECTORY_SEPARATOR . 'enco-cloud' . DIRECTORY_SEPARATOR . 'users'
+            . DIRECTORY_SEPARATOR . 'user-1', $this->drive->root($this->user));
+    }
+
+    public function test_native_new_profiles_receive_configured_defaults()
+    {
+        UserStorageSetting::where('id', 1)->delete();
+        $this->app['config']->set('user_storage.default_quota_bytes', 16106127360);
+        $this->app['config']->set('user_storage.max_upload_bytes', 5368709120);
+        $this->app['config']->set('user_storage.base_directory', 'dedicated-storage');
+        $newUser = new User();
+        $newUser->id = 2;
+        $profile = $this->drive->profile($newUser);
+        $this->assertSame(16106127360, $profile->quota_bytes);
+        $this->assertSame(5368709120, UserStorageSetting::first()->max_upload_bytes);
+        $this->assertSame('dedicated-storage/users/user-2', $profile->web_disk_directory);
+    }
+
+    public function test_native_storage_does_not_create_missing_root()
+    {
+        $missing = $this->temporary . '/missing-volume';
+        $this->app['config']->set('user_storage.local_root_path', $missing);
+        try {
+            $this->drive->root($this->user);
+            $this->fail('Missing storage root accepted.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('configured storage root does not exist', $exception->getMessage());
+            $this->assertDirectoryDoesNotExist($missing);
+        }
+    }
+
+    public function test_native_personal_root_rejects_shared_media()
+    {
+        $this->drive->profile($this->user)->update(['web_disk_directory' => 'media']);
+        $this->expectExceptionMessage('must have separate directories');
+        $this->drive->root($this->user);
+    }
+
+    public function test_native_profile_disabling_preserves_files_and_blocks_root()
+    {
+        $file = $this->drive->root($this->user) . DIRECTORY_SEPARATOR . 'retained.txt';
+        file_put_contents($file, 'retained file');
+        $profile = $this->drive->profile($this->user);
+        $profile->update(['status' => 'disabled']);
+        try {
+            $this->drive->root($this->user);
+            $this->fail('Disabled storage accepted.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('not enabled', $exception->getMessage());
+        }
+        $this->assertSame('retained file', file_get_contents($file));
+        $profile->update(['status' => 'enabled']);
+        $this->assertSame($file, $this->drive->absolutePath($this->user, 'retained.txt'));
     }
 
     public function test_authentication_requires_https_active_user_and_enabled_profile()

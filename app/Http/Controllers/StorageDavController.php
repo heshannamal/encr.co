@@ -17,6 +17,9 @@ class StorageDavController extends Controller
 {
     public function handle(Request $request, UserDriveService $drive, EncoreMediaService $media)
     {
+        if (!class_exists(DAV\Server::class)) {
+            return response('WebDAV is not installed. Contact your administrator.', 503);
+        }
         $storage = new Storage($request->user(), $drive, $media);
         $server = new DAV\Server(new Tree($storage), new LaravelSapi());
         $server->debugExceptions = false;

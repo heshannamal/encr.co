@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\EncoreMediaPermission;
 use App\Models\User;
+use App\Models\UserStorageProfile;
 use App\Services\EncoreMediaService;
 use Illuminate\Http\Request;
 use RuntimeException;
@@ -219,7 +220,10 @@ class EncoreMediaController extends Controller
 
     private function authorizeStorage()
     {
-        abort_unless((int) auth()->id() === 1 || auth()->user()->can('view file storage'), 403);
+        $user = auth()->user();
+        abort_unless($user && ((int) $user->id === 1 || $user->can('view file storage')), 403);
+        $profile = UserStorageProfile::where('user_id', $user->id)->first();
+        abort_if($profile && $profile->status !== 'enabled', 403, 'Your Encore Cloud storage access is disabled.');
     }
 
     private function redirectAction($path, $callback, $success)

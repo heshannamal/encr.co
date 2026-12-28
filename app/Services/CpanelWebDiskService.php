@@ -10,7 +10,8 @@ class CpanelWebDiskService
     public function isConfigured()
     {
         return (bool) (
-            config('user_storage.cpanel.host')
+            config('user_storage.driver') === 'cpanel'
+            && config('user_storage.cpanel.host')
             && config('user_storage.cpanel.username')
             && config('user_storage.cpanel.api_token')
             && config('user_storage.cpanel.domain')

@@ -1,6 +1,10 @@
 <?php
 
 return [
+    // Native storage needs only a local filesystem. Retain cPanel for legacy deployments.
+    'driver' => env('USER_STORAGE_DRIVER',
+        env('CPANEL_HOST') && env('CPANEL_USERNAME') && env('CPANEL_API_TOKEN') && env('CPANEL_WEBDISK_DOMAIN')
+            ? 'cpanel' : 'native'),
     'dav' => [
         'enabled' => env('USER_STORAGE_DAV_ENABLED', false),
         'allow_http' => env('USER_STORAGE_DAV_ALLOW_HTTP', false),
@@ -10,13 +14,13 @@ return [
     // Keep requests below common hosting/proxy limits. PHP limits are also applied.
     'upload_chunk_bytes' => (int) env('USER_STORAGE_UPLOAD_CHUNK_BYTES', 512 * 1024),
 
-    // Relative to the cPanel account home directory.
+    // Relative to the configured local storage root.
     'base_directory' => env('USER_STORAGE_BASE_DIRECTORY', 'enco-cloud'),
 
-    // Absolute server path used only to calculate actual disk usage.
+    // Absolute, private filesystem root for personal files and usage scans.
     'local_root_path' => env('USER_STORAGE_LOCAL_ROOT_PATH', storage_path('app')),
 
-    // Shared media library relative to the cPanel account home directory.
+    // Shared media library relative to local_root_path (or an absolute path).
     'encore_media_directory' => env('USER_STORAGE_ENCORE_MEDIA_DIRECTORY', 'EncoreStorage/Encore Media'),
     'encore_media_admin_user_id' => (int) env('USER_STORAGE_ENCORE_MEDIA_ADMIN_ID', 1),
 

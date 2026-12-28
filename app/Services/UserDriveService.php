@@ -68,8 +68,16 @@ class UserDriveService
         $root = rtrim($localRoot, '/\\') . DIRECTORY_SEPARATOR
             . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, trim($relativeRoot, '/\\'));
 
-        if (!is_dir($root) && !mkdir($root, 0750, true) && !is_dir($root)) {
+        if (config('user_storage.driver') === 'native') {
+            $root = $this->nativePersonalRoot($localRoot, $relativeRoot);
+        }
+
+        if (!is_dir($root) && !@mkdir($root, 0750, true) && !is_dir($root)) {
             throw new RuntimeException('Unable to create the user storage directory.');
+        }
+
+        if (config('user_storage.driver') === 'native' && !is_writable($root)) {
+            throw new RuntimeException('The user storage directory is not writable by PHP.');
         }
 
         foreach (self::INTERNAL_DIRECTORIES as $directory) {
@@ -77,15 +85,74 @@ class UserDriveService
             if (!is_dir($internalPath)) {
                 @mkdir($internalPath, 0750, true);
             }
+            if (config('user_storage.driver') === 'native' && (!is_dir($internalPath) || !is_writable($internalPath))) {
+                throw new RuntimeException('The user storage directory is not writable by PHP.');
+            }
         }
 
         return $root;
+    }
+
+    // Never create a missing mount or follow a symlink into a different user's files.
+    private function nativePersonalRoot($localRoot, $relativeRoot)
+    {
+        $base = realpath($localRoot);
+        if ($base === false || !is_dir($base)) {
+            throw new RuntimeException('The configured storage root does not exist. Check the storage volume and USER_STORAGE_LOCAL_ROOT_PATH.');
+        }
+
+        $relativeRoot = str_replace('\\', '/', (string) $relativeRoot);
+        $candidate = $base;
+        foreach (explode('/', $relativeRoot) as $part) {
+            if ($part === '' || $part === '.' || $part === '..' || strpos($part, "\0") !== false || strpos($part, ':') !== false) {
+                throw new RuntimeException('Invalid personal storage directory.');
+            }
+            $candidate .= DIRECTORY_SEPARATOR . $part;
+            if (is_link($candidate)) {
+                throw new RuntimeException('Personal storage may not use symbolic links.');
+            }
+        }
+
+        $media = (string) config('user_storage.encore_media_directory');
+        if ($media !== '') {
+            $absolute = preg_match('/^(?:[A-Za-z]:|[\\\\\\/])/', $media)
+                ? $media : $base . DIRECTORY_SEPARATOR . $media;
+            $mediaPath = realpath($absolute) ?: $absolute;
+            $personal = rtrim(str_replace('\\', '/', $candidate), '/');
+            $shared = rtrim(str_replace('\\', '/', $mediaPath), '/');
+            if (DIRECTORY_SEPARATOR === '\\') {
+                $personal = strtolower($personal);
+                $shared = strtolower($shared);
+            }
+            if ($personal === $shared || strpos($personal . '/', $shared . '/') === 0 || strpos($shared . '/', $personal . '/') === 0) {
+                throw new RuntimeException('Personal storage and Encore Media must have separate directories.');
+            }
+        }
+
+        foreach (self::INTERNAL_DIRECTORIES as $directory) {
+            if (is_link($candidate . DIRECTORY_SEPARATOR . $directory)) {
+                throw new RuntimeException('Invalid internal storage directory.');
+            }
+        }
+
+        return $candidate;
     }
 
     public function absolutePath(User $user, $relativePath = '')
     {
         $root = $this->root($user);
         $relativePath = $this->normaliseRelativePath($relativePath);
+
+        if (config('user_storage.driver') === 'native') {
+            $path = $root;
+            foreach ($relativePath === '' ? [] : explode('/', $relativePath) as $segment) {
+                $path .= DIRECTORY_SEPARATOR . $segment;
+                if (is_link($path)) {
+                    throw new RuntimeException('Symbolic links are not available in personal storage.');
+                }
+            }
+            return $path;
+        }
 
         return $relativePath === ''
             ? $root

@@ -747,14 +747,14 @@
 
             <span class="storage-api-state">
                 <span class="dot"></span>
-                {{ $cpanelConfigured ? __('cPanel connected') : __('cPanel not configured') }}
+                {{ $nativeStorage ? ($localStorageReady ? __('Native storage ready') : __('Check storage directory')) : ($cpanelConfigured ? __('cPanel connected') : __('cPanel not configured')) }}
             </span>
         </div>
 
         <div class="storage-admin-content">
             <p class="storage-eyebrow">{{ __('Cloud') }}</p>
             <h1 class="storage-page-title">{{ __('Storage Management') }}</h1>
-            <p class="storage-page-subtitle">{{ __('Control user quotas, Web Disk access, security rules and storage activity.') }}</p>
+            <p class="storage-page-subtitle">{{ $nativeStorage ? __('Control user quotas, native WebDAV access, security rules and storage activity.') : __('Control user quotas, Web Disk access, security rules and storage activity.') }}</p>
 
             @if (session('success'))
                 <div class="storage-alert success"><span>{{ session('success') }}</span></div>
@@ -774,7 +774,7 @@
                 </div>
             @endif
 
-            @if (session('generated_web_disk_password'))
+            @if (!$nativeStorage && session('generated_web_disk_password'))
                 <div class="storage-password-card">
                     <strong>{{ __('Temporary Web Disk credentials') }}</strong>
                     <p class="storage-page-subtitle mb-2">{{ __('This password is shown once. Copy it before leaving the page.') }}</p>
@@ -795,9 +795,9 @@
                     <span class="storage-stat-meta">{{ __('Users available for storage') }}</span>
                 </div>
                 <div class="storage-stat">
-                    <div class="storage-stat-top"><span>{{ __('Web Disk accounts') }}</span><span class="storage-stat-icon"><i class="fas fa-hard-drive"></i></span></div>
+                    <div class="storage-stat-top"><span>{{ $nativeStorage ? __('Storage profiles') : __('Web Disk accounts') }}</span><span class="storage-stat-icon"><i class="fas fa-hard-drive"></i></span></div>
                     <span class="storage-stat-value">{{ number_format($stats['provisioned']) }}</span>
-                    <span class="storage-stat-meta">{{ __('Provisioned through cPanel') }}</span>
+                    <span class="storage-stat-meta">{{ $nativeStorage ? __('Local filesystem profiles') : __('Provisioned through cPanel') }}</span>
                 </div>
                 <div class="storage-stat">
                     <div class="storage-stat-top"><span>{{ __('Enabled profiles') }}</span><span class="storage-stat-icon"><i class="fas fa-user-check"></i></span></div>
@@ -833,8 +833,8 @@
                                     <th>{{ __('User') }}</th>
                                     <th>{{ __('Status') }}</th>
                                     <th>{{ __('Usage') }}</th>
-                                    <th>{{ __('Web Disk') }}</th>
-                                    <th>{{ __('Access') }}</th>
+                                    <th>{{ $nativeStorage ? __('WebDAV') : __('Web Disk') }}</th>
+                                    <th>{{ $nativeStorage ? __('WebDAV access') : __('Access') }}</th>
                                     <th>{{ __('Last scan') }}</th>
                                     <th>{{ __('Actions') }}</th>
                                 </tr>
@@ -873,7 +873,14 @@
                                             </div>
                                         </td>
                                         <td>
-                                            @if ($profile && $profile->web_disk_enabled)
+                                            @if ($nativeStorage)
+                                                @if ($profile && $profile->status === 'enabled' && $davEnabled && $davAvailable)
+                                                    <span class="storage-badge enabled">{{ __('Available') }}</span>
+                                                    <small class="d-block text-muted mt-1">{{ __('Uses login credentials') }}</small>
+                                                @else
+                                                    <span class="storage-badge unconfigured">{{ !$davEnabled ? __('Disabled globally') : (!$davAvailable ? __('Not installed') : __('Not enabled')) }}</span>
+                                                @endif
+                                            @elseif ($profile && $profile->web_disk_enabled)
                                                 <span class="storage-badge enabled">{{ __('Connected') }}</span>
                                                 <small class="d-block text-muted mt-1">{{ $profile->web_disk_username }}</small>
                                             @else
@@ -900,7 +907,20 @@
                                                     data-directory="{{ $directory }}"
                                                 ><i class="fas fa-pen"></i></button>
 
-                                                @if (!$profile || !$profile->web_disk_enabled)
+                                                @if ($nativeStorage)
+                                                    @if (!$profile || $profile->status !== 'enabled')
+                                                        <form method="POST" action="{{ route('user-storage.admin.users.web-disk.provision', $user) }}">
+                                                            @csrf
+                                                            <button type="submit" class="storage-icon-btn" title="{{ __('Enable storage') }}"><i class="fas fa-user-plus"></i></button>
+                                                        </form>
+                                                    @elseif ((int) $user->id !== (int) auth()->id())
+                                                        <form method="POST" action="{{ route('user-storage.admin.users.web-disk.revoke', $user) }}">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="storage-icon-btn" title="{{ __('Disable storage') }}" onclick="return confirm('{{ __('Disable website and native WebDAV storage access? Stored files will be kept.') }}')"><i class="fas fa-user-slash"></i></button>
+                                                        </form>
+                                                    @endif
+                                                @elseif (!$profile || !$profile->web_disk_enabled)
                                                     <button
                                                         type="button"
                                                         class="storage-icon-btn provision-web-disk"
@@ -1032,7 +1052,7 @@
                                 <textarea name="blocked_extensions" rows="3">{{ old('blocked_extensions', $settings->blocked_extensions) }}</textarea>
                             </div>
                             <div class="storage-field">
-                                <label>{{ __('Base Web Disk directory') }}</label>
+                                <label>{{ $nativeStorage ? __('Base storage directory (new profiles)') : __('Base Web Disk directory') }}</label>
                                 <input type="text" name="base_directory" value="{{ old('base_directory', $settings->base_directory) }}" required>
                             </div>
                         </div>
@@ -1111,11 +1131,20 @@
             <section class="storage-panel" data-storage-panel="health">
                 <div class="storage-health-grid">
                     <div class="storage-health-card">
+                        @if ($nativeStorage)
+                            <h3><i class="fas fa-server mr-2"></i>{{ __('Native Storage & WebDAV') }}</h3>
+                            <div class="storage-health-row"><span>{{ __('Filesystem root') }}</span><strong>{{ config('user_storage.local_root_path') }}</strong></div>
+                            <div class="storage-health-row"><span>{{ __('Root writable') }}</span><span class="storage-badge {{ $localStorageReady ? 'enabled' : 'disabled' }}">{{ $localStorageReady ? __('Ready') : __('Check permissions') }}</span></div>
+                            <div class="storage-health-row"><span>{{ __('WebDAV server') }}</span><strong>{{ $davEnabled ? ($davAvailable ? __('Enabled') : __('SabreDAV missing')) : __('Disabled') }}</strong></div>
+                            <div class="storage-health-row"><span>{{ __('HTTPS required') }}</span><strong>{{ config('user_storage.dav.allow_http') ? __('No (local testing only)') : __('Yes') }}</strong></div>
+                            <div class="storage-health-row"><span>{{ __('WebDAV address') }}</span><strong>{{ url('/dav/') }}</strong></div>
+                        @else
                         <h3><i class="fas fa-server mr-2"></i>{{ __('cPanel Web Disk') }}</h3>
                         <div class="storage-health-row"><span>{{ __('API configuration') }}</span><span class="storage-badge {{ $cpanelConfigured ? 'enabled' : 'disabled' }}">{{ $cpanelConfigured ? __('Ready') : __('Missing') }}</span></div>
                         <div class="storage-health-row"><span>{{ __('SSL verification') }}</span><strong>{{ config('user_storage.cpanel.verify_ssl') ? __('Enabled') : __('Disabled') }}</strong></div>
                         <div class="storage-health-row"><span>{{ __('API timeout') }}</span><strong>{{ config('user_storage.cpanel.timeout') }}s</strong></div>
                         <div class="storage-health-row"><span>{{ __('Web Disk domain') }}</span><strong>{{ config('user_storage.cpanel.domain') ?: __('Not configured') }}</strong></div>
+                        @endif
                     </div>
 
                     <div class="storage-health-card">
@@ -1144,11 +1173,17 @@
                 <div class="storage-form-grid">
                     <div class="storage-field"><label>{{ __('Quota (GB)') }}</label><input type="number" name="quota_gb" id="editQuota" min="0.1" step="0.1" required></div>
                     <div class="storage-field"><label>{{ __('Status') }}</label><select name="status" id="editStatus"><option value="enabled">{{ __('Enabled') }}</option><option value="suspended">{{ __('Suspended') }}</option><option value="disabled">{{ __('Disabled') }}</option></select></div>
-                    <div class="storage-field"><label>{{ __('Access') }}</label><select name="web_disk_access" id="editAccess"><option value="read_write">{{ __('Read & write') }}</option><option value="read_only">{{ __('Read only') }}</option></select></div>
-                    <div class="storage-field"><label>{{ __('Web Disk username') }}</label><input type="text" name="web_disk_username" id="editUsername"></div>
+                    <div class="storage-field"><label>{{ $nativeStorage ? __('WebDAV personal access') : __('Access') }}</label><select name="web_disk_access" id="editAccess"><option value="read_write">{{ __('Read & write') }}</option><option value="read_only">{{ __('Read only') }}</option></select></div>
+                    @if (!$nativeStorage)
+                        <div class="storage-field"><label>{{ __('Web Disk username') }}</label><input type="text" name="web_disk_username" id="editUsername"></div>
+                    @endif
                 </div>
-                <div class="storage-field"><label>{{ __('Directory') }}</label><input type="text" name="web_disk_directory" id="editDirectory" required></div>
-                <label class="storage-check"><input type="checkbox" name="web_disk_enabled" id="editEnabled"> {{ __('Web Disk account is enabled') }}</label>
+                <div class="storage-field"><label>{{ __('Directory') }}</label><input type="text" name="web_disk_directory" id="editDirectory" {{ $nativeStorage ? 'readonly' : 'required' }}></div>
+                @if ($nativeStorage)
+                    <div class="storage-modal-note">{{ __('The existing directory is preserved. WebDAV uses the user’s Encore Cloud email and password. Read-only controls personal WebDAV writes.') }}</div>
+                @else
+                    <label class="storage-check"><input type="checkbox" name="web_disk_enabled" id="editEnabled"> {{ __('Web Disk account is enabled') }}</label>
+                @endif
             </div>
             <div class="modal-footer">
                 <button type="button" class="storage-secondary-btn" data-dismiss="modal">{{ __('Cancel') }}</button>
@@ -1158,6 +1193,7 @@
     </div>
 </div>
 
+@if (!$nativeStorage)
 <div class="modal fade storage-admin-modal" id="provisionWebDiskModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" id="provisionWebDiskForm">
@@ -1182,6 +1218,7 @@
         </form>
     </div>
 </div>
+@endif
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -1218,9 +1255,11 @@
                 document.getElementById('editQuota').value = button.getAttribute('data-quota');
                 document.getElementById('editStatus').value = button.getAttribute('data-status');
                 document.getElementById('editAccess').value = button.getAttribute('data-access');
-                document.getElementById('editUsername').value = button.getAttribute('data-username');
+                var username = document.getElementById('editUsername');
+                if (username) username.value = button.getAttribute('data-username');
                 document.getElementById('editDirectory').value = button.getAttribute('data-directory');
-                document.getElementById('editEnabled').checked = button.getAttribute('data-enabled') === '1';
+                var enabled = document.getElementById('editEnabled');
+                if (enabled) enabled.checked = button.getAttribute('data-enabled') === '1';
             });
         });
 

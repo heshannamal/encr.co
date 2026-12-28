@@ -12,6 +12,9 @@ class UserStorageUsageService
     public function calculate($relativeDirectory)
     {
         $root = rtrim(config('user_storage.local_root_path'), DIRECTORY_SEPARATOR);
+        if (config('user_storage.driver') === 'native' && !is_dir($root)) {
+            throw new RuntimeException('The configured storage root does not exist. Check the storage volume.');
+        }
         $relativeDirectory = trim(str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $relativeDirectory), DIRECTORY_SEPARATOR);
 
         if ($relativeDirectory === '' || strpos($relativeDirectory, '..') !== false) {

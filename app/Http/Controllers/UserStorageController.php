@@ -903,15 +903,13 @@ class UserStorageController extends Controller
 
         abort_unless($user && ((int) $user->id === 1 || $user->can('view file storage')), 403);
 
-        if ((int) $user->id !== 1) {
-            $profile = UserStorageProfile::where('user_id', $user->id)->first();
+        $profile = UserStorageProfile::where('user_id', $user->id)->first();
 
-            abort_if(
-                $profile && $profile->status !== 'enabled',
-                403,
-                'Your Encore Cloud storage access is disabled.'
-            );
-        }
+        abort_if(
+            $profile && $profile->status !== 'enabled',
+            403,
+            'Your Encore Cloud storage access is disabled.'
+        );
     }
 
     private function redirectAction(Request $request, $callback, $successMessage)
