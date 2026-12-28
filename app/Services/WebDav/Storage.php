@@ -126,6 +126,8 @@ class Storage
     {
         if ($mount === 'My Drive') {
             $this->validatePersonalRoot();
+        } elseif ($this->media->isPrivatePath($relative)) {
+            throw new Exception\Forbidden('Personal storage is not part of Encore Media.');
         }
         $root = $mount === 'My Drive' ? $this->drive->root($this->user) : $this->media->root();
         $root = realpath($root);
@@ -158,6 +160,11 @@ class Storage
         $base = realpath(config('user_storage.local_root_path'));
         if ($base === false) { throw new Exception\ServiceUnavailable('The storage volume is not mounted.'); }
         $directory = (string) $profile->web_disk_directory;
+        try {
+            \App\Services\StorageLayout::assertPersonalDirectory($directory, $this->user->id);
+        } catch (\RuntimeException $exception) {
+            throw new Exception\Forbidden($exception->getMessage());
+        }
         if ($directory === '' || $directory !== trim($directory, '/\\')) {
             throw new Exception\Forbidden('Invalid personal storage root.');
         }
@@ -166,6 +173,12 @@ class Storage
             $this->validateName($part);
             $candidate .= DIRECTORY_SEPARATOR . $part;
             if (is_link($candidate)) { throw new Exception\Forbidden('Personal storage cannot use links.'); }
+        }
+        if (\App\Services\StorageLayout::sharesStorageRoot()) {
+            if (\App\Services\StorageLayout::personalDirectory() === null) {
+                throw new Exception\Forbidden('Root-level Encore Media requires a personal directory.');
+            }
+            return;
         }
         $mediaDirectory = config('user_storage.encore_media_directory');
         $media = preg_match('/^(?:[A-Za-z]:|[\\\\\/])/', $mediaDirectory)
@@ -346,8 +359,8 @@ class Storage
         if ($move) {
             $this->assertWrite($source, 'delete');
             $this->assertWrite($source, 'edit');
-        } elseif (is_dir($sourcePath)) {
-            throw new Exception\Forbidden('Folder COPY is not supported; copy individual files.');
+        } elseif ($fromMount === 'Encore Media' && !$this->media->can($this->user, $from, 'view')) {
+            throw new Exception\Forbidden('Copying a shared folder requires access to the entire folder.');
         }
         $parent = dirname($to) === '.' ? '' : dirname($to);
         $this->assertParentEdit($toMount, $parent);
@@ -357,6 +370,89 @@ class Storage
         // Sabre deletes overwrite targets before moving. Reject before any destructive step.
         if (file_exists($destinationPath)) {
             throw new Exception\PreconditionFailed('Destination exists. Use PUT to replace file contents.');
+        }
+    }
+
+    public function copy($source, $destination, $depth)
+    {
+        $this->checkTransfer($source, $destination, false);
+        [$mount] = $this->split($source);
+        $settings = UserStorageSetting::first();
+        $maximum = (int) ($settings ? $settings->max_upload_bytes : config('user_storage.max_upload_bytes'));
+        $blocked = array_filter(array_map('trim', explode(',', strtolower($settings ? (string) $settings->blocked_extensions : 'exe,bat,cmd,com,msi,ps1,sh'))));
+        $size = $this->preflightCopy($source, $destination, $depth, $maximum, $blocked);
+
+        if ($mount === 'My Drive' && $size > $this->drive->profile($this->user)->quota_bytes - $this->drive->refreshUsage($this->user)) {
+            throw new Exception\InsufficientStorage('Personal storage quota exceeded.');
+        }
+
+        $this->copyNode($source, $destination, $depth);
+    }
+
+    private function preflightCopy($source, $destination, $depth, $maximum, array $blocked)
+    {
+        $physical = $this->readPath($source);
+        $this->assertWrite($destination);
+        if (!is_dir($physical)) {
+            $size = filesize($physical);
+            if ($size === false || $size > $maximum) {
+                throw new Exception\InsufficientStorage('A file exceeds the configured file-size limit.');
+            }
+            if (in_array(strtolower(pathinfo($destination, PATHINFO_EXTENSION)), $blocked, true)) {
+                throw new Exception\Forbidden('A destination file type is blocked.');
+            }
+            return $size;
+        }
+        if ($depth === 0) {
+            return 0;
+        }
+
+        $size = 0;
+        foreach ($this->copyChildren($physical) as $name) {
+            $size += $this->preflightCopy($source . '/' . $name, $destination . '/' . $name, $depth, $maximum, $blocked);
+        }
+        return $size;
+    }
+
+    private function copyChildren($physical)
+    {
+        $names = scandir($physical);
+        if ($names === false) {
+            throw new Exception\Forbidden('Cannot read source folder.');
+        }
+        return array_filter($names, function ($name) use ($physical) {
+            if ($name === '.' || $name === '..') {
+                return false;
+            }
+            if ($name[0] === '.' || is_link($physical . DIRECTORY_SEPARATOR . $name)) {
+                throw new Exception\Forbidden('A folder containing hidden or linked items cannot be copied through WebDAV.');
+            }
+            $this->validateName($name);
+            return true;
+        });
+    }
+
+    private function copyNode($source, $destination, $depth)
+    {
+        $physical = $this->readPath($source);
+        if (is_dir($physical)) {
+            $this->mkdir($destination);
+            if ($depth !== 0) {
+                foreach ($this->copyChildren($physical) as $name) {
+                    $this->copyNode($source . '/' . $name, $destination . '/' . $name, $depth);
+                }
+            }
+            return;
+        }
+
+        $stream = fopen($physical, 'rb');
+        if ($stream === false) {
+            throw new Exception\Forbidden('Cannot read source file.');
+        }
+        try {
+            $this->put($destination, $stream);
+        } finally {
+            fclose($stream);
         }
     }
 

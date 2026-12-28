@@ -175,7 +175,7 @@ class UserStorageAdminController extends Controller
                 return redirect()->back()->with('success', 'User storage settings updated.');
             } catch (Throwable $exception) {
                 report($exception);
-                return redirect()->back()->with('error', 'Unable to save storage settings. Check the storage root and PHP write permissions.');
+                return redirect()->back()->with('error', strpos($exception->getMessage(), 'storage path needs relocation') !== false ? $exception->getMessage() : 'Unable to save storage settings. Check the storage root and PHP write permissions.');
             }
         }
 
@@ -353,7 +353,7 @@ class UserStorageAdminController extends Controller
         $profile = $this->profileFor($user, $settings);
 
         try {
-            $usedBytes = $this->usage->calculate($profile->web_disk_directory);
+            $usedBytes = $this->usage->calculate($profile->web_disk_directory, $profile->user_id);
             $profile->update([
                 'used_bytes' => $usedBytes,
                 'last_usage_scan_at' => now(),
@@ -388,7 +388,7 @@ class UserStorageAdminController extends Controller
             return redirect()->back()->with('success', 'Storage enabled. For WebDAV, use the Encore Cloud login email and password.');
         } catch (Throwable $exception) {
             report($exception);
-            return redirect()->back()->with('error', 'Unable to enable storage. Check the configured storage root and PHP write permissions.');
+            return redirect()->back()->with('error', strpos($exception->getMessage(), 'storage path needs relocation') !== false ? $exception->getMessage() : 'Unable to enable storage. Check the configured storage root and PHP write permissions.');
         }
     }
 
@@ -423,7 +423,7 @@ class UserStorageAdminController extends Controller
             'status' => 'enabled',
             'web_disk_enabled' => false,
             'web_disk_username' => 'ecuser' . $user->id,
-            'web_disk_directory' => $settings->base_directory . '/users/user-' . $user->id,
+            'web_disk_directory' => \App\Services\StorageLayout::defaultDirectory($user, $settings->base_directory),
             'web_disk_access' => 'read_write',
         ]);
     }

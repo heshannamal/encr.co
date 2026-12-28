@@ -46,6 +46,7 @@ class StorageDavTest extends TestCase
         $configuration = require dirname(__DIR__, 2) . '/config/user_storage.php';
         $configuration['driver'] = 'native';
         $configuration['base_directory'] = 'enco-cloud';
+        $configuration['personal_directory'] = null;
         $configuration['local_root_path'] = $this->temporary;
         $configuration['encore_media_directory'] = 'media';
         $configuration['encore_media_admin_user_id'] = 99;
@@ -325,6 +326,131 @@ class StorageDavTest extends TestCase
         $this->assertSame(16106127360, $profile->quota_bytes);
         $this->assertSame(5368709120, UserStorageSetting::first()->max_upload_bytes);
         $this->assertSame('dedicated-storage/users/user-2', $profile->web_disk_directory);
+    }
+
+
+    public function test_named_personal_folders_are_stable_and_isolated()
+    {
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $other = new User(); $other->id = 2; $other->name = 'Kasun Perera';
+        $this->assertSame('user/Kasun-2', $this->drive->profile($other)->web_disk_directory);
+        $root = $this->drive->root($other);
+        $this->assertSame(realpath($this->temporary) . DIRECTORY_SEPARATOR . 'user' . DIRECTORY_SEPARATOR . 'Kasun-2', $root);
+        $other->name = 'Different Name';
+        $this->assertSame($root, $this->drive->root($other));
+        $third = new User(); $third->id = 3; $third->name = 'Kasun';
+        $this->assertSame('user/Kasun-3', $this->drive->profile($third)->web_disk_directory);
+        $this->drive->profile($third)->update(['web_disk_directory' => 'user/Kasun-2']);
+        $this->expectException(\RuntimeException::class);
+        $this->drive->root($third);
+    }
+
+    public function test_legacy_storage_is_not_silently_reassigned()
+    {
+        $root = $this->drive->root($this->user);
+        file_put_contents($root . '/keep.txt', 'keep');
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        try {
+            $this->drive->root($this->user);
+            $this->fail('An unmigrated legacy account must not be opened.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('relocation', $exception->getMessage());
+        }
+        $this->assertSame('enco-cloud/users/user-1', $this->drive->profile($this->user)->web_disk_directory);
+        $this->assertSame('keep', file_get_contents($root . '/keep.txt'));
+    }
+
+    public function test_shared_root_never_exposes_private_folders_even_to_media_admin()
+    {
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        mkdir($this->temporary . '/user/Heshan-1', 0700, true);
+        file_put_contents($this->temporary . '/user/Heshan-1/secret.txt', 'private');
+        mkdir($this->temporary . '/Apparel');
+        $this->drive->profile($this->user)->update(['web_disk_directory' => 'user/Heshan-1']);
+        $admin = new User(); $admin->id = 99;
+        $media = new EncoreMediaService();
+        $names = $media->listDirectory($admin)->pluck('name')->all();
+        $this->assertContains('Apparel', $names);
+        $this->assertNotContains('user', $names);
+        $this->assertNotContains('enco-cloud', $names);
+        $this->assertFalse($media->can($admin, 'user/Heshan-1/secret.txt', 'view'));
+        $media->grant($admin, $this->user, '', ['edit' => true, 'delete' => true]);
+        $this->assertSame(403, $this->dav('GET', 'Encore%20Media/user/Heshan-1/secret.txt')->getStatusCode());
+        $this->assertSame(403, $this->dav('DELETE', 'Encore%20Media/user')->getStatusCode());
+        $this->assertSame(403, $this->dav('MKCOL', 'Encore%20Media/enco-cloud/new')->getStatusCode());
+        $this->assertSame(200, $this->dav('GET', 'My%20Drive/secret.txt')->getStatusCode());
+        $this->expectException(\RuntimeException::class);
+        $media->grant($admin, $this->user, 'user', ['edit' => true, 'delete' => true]);
+    }
+
+    public function test_folder_copy_through_dav_preserves_nested_files_and_empty_folders()
+    {
+        $this->assertSame(201, $this->dav('MKCOL', 'My%20Drive/source')->getStatusCode());
+        $this->assertSame(201, $this->dav('MKCOL', 'My%20Drive/source/empty')->getStatusCode());
+        $this->assertSame(201, $this->dav('PUT', 'My%20Drive/source/child.txt', 'child')->getStatusCode());
+        $response = $this->dav('COPY', 'My%20Drive/source', '', [
+            'Destination' => 'https://storage.example/dav/My%20Drive/duplicate', 'Depth' => 'infinity',
+        ]);
+        $this->assertSame(201, $response->getStatusCode(), $this->body($response));
+        $root = $this->drive->root($this->user);
+        $this->assertSame('child', file_get_contents($root . '/duplicate/child.txt'));
+        $this->assertDirectoryExists($root . '/duplicate/empty');
+        $this->assertSame('child', file_get_contents($root . '/source/child.txt'));
+        $this->assertTrue(UserStorageItem::where('owner_id', 1)->where('relative_path', 'duplicate/child.txt')->exists());
+    }
+
+    public function test_personal_folder_lifecycle_preserves_nested_content()
+    {
+        $folder = $this->drive->createFolder($this->user, 'Original');
+        $child = $this->drive->createFolder($this->user, 'Nested', $folder);
+        file_put_contents($this->drive->absolutePath($this->user, 'Original/Nested/file.txt'), 'hello');
+        $this->drive->syncTree($this->user);
+        $folder = $this->drive->rename($this->user, $folder, 'Renamed');
+        $destination = $this->drive->createFolder($this->user, 'Destination');
+        $folder = $this->drive->move($this->user, $folder, $destination);
+        $copy = $this->drive->copy($this->user, $folder);
+        $this->assertSame('hello', file_get_contents($this->drive->absolutePath($this->user, 'Renamed/Nested/file.txt')));
+        $copy = $this->drive->trash($this->user, $copy);
+        $this->assertFileDoesNotExist($this->drive->absolutePath($this->user, 'Renamed/Nested/file.txt'));
+        $copy = $this->drive->restore($this->user, $copy);
+        $this->assertSame('hello', file_get_contents($this->drive->absolutePath($this->user, 'Renamed/Nested/file.txt')));
+        $copy = $this->drive->trash($this->user, $copy);
+        $path = $this->drive->absolutePath($this->user, $copy->relative_path);
+        $this->drive->deletePermanently($this->user, $copy);
+        $this->assertFileDoesNotExist($path);
+        $this->assertSame('hello', file_get_contents($this->drive->absolutePath($this->user, 'Destination/Renamed/Nested/file.txt')));
+    }
+
+
+    public function test_individually_trashed_child_remains_in_trash_after_parent_restore()
+    {
+        $parent = $this->drive->createFolder($this->user, 'Parent');
+        $child = $this->drive->createFolder($this->user, 'Child', $parent);
+        $child = $this->drive->trash($this->user, $child);
+        $parent = $this->drive->trash($this->user, $parent);
+        $this->drive->restore($this->user, $parent);
+        $this->assertNotNull($child->fresh()->trashed_at);
+        $this->assertFileDoesNotExist($this->drive->absolutePath($this->user, 'Parent/Child'));
+        $this->drive->restore($this->user, $child->fresh());
+        $this->assertDirectoryExists($this->drive->absolutePath($this->user, 'Parent/Child'));
+    }
+
+
+    public function test_browser_folder_upload_creates_nested_personal_directories()
+    {
+        $upload = $this->drive->startUpload($this->user, [
+            'name' => 'file.txt', 'size' => 5, 'relative_directory' => 'Folder/Subfolder',
+        ]);
+        $path = $this->temporary . '/test-upload.txt';
+        file_put_contents($path, 'hello');
+        $chunk = new \Illuminate\Http\UploadedFile($path, 'file.txt', 'text/plain', null, true);
+        $upload = $this->drive->storeChunk($this->user, $upload, 0, $chunk);
+        $item = $this->drive->completeUpload($this->user, $upload);
+        $this->assertSame('Folder/Subfolder/file.txt', $item->relative_path);
+        $this->assertSame('hello', file_get_contents($this->drive->absolutePath($this->user, $item->relative_path)));
     }
 
     public function test_native_storage_does_not_create_missing_root()

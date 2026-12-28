@@ -15,6 +15,7 @@ class EncoreMediaService
     const INTERNAL_DIRECTORIES = ['.trash'];
 
     private $permissionCache = [];
+    private $privateTopLevels;
 
     public function adminUserId()
     {
@@ -30,6 +31,9 @@ class EncoreMediaService
     {
         $configured = trim((string) config('user_storage.encore_media_directory', 'EncoreStorage/Encore Media'));
 
+        if (StorageLayout::sharesStorageRoot() && StorageLayout::personalDirectory() === null) {
+            throw new RuntimeException('Root-level Encore Media requires USER_STORAGE_PERSONAL_DIRECTORY.');
+        }
         if ($configured === '') {
             throw new RuntimeException('The Encore Media directory is not configured.');
         }
@@ -50,6 +54,12 @@ class EncoreMediaService
             throw new RuntimeException('The Encore Media directory is not available.');
         }
 
+        if (config('user_storage.driver') === 'native') {
+            $base = realpath(config('user_storage.local_root_path'));
+            if ($base !== false && $base === $real && !StorageLayout::sharesStorageRoot()) {
+                throw new RuntimeException('Use USER_STORAGE_ENCORE_MEDIA_DIRECTORY=. and configure a personal directory to share the storage root.');
+            }
+        }
         return rtrim($real, DIRECTORY_SEPARATOR);
     }
 
@@ -76,11 +86,10 @@ class EncoreMediaService
 
         $parts = [];
         foreach (explode('/', $path) as $part) {
-            $part = trim($part);
             if ($part === '' || $part === '.') {
                 continue;
             }
-            if ($part === '..' || strpos($part, "\0") !== false) {
+            if (strpos($part, '.') === 0 || strpos($part, "\0") !== false || strpos($part, ':') !== false) {
                 throw new RuntimeException('Invalid Encore Media path.');
             }
             $parts[] = $part;
@@ -90,7 +99,26 @@ class EncoreMediaService
             throw new RuntimeException('Hidden Encore Media paths are not available.');
         }
 
-        return implode('/', $parts);
+        $relative = implode('/', $parts);
+        if ($this->isPrivatePath($relative)) {
+            throw new RuntimeException('Personal storage is not part of Encore Media.');
+        }
+
+        return $relative;
+    }
+
+    public function isPrivatePath($relativePath)
+    {
+        if (!StorageLayout::sharesStorageRoot() || $relativePath === '') {
+            return false;
+        }
+
+        if ($this->privateTopLevels === null) {
+            $this->privateTopLevels = StorageLayout::privateTopLevels();
+        }
+
+        $top = explode('/', trim(str_replace('\\', '/', $relativePath), '/'))[0];
+        return in_array(strtolower(trim($top)), $this->privateTopLevels, true);
     }
 
     public function listDirectory(User $user, $relativePath = '', $search = '')
@@ -118,7 +146,11 @@ class EncoreMediaService
                 continue;
             }
 
-            $itemPath = $this->normaliseRelativePath(($relativePath ? $relativePath . '/' : '') . $name);
+            try {
+                $itemPath = $this->normaliseRelativePath(($relativePath ? $relativePath . '/' : '') . $name);
+            } catch (RuntimeException $exception) {
+                continue;
+            }
             $isDirectory = is_dir($absolute);
 
             if ($isDirectory) {
@@ -176,11 +208,16 @@ class EncoreMediaService
 
     public function canTraverse(User $user, $relativePath)
     {
+        try {
+            $relativePath = $this->normaliseRelativePath($relativePath);
+        } catch (RuntimeException $exception) {
+            return false;
+        }
+
         if ($this->isAdmin($user)) {
             return true;
         }
 
-        $relativePath = $this->normaliseRelativePath($relativePath);
         if ($this->can($user, $relativePath, 'view')) {
             return true;
         }
@@ -195,6 +232,12 @@ class EncoreMediaService
 
     public function can(User $user, $relativePath, $ability = 'view')
     {
+        try {
+            $relativePath = $this->normaliseRelativePath($relativePath);
+        } catch (RuntimeException $exception) {
+            return false;
+        }
+
         if ($this->isAdmin($user)) {
             return true;
         }
@@ -208,7 +251,6 @@ class EncoreMediaService
             return false;
         }
 
-        $relativePath = $this->normaliseRelativePath($relativePath);
         $column = $columns[$ability];
 
         return $this->activePermissions($user)->contains(function ($permission) use ($relativePath, $column) {
@@ -239,13 +281,14 @@ class EncoreMediaService
         $this->assertCan($user, $parentPath, 'edit');
 
         $name = $this->safeName($name);
+        $this->normaliseRelativePath(($parentPath ? $parentPath . '/' : '') . $name);
         $parent = $this->existingPath($parentPath);
         if (!is_dir($parent)) {
             throw new RuntimeException('The destination folder is not available.');
         }
 
         $target = $parent . DIRECTORY_SEPARATOR . $name;
-        if (file_exists($target)) {
+        if (file_exists($target) || is_link($target)) {
             throw new RuntimeException('A file or folder with this name already exists.');
         }
         if (!mkdir($target, 0750, true) && !is_dir($target)) {
@@ -264,6 +307,7 @@ class EncoreMediaService
         }
 
         $name = $this->safeName($file->getClientOriginalName());
+        $this->normaliseRelativePath(($parentPath ? $parentPath . '/' : '') . $name);
         $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
         $settings = UserStorageSetting::first();
         $blocked = $settings
@@ -278,7 +322,7 @@ class EncoreMediaService
         if (!is_dir($parent)) {
             throw new RuntimeException('The upload destination is not available.');
         }
-        if (file_exists($parent . DIRECTORY_SEPARATOR . $name)) {
+        if (file_exists($parent . DIRECTORY_SEPARATOR . $name) || is_link($parent . DIRECTORY_SEPARATOR . $name)) {
             throw new RuntimeException('A file with this name already exists.');
         }
 
@@ -299,7 +343,7 @@ class EncoreMediaService
         $destinationRelative = $this->normaliseRelativePath(($parentPath ? $parentPath . '/' : '') . $newName);
         $destination = dirname($source) . DIRECTORY_SEPARATOR . $newName;
 
-        if (file_exists($destination)) {
+        if (file_exists($destination) || is_link($destination)) {
             throw new RuntimeException('A file or folder with this name already exists.');
         }
         if (!@rename($source, $destination)) {
@@ -334,6 +378,9 @@ class EncoreMediaService
 
         $source = $this->existingPath($relativePath);
         $trash = $this->root() . DIRECTORY_SEPARATOR . '.trash';
+        if (is_link($trash)) {
+            throw new RuntimeException('Invalid Encore Media trash directory.');
+        }
         if (!is_dir($trash) && !mkdir($trash, 0750, true) && !is_dir($trash)) {
             throw new RuntimeException('Unable to create the Encore Media trash directory.');
         }
@@ -366,6 +413,7 @@ class EncoreMediaService
         $canEdit = !empty($abilities['edit']);
         $canDelete = !empty($abilities['delete']);
 
+        unset($this->permissionCache[(int) $recipient->id]);
         return EncoreMediaPermission::updateOrCreate(
             [
                 'user_id' => $recipient->id,
@@ -390,6 +438,7 @@ class EncoreMediaService
         }
 
         $permission->update(['active' => false]);
+        unset($this->permissionCache[(int) $permission->user_id]);
     }
 
     public function activePermissions(User $user)
@@ -401,7 +450,14 @@ class EncoreMediaService
                 ->where(function ($query) {
                     $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
                 })
-                ->get();
+                ->get()->filter(function ($permission) {
+                    try {
+                        $this->normaliseRelativePath($permission->relative_path);
+                        return true;
+                    } catch (RuntimeException $exception) {
+                        return false;
+                    }
+                });
         }
 
         return $this->permissionCache[$userId];
@@ -414,6 +470,14 @@ class EncoreMediaService
         $candidate = $relativePath === ''
             ? $root
             : $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+
+        $check = $root;
+        foreach ($relativePath === '' ? [] : explode('/', $relativePath) as $part) {
+            $check .= DIRECTORY_SEPARATOR . $part;
+            if (is_link($check)) {
+                throw new RuntimeException('Symbolic links are not available in Encore Media.');
+            }
+        }
 
         $real = realpath($candidate);
         if ($real === false || !$this->insideRoot($real, $root)) {

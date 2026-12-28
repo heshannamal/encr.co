@@ -35,7 +35,7 @@ class RecalculateUserStorageUsage extends Command
             foreach ($items as $profile) {
                 try {
                     $oldPercent = $profile->usage_percent;
-                    $usedBytes = $usage->calculate($profile->web_disk_directory);
+                    $usedBytes = $usage->calculate($profile->web_disk_directory, $profile->user_id);
 
                     $profile->update([
                         'used_bytes' => $usedBytes,

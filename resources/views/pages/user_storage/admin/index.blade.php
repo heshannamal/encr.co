@@ -849,7 +849,7 @@
                                         $status = $profile ? $profile->status : 'unconfigured';
                                         $directory = $profile && $profile->web_disk_directory
                                             ? $profile->web_disk_directory
-                                            : $settings->base_directory . '/users/user-' . $user->id;
+                                            : \App\Services\StorageLayout::defaultDirectory($user, $settings->base_directory);
                                         $username = $profile && $profile->web_disk_username
                                             ? $profile->web_disk_username
                                             : 'ecuser' . $user->id;
@@ -1134,6 +1134,10 @@
                         @if ($nativeStorage)
                             <h3><i class="fas fa-server mr-2"></i>{{ __('Native Storage & WebDAV') }}</h3>
                             <div class="storage-health-row"><span>{{ __('Filesystem root') }}</span><strong>{{ config('user_storage.local_root_path') }}</strong></div>
+                            @if(config('user_storage.personal_directory'))
+                                <div class="storage-health-row"><span>{{ __('Personal folders') }}</span><strong>{{ config('user_storage.personal_directory') }}/FirstName-ID</strong></div>
+                            @endif
+                            <div class="storage-health-row"><span>{{ __('Encore Media directory') }}</span><strong>{{ config('user_storage.encore_media_directory') }}</strong></div>
                             <div class="storage-health-row"><span>{{ __('Root writable') }}</span><span class="storage-badge {{ $localStorageReady ? 'enabled' : 'disabled' }}">{{ $localStorageReady ? __('Ready') : __('Check permissions') }}</span></div>
                             <div class="storage-health-row"><span>{{ __('WebDAV server') }}</span><strong>{{ $davEnabled ? ($davAvailable ? __('Enabled') : __('SabreDAV missing')) : __('Disabled') }}</strong></div>
                             <div class="storage-health-row"><span>{{ __('HTTPS required') }}</span><strong>{{ config('user_storage.dav.allow_http') ? __('No (local testing only)') : __('Yes') }}</strong></div>

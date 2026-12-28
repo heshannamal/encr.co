@@ -20,14 +20,7 @@ class Tree extends \Sabre\DAV\Tree
 
     public function copy($sourcePath, $destinationPath, int $depth = \Sabre\DAV\Server::DEPTH_INFINITY)
     {
-        $this->storage->checkTransfer($sourcePath, $destinationPath, false);
-        // File copies stream through put(), including quota and file-type validation.
-        $stream = fopen($this->storage->readPath($sourcePath), 'rb');
-        try {
-            $this->storage->put($destinationPath, $stream);
-        } finally {
-            fclose($stream);
-        }
+        $this->storage->copy($sourcePath, $destinationPath, $depth);
         $this->markDirty('');
     }
 }

@@ -25,7 +25,7 @@ class EncoreMediaController extends Controller
         $user = auth()->user();
         abort_unless($this->media->isAvailableTo($user), 403);
 
-        $path = $this->media->normaliseRelativePath($request->input('path', ''));
+        $path = $this->requestPath($request->input('path', ''));
         $storageError = null;
 
         try {
@@ -144,7 +144,7 @@ class EncoreMediaController extends Controller
     {
         $this->authorizeStorage();
 
-        $path = $this->media->normaliseRelativePath($request->query('path'));
+        $path = $this->requestPath($request->query('path'));
         abort_unless($this->media->can(auth()->user(), $path, 'view'), 403);
 
         $absolute = $this->media->existingPath($path);
@@ -159,7 +159,7 @@ class EncoreMediaController extends Controller
     {
         $this->authorizeStorage();
 
-        $path = $this->media->normaliseRelativePath($request->query('path'));
+        $path = $this->requestPath($request->query('path'));
         abort_unless($this->media->can(auth()->user(), $path, 'view'), 403);
 
         $absolute = $this->media->existingPath($path);
@@ -211,11 +211,20 @@ class EncoreMediaController extends Controller
         $this->authorizeStorage();
         abort_unless($this->media->isAdmin(auth()->user()), 403);
 
-        $path = $this->media->normaliseRelativePath($request->input('path', $permission->relative_path));
+        $path = $this->requestPath($request->input('path', $permission->relative_path));
 
         return $this->redirectAction($path, function () use ($permission) {
             $this->media->revoke(auth()->user(), $permission);
         }, 'Encore Media access revoked.');
+    }
+
+    private function requestPath($path)
+    {
+        try {
+            return $this->media->normaliseRelativePath($path);
+        } catch (RuntimeException $exception) {
+            abort(403, $exception->getMessage());
+        }
     }
 
     private function authorizeStorage()
@@ -239,7 +248,7 @@ class EncoreMediaController extends Controller
 
     private function redirectTo($path)
     {
-        $path = $this->media->normaliseRelativePath($path);
+        $path = $this->requestPath($path);
 
         return redirect()->route('user-storage.encore-media.index', $path ? ['path' => $path] : []);
     }

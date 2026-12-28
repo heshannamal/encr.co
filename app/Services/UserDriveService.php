@@ -42,7 +42,7 @@ class UserDriveService
             'status' => 'enabled',
             'web_disk_enabled' => false,
             'web_disk_username' => 'ecuser' . $user->id,
-            'web_disk_directory' => $settings->base_directory . '/users/user-' . $user->id,
+            'web_disk_directory' => StorageLayout::defaultDirectory($user, $settings->base_directory),
             'web_disk_access' => 'read_write',
         ]);
     }
@@ -62,14 +62,19 @@ class UserDriveService
 
         $relativeRoot = $profile->web_disk_directory;
         if (!$relativeRoot) {
-            $relativeRoot = config('user_storage.base_directory') . '/users/user-' . $user->id;
+            $relativeRoot = StorageLayout::defaultDirectory($user, config('user_storage.base_directory'));
         }
 
         $root = rtrim($localRoot, '/\\') . DIRECTORY_SEPARATOR
             . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, trim($relativeRoot, '/\\'));
 
         if (config('user_storage.driver') === 'native') {
-            $root = $this->nativePersonalRoot($localRoot, $relativeRoot);
+            $root = $this->nativePersonalRoot($localRoot, $relativeRoot, $user->id);
+        }
+
+        if (config('user_storage.driver') === 'native' && StorageLayout::personalDirectory() !== null
+            && !is_dir($root) && UserStorageItem::where('owner_id', $user->id)->exists()) {
+            throw new RuntimeException('The saved personal directory is missing. Restore or relocate it before syncing.');
         }
 
         if (!is_dir($root) && !@mkdir($root, 0750, true) && !is_dir($root)) {
@@ -94,27 +99,17 @@ class UserDriveService
     }
 
     // Never create a missing mount or follow a symlink into a different user's files.
-    private function nativePersonalRoot($localRoot, $relativeRoot)
+    private function nativePersonalRoot($localRoot, $relativeRoot, $userId)
     {
+        StorageLayout::assertPersonalDirectory($relativeRoot, $userId);
         $base = realpath($localRoot);
-        if ($base === false || !is_dir($base)) {
-            throw new RuntimeException('The configured storage root does not exist. Check the storage volume and USER_STORAGE_LOCAL_ROOT_PATH.');
-        }
-
-        $relativeRoot = str_replace('\\', '/', (string) $relativeRoot);
-        $candidate = $base;
-        foreach (explode('/', $relativeRoot) as $part) {
-            if ($part === '' || $part === '.' || $part === '..' || strpos($part, "\0") !== false || strpos($part, ':') !== false) {
-                throw new RuntimeException('Invalid personal storage directory.');
-            }
-            $candidate .= DIRECTORY_SEPARATOR . $part;
-            if (is_link($candidate)) {
-                throw new RuntimeException('Personal storage may not use symbolic links.');
-            }
-        }
+        $candidate = StorageLayout::physicalDirectory($relativeRoot, $localRoot);
 
         $media = (string) config('user_storage.encore_media_directory');
-        if ($media !== '') {
+        if (StorageLayout::sharesStorageRoot() && StorageLayout::personalDirectory() === null) {
+            throw new RuntimeException('Root-level Encore Media requires USER_STORAGE_PERSONAL_DIRECTORY.');
+        }
+        if ($media !== '' && !StorageLayout::sharesStorageRoot()) {
             $absolute = preg_match('/^(?:[A-Za-z]:|[\\\\\\/])/', $media)
                 ? $media : $base . DIRECTORY_SEPARATOR . $media;
             $mediaPath = realpath($absolute) ?: $absolute;
@@ -177,6 +172,9 @@ class UserDriveService
 
         $seen = [];
         $entries = scandir($absoluteDirectory);
+        if ($entries === false) {
+            throw new RuntimeException('Unable to read the storage directory.');
+        }
 
         foreach ($entries as $name) {
             if ($name === '.' || $name === '..') {
@@ -274,6 +272,9 @@ class UserDriveService
 
         if ($parent) {
             $this->assertOwner($user, $parent);
+            if (!$parent->is_directory || $parent->trashed_at) {
+                throw new RuntimeException('The destination is not an active folder.');
+            }
         }
 
         $relativePath = ltrim($parentPath . '/' . $name, '/');
@@ -307,9 +308,12 @@ class UserDriveService
     public function rename(User $user, UserStorageItem $item, $newName)
     {
         $this->assertOwner($user, $item);
+        if ($item->trashed_at) {
+            throw new RuntimeException('Restore the item before renaming.');
+        }
         $newName = $this->safeName($newName);
         $oldRelative = $item->relative_path;
-        $parentPath = trim(dirname($oldRelative), '.');
+        $parentPath = dirname($oldRelative) === '.' ? '' : dirname($oldRelative);
         $newRelative = ltrim(($parentPath ? $parentPath . '/' : '') . $newName, '/');
 
         $source = $this->absolutePath($user, $oldRelative);
@@ -343,6 +347,9 @@ class UserDriveService
     public function move(User $user, UserStorageItem $item, UserStorageItem $destination = null)
     {
         $this->assertOwner($user, $item);
+        if ($item->trashed_at) {
+            throw new RuntimeException('Restore the item before moving.');
+        }
         if ($destination) {
             $this->assertOwner($user, $destination);
             if (!$destination->is_directory || $destination->trashed_at) {
@@ -385,10 +392,16 @@ class UserDriveService
     public function copy(User $user, UserStorageItem $item, UserStorageItem $destination = null)
     {
         $this->assertOwner($user, $item);
+        if ($item->trashed_at) {
+            throw new RuntimeException('Restore the item before copying.');
+        }
         if ($destination) {
             $this->assertOwner($user, $destination);
-            if (!$destination->is_directory) {
-                throw new RuntimeException('The destination is not a folder.');
+            if (!$destination->is_directory || $destination->trashed_at) {
+                throw new RuntimeException('The destination is not an active folder.');
+            }
+            if ($destination->id === $item->id || strpos($destination->relative_path . '/', $item->relative_path . '/') === 0) {
+                throw new RuntimeException('A folder cannot be copied inside itself.');
             }
         }
 
@@ -398,11 +411,36 @@ class UserDriveService
         $source = $this->absolutePath($user, $item->relative_path);
         $target = $this->absolutePath($user, $relative);
 
-        if ($item->is_directory) {
-            $this->copyDirectory($source, $target);
-        } elseif (!copy($source, $target)) {
-            throw new RuntimeException('Unable to copy the file.');
-        }
+        DB::transaction(function () use ($user, $item, $source, $target) {
+            $profile = UserStorageProfile::where('user_id', $user->id)->lockForUpdate()->firstOrFail();
+            if ($this->refreshUsage($user) + $this->directorySize($source) > $profile->quota_bytes) {
+                throw new RuntimeException('Personal storage quota exceeded.');
+            }
+            if (!file_exists($source) || file_exists($target) || is_link($target)) {
+                throw new RuntimeException('The source is missing or the destination already exists.');
+            }
+            $staging = $this->absolutePath($user, '.uploads/copy-' . Str::uuid());
+            if (!mkdir($staging, 0750)) {
+                throw new RuntimeException('Unable to stage the copy.');
+            }
+            $temporary = $staging . DIRECTORY_SEPARATOR . 'item';
+            try {
+                if ($item->is_directory) {
+                    $this->copyDirectory($source, $temporary);
+                } elseif (!copy($source, $temporary)) {
+                    throw new RuntimeException('Unable to copy the file.');
+                }
+                if ($this->directorySize($this->root($user)) > $profile->quota_bytes) {
+                    throw new RuntimeException('Personal storage quota exceeded.');
+                }
+                if (file_exists($target) || is_link($target) || !rename($temporary, $target)) {
+                    throw new RuntimeException('Unable to save the copy without overwriting another item.');
+                }
+            } finally {
+                $this->deletePath($staging);
+            }
+            $this->refreshUsage($user);
+        });
 
         $this->syncDirectory($user, $destination);
         $copy = UserStorageItem::where('owner_id', $user->id)
@@ -430,7 +468,7 @@ class UserDriveService
         $trashRelative = '.trash/' . $item->uuid . '-' . $item->name;
         $target = $this->absolutePath($user, $trashRelative);
 
-        if (file_exists($source) && !rename($source, $target)) {
+        if (!file_exists($source) || file_exists($target) || !rename($source, $target)) {
             throw new RuntimeException('Unable to move the item to trash.');
         }
 
@@ -438,6 +476,7 @@ class UserDriveService
         DB::transaction(function () use ($item, $oldRelative, $trashRelative) {
             $item->update([
                 'original_relative_path' => $oldRelative,
+                'parent_id' => null,
                 'relative_path' => $trashRelative,
                 'trashed_at' => now(),
             ]);
@@ -457,7 +496,7 @@ class UserDriveService
         }
 
         $original = $item->original_relative_path ?: $item->name;
-        $parentDirectory = trim(dirname($original), '.');
+        $parentDirectory = dirname($original) === '.' ? '' : dirname($original);
         $name = $this->uniqueName($user, $parentDirectory, basename($original));
         $restoredRelative = ltrim(($parentDirectory ? $parentDirectory . '/' : '') . $name, '/');
 
@@ -467,12 +506,12 @@ class UserDriveService
         if (!is_dir($targetDirectory)) {
             @mkdir($targetDirectory, 0750, true);
         }
-        if (file_exists($source) && !rename($source, $target)) {
-            throw new RuntimeException('Unable to restore the item.');
+        if (!file_exists($source) || !rename($source, $target)) {
+            throw new RuntimeException('Unable to restore the item; the trash file may be missing.');
         }
 
         $oldTrashRelative = $item->relative_path;
-        $restoredParentPath = trim(dirname($restoredRelative), '.');
+        $restoredParentPath = dirname($restoredRelative) === '.' ? '' : dirname($restoredRelative);
         $restoredParent = $restoredParentPath
             ? UserStorageItem::where('owner_id', $user->id)
                 ->where('relative_path', $restoredParentPath)
@@ -505,6 +544,10 @@ class UserDriveService
 
         $path = $this->absolutePath($user, $item->relative_path);
         $this->deletePath($path);
+        if (file_exists($path) || is_link($path)) {
+            throw new RuntimeException('Unable to permanently delete all files in the item.');
+        }
+        $this->deleteStoredVersions($user, $item);
         $this->activity($user, $item, 'deleted_permanently');
         $this->removeMetadata($item);
         $this->refreshUsage($user);
@@ -572,8 +615,8 @@ class UserDriveService
         if (!empty($data['parent_id'])) {
             $parent = UserStorageItem::findOrFail($data['parent_id']);
             $this->assertOwner($user, $parent);
-            if (!$parent->is_directory) {
-                throw new RuntimeException('The upload destination is not a folder.');
+            if (!$parent->is_directory || $parent->trashed_at) {
+                throw new RuntimeException('The upload destination is not an active folder.');
             }
         }
 
@@ -585,8 +628,8 @@ class UserDriveService
         if (!empty($data['replace_item_id'])) {
             $replacement = UserStorageItem::findOrFail($data['replace_item_id']);
             $this->assertOwner($user, $replacement);
-            if ($replacement->is_directory) {
-                throw new RuntimeException('Folders cannot be replaced.');
+            if ($replacement->is_directory || $replacement->trashed_at) {
+                throw new RuntimeException('Folders and trashed files cannot be replaced.');
             }
         }
 
@@ -620,7 +663,7 @@ class UserDriveService
         // database calculate the expiry so later database comparisons use the
         // same clock that stored the value.
         UserStorageUpload::whereKey($upload->getKey())->update([
-            'expires_at' => DB::raw('DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 1 DAY)'),
+            'expires_at' => $this->uploadExpiryExpression(),
         ]);
 
         return $upload->fresh();
@@ -689,7 +732,7 @@ class UserDriveService
         // chunk. The database owns this timestamp to avoid PHP/DB timezone drift.
         UserStorageUpload::whereKey($upload->getKey())->update([
             'uploaded_chunks' => $uploadedChunks,
-            'expires_at' => DB::raw('DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 1 DAY)'),
+            'expires_at' => $this->uploadExpiryExpression(),
         ]);
 
         return $upload->fresh();
@@ -784,6 +827,9 @@ class UserDriveService
                 : null;
 
             if ($replacement) {
+                if ($replacement->trashed_at || $replacement->is_directory) {
+                    throw new RuntimeException('The replacement file is no longer available.');
+                }
                 $this->createVersion($user, $replacement);
                 $relativePath = $replacement->relative_path;
                 $destination = $this->absolutePath($user, $relativePath);
@@ -798,6 +844,9 @@ class UserDriveService
                 $parent = $upload->parent_id
                     ? UserStorageItem::where('owner_id', $user->id)->findOrFail($upload->parent_id)
                     : null;
+                if ($parent && (!$parent->is_directory || $parent->trashed_at)) {
+                    throw new RuntimeException('The upload destination is no longer available.');
+                }
                 $parentPath = $parent ? $parent->relative_path : '';
                 $name = $this->uniqueName($user, $parentPath, $upload->original_name);
                 $relativePath = ltrim(($parentPath ? $parentPath . '/' : '') . $name, '/');
@@ -906,7 +955,12 @@ class UserDriveService
         foreach ($uploads as $upload) {
             $user = User::find($upload->user_id);
             if ($user) {
-                $this->deletePath($this->absolutePath($user, $upload->temporary_path));
+                try {
+                    $this->deletePath($this->absolutePath($user, $upload->temporary_path));
+                } catch (RuntimeException $exception) {
+                    // A disabled or unmigrated profile must not prevent other users' cleanup.
+                    continue;
+                }
             }
             $upload->delete();
         }
@@ -1027,6 +1081,13 @@ class UserDriveService
         }
     }
 
+    private function uploadExpiryExpression()
+    {
+        return DB::raw(DB::connection()->getDriverName() === 'sqlite'
+            ? "datetime(CURRENT_TIMESTAMP, '+1 day')"
+            : 'DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 1 DAY)');
+    }
+
     private function uploadHasExpired(UserStorageUpload $upload)
     {
         return UserStorageUpload::whereKey($upload->getKey())
@@ -1072,6 +1133,9 @@ class UserDriveService
         }
 
         foreach ($item->children()->get() as $child) {
+            if (strpos($child->relative_path, $oldPrefix . '/') !== 0) {
+                continue;
+            }
             $child->update([
                 'relative_path' => $newPrefix . substr($child->relative_path, strlen($oldPrefix)),
                 'trashed_at' => null,
@@ -1080,9 +1144,35 @@ class UserDriveService
         }
     }
 
+    private function deleteStoredVersions(User $user, UserStorageItem $item)
+    {
+        foreach ($item->children()->get() as $child) {
+            if ($child->trashed_at && strpos($child->relative_path, $item->relative_path . '/') !== 0) {
+                continue;
+            }
+            $this->deleteStoredVersions($user, $child);
+        }
+        foreach (UserStorageVersion::where('item_id', $item->id)->get() as $version) {
+            $relative = (string) $version->relative_path;
+            if (strpos($relative, '.versions/' . $item->uuid . '/') !== 0) {
+                throw new RuntimeException('Invalid stored version path.');
+            }
+            $path = $this->absolutePath($user, $relative);
+            $this->deletePath($path);
+            if (file_exists($path) || is_link($path)) {
+                throw new RuntimeException('Unable to remove a stored file version.');
+            }
+        }
+    }
+
     private function removeMetadata(UserStorageItem $item)
     {
         foreach ($item->children()->get() as $child) {
+            if ($child->trashed_at && strpos($child->relative_path, $item->relative_path . '/') !== 0) {
+                // Older releases retained parent_id on individually trashed items.
+                $child->update(['parent_id' => null]);
+                continue;
+            }
             $this->removeMetadata($child);
         }
 
@@ -1114,8 +1204,12 @@ class UserDriveService
     {
         $name = trim((string) $name);
 
-        if ($name === '' || $name === '.' || $name === '..' || preg_match('/[\/\\\\\x00-\x1F]/', $name)) {
+        if ($name === '' || strpos($name, '.') === 0 || preg_match('/[\/\\\\\x00-\x1F]/', $name)) {
             throw new RuntimeException('The file or folder name is invalid.');
+        }
+
+        if (config('user_storage.driver') === 'native' && (preg_match('/[\\x7f:*?"<>|]/', $name) || substr($name, -1) === '.')) {
+            throw new RuntimeException('Use a Windows-compatible file or folder name.');
         }
 
         if (strlen($name) > 240) {
@@ -1182,11 +1276,15 @@ class UserDriveService
 
     private function copyDirectory($source, $destination)
     {
-        if (!is_dir($destination) && !mkdir($destination, 0750, true)) {
+        if (!mkdir($destination, 0750)) {
             throw new RuntimeException('Unable to create the destination folder.');
         }
 
-        foreach (scandir($source) as $name) {
+        $names = scandir($source);
+        if ($names === false) {
+            throw new RuntimeException('Unable to read the source folder.');
+        }
+        foreach ($names as $name) {
             if ($name === '.' || $name === '..') {
                 continue;
             }
@@ -1195,7 +1293,7 @@ class UserDriveService
             $to = $destination . DIRECTORY_SEPARATOR . $name;
 
             if (is_link($from)) {
-                continue;
+                throw new RuntimeException('A folder containing symbolic links cannot be copied.');
             }
             if (is_dir($from)) {
                 $this->copyDirectory($from, $to);
@@ -1207,7 +1305,7 @@ class UserDriveService
 
     private function deletePath($path)
     {
-        if (!file_exists($path)) {
+        if (!file_exists($path) && !is_link($path)) {
             return;
         }
         if (is_file($path) || is_link($path)) {

@@ -17,6 +17,9 @@ return [
     // Relative to the configured local storage root.
     'base_directory' => env('USER_STORAGE_BASE_DIRECTORY', 'enco-cloud'),
 
+    // Optional native layout: <personal_directory>/<first_name>-<id>.
+    'personal_directory' => env('USER_STORAGE_PERSONAL_DIRECTORY'),
+
     // Absolute, private filesystem root for personal files and usage scans.
     'local_root_path' => env('USER_STORAGE_LOCAL_ROOT_PATH', storage_path('app')),
 
