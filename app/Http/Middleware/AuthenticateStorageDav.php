@@ -46,10 +46,14 @@ class AuthenticateStorageDav
         if ((int) $user->id !== 1 && !$user->can('view file storage')) {
             return response('Storage access is not permitted.', 403);
         }
-        $profile = app(UserDriveService::class)->profile($user);
+        $drive = app(UserDriveService::class);
+        $profile = $drive->profile($user);
         if ($profile->status !== 'enabled') {
             return response('Storage access is disabled.', 403);
         }
+        // A missing personal directory should be created on the first authorized DAV access.
+        // Leave shared media available when a saved personal folder needs relocation.
+        $drive->ensurePersonalFolderOnAccess($user);
         $request->setUserResolver(function () use ($user) { return $user; });
 
         return $next($request);

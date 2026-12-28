@@ -26,6 +26,7 @@ class EncoreMediaController extends Controller
         abort_unless($this->media->isAvailableTo($user), 403);
 
         $path = $this->requestPath($request->input('path', ''));
+        $personalStorageError = app(\App\Services\UserDriveService::class)->ensurePersonalFolderOnAccess($user);
         $storageError = null;
 
         try {
@@ -69,6 +70,7 @@ class EncoreMediaController extends Controller
             'shareUsers' => $shareUsers,
             'folderPermissions' => $folderPermissions,
             'storageError' => $storageError,
+            'personalStorageError' => $personalStorageError,
         ]);
     }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
+use App\Services\UserDriveService;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 
@@ -73,6 +74,17 @@ class LoginController extends Controller
      */
     protected function authenticated(Request $request, $user)
     {
+        // Native storage provisioning is best effort; a disconnected storage
+        // volume must never prevent a successful EC sign-in.
+        if (config('user_storage.driver') === 'native' && $user instanceof User) {
+            try {
+                if ((int) $user->id === 1 || $user->can('view file storage')) {
+                    app(UserDriveService::class)->ensurePersonalFolderOnAccess($user);
+                }
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
 
         return redirect()->intended($this->redirectPath());
     }

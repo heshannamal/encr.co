@@ -445,6 +445,9 @@
             @if(session('error'))
                 <div class="cleanup-alert error">{{ session('error') }}</div>
             @endif
+            @if(!empty($storageError))
+                <div class="cleanup-alert error">{{ $storageError }}</div>
+            @endif
             @if($errors->any())
                 <div class="cleanup-alert error">{{ $errors->first() }}</div>
             @endif

@@ -375,6 +375,7 @@
             @if (session('success'))<div class="media-alert success">{{ session('success') }}</div>@endif
             @if (session('error'))<div class="media-alert error">{{ session('error') }}</div>@endif
             @if (!empty($storageError))<div class="media-alert error">{{ $storageError }}</div>@endif
+            @if (!empty($personalStorageError) && $personalStorageError !== $storageError)<div class="media-alert error">{{ $personalStorageError }}</div>@endif
             @if ($errors->any())<div class="media-alert error">{{ $errors->first() }}</div>@endif
 
             <div class="media-heading-row">

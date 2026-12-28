@@ -124,7 +124,6 @@ class UserDriveService
             return array_replace($result, ['state' => 'disabled', 'message' => 'Your storage account is disabled or suspended.']);
         }
 
-        $hasSavedItems = StorageLayout::personalDirectory() !== null && UserStorageItem::where('owner_id', $user->id)->exists();
         try {
             $path = $this->nativePersonalRoot(config('user_storage.local_root_path'), $relative, $user->id);
 
@@ -132,7 +131,7 @@ class UserDriveService
                 if (file_exists($path)) {
                     throw new RuntimeException('The personal folder path is occupied by a file.');
                 }
-                if ($hasSavedItems) {
+                if (StorageLayout::personalDirectory() !== null && UserStorageItem::where('owner_id', $user->id)->exists()) {
                     throw new RuntimeException('The saved personal directory is missing. Restore or relocate it before creating a folder.');
                 }
 
@@ -173,6 +172,34 @@ class UserDriveService
             ]);
         } catch (RuntimeException $exception) {
             return array_replace($result, ['message' => $exception->getMessage()]);
+        }
+    }
+
+    /**
+     * Provision on entry to Encore Cloud, without changing disabled accounts or
+     * interrupting unrelated application access if the storage volume is offline.
+     * A null result means native storage is ready or this is a legacy deployment.
+     */
+    public function ensurePersonalFolderOnAccess(User $user): ?string
+    {
+        if (config('user_storage.driver') !== 'native') {
+            return null;
+        }
+
+        try {
+            $status = $this->personalFolderStatus($user);
+            if ($status['state'] === 'ready') {
+                return null;
+            }
+            if (!$status['can_create']) {
+                return $status['message'];
+            }
+
+            $this->initializePersonalFolder($user);
+            return null;
+        } catch (\Throwable $exception) {
+            report($exception);
+            return 'Unable to initialize your personal storage. Check the configured storage directory and PHP write permissions.';
         }
     }
 

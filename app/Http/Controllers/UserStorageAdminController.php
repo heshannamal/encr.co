@@ -30,6 +30,16 @@ class UserStorageAdminController extends Controller
         $this->authorizeSuperAdmin();
 
         $settings = $this->settings();
+        $nativeStorage = $this->usesNativeStorage();
+        $ownPersonalFolder = null;
+        if ($nativeStorage) {
+            $drive = app(UserDriveService::class);
+            $storageError = $drive->ensurePersonalFolderOnAccess(auth()->user());
+            $ownPersonalFolder = $drive->personalFolderStatus(auth()->user());
+            if ($storageError !== null && $ownPersonalFolder['state'] !== 'ready') {
+                $ownPersonalFolder['message'] = $storageError;
+            }
+        }
 
         $usersQuery = User::query()->orderBy('name');
 
@@ -49,7 +59,6 @@ class UserStorageAdminController extends Controller
         $users = $usersQuery->paginate(15)->appends($request->only('search', 'status'));
         $profiles = UserStorageProfile::whereIn('user_id', $users->pluck('id'))->get()->keyBy('user_id');
 
-        $nativeStorage = $this->usesNativeStorage();
         $profileQuery = UserStorageProfile::query();
         $stats = [
             'users' => User::count(),
@@ -73,7 +82,7 @@ class UserStorageAdminController extends Controller
             'stats' => $stats,
             'logs' => $logs,
             'nativeStorage' => $nativeStorage,
-            'ownPersonalFolder' => $nativeStorage ? app(UserDriveService::class)->personalFolderStatus(auth()->user()) : null,
+            'ownPersonalFolder' => $ownPersonalFolder,
             'davEnabled' => (bool) config('user_storage.dav.enabled'),
             'davAvailable' => class_exists(\Sabre\DAV\Server::class),
             'localStorageReady' => is_dir(config('user_storage.local_root_path'))

@@ -329,6 +329,96 @@ class StorageDavTest extends TestCase
     }
 
 
+    public function test_authorized_access_creates_named_folder_and_keeps_existing_content()
+    {
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $user = new User();
+        $user->id = 42;
+        $user->name = 'Kasun Prabhath';
+
+        $path = $this->temporary . '/user/Kasun-42';
+        $this->assertFileDoesNotExist($path);
+        $this->assertNull($this->drive->ensurePersonalFolderOnAccess($user));
+        $this->assertDirectoryExists($path . '/.uploads');
+        $this->assertDirectoryExists($path . '/.versions');
+        $this->assertDirectoryExists($path . '/.trash');
+        file_put_contents($path . '/keep.txt', 'keep');
+
+        $user->name = 'Changed Name';
+        $this->assertNull($this->drive->ensurePersonalFolderOnAccess($user));
+        $this->assertSame('keep', file_get_contents($path . '/keep.txt'));
+        $this->assertSame('user/Kasun-42', $this->drive->profile($user)->web_disk_directory);
+        $this->assertFileDoesNotExist($this->temporary . '/user/Changed-42');
+    }
+
+    public function test_authorized_access_creates_empty_missing_folder_for_existing_profile()
+    {
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $user = new User();
+        $user->id = 43;
+        $user->name = 'Dilan Test';
+        $profile = $this->drive->profile($user);
+        $profile->update(['quota_bytes' => 123456789]);
+        $path = $this->temporary . '/user/Dilan-43';
+
+        $this->assertFileDoesNotExist($path);
+        $this->assertNull($this->drive->ensurePersonalFolderOnAccess($user));
+        $this->assertDirectoryExists($path);
+        $this->assertSame(123456789, $profile->fresh()->quota_bytes);
+    }
+
+    public function test_auto_initialization_respects_disabled_profiles_and_missing_mounts()
+    {
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $user = new User();
+        $user->id = 44;
+        $user->name = 'Disabled Test';
+        $profile = $this->drive->profile($user);
+        $profile->update(['status' => 'disabled']);
+
+        $this->assertStringContainsString('disabled', $this->drive->ensurePersonalFolderOnAccess($user));
+        $this->assertFileDoesNotExist($this->temporary . '/user/Disabled-44');
+
+        $profile->update(['status' => 'enabled']);
+        $missing = $this->temporary . '/missing-mount';
+        $this->app['config']->set('user_storage.local_root_path', $missing);
+        $this->assertStringContainsString('does not exist', $this->drive->ensurePersonalFolderOnAccess($user));
+        $this->assertFileDoesNotExist($missing);
+    }
+
+    public function test_auto_initialization_refuses_legacy_paths_and_missing_indexed_data()
+    {
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $this->assertStringContainsString('relocation', $this->drive->ensurePersonalFolderOnAccess($this->user));
+
+        $other = new User();
+        $other->id = 45;
+        $other->name = 'Existing User';
+        $folder = $this->drive->createFolder($other, 'Keep');
+        $path = $this->drive->root($other);
+        $offline = $path . '-offline';
+        rename($path, $offline);
+
+        $this->assertStringContainsString('saved personal directory is missing', $this->drive->ensurePersonalFolderOnAccess($other));
+        $this->assertFileDoesNotExist($path);
+        $this->assertTrue(UserStorageItem::whereKey($folder->id)->exists());
+        $this->assertDirectoryExists($offline . '/Keep');
+    }
+
+    public function test_auto_initialization_leaves_cpanel_profiles_unchanged()
+    {
+        $this->app['config']->set('user_storage.driver', 'cpanel');
+        $other = new User();
+        $other->id = 46;
+        $other->name = 'Legacy User';
+        $this->assertNull($this->drive->ensurePersonalFolderOnAccess($other));
+        $this->assertFalse(\App\Models\UserStorageProfile::where('user_id', 46)->exists());
+    }
+
     public function test_own_folder_status_does_not_create_and_initialization_is_idempotent()
     {
         $this->app['config']->set('user_storage.personal_directory', 'user');
@@ -539,6 +629,25 @@ class StorageDavTest extends TestCase
         $this->assertSame('retained file', file_get_contents($file));
         $profile->update(['status' => 'enabled']);
         $this->assertSame($file, $this->drive->absolutePath($this->user, 'retained.txt'));
+    }
+
+    public function test_authorized_dav_access_initializes_missing_personal_folder()
+    {
+        $this->database->table('users')->insert(['id' => 1, 'email' => 'user@example.test',
+            'password' => $this->app['hash']->make('test-password'), 'active' => 1]);
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $this->drive->profile($this->user)->update(['web_disk_directory' => 'user/Kasun-1']);
+        $path = $this->temporary . '/user/Kasun-1';
+
+        $middleware = new AuthenticateStorageDav();
+        $request = Request::create('https://example.test/dav/', 'PROPFIND');
+        $next = function () { return response('ok'); };
+        $this->assertSame(401, $middleware->handle($request, $next)->getStatusCode());
+        $this->assertFileDoesNotExist($path);
+        $request->headers->set('Authorization', 'Basic ' . base64_encode('user@example.test:test-password'));
+        $this->assertSame(200, $middleware->handle($request, $next)->getStatusCode());
+        $this->assertDirectoryExists($path . '/.uploads');
     }
 
     public function test_authentication_requires_https_active_user_and_enabled_profile()

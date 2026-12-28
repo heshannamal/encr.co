@@ -36,12 +36,12 @@ class UserStorageController extends Controller
         abort_unless(in_array($section, $sections, true), 404);
 
         $user = auth()->user();
+        $storageError = $this->drive->ensurePersonalFolderOnAccess($user);
         $profile = $this->drive->profile($user);
         $settings = UserStorageSetting::first();
         $folder = null;
         $breadcrumbs = collect();
         $sharesByItem = collect();
-        $storageError = null;
         $encoreMediaAvailable = $section === 'my-drive'
             && $this->encoreMedia->isAvailableTo($user);
 
@@ -53,7 +53,9 @@ class UserStorageController extends Controller
                     ->findOrFail($request->folder);
             }
 
-            if (!$request->filled('search')) {
+            if ($storageError !== null) {
+                $items = collect();
+            } elseif (!$request->filled('search')) {
                 try {
                     $items = $this->drive->syncDirectory($user, $folder);
                 } catch (RuntimeException $exception) {
@@ -192,6 +194,7 @@ class UserStorageController extends Controller
         $this->authorizeStorage();
 
         $user = auth()->user();
+        $storageError = $this->drive->ensurePersonalFolderOnAccess($user);
         $profile = $this->drive->profile($user);
         $mode = in_array($request->input('mode'), ['large', 'duplicates', 'stale'], true)
             ? $request->input('mode')
@@ -334,7 +337,8 @@ class UserStorageController extends Controller
             'staleBytes',
             'staleCount',
             'duplicateBytes',
-            'duplicateFileCount'
+            'duplicateFileCount',
+            'storageError'
         ));
     }
 
