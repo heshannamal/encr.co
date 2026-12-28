@@ -9,6 +9,7 @@ use App\Models\UserStorageSetting;
 use App\Services\CpanelWebDiskService;
 use App\Services\UserStorageUsageService;
 use App\Services\UserDriveService;
+use App\Services\StorageConnectionService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -91,6 +92,17 @@ class UserStorageAdminController extends Controller
             'serverCapacity' => $this->usage->serverCapacity(),
             'profilesWithErrors' => UserStorageProfile::whereNotNull('last_error')->count(),
         ]);
+    }
+
+    public function checkConnection(Request $request, StorageConnectionService $connection)
+    {
+        $this->authorizeSuperAdmin();
+        abort_unless($this->usesNativeStorage(), 404);
+
+        // GET only inspects the configured filesystem. POST explicitly requests
+        // an exclusive temporary file test and is protected by web CSRF middleware.
+        return response()->json($connection->check(auth()->user(), $request->isMethod('POST')))
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function createOwnPersonalFolder(UserDriveService $drive)

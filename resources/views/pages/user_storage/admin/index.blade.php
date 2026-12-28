@@ -677,6 +677,26 @@
         text-align: right;
     }
 
+    .storage-connection-results {
+        margin-top: .75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .storage-connection-results .storage-health-row {
+        align-items: flex-start;
+    }
+
+    .storage-connection-results .storage-health-row > div {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .storage-connection-results .storage-health-row small {
+        display: block;
+        margin-top: .25rem;
+        line-height: 1.5;
+    }
+
     .storage-own-folder-actions button:disabled {
         opacity: .55;
         cursor: not-allowed;
@@ -1161,9 +1181,15 @@
                                 <strong>{{ auth()->user()->name }} (ID {{ auth()->id() }})</strong>
                             </div>
                             <div class="storage-health-row">
-                                <span>{{ __('Directory') }}</span>
+                                <span>{{ __('Saved directory') }}</span>
                                 <strong>{{ $ownPersonalFolder['directory'] }}</strong>
                             </div>
+                            @if ($ownPersonalFolder['directory'] !== $ownPersonalFolder['expected_directory'])
+                                <div class="storage-health-row">
+                                    <span>{{ __('Expected named directory') }}</span>
+                                    <strong>{{ $ownPersonalFolder['expected_directory'] }}</strong>
+                                </div>
+                            @endif
                             <div class="storage-health-row">
                                 <span>{{ __('Folder status') }}</span>
                                 <span class="storage-badge {{ $ownPersonalFolder['state'] === 'ready' ? 'enabled' : 'unconfigured' }}">
@@ -1215,6 +1241,22 @@
                         <div class="storage-health-row"><span>{{ __('Free capacity') }}</span><strong>{{ $serverCapacity['free'] !== null ? $formatBytes($serverCapacity['free']) : __('Unavailable') }}</strong></div>
                         <div class="storage-health-row"><span>{{ __('Profiles with errors') }}</span><strong>{{ $profilesWithErrors }}</strong></div>
                     </div>
+                    @if ($nativeStorage)
+                        <div class="storage-health-card storage-own-folder">
+                            <h3><i class="fas fa-plug mr-2"></i>{{ __('Storage Connection Test') }}</h3>
+                            <p class="storage-page-subtitle">{{ __('Test the filesystem from the PHP process running this website. This checks access, not the identity of the remote volume. The optional write test creates and removes only its own temporary probe file.') }}</p>
+                            <div class="storage-own-folder-actions">
+                                <button type="button" class="storage-primary-btn" id="storageCheckConnection" data-url="{{ route('user-storage.admin.connection.check') }}">
+                                    <i class="fas fa-network-wired"></i>{{ __('Check Connection') }}
+                                </button>
+                                <button type="button" class="storage-secondary-btn" id="storageTestWrite" data-url="{{ route('user-storage.admin.connection.write-test') }}" data-token="{{ csrf_token() }}">
+                                    <i class="fas fa-file-signature"></i>{{ __('Test Write Access') }}
+                                </button>
+                                <a class="storage-secondary-btn" target="_blank" rel="noopener noreferrer" href="{{ route('user-storage.admin.connection.check') }}">{{ __('View JSON') }}</a>
+                            </div>
+                            <div class="storage-connection-results" id="storageConnectionResults" role="status" aria-live="polite"></div>
+                        </div>
+                    @endif
                 </div>
             </section>
         </div>
@@ -1307,6 +1349,70 @@
         var requestedTab = window.location.hash.replace('#', '');
         if (requestedTab && document.querySelector('[data-storage-panel="' + requestedTab + '"]')) {
             activateTab(requestedTab);
+        }
+
+        var connectionButton = document.getElementById('storageCheckConnection');
+        var writeButton = document.getElementById('storageTestWrite');
+        var connectionResults = document.getElementById('storageConnectionResults');
+
+        function appendConnectionRow(label, message, state) {
+            var row = document.createElement('div');
+            row.className = 'storage-health-row';
+            var details = document.createElement('div');
+            var title = document.createElement('strong');
+            title.textContent = label;
+            var description = document.createElement('small');
+            description.textContent = message;
+            details.appendChild(title);
+            details.appendChild(description);
+            row.appendChild(details);
+            if (state) {
+                var badge = document.createElement('span');
+                badge.className = 'storage-badge ' + (state === 'pass' ? 'enabled' : (state === 'fail' ? 'disabled' : 'unconfigured'));
+                badge.textContent = state.toUpperCase();
+                row.appendChild(badge);
+            }
+            connectionResults.appendChild(row);
+        }
+
+        async function runConnectionTest(button, testWrite) {
+            connectionButton.disabled = true;
+            writeButton.disabled = true;
+            connectionResults.textContent = 'Checking configured storage...';
+            try {
+                var headers = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+                if (testWrite) headers['X-CSRF-TOKEN'] = button.getAttribute('data-token');
+                var response = await fetch(button.getAttribute('data-url'), {
+                    method: testWrite ? 'POST' : 'GET',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: headers
+                });
+                if (!response.ok) throw new Error('Connection check request failed (HTTP ' + response.status + ').');
+                var data = await response.json();
+                connectionResults.textContent = '';
+                appendConnectionRow('PHP environment', data.php_os + ' / ' + data.php_sapi);
+                appendConnectionRow('Configured root', data.configured_root || 'Not configured');
+                appendConnectionRow('Resolved root', data.resolved_root || 'Unavailable');
+                appendConnectionRow('Filesystem connection', data.filesystem_connected ? 'Storage is accessible from PHP.' : 'Storage is not accessible from PHP.', data.filesystem_connected ? 'pass' : 'fail');
+                data.checks.forEach(function (check) {
+                    appendConnectionRow(check.label, check.message, check.state);
+                });
+                var folder = data.personal_folder;
+                appendConnectionRow('Saved personal folder', (folder.saved_directory || 'Not configured') + ' — ' + (folder.saved_directory_exists === null ? 'Not checked' : (folder.saved_directory_exists ? 'Exists' : 'Missing')));
+                appendConnectionRow('Expected personal folder', (folder.expected_directory || 'Not configured') + ' — ' + (folder.expected_directory_exists === null ? 'Not checked' : (folder.expected_directory_exists ? 'Exists' : 'Missing')));
+                appendConnectionRow('Saved data', folder.indexed_items + ' indexed items; ' + folder.recorded_used_bytes + ' recorded bytes.');
+            } catch (error) {
+                connectionResults.textContent = error.message || 'Unable to check the storage connection.';
+            } finally {
+                connectionButton.disabled = false;
+                writeButton.disabled = false;
+            }
+        }
+
+        if (connectionButton && writeButton && connectionResults) {
+            connectionButton.addEventListener('click', function () { runConnectionTest(connectionButton, false); });
+            writeButton.addEventListener('click', function () { runConnectionTest(writeButton, true); });
         }
 
         document.querySelectorAll('.edit-storage-user').forEach(function (button) {

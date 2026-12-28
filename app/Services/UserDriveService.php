@@ -106,12 +106,20 @@ class UserDriveService
     {
         $profile = UserStorageProfile::where('user_id', $user->id)->first();
         $settings = UserStorageSetting::first();
-        $relative = $profile && $profile->web_disk_directory
-            ? $profile->web_disk_directory
-            : StorageLayout::defaultDirectory($user, $settings ? $settings->base_directory : config('user_storage.base_directory'));
+        $expectedDirectory = StorageLayout::defaultDirectory($user, $settings ? $settings->base_directory : config('user_storage.base_directory'));
+        $relative = $profile && $profile->web_disk_directory ? $profile->web_disk_directory : $expectedDirectory;
+        if ($profile && $profile->web_disk_directory) {
+            try {
+                StorageLayout::assertPersonalDirectory($relative, $user->id);
+                $expectedDirectory = $relative; // A valid saved name stays stable after profile name changes.
+            } catch (RuntimeException $exception) {
+                // Display the recommended destination separately for a legacy profile.
+            }
+        }
 
         $result = [
             'directory' => $relative,
+            'expected_directory' => $expectedDirectory,
             'state' => 'unavailable',
             'message' => '',
             'can_create' => false,

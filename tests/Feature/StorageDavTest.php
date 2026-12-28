@@ -329,6 +329,69 @@ class StorageDavTest extends TestCase
     }
 
 
+    public function test_connection_diagnostic_checks_filesystem_without_provisioning()
+    {
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $other = new User();
+        $other->id = 70;
+        $other->name = 'Prasad Gunasekara';
+        $before = scandir($this->temporary);
+
+        $diagnostic = (new \App\Services\StorageConnectionService())->check($other);
+        $this->assertTrue($diagnostic['filesystem_connected']);
+        $this->assertTrue($diagnostic['filesystem_writable']);
+        $this->assertNull($diagnostic['write_verified']);
+        $this->assertSame('user/Prasad-70', $diagnostic['personal_folder']['expected_directory']);
+        $this->assertFalse($diagnostic['personal_folder_ready']);
+        $this->assertFalse($diagnostic['personal_folder']['expected_directory_exists']);
+        $this->assertFalse(\App\Models\UserStorageProfile::where('user_id', 70)->exists());
+        $this->assertSame($before, scandir($this->temporary));
+    }
+
+    public function test_connection_write_test_verifies_and_removes_only_its_probe()
+    {
+        $before = scandir($this->temporary);
+        $diagnostic = (new \App\Services\StorageConnectionService())->check($this->user, true);
+
+        $this->assertTrue($diagnostic['filesystem_connected']);
+        $this->assertTrue($diagnostic['write_verified']);
+        $this->assertSame($before, scandir($this->temporary));
+        $this->assertSame('shared logo', file_get_contents($this->mediaRoot . '/Design/Approved/logo.txt'));
+    }
+
+    public function test_connection_diagnostic_distinguishes_missing_mount_from_legacy_mapping()
+    {
+        $this->user->name = 'Prasad Gunasekara';
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $missing = $this->temporary . '/missing-mount';
+        $this->app['config']->set('user_storage.local_root_path', $missing);
+
+        $diagnostic = (new \App\Services\StorageConnectionService())->check($this->user, true);
+
+        $this->assertFalse($diagnostic['filesystem_connected']);
+        $this->assertFalse($diagnostic['write_verified']);
+        $this->assertNull($diagnostic['resolved_root']);
+        $this->assertTrue($diagnostic['personal_folder']['needs_relocation']);
+        $this->assertSame('enco-cloud/users/user-1', $diagnostic['personal_folder']['saved_directory']);
+        $this->assertSame('user/Prasad-1', $diagnostic['personal_folder']['expected_directory']);
+        $this->assertNull($diagnostic['personal_folder']['saved_directory_exists']);
+        $this->assertFileDoesNotExist($missing);
+    }
+
+    public function test_connection_diagnostic_flags_path_for_wrong_operating_system()
+    {
+        $wrongPath = DIRECTORY_SEPARATOR === '\\' ? '/home/encrec/Encore_Storage' : 'Z:/Encore_Storage';
+        $this->app['config']->set('user_storage.local_root_path', $wrongPath);
+        $diagnostic = (new \App\Services\StorageConnectionService())->check($this->user);
+
+        $checks = collect($diagnostic['checks'])->keyBy('key');
+        $this->assertSame('fail', $checks['platform_path']['state']);
+        $this->assertFalse($diagnostic['filesystem_connected']);
+        $this->assertNull($diagnostic['resolved_root']);
+    }
+
     public function test_authorized_access_creates_named_folder_and_keeps_existing_content()
     {
         $this->app['config']->set('user_storage.personal_directory', 'user');
