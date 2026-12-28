@@ -818,6 +818,21 @@
                 </div>
             @endif
 
+            @if ($nativeStorage && !empty($nativeCredentials))
+                <div class="storage-password-card">
+                    <strong>{{ __('Web Disk connection credentials') }}</strong>
+                    <p class="storage-page-subtitle mb-2">{{ __('Copy the password now. It is displayed only once and cannot be retrieved later.') }}</p>
+                    <div class="storage-password-line mb-2">
+                        <span>{{ __('Server') }}:</span><strong>{{ rtrim(url('/dav'), '/') . '/' }}</strong>
+                    </div>
+                    <div class="storage-password-line">
+                        <span class="storage-password-value">{{ $nativeCredentials['username'] }}</span>
+                        <span class="storage-password-value" id="generatedWebDiskPassword">{{ $nativeCredentials['password'] }}</span>
+                        <button type="button" class="storage-secondary-btn" id="copyGeneratedPassword"><i class="fas fa-copy"></i>{{ __('Copy password') }}</button>
+                    </div>
+                </div>
+            @endif
+
             @if (!$nativeStorage && session('generated_web_disk_password'))
                 <div class="storage-password-card">
                     <strong>{{ __('Temporary Web Disk credentials') }}</strong>
@@ -839,9 +854,9 @@
                     <span class="storage-stat-meta">{{ __('Users available for storage') }}</span>
                 </div>
                 <div class="storage-stat">
-                    <div class="storage-stat-top"><span>{{ $nativeStorage ? __('Storage profiles') : __('Web Disk accounts') }}</span><span class="storage-stat-icon"><i class="fas fa-hard-drive"></i></span></div>
+                    <div class="storage-stat-top"><span>{{ __('Web Disk accounts') }}</span><span class="storage-stat-icon"><i class="fas fa-hard-drive"></i></span></div>
                     <span class="storage-stat-value">{{ number_format($stats['provisioned']) }}</span>
-                    <span class="storage-stat-meta">{{ $nativeStorage ? __('Local filesystem profiles') : __('Provisioned through cPanel') }}</span>
+                    <span class="storage-stat-meta">{{ $nativeStorage ? __('Native Web Disk accounts created') : __('Provisioned through cPanel') }}</span>
                 </div>
                 <div class="storage-stat">
                     <div class="storage-stat-top"><span>{{ __('Enabled profiles') }}</span><span class="storage-stat-icon"><i class="fas fa-user-check"></i></span></div>
@@ -877,8 +892,9 @@
                                     <th>{{ __('User') }}</th>
                                     <th>{{ __('Status') }}</th>
                                     <th>{{ __('Usage') }}</th>
-                                    <th>{{ $nativeStorage ? __('WebDAV') : __('Web Disk') }}</th>
-                                    <th>{{ $nativeStorage ? __('WebDAV access') : __('Access') }}</th>
+                                    <th>{{ __('Web Disk') }}</th>
+                                    <th>{{ $nativeStorage ? __('Web Disk access') : __('Access') }}</th>
+                                    @if ($nativeStorage)<th>{{ __('Last DAV access') }}</th>@endif
                                     <th>{{ __('Last scan') }}</th>
                                     <th>{{ __('Actions') }}</th>
                                 </tr>
@@ -897,6 +913,7 @@
                                         $username = $profile && $profile->web_disk_username
                                             ? $profile->web_disk_username
                                             : 'ecuser' . $user->id;
+                                        $nativeAccount = $nativeStorage && $profile && $profile->hasNativeWebDiskAccount();
                                         $initials = strtoupper(substr($user->name ?: 'U', 0, 2));
                                     @endphp
                                     <tr>
@@ -918,11 +935,14 @@
                                         </td>
                                         <td>
                                             @if ($nativeStorage)
-                                                @if ($profile && $profile->status === 'enabled' && $davEnabled && $davAvailable)
-                                                    <span class="storage-badge enabled">{{ __('Available') }}</span>
-                                                    <small class="d-block text-muted mt-1">{{ __('Uses login credentials') }}</small>
+                                                @if ($nativeAccount)
+                                                    @php $davReady = $profile->status === 'enabled' && $davEnabled && $davAvailable && $user->active; @endphp
+                                                    <span class="storage-badge {{ $davReady ? 'enabled' : 'disabled' }}">{{ $davReady ? __('Created') : __('Unavailable') }}</span>
+                                                    <small class="d-block text-muted mt-1">{{ $profile->web_disk_username }}</small>
+                                                @elseif ($profile && $profile->web_disk_login_key)
+                                                    <span class="storage-badge disabled">{{ __('Revoked') }}</span>
                                                 @else
-                                                    <span class="storage-badge unconfigured">{{ !$davEnabled ? __('Disabled globally') : (!$davAvailable ? __('Not installed') : __('Not enabled')) }}</span>
+                                                    <span class="storage-badge unconfigured">{{ __('Not created') }}</span>
                                                 @endif
                                             @elseif ($profile && $profile->web_disk_enabled)
                                                 <span class="storage-badge enabled">{{ __('Connected') }}</span>
@@ -932,6 +952,9 @@
                                             @endif
                                         </td>
                                         <td>{{ $profile && $profile->web_disk_access === 'read_only' ? __('Read only') : __('Read & write') }}</td>
+                                        @if ($nativeStorage)
+                                            <td>{{ $profile && $profile->web_disk_last_connected_at ? $profile->web_disk_last_connected_at->diffForHumans() : __('Never') }}</td>
+                                        @endif
                                         <td>{{ $profile && $profile->last_usage_scan_at ? $profile->last_usage_scan_at->diffForHumans() : __('Never') }}</td>
                                         <td>
                                             <div class="storage-actions">
@@ -952,16 +975,22 @@
                                                 ><i class="fas fa-pen"></i></button>
 
                                                 @if ($nativeStorage)
-                                                    @if (!$profile || $profile->status !== 'enabled')
-                                                        <form method="POST" action="{{ route('user-storage.admin.users.web-disk.provision', $user) }}">
-                                                            @csrf
-                                                            <button type="submit" class="storage-icon-btn" title="{{ __('Enable storage') }}"><i class="fas fa-user-plus"></i></button>
-                                                        </form>
-                                                    @elseif ((int) $user->id !== (int) auth()->id())
+                                                    @if (!$nativeAccount)
+                                                        <button type="button" class="storage-icon-btn provision-web-disk"
+                                                            title="{{ !$user->active ? __('Activate the EC user first') : (($profile && $profile->status !== 'enabled') ? __('Enable storage using Edit first') : (!$davEnabled || !$davAvailable ? __('Enable native WebDAV first') : __('Create Web Disk account'))) }}" aria-label="{{ __('Create Web Disk account') }}"
+                                                            data-toggle="modal" data-target="#provisionWebDiskModal"
+                                                            data-user="{{ $user->name }}" data-action="{{ route('user-storage.admin.users.web-disk.provision', $user) }}"
+                                                            data-username="{{ $username }}" data-directory="{{ $directory }}"
+                                                            data-access="{{ $profile ? $profile->web_disk_access : 'read_write' }}"
+                                                            {{ (!$davEnabled || !$davAvailable || !$user->active || ($profile && $profile->status !== 'enabled')) ? 'disabled' : '' }}><i class="fas fa-user-plus"></i></button>
+                                                    @else
+                                                        <button type="button" class="storage-icon-btn reset-native-web-disk"
+                                                            title="{{ __('Reset Web Disk password') }}" aria-label="{{ __('Reset Web Disk password') }}"
+                                                            data-toggle="modal" data-target="#resetNativeWebDiskModal"
+                                                            data-user="{{ $user->name }}" data-action="{{ route('user-storage.admin.users.web-disk.password', $user) }}"><i class="fas fa-key"></i></button>
                                                         <form method="POST" action="{{ route('user-storage.admin.users.web-disk.revoke', $user) }}">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="storage-icon-btn" title="{{ __('Disable storage') }}" onclick="return confirm('{{ __('Disable website and native WebDAV storage access? Stored files will be kept.') }}')"><i class="fas fa-user-slash"></i></button>
+                                                            @csrf @method('DELETE')
+                                                            <button type="submit" class="storage-icon-btn" title="{{ __('Revoke Web Disk') }}" aria-label="{{ __('Revoke Web Disk') }}" onclick="return confirm('{{ __('Revoke desktop access only? Website access and stored files will be kept.') }}')"><i class="fas fa-user-slash"></i></button>
                                                         </form>
                                                     @endif
                                                 @elseif (!$profile || !$profile->web_disk_enabled)
@@ -999,7 +1028,7 @@
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="7" class="text-center py-5 text-muted">{{ __('No users found.') }}</td></tr>
+                                    <tr><td colspan="{{ $nativeStorage ? 8 : 7 }}" class="text-center py-5 text-muted">{{ __('No users found.') }}</td></tr>
                                 @endforelse
                             </tbody>
                         </table>
@@ -1224,6 +1253,7 @@
                             <div class="storage-health-row"><span>{{ __('Encore Media directory') }}</span><strong>{{ config('user_storage.encore_media_directory') }}</strong></div>
                             <div class="storage-health-row"><span>{{ __('Root writable') }}</span><span class="storage-badge {{ $localStorageReady ? 'enabled' : 'disabled' }}">{{ $localStorageReady ? __('Ready') : __('Check permissions') }}</span></div>
                             <div class="storage-health-row"><span>{{ __('WebDAV server') }}</span><strong>{{ $davEnabled ? ($davAvailable ? __('Enabled') : __('SabreDAV missing')) : __('Disabled') }}</strong></div>
+                            <div class="storage-health-row"><span>{{ __('Desktop authentication') }}</span><strong>{{ __('Dedicated Web Disk accounts') }}</strong></div>
                             <div class="storage-health-row"><span>{{ __('HTTPS required') }}</span><strong>{{ config('user_storage.dav.allow_http') ? __('No (local testing only)') : __('Yes') }}</strong></div>
                             <div class="storage-health-row"><span>{{ __('WebDAV address') }}</span><strong>{{ url('/dav/') }}</strong></div>
                         @else
@@ -1277,14 +1307,14 @@
                 <div class="storage-form-grid">
                     <div class="storage-field"><label>{{ __('Quota (GB)') }}</label><input type="number" name="quota_gb" id="editQuota" min="0.1" step="0.1" required></div>
                     <div class="storage-field"><label>{{ __('Status') }}</label><select name="status" id="editStatus"><option value="enabled">{{ __('Enabled') }}</option><option value="suspended">{{ __('Suspended') }}</option><option value="disabled">{{ __('Disabled') }}</option></select></div>
-                    <div class="storage-field"><label>{{ $nativeStorage ? __('WebDAV personal access') : __('Access') }}</label><select name="web_disk_access" id="editAccess"><option value="read_write">{{ __('Read & write') }}</option><option value="read_only">{{ __('Read only') }}</option></select></div>
+                    <div class="storage-field"><label>{{ $nativeStorage ? __('Web Disk access') : __('Access') }}</label><select name="web_disk_access" id="editAccess"><option value="read_write">{{ __('Read & write') }}</option><option value="read_only">{{ __('Read only') }}</option></select></div>
                     @if (!$nativeStorage)
                         <div class="storage-field"><label>{{ __('Web Disk username') }}</label><input type="text" name="web_disk_username" id="editUsername"></div>
                     @endif
                 </div>
                 <div class="storage-field"><label>{{ __('Directory') }}</label><input type="text" name="web_disk_directory" id="editDirectory" {{ $nativeStorage ? 'readonly' : 'required' }}></div>
                 @if ($nativeStorage)
-                    <div class="storage-modal-note">{{ __('The existing directory is preserved. WebDAV uses the user’s Encore Cloud email and password. Read-only controls personal WebDAV writes.') }}</div>
+                    <div class="storage-modal-note">{{ __('The existing directory is preserved. Web Disk credentials are separate from the website login. Read-only prevents all desktop writes; Encore Media permissions still apply.') }}</div>
                 @else
                     <label class="storage-check"><input type="checkbox" name="web_disk_enabled" id="editEnabled"> {{ __('Web Disk account is enabled') }}</label>
                 @endif
@@ -1297,7 +1327,6 @@
     </div>
 </div>
 
-@if (!$nativeStorage)
 <div class="modal fade storage-admin-modal encore-storage-modal" id="provisionWebDiskModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" id="provisionWebDiskForm">
@@ -1308,16 +1337,39 @@
             </div>
             <div class="modal-body">
                 <div class="storage-form-grid">
-                    <div class="storage-field"><label>{{ __('Username') }}</label><input type="text" name="username" id="provisionUsername" required></div>
-                    <div class="storage-field"><label>{{ __('Access') }}</label><select name="access"><option value="read_write">{{ __('Read & write') }}</option><option value="read_only">{{ __('Read only') }}</option></select></div>
+                    <div class="storage-field"><label>{{ __('Username') }}</label><input type="text" name="username" id="provisionUsername" maxlength="64" autocomplete="off" required></div>
+                    <div class="storage-field"><label>{{ __('Access') }}</label><select name="access" id="provisionAccess"><option value="read_write">{{ __('Read & write') }}</option><option value="read_only">{{ __('Read only') }}</option></select></div>
                 </div>
-                <div class="storage-field"><label>{{ __('Directory') }}</label><input type="text" name="directory" id="provisionDirectory" required></div>
-                <div class="storage-field"><label>{{ __('Password (optional)') }}</label><input type="password" name="password" minlength="12" autocomplete="new-password"></div>
-                <div class="storage-modal-note">{{ __('Leave password empty to generate a strong temporary password. It will be shown once after the account is created.') }}</div>
+                <div class="storage-field"><label>{{ __('Directory') }}</label><input type="text" name="directory" id="provisionDirectory" {{ $nativeStorage ? 'readonly' : 'required' }}></div>
+                <div class="storage-field"><label>{{ __('Password (optional)') }}</label><input type="password" name="password" minlength="12" maxlength="{{ $nativeStorage ? 72 : 128 }}" autocomplete="new-password"></div>
+                <div class="storage-modal-note">{{ __('Leave password empty to generate a strong password. It will be shown once after the account is created.') }}
+                    @if ($nativeStorage) {{ __('The directory is fixed to the user’s existing personal storage. Desktop passwords must use 12–72 printable ASCII characters. Use a different password from the website login. No cPanel account is required.') }} @endif
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="storage-secondary-btn" data-dismiss="modal">{{ __('Cancel') }}</button>
-                <button type="submit" class="storage-primary-btn" title="{{ $cpanelConfigured ? __('Create the cPanel Web Disk account') : __('Configure the cPanel API before creating an account') }}"><i class="fas fa-plus"></i>{{ __('Create Account') }}</button>
+                <button type="submit" class="storage-primary-btn" title="{{ $nativeStorage ? __('Create native Web Disk account') : ($cpanelConfigured ? __('Create the cPanel Web Disk account') : __('Configure the cPanel API before creating an account')) }}"><i class="fas fa-plus"></i>{{ __('Create Account') }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if ($nativeStorage)
+<div class="modal fade storage-admin-modal encore-storage-modal" id="resetNativeWebDiskModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <form class="modal-content" method="POST" id="resetNativeWebDiskForm">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title">{{ __('Reset Web Disk password') }} — <span id="resetNativeWebDiskUser"></span></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="storage-field"><label for="resetNativeWebDiskPassword">{{ __('New password (optional)') }}</label><input id="resetNativeWebDiskPassword" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password"></div>
+                <div class="storage-modal-note">{{ __('Leave blank to generate a secure password. The old desktop password will stop working immediately. The website password and stored files are unchanged.') }}</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="storage-secondary-btn" data-dismiss="modal">{{ __('Cancel') }}</button>
+                <button type="submit" class="storage-primary-btn">{{ __('Reset password') }}</button>
             </div>
         </form>
     </div>
@@ -1437,6 +1489,16 @@
                 document.getElementById('provisionStorageUser').textContent = button.getAttribute('data-user');
                 document.getElementById('provisionUsername').value = button.getAttribute('data-username');
                 document.getElementById('provisionDirectory').value = button.getAttribute('data-directory');
+                document.getElementById('provisionAccess').value = button.getAttribute('data-access') || 'read_write';
+                document.querySelector('#provisionWebDiskForm input[name="password"]').value = '';
+            });
+        });
+
+        document.querySelectorAll('.reset-native-web-disk').forEach(function (button) {
+            button.addEventListener('click', function () {
+                document.getElementById('resetNativeWebDiskForm').action = button.getAttribute('data-action');
+                document.getElementById('resetNativeWebDiskUser').textContent = button.getAttribute('data-user');
+                document.getElementById('resetNativeWebDiskPassword').value = '';
             });
         });
 
@@ -1444,9 +1506,13 @@
         if (copyButton) {
             copyButton.addEventListener('click', function () {
                 var value = document.getElementById('generatedWebDiskPassword').textContent;
-                navigator.clipboard.writeText(value).then(function () {
-                    copyButton.innerHTML = '<i class="fas fa-check"></i>{{ __('Copied') }}';
-                });
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(value).then(function () {
+                        copyButton.textContent = '{{ __('Copied') }}';
+                    }).catch(function () { window.prompt('{{ __('Copy password') }}', value); });
+                } else {
+                    window.prompt('{{ __('Copy password') }}', value);
+                }
             });
         }
     });

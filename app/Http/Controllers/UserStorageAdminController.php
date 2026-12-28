@@ -10,6 +10,9 @@ use App\Services\CpanelWebDiskService;
 use App\Services\UserStorageUsageService;
 use App\Services\UserDriveService;
 use App\Services\StorageConnectionService;
+use App\Services\NativeWebDiskService;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -64,7 +67,8 @@ class UserStorageAdminController extends Controller
         $stats = [
             'users' => User::count(),
             'provisioned' => $nativeStorage
-                ? (clone $profileQuery)->count()
+                ? (clone $profileQuery)->where('web_disk_enabled', true)
+                    ->whereNotNull('web_disk_login_key')->whereNotNull('web_disk_password_hash')->count()
                 : (clone $profileQuery)->where('web_disk_enabled', 1)->count(),
             'enabled' => (clone $profileQuery)->where('status', 'enabled')->count(),
             'used_bytes' => (int) UserStorageProfile::sum('used_bytes'),
@@ -76,7 +80,20 @@ class UserStorageAdminController extends Controller
             ->limit(40)
             ->get();
 
-        return view('pages.user_storage.admin.index', [
+        // The generated native password is encrypted in flash storage, consumed
+        // once here, and never placed in a model, audit log or browser cache.
+        $nativeCredentials = null;
+        if ($nativeStorage && ($encrypted = $request->session()->pull('native_web_disk_credentials'))) {
+            try {
+                $nativeCredentials = json_decode(Crypt::decryptString($encrypted), true, 512, JSON_THROW_ON_ERROR);
+            } catch (\Throwable $exception) {
+                // An expired or invalid flash value must not prevent administration.
+                $nativeCredentials = null;
+            }
+        }
+
+        return response()->view('pages.user_storage.admin.index', [
+            'nativeCredentials' => $nativeCredentials,
             'users' => $users,
             'profiles' => $profiles,
             'settings' => $settings,
@@ -91,7 +108,7 @@ class UserStorageAdminController extends Controller
             'cpanelConfigured' => $this->cpanel->isConfigured(),
             'serverCapacity' => $this->usage->serverCapacity(),
             'profilesWithErrors' => UserStorageProfile::whereNotNull('last_error')->count(),
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function checkConnection(Request $request, StorageConnectionService $connection)
@@ -262,7 +279,7 @@ class UserStorageAdminController extends Controller
         $this->authorizeSuperAdmin();
 
         if ($this->usesNativeStorage()) {
-            return $this->enableNativeStorage($user);
+            return $this->provisionNativeWebDisk($request, $user);
         }
 
         if (!$this->cpanel->isConfigured()) {
@@ -324,7 +341,23 @@ class UserStorageAdminController extends Controller
         $this->authorizeSuperAdmin();
 
         if ($this->usesNativeStorage()) {
-            return redirect()->back()->with('error', 'Native WebDAV uses the user’s Encore Cloud login password. Reset it through the normal account password settings.');
+            $data = $request->validate(['password' => NativeWebDiskService::passwordRules()]);
+            try {
+                $result = DB::transaction(function () use ($user, $data) {
+                    $result = app(NativeWebDiskService::class)->reset($user, $data['password'] ?? null);
+                    $this->log('native_web_disk_password_reset', $user->id, 'Reset native Web Disk password.', [
+                        'username' => $result['profile']->web_disk_username,
+                    ]);
+                    return $result;
+                });
+                return $this->nativeCredentialsResponse($result, 'Web Disk password reset.');
+            } catch (QueryException $exception) {
+                return redirect()->back()->with('error', 'Unable to reset the Web Disk password.');
+            } catch (\RuntimeException $exception) {
+                return redirect()->back()->with('error', $exception->getMessage());
+            } catch (Throwable $exception) {
+                return redirect()->back()->with('error', 'Unable to reset the Web Disk password.');
+            }
         }
 
         $profile = UserStorageProfile::where('user_id', $user->id)->firstOrFail();
@@ -358,12 +391,21 @@ class UserStorageAdminController extends Controller
 
         $profile = UserStorageProfile::where('user_id', $user->id)->firstOrFail();
         if ($this->usesNativeStorage()) {
-            if ((int) $user->id === (int) auth()->id()) {
-                return redirect()->back()->with('error', 'You cannot disable your own storage account.');
+            try {
+                DB::transaction(function () use ($user, $profile) {
+                    app(NativeWebDiskService::class)->revoke($user);
+                    $this->log('native_web_disk_revoked', $user->id, 'Revoked native Web Disk access.', [
+                        'username' => $profile->web_disk_username,
+                    ]);
+                });
+                return redirect()->back()->with('success', 'Web Disk access revoked. Website access and stored files were kept.');
+            } catch (QueryException $exception) {
+                return redirect()->back()->with('error', 'Unable to revoke Web Disk access.');
+            } catch (\RuntimeException $exception) {
+                return redirect()->back()->with('error', $exception->getMessage());
+            } catch (Throwable $exception) {
+                return redirect()->back()->with('error', 'Unable to revoke Web Disk access.');
             }
-            $profile->update(['status' => 'disabled', 'last_error' => null]);
-            $this->log('native_storage_disabled', $user->id, 'Disabled native storage for ' . $user->name . '.');
-            return redirect()->back()->with('success', 'Website and native WebDAV access disabled. Stored files were kept.');
         }
         abort_unless($profile->web_disk_username, 422);
 
@@ -423,20 +465,46 @@ class UserStorageAdminController extends Controller
         return config('user_storage.driver') === 'native';
     }
 
-    private function enableNativeStorage(User $user)
+    private function provisionNativeWebDisk(Request $request, User $user)
     {
-        try {
-            DB::transaction(function () use ($user) {
-                $profile = $this->profileFor($user, $this->settings());
-                $profile->update(['status' => 'enabled', 'last_error' => null]);
-                app(UserDriveService::class)->root($user);
-                $this->log('native_storage_enabled', $user->id, 'Enabled native storage for ' . $user->name . '.');
-            });
-            return redirect()->back()->with('success', 'Storage enabled. For WebDAV, use the Encore Cloud login email and password.');
-        } catch (Throwable $exception) {
-            report($exception);
-            return redirect()->back()->with('error', strpos($exception->getMessage(), 'storage path needs relocation') !== false ? $exception->getMessage() : 'Unable to enable storage. Check the configured storage root and PHP write permissions.');
+        if (!config('user_storage.dav.enabled') || !class_exists(\Sabre\DAV\Server::class)) {
+            return redirect()->back()->with('error', 'Enable native WebDAV and install SabreDAV before creating a Web Disk account.');
         }
+        $data = $request->validate([
+            'username' => ['required', 'string', 'min:3', 'max:64', 'regex:/\A[A-Za-z0-9][A-Za-z0-9._-]+\z/D'],
+            'password' => NativeWebDiskService::passwordRules(),
+            'access' => 'required|in:read_write,read_only',
+        ]);
+
+        try {
+            $result = DB::transaction(function () use ($user, $data) {
+                $result = app(NativeWebDiskService::class)->provision($user, $data['username'], $data['password'] ?? null, $data['access']);
+                $profile = $result['profile'];
+                $this->log('native_web_disk_provisioned', $user->id, 'Created native Web Disk account.', [
+                    'username' => $profile->web_disk_username,
+                    'directory' => $profile->web_disk_directory,
+                    'access' => $profile->web_disk_access,
+                ]);
+                return $result;
+            });
+            return $this->nativeCredentialsResponse($result, 'Web Disk account created.');
+        } catch (QueryException $exception) {
+            return redirect()->back()->with('error', 'Unable to create Web Disk account. Check the username is unique and the storage migration has been applied.');
+        } catch (\RuntimeException $exception) {
+            return redirect()->back()->with('error', $exception->getMessage());
+        } catch (Throwable $exception) {
+            return redirect()->back()->with('error', 'Unable to create Web Disk account. Check storage settings and directory permissions.');
+        }
+    }
+
+    private function nativeCredentialsResponse(array $result, string $message)
+    {
+        return redirect()->back()->with('success', $message)
+            ->with('native_web_disk_credentials', Crypt::encryptString(json_encode([
+                'username' => $result['profile']->web_disk_username,
+                'password' => $result['password'],
+            ], JSON_THROW_ON_ERROR)))
+            ->header('Cache-Control', 'private, no-store');
     }
 
     private function authorizeSuperAdmin()

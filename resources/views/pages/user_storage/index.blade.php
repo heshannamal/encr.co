@@ -1200,6 +1200,12 @@
                     <h1 class="cloud-title">{{ $sectionNames[$section] }} @if($section === 'my-drive')<i class="fas fa-chevron-down ml-1"></i>@endif</h1>
                 </div>
 
+                @if ($section === 'my-drive' && config('user_storage.driver') === 'native')
+                    <button type="button" class="cloud-secondary" data-toggle="modal" data-target="#desktopDriveModal">
+                        <i class="fas fa-desktop mr-1" aria-hidden="true"></i>{{ __('Connect Desktop Drive') }}
+                    </button>
+                @endif
+
                 @if ($section === 'trash' && ($folders->isNotEmpty() || $files->isNotEmpty()))
                     <form method="POST" action="{{ route('user-storage.trash.empty') }}" class="cloud-trash-toolbar" onsubmit="return confirm('{{ __('Permanently delete everything in Trash?') }}')">
                         @csrf
@@ -1521,6 +1527,8 @@
     </div>
 </div>
 @endif
+
+@include('pages.user_storage.partials.desktop_drive')
 
 <div class="modal fade cloud-modal encore-storage-modal" id="storageInfoModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">

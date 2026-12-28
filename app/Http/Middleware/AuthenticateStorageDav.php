@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\NativeWebDiskService;
 use App\Services\UserDriveService;
 use Closure;
 use Illuminate\Support\Facades\Hash;
@@ -25,21 +26,36 @@ class AuthenticateStorageDav
             return response('Too many failed sign-in attempts.', 429)
                 ->header('Retry-After', RateLimiter::availableIn($key));
         }
-        $email = $request->getUser();
+        $username = $request->getUser();
         $password = $request->getPassword();
         // FastCGI may forward Authorization without populating PHP_AUTH_USER.
-        if ($email === null && preg_match('/^Basic\s+(.+)$/i', (string) $request->header('Authorization'), $match)) {
+        if ($username === null && preg_match('/^Basic\s+(.+)$/i', (string) $request->header('Authorization'), $match)) {
             $decoded = base64_decode($match[1], true);
             if ($decoded !== false && strpos($decoded, ':') !== false) {
-                [$email, $password] = explode(':', $decoded, 2);
+                [$username, $password] = explode(':', $decoded, 2);
             }
         }
-        $user = $email ? User::where('email', $email)->where('active', 1)->first() : null;
-        if (!$user || !$password || !Hash::check($password, $user->getAuthPassword())) {
-            if ($email !== null) {
+        $native = config('user_storage.driver') === 'native';
+        $account = null;
+        $user = null;
+        if ($native) {
+            $account = app(NativeWebDiskService::class)->authenticate($username, $password);
+            if ($account) {
+                $user = User::where('id', $account->user_id)->where('active', 1)->first();
+            }
+        } elseif ($username && $password) {
+            // Preserve the authentication behavior of legacy cPanel deployments.
+            $candidate = User::where('email', $username)->where('active', 1)->first();
+            if ($candidate && Hash::check($password, $candidate->getAuthPassword())) {
+                $user = $candidate;
+            }
+        }
+
+        if (!$user) {
+            if ($username !== null) {
                 RateLimiter::hit($key, 60);
             }
-            return response('Encore Cloud credentials required.', 401)
+            return response($native ? 'Web Disk credentials required.' : 'Encore Cloud credentials required.', 401)
                 ->header('WWW-Authenticate', 'Basic realm="Encore Cloud Storage", charset="UTF-8"');
         }
         RateLimiter::clear($key);
@@ -47,9 +63,12 @@ class AuthenticateStorageDav
             return response('Storage access is not permitted.', 403);
         }
         $drive = app(UserDriveService::class);
-        $profile = $drive->profile($user);
+        $profile = $account ?: $drive->profile($user);
         if ($profile->status !== 'enabled') {
             return response('Storage access is disabled.', 403);
+        }
+        if ($account) {
+            app(NativeWebDiskService::class)->recordConnection($account);
         }
         // A missing personal directory should be created on the first authorized DAV access.
         // Leave shared media available when a saved personal folder needs relocation.

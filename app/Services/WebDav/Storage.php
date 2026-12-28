@@ -205,8 +205,8 @@ class Storage
         if ($profile->status !== 'enabled') {
             throw new Exception\Forbidden('Storage access is disabled.');
         }
-        if ($mount === 'My Drive' && $profile->web_disk_access === 'read_only') {
-            throw new Exception\Forbidden('Personal storage is read-only.');
+        if ($profile->web_disk_access === 'read_only' && ($mount === 'My Drive' || config('user_storage.driver') === 'native')) {
+            throw new Exception\Forbidden('Web Disk access is read-only.');
         }
         if ($mount === 'Encore Media' && !$this->media->can($this->user, $relative, $ability)) {
             throw new Exception\Forbidden('The sharing permission does not allow this operation.');

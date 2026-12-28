@@ -13,6 +13,10 @@ class UserStorageProfile extends Model
         'status',
         'web_disk_enabled',
         'web_disk_username',
+        'web_disk_login_key',
+        'web_disk_password_hash',
+        'web_disk_created_at',
+        'web_disk_last_connected_at',
         'web_disk_directory',
         'web_disk_access',
         'cpanel_synced_at',
@@ -20,13 +24,22 @@ class UserStorageProfile extends Model
         'last_error',
     ];
 
+    protected $hidden = ['web_disk_password_hash'];
+
     protected $casts = [
         'quota_bytes' => 'integer',
         'used_bytes' => 'integer',
         'web_disk_enabled' => 'boolean',
+        'web_disk_created_at' => 'datetime',
+        'web_disk_last_connected_at' => 'datetime',
         'cpanel_synced_at' => 'datetime',
         'last_usage_scan_at' => 'datetime',
     ];
+
+    public function hasNativeWebDiskAccount(): bool
+    {
+        return (bool) ($this->web_disk_login_key && $this->web_disk_password_hash && $this->web_disk_enabled);
+    }
 
     public function user()
     {

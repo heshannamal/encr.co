@@ -7,10 +7,12 @@ use App\Http\Middleware\AuthenticateStorageDav;
 use App\Models\EncoreMediaPermission;
 use App\Models\User;
 use App\Models\UserStorageItem;
+use App\Models\UserStorageProfile;
 use App\Models\UserStorageSetting;
 use App\Models\UserStorageShare;
 use App\Models\UserStorageVersion;
 use App\Services\EncoreMediaService;
+use App\Services\NativeWebDiskService;
 use App\Services\UserDriveService;
 use App\Services\WebDav\Storage;
 use Illuminate\Cache\ArrayStore;
@@ -75,6 +77,7 @@ class StorageDavTest extends TestCase
             '2026_09_02_000000_create_user_storage_management_tables.php' => 'CreateUserStorageManagementTables',
             '2026_09_02_010000_create_user_storage_file_tables.php' => 'CreateUserStorageFileTables',
             '2026_09_16_000000_create_encore_media_permissions_table.php' => 'CreateEncoreMediaPermissionsTable',
+            '2026_12_28_200000_add_native_web_disk_credentials_to_storage_profiles.php' => 'AddNativeWebDiskCredentialsToStorageProfiles',
         ] as $file => $class) {
             require_once dirname(__DIR__, 2) . '/database/migrations/' . $file;
             (new $class())->up();
@@ -84,6 +87,7 @@ class StorageDavTest extends TestCase
         });
         $this->user = new User();
         $this->user->id = 1;
+        $this->user->active = 1;
         $this->drive = new UserDriveService();
         $this->drive->root($this->user);
         $this->mediaRoot = $this->temporary . '/media';
@@ -751,40 +755,126 @@ class StorageDavTest extends TestCase
         $this->assertSame($file, $this->drive->absolutePath($this->user, 'retained.txt'));
     }
 
-    public function test_authorized_dav_access_initializes_missing_personal_folder()
+    private function nativeWebDisk(): NativeWebDiskService
+    {
+        return new NativeWebDiskService($this->drive);
+    }
+
+    private function webDiskRequest(string $username, string $password, string $scheme = 'https')
+    {
+        // Each request is fresh, as it would be from Windows or macOS.
+        $request = Request::create($scheme . '://example.test/dav/', 'PROPFIND');
+        $request->headers->set('Authorization', 'Basic ' . base64_encode($username . ':' . $password));
+        return (new AuthenticateStorageDav())->handle($request, function ($request) {
+            return response((string) $request->user()->id);
+        });
+    }
+
+    private function nativeLoginUser()
     {
         $this->database->table('users')->insert(['id' => 1, 'email' => 'user@example.test',
-            'password' => $this->app['hash']->make('test-password'), 'active' => 1]);
+            'password' => $this->app['hash']->make('website-password'), 'active' => 1]);
+        return $this->user;
+    }
+
+    public function test_web_disk_provision_initializes_missing_personal_folder_and_keeps_existing_files()
+    {
+        $user = $this->nativeLoginUser();
         $this->app['config']->set('user_storage.personal_directory', 'user');
         $this->app['config']->set('user_storage.encore_media_directory', '.');
-        $this->drive->profile($this->user)->update(['web_disk_directory' => 'user/Kasun-1']);
+        $this->drive->profile($user)->update(['web_disk_directory' => 'user/Kasun-1']);
         $path = $this->temporary . '/user/Kasun-1';
-
-        $middleware = new AuthenticateStorageDav();
-        $request = Request::create('https://example.test/dav/', 'PROPFIND');
-        $next = function () { return response('ok'); };
-        $this->assertSame(401, $middleware->handle($request, $next)->getStatusCode());
+        $this->assertSame(401, $this->webDiskRequest('user@example.test', 'website-password')->getStatusCode());
         $this->assertFileDoesNotExist($path);
-        $request->headers->set('Authorization', 'Basic ' . base64_encode('user@example.test:test-password'));
-        $this->assertSame(200, $middleware->handle($request, $next)->getStatusCode());
+
+        $result = $this->nativeWebDisk()->provision($user, 'Kasun-1', null, 'read_write');
         $this->assertDirectoryExists($path . '/.uploads');
+        $this->assertSame('kasun-1', $result['profile']->web_disk_username);
+        $this->assertNotSame($result['password'], $result['profile']->web_disk_password_hash);
+        $this->assertArrayNotHasKey('web_disk_password_hash', $result['profile']->toArray());
+        $this->assertSame(200, $this->webDiskRequest('KASUN-1', $result['password'])->getStatusCode());
+        $this->assertNotNull($result['profile']->fresh()->web_disk_last_connected_at);
+        file_put_contents($path . '/keep.txt', 'keep');
+        $this->nativeWebDisk()->revoke($user);
+        $this->assertSame('keep', file_get_contents($path . '/keep.txt'));
+        $this->assertSame('enabled', $result['profile']->fresh()->status);
+        $this->assertSame('user/Kasun-1', $result['profile']->fresh()->web_disk_directory);
     }
 
     public function test_authentication_requires_https_active_user_and_enabled_profile()
     {
-        $this->database->table('users')->insert(['id' => 1, 'email' => 'user@example.test',
-            'password' => $this->app['hash']->make('test-password'), 'active' => 1]);
+        $user = $this->nativeLoginUser();
+        $service = $this->nativeWebDisk();
+        $result = $service->provision($user, 'ecuser1', 'desktop-strong-password', 'read_write');
         $middleware = new AuthenticateStorageDav();
-        $next = function () { return response('ok'); };
         $request = Request::create('https://example.test/dav/', 'PROPFIND');
-        $this->assertSame(401, $middleware->handle($request, $next)->getStatusCode());
-        $request->headers->set('Authorization', 'Basic ' . base64_encode('user@example.test:test-password'));
-        $this->assertSame(200, $middleware->handle($request, $next)->getStatusCode());
-        $request->server->set('HTTPS', 'off');
-        $this->assertSame(403, $middleware->handle($request, $next)->getStatusCode());
-        $request->server->set('HTTPS', 'on');
-        $this->drive->profile($this->user)->update(['status' => 'suspended']);
-        $this->assertSame(403, $middleware->handle($request, $next)->getStatusCode());
+        $this->assertSame(401, $middleware->handle($request, function () { return response('ok'); })->getStatusCode());
+        $this->assertSame(401, $this->webDiskRequest('user@example.test', 'website-password')->getStatusCode());
+        $this->assertSame(200, $this->webDiskRequest('ecuser1', $result['password'])->getStatusCode());
+        $this->assertSame(403, $this->webDiskRequest('ecuser1', $result['password'], 'http')->getStatusCode());
+        $result['profile']->update(['status' => 'suspended']);
+        $this->assertSame(403, $this->webDiskRequest('ecuser1', $result['password'])->getStatusCode());
+        $result['profile']->update(['status' => 'enabled']);
+        $this->database->table('users')->where('id', 1)->update(['active' => false]);
+        $this->assertSame(401, $this->webDiskRequest('ecuser1', $result['password'])->getStatusCode());
+    }
+
+    public function test_reset_and_revocation_do_not_allow_website_password_fallback()
+    {
+        $user = $this->nativeLoginUser();
+        $service = $this->nativeWebDisk();
+        $account = $service->provision($user, 'ecuser1', 'desktop-password-one', 'read_write');
+        $profile = $account['profile'];
+        $this->assertSame(200, $this->webDiskRequest('ecuser1', 'desktop-password-one')->getStatusCode());
+        $service->reset($user, 'desktop-password-two');
+        $this->assertSame(401, $this->webDiskRequest('ecuser1', 'desktop-password-one')->getStatusCode());
+        $this->assertSame(200, $this->webDiskRequest('ecuser1', 'desktop-password-two')->getStatusCode());
+        $service->revoke($user);
+        $this->assertSame(401, $this->webDiskRequest('ecuser1', 'desktop-password-two')->getStatusCode());
+        $this->assertSame(401, $this->webDiskRequest('user@example.test', 'website-password')->getStatusCode());
+        $this->assertTrue($this->app['hash']->check('website-password', User::find(1)->getAuthPassword()));
+        $this->assertSame('enabled', $profile->fresh()->status);
+        $this->assertNull($profile->fresh()->web_disk_password_hash);
+        $this->assertFalse($profile->fresh()->web_disk_enabled);
+        $this->assertSame('ecuser1', $profile->fresh()->web_disk_login_key);
+        $replacement = $service->provision($user, 'ecuser1', null, 'read_only');
+        $this->assertSame(200, $this->webDiskRequest('ecuser1', $replacement['password'])->getStatusCode());
+        $this->assertSame('read_only', $profile->fresh()->web_disk_access);
+    }
+
+    public function test_duplicate_native_usernames_are_rejected_even_after_revocation()
+    {
+        $user = $this->nativeLoginUser();
+        $service = $this->nativeWebDisk();
+        $service->provision($user, 'Unique-Name', null, 'read_write');
+        $service->revoke($user);
+        $other = new User();
+        $other->id = 2;
+        $other->active = 1;
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('already in use');
+        $service->provision($other, 'UNIQUE-NAME', null, 'read_write');
+    }
+
+    public function test_legacy_cpanel_flag_does_not_grant_native_access()
+    {
+        $user = $this->nativeLoginUser();
+        $this->drive->profile($user)->update(['web_disk_enabled' => true, 'web_disk_username' => 'legacy']);
+        $this->assertSame(401, $this->webDiskRequest('legacy', 'website-password')->getStatusCode());
+        $this->assertSame(401, $this->webDiskRequest('user@example.test', 'website-password')->getStatusCode());
+        $this->assertFalse($this->drive->profile($user)->hasNativeWebDiskAccount());
+    }
+
+    public function test_native_read_only_disk_cannot_write_to_media_even_with_edit_grant()
+    {
+        $this->grant(true, true);
+        $this->drive->profile($this->user)->update(['web_disk_access' => 'read_only']);
+        $path = 'Encore%20Media/Design/Approved/logo.txt';
+        $this->assertSame(200, $this->dav('GET', $path)->getStatusCode());
+        foreach (['PUT', 'DELETE', 'LOCK'] as $method) {
+            $this->assertSame(403, $this->dav($method, $path, 'denied')->getStatusCode(), $method);
+        }
+        $this->assertSame('shared logo', file_get_contents($this->mediaRoot . '/Design/Approved/logo.txt'));
     }
 
     public function test_personal_storage_and_locks_are_isolated_between_users()
