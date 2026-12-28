@@ -1259,6 +1259,7 @@ Route::get(
 
     Route::prefix('user-storage/admin')->name('user-storage.admin.')->group(function () {
         Route::get('/', [App\Http\Controllers\UserStorageAdminController::class, 'index'])->name('index');
+        Route::post('/personal-folder', [App\Http\Controllers\UserStorageAdminController::class, 'createOwnPersonalFolder'])->name('personal-folder.create');
         Route::put('/settings', [App\Http\Controllers\UserStorageAdminController::class, 'updateSettings'])->name('settings.update');
         Route::put('/users/{user}', [App\Http\Controllers\UserStorageAdminController::class, 'updateUser'])->name('users.update');
         Route::post('/users/{user}/web-disk', [App\Http\Controllers\UserStorageAdminController::class, 'provisionWebDisk'])->name('users.web-disk.provision');

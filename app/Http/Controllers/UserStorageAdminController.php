@@ -73,6 +73,7 @@ class UserStorageAdminController extends Controller
             'stats' => $stats,
             'logs' => $logs,
             'nativeStorage' => $nativeStorage,
+            'ownPersonalFolder' => $nativeStorage ? app(UserDriveService::class)->personalFolderStatus(auth()->user()) : null,
             'davEnabled' => (bool) config('user_storage.dav.enabled'),
             'davAvailable' => class_exists(\Sabre\DAV\Server::class),
             'localStorageReady' => is_dir(config('user_storage.local_root_path'))
@@ -81,6 +82,31 @@ class UserStorageAdminController extends Controller
             'serverCapacity' => $this->usage->serverCapacity(),
             'profilesWithErrors' => UserStorageProfile::whereNotNull('last_error')->count(),
         ]);
+    }
+
+    public function createOwnPersonalFolder(UserDriveService $drive)
+    {
+        $this->authorizeSuperAdmin();
+        abort_unless($this->usesNativeStorage(), 404);
+
+        $redirect = redirect(route('user-storage.admin.index') . '#health');
+
+        try {
+            $user = auth()->user();
+            $status = $drive->personalFolderStatus($user);
+            if (!$status['can_create'] && $status['state'] !== 'ready') {
+                return $redirect->with('error', $status['message']);
+            }
+            $directory = $drive->initializePersonalFolder($user);
+            $this->log('native_personal_folder_initialized', $user->id, 'Initialized own personal storage folder.', [
+                'directory' => $directory,
+            ]);
+
+            return $redirect->with('success', 'Your personal folder is ready: ' . $directory);
+        } catch (Throwable $exception) {
+            report($exception);
+            return $redirect->with('error', 'Unable to initialize your personal folder. Check the storage configuration.');
+        }
     }
 
     public function updateSettings(Request $request)

@@ -667,6 +667,29 @@
         border-bottom: 0;
     }
 
+    .storage-own-folder {
+        grid-column: 1 / -1;
+    }
+
+    .storage-own-folder strong {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        text-align: right;
+    }
+
+    .storage-own-folder-actions button:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+    .storage-own-folder-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .6rem;
+        margin-top: .7rem;
+    }
+
     .storage-log-action {
         color: var(--cloud-primary);
         font-family: monospace;
@@ -1130,6 +1153,40 @@
 
             <section class="storage-panel" data-storage-panel="health">
                 <div class="storage-health-grid">
+                    @if ($nativeStorage && $ownPersonalFolder)
+                        <div class="storage-health-card storage-own-folder">
+                            <h3><i class="fas fa-folder mr-2"></i>{{ __('My Personal Folder') }}</h3>
+                            <div class="storage-health-row">
+                                <span>{{ __('Account') }}</span>
+                                <strong>{{ auth()->user()->name }} (ID {{ auth()->id() }})</strong>
+                            </div>
+                            <div class="storage-health-row">
+                                <span>{{ __('Directory') }}</span>
+                                <strong>{{ $ownPersonalFolder['directory'] }}</strong>
+                            </div>
+                            <div class="storage-health-row">
+                                <span>{{ __('Folder status') }}</span>
+                                <span class="storage-badge {{ $ownPersonalFolder['state'] === 'ready' ? 'enabled' : 'unconfigured' }}">
+                                    {{ $ownPersonalFolder['state'] === 'ready' ? __('Ready') : ($ownPersonalFolder['can_create'] ? __('Not initialized') : __('Unavailable')) }}
+                                </span>
+                            </div>
+                            <p class="storage-page-subtitle mb-0">{{ __($ownPersonalFolder['message']) }}</p>
+                            <div class="storage-own-folder-actions">
+                                @if ($ownPersonalFolder['state'] !== 'ready')
+                                    <form method="POST" action="{{ route('user-storage.admin.personal-folder.create') }}">
+                                        @csrf
+                                        <button type="submit" class="storage-primary-btn" @if (!$ownPersonalFolder['can_create']) disabled @endif>
+                                            <i class="fas fa-folder-plus"></i>{{ __('Create My Personal Folder') }}
+                                        </button>
+                                    </form>
+                                @else
+                                    <a href="{{ route('user-storage.index') }}" class="storage-primary-btn">
+                                        <i class="fas fa-folder-open"></i>{{ __('Open My Drive') }}
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
                     <div class="storage-health-card">
                         @if ($nativeStorage)
                             <h3><i class="fas fa-server mr-2"></i>{{ __('Native Storage & WebDAV') }}</h3>

@@ -98,6 +98,106 @@ class UserDriveService
         return $root;
     }
 
+    /**
+     * Read-only native personal folder inspection for the admin screen.
+     * Never creates profiles, directories, or indexes.
+     */
+    public function personalFolderStatus(User $user)
+    {
+        $profile = UserStorageProfile::where('user_id', $user->id)->first();
+        $settings = UserStorageSetting::first();
+        $relative = $profile && $profile->web_disk_directory
+            ? $profile->web_disk_directory
+            : StorageLayout::defaultDirectory($user, $settings ? $settings->base_directory : config('user_storage.base_directory'));
+
+        $result = [
+            'directory' => $relative,
+            'state' => 'unavailable',
+            'message' => '',
+            'can_create' => false,
+        ];
+
+        if (config('user_storage.driver') !== 'native') {
+            return array_replace($result, ['message' => 'Native storage is not enabled.']);
+        }
+        if ($profile && $profile->status !== 'enabled') {
+            return array_replace($result, ['state' => 'disabled', 'message' => 'Your storage account is disabled or suspended.']);
+        }
+
+        $hasSavedItems = StorageLayout::personalDirectory() !== null && UserStorageItem::where('owner_id', $user->id)->exists();
+        try {
+            $path = $this->nativePersonalRoot(config('user_storage.local_root_path'), $relative, $user->id);
+
+            if (!is_dir($path)) {
+                if (file_exists($path)) {
+                    throw new RuntimeException('The personal folder path is occupied by a file.');
+                }
+                if ($hasSavedItems) {
+                    throw new RuntimeException('The saved personal directory is missing. Restore or relocate it before creating a folder.');
+                }
+
+                $parent = dirname($path);
+                while (!file_exists($parent) && dirname($parent) !== $parent) {
+                    $parent = dirname($parent);
+                }
+                if (!is_dir($parent) || !is_writable($parent)) {
+                    throw new RuntimeException('PHP cannot create a folder in the configured storage directory.');
+                }
+
+                return array_replace($result, [
+                    'state' => 'not_created',
+                    'message' => 'Your personal folder has not been created yet.',
+                    'can_create' => true,
+                ]);
+            }
+
+            if (!is_readable($path) || !is_writable($path)) {
+                throw new RuntimeException('PHP cannot read and write your personal folder.');
+            }
+
+            $ready = (bool) $profile && (bool) $profile->web_disk_directory;
+            foreach (self::INTERNAL_DIRECTORIES as $directory) {
+                $internal = $path . DIRECTORY_SEPARATOR . $directory;
+                if (file_exists($internal) && (!is_dir($internal) || !is_writable($internal))) {
+                    throw new RuntimeException('An internal personal storage directory is not writable.');
+                }
+                if (!is_dir($internal)) {
+                    $ready = false;
+                }
+            }
+
+            return array_replace($result, [
+                'state' => $ready ? 'ready' : 'not_initialized',
+                'message' => $ready ? 'Your personal folder is ready.' : 'Your existing folder can be initialized without replacing its files.',
+                'can_create' => !$ready,
+            ]);
+        } catch (RuntimeException $exception) {
+            return array_replace($result, ['message' => $exception->getMessage()]);
+        }
+    }
+
+    public function initializePersonalFolder(User $user)
+    {
+        return DB::transaction(function () use ($user) {
+            $status = $this->personalFolderStatus($user);
+            if ($status['state'] === 'ready') {
+                return $status['directory'];
+            }
+            if (!$status['can_create']) {
+                throw new RuntimeException($status['message']);
+            }
+
+            $profile = $this->profile($user);
+            if (!$profile->web_disk_directory) {
+                $profile->update(['web_disk_directory' => $status['directory']]);
+            }
+            $this->root($user);
+            $profile->update(['last_error' => null]);
+
+            return $profile->web_disk_directory;
+        });
+    }
+
     // Never create a missing mount or follow a symlink into a different user's files.
     private function nativePersonalRoot($localRoot, $relativeRoot, $userId)
     {

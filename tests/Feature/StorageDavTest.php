@@ -329,6 +329,57 @@ class StorageDavTest extends TestCase
     }
 
 
+    public function test_own_folder_status_does_not_create_and_initialization_is_idempotent()
+    {
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $user = new User();
+        $user->id = 42;
+        $user->name = 'Kasun Prabhath';
+
+        $status = $this->drive->personalFolderStatus($user);
+        $this->assertSame('user/Kasun-42', $status['directory']);
+        $this->assertSame('not_created', $status['state']);
+        $this->assertTrue($status['can_create']);
+        $this->assertFileDoesNotExist($this->temporary . '/user');
+        $this->assertFalse(\App\Models\UserStorageProfile::where('user_id', 42)->exists());
+
+        $this->assertSame('user/Kasun-42', $this->drive->initializePersonalFolder($user));
+        $path = $this->temporary . '/user/Kasun-42';
+        $this->assertDirectoryExists($path . '/.uploads');
+        file_put_contents($path . '/existing.txt', 'keep');
+        $this->assertSame('user/Kasun-42', $this->drive->initializePersonalFolder($user));
+        $this->assertSame('keep', file_get_contents($path . '/existing.txt'));
+        $this->assertSame('ready', $this->drive->personalFolderStatus($user)['state']);
+    }
+
+    public function test_own_folder_creation_stops_when_storage_mount_is_missing()
+    {
+        $missing = $this->temporary . '/not-mounted';
+        $this->app['config']->set('user_storage.local_root_path', $missing);
+        $status = $this->drive->personalFolderStatus($this->user);
+        $this->assertFalse($status['can_create']);
+        $this->assertSame('unavailable', $status['state']);
+        $this->assertFileDoesNotExist($missing);
+
+        $this->expectException(\RuntimeException::class);
+        $this->drive->initializePersonalFolder($this->user);
+    }
+
+    public function test_own_folder_creation_does_not_replace_legacy_profile()
+    {
+        $existing = $this->drive->profile($this->user)->web_disk_directory;
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+
+        $status = $this->drive->personalFolderStatus($this->user);
+        $this->assertSame($existing, $status['directory']);
+        $this->assertFalse($status['can_create']);
+        $this->assertStringContainsString('relocation', $status['message']);
+        $this->expectException(\RuntimeException::class);
+        $this->drive->initializePersonalFolder($this->user);
+    }
+
     public function test_named_personal_folders_are_stable_and_isolated()
     {
         $this->app['config']->set('user_storage.personal_directory', 'user');
