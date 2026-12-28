@@ -39,6 +39,14 @@ class UserStorageShare extends Model
         return $this->belongsTo(User::class, 'shared_with_user_id');
     }
 
+    public function scopeAvailable($query)
+    {
+        return $query->where('active', true)
+            ->where(function ($expiry) {
+                $expiry->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            });
+    }
+
     public function isAvailable()
     {
         return $this->active && (!$this->expires_at || $this->expires_at->isFuture());

@@ -83,22 +83,15 @@ class UserStorageController extends Controller
                         return $this->drive->canView($user, $item);
                     })
                     ->values();
-                $breadcrumbs = $this->breadcrumbs($folder);
+                // A recipient may have access to a nested folder but not its private ancestors.
+                $breadcrumbs = $this->breadcrumbs($folder)->filter(function ($crumb) use ($user) {
+                    return $this->drive->canView($user, $crumb);
+                })->values();
             } else {
-                $shares = UserStorageShare::with(['item.owner'])
-                    ->where('shared_with_user_id', $user->id)
-                    ->where('active', true)
-                    ->where(function ($query) {
-                        $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
-                    })
-                    ->orderBy('updated_at', 'desc')
-                    ->get()
-                    ->filter(function ($share) {
-                        return $share->item && !$share->item->trashed_at;
-                    });
+                $shares = $this->drive->sharedEntries($user, $request->input('people', 'all'));
 
-                $items = $shares->pluck('item')->unique('id')->values();
-                $sharesByItem = $shares->keyBy('item_id');
+                $items = $shares->pluck('item')->filter()->unique('id')->values();
+                $sharesByItem = $shares->groupBy('item_id');
             }
         } elseif ($section === 'recent') {
             $items = UserStorageItem::where('owner_id', $user->id)
@@ -124,7 +117,9 @@ class UserStorageController extends Controller
                 ->values();
         }
 
-        $items = $this->filterAndSort($items, $request);
+        // The shared landing query already applies direction. Inside a shared
+        // folder, inherited access applies to children even without direct shares.
+        $items = $this->filterAndSort($items, $request, $section !== 'shared');
         $folders = $items->where('is_directory', true)->values();
         $files = $items->where('is_directory', false)->values();
         $ownedItemIds = $items->where('owner_id', $user->id)->pluck('id');
@@ -133,7 +128,7 @@ class UserStorageController extends Controller
             $ownerShares = UserStorageShare::with('recipient')
                 ->where('owner_id', $user->id)
                 ->whereIn('item_id', $ownedItemIds)
-                ->where('active', true)
+                ->available()
                 ->get()
                 ->groupBy('item_id');
 
@@ -801,7 +796,7 @@ class UserStorageController extends Controller
             ->firstOrFail();
     }
 
-    private function filterAndSort($items, Request $request)
+    private function filterAndSort($items, Request $request, $filterPeople = true)
     {
         $search = strtolower(trim((string) $request->input('search')));
         $type = $request->input('type', 'all');
@@ -834,7 +829,7 @@ class UserStorageController extends Controller
             });
         }
 
-        $people = $request->input('people', 'all');
+        $people = $filterPeople ? $request->input('people', 'all') : 'all';
         if ($people === 'owned-by-me') {
             $items = $items->filter(function ($item) {
                 return (int) $item->owner_id === (int) auth()->id();
@@ -845,10 +840,7 @@ class UserStorageController extends Controller
             });
         } elseif ($people === 'shared-by-me') {
             $sharedItemIds = UserStorageShare::where('owner_id', auth()->id())
-                ->where('active', true)
-                ->where(function ($query) {
-                    $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
-                })
+                ->available()
                 ->pluck('item_id')
                 ->all();
 

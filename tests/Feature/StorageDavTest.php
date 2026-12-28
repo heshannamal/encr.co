@@ -8,6 +8,7 @@ use App\Models\EncoreMediaPermission;
 use App\Models\User;
 use App\Models\UserStorageItem;
 use App\Models\UserStorageSetting;
+use App\Models\UserStorageShare;
 use App\Models\UserStorageVersion;
 use App\Services\EncoreMediaService;
 use App\Services\UserDriveService;
@@ -153,6 +154,62 @@ class StorageDavTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('expired');
         $this->drive->uploadStatus($this->user, $upload);
+    }
+
+    public function test_shared_entries_include_outgoing_and_incoming_without_exposing_other_grants()
+    {
+        $sender = new User();
+        $sender->id = 2;
+        $recipient = new User();
+        $recipient->id = 3;
+
+        $makeItem = function ($ownerId, $name, array $attributes = []) {
+            return UserStorageItem::create(array_merge([
+                'uuid' => (string) \Illuminate\Support\Str::uuid(),
+                'owner_id' => $ownerId, 'name' => $name, 'relative_path' => $name,
+                'is_directory' => false,
+            ], $attributes));
+        };
+        $grant = function ($item, $recipientId, array $attributes = []) {
+            return UserStorageShare::create(array_merge([
+                'item_id' => $item->id, 'owner_id' => $item->owner_id,
+                'shared_with_user_id' => $recipientId, 'active' => true,
+            ], $attributes));
+        };
+
+        $folder = $makeItem(2, 'Developments', ['is_directory' => true]);
+        $child = $makeItem(2, 'logo.jpg', ['parent_id' => $folder->id, 'relative_path' => 'Developments/logo.jpg']);
+        $public = $makeItem(2, 'public.pdf');
+        $incoming = $makeItem(3, 'incoming.pdf');
+        $unrelated = $makeItem(4, 'unrelated.pdf');
+        $expired = $makeItem(2, 'expired.pdf');
+        $revoked = $makeItem(2, 'revoked.pdf');
+        $trashed = $makeItem(2, 'trashed.pdf', ['trashed_at' => now()]);
+        $mismatched = $makeItem(4, 'invalid.pdf');
+
+        $grant($folder, 3);
+        $grant($folder, 4);
+        $grant($public, null, ['public_token' => 'public-test']);
+        $grant($incoming, 2, ['expires_at' => now()->addDay()]);
+        $grant($unrelated, 3);
+        $grant($expired, 3, ['expires_at' => now()->subDay()]);
+        $grant($revoked, 3, ['active' => false]);
+        $grant($trashed, 3);
+        $grant($mismatched, 3, ['owner_id' => 2]);
+
+        $itemIds = function ($entries) {
+            return $entries->pluck('item_id')->unique()->sort()->values()->all();
+        };
+        $outgoing = $this->drive->sharedEntries($sender, 'shared-by-me');
+        $this->assertSame([$folder->id, $public->id], $itemIds($outgoing));
+        $this->assertCount(3, $outgoing); // Two recipients, one folder card.
+        $this->assertSame([$incoming->id], $itemIds($this->drive->sharedEntries($sender, 'shared-with-me')));
+        $this->assertSame([$folder->id, $public->id, $incoming->id], $itemIds($this->drive->sharedEntries($sender)));
+        $this->assertSame([$folder->id, $unrelated->id], $itemIds($this->drive->sharedEntries($recipient, 'shared-with-me')));
+        $this->assertSame([$incoming->id], $itemIds($this->drive->sharedEntries($recipient, 'shared-by-me')));
+        $this->assertTrue($this->drive->canView($recipient, $child));
+        $this->assertFalse($this->drive->canView($recipient, $public));
+        $this->assertFalse($this->drive->canView($this->user, $folder));
     }
 
     private function storage()

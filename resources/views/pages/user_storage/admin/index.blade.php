@@ -771,6 +771,7 @@
         }
     }
 </style>
+@include('pages.user_storage.partials.modal_styles')
 
 <div class="storage-admin-page" id="storageAdminPage">
     <div class="storage-admin-shell">
@@ -1263,14 +1264,14 @@
     </div>
 </div>
 
-<div class="modal fade storage-admin-modal" id="editStorageModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade storage-admin-modal encore-storage-modal" id="editStorageModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" id="editStorageForm">
             @csrf
             @method('PUT')
             <div class="modal-header">
                 <h5 class="modal-title">{{ __('Edit User Storage') }} — <span id="editStorageUser"></span></h5>
-                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span>&times;</span></button>
             </div>
             <div class="modal-body">
                 <div class="storage-form-grid">
@@ -1297,13 +1298,13 @@
 </div>
 
 @if (!$nativeStorage)
-<div class="modal fade storage-admin-modal" id="provisionWebDiskModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade storage-admin-modal encore-storage-modal" id="provisionWebDiskModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" id="provisionWebDiskForm">
             @csrf
             <div class="modal-header">
                 <h5 class="modal-title">{{ __('Create Web Disk') }} — <span id="provisionStorageUser"></span></h5>
-                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span>&times;</span></button>
             </div>
             <div class="modal-body">
                 <div class="storage-form-grid">
