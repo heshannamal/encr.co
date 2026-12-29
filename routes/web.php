@@ -1263,6 +1263,7 @@ Route::get(
 
         Route::post('/items/{item}/shares', [App\Http\Controllers\UserStorageController::class, 'share'])->name('shares.store');
         Route::delete('/shares/{share}', [App\Http\Controllers\UserStorageController::class, 'revokeShare'])->name('shares.revoke');
+        Route::delete('/shares/{share}/remove', [App\Http\Controllers\UserStorageController::class, 'removeShare'])->name('shares.remove');
         Route::get('/items/{item}/shares', [App\Http\Controllers\UserStorageController::class, 'manageShares'])->name('shares.index');
         Route::put('/shares/{share}', [App\Http\Controllers\UserStorageController::class, 'updateShare'])->name('shares.update');
         Route::post('/shares/{share}/resend', [App\Http\Controllers\UserStorageController::class, 'resendShare'])->middleware('throttle:20,1')->name('shares.resend');

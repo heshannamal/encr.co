@@ -182,6 +182,20 @@
     </div>
 </div>
 
+<style>
+    #manageShareModal .manage-share-row { border:1px solid #dfe4ef; border-radius:10px; padding:12px; margin:10px 0; overflow-wrap:anywhere; }
+    #manageShareModal .manage-share-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    #manageShareModal .manage-share-actions select { flex:1 0 100%; min-width:0; }
+    #manageShareModal .manage-share-actions input { max-width:105px; }
+    #manageShareModal .manage-share-remove { color:#b42318; border-color:#f0c5c1; background:#fff7f6; }
+    #manageShareModal .manage-share-remove:hover { background:#fee4e2; }
+    #manageShareModal .manage-share-footer { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    #manageShareModal .manage-share-footer .cloud-primary { margin-right:auto; }
+    #manageShareModal .manage-share-footer .cloud-primary:disabled { opacity:.48; cursor:not-allowed; }
+    #manageShareModal .modal-title { min-width:0; overflow-wrap:anywhere; }
+    #manageShareModal .manage-share-empty { padding:24px 12px; text-align:center; border:1px dashed #dfe4ef; border-radius:10px; color:#667085; }
+    #manageShareModal .modal-body { max-height:65vh; overflow-y:auto; }
+</style>
 <div class="modal fade cloud-modal encore-storage-modal" id="manageShareModal" tabindex="-1" role="dialog" aria-labelledby="manageShareTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width:760px">
         <div class="modal-content">
@@ -190,7 +204,10 @@
                 <div id="manageShareMessage" role="status" class="text-muted"></div>
                 <div id="manageShareRows"></div>
             </div>
-            <div class="modal-footer"><button type="button" class="cloud-secondary" data-dismiss="modal">Close</button></div>
+            <div class="modal-footer manage-share-footer">
+                <button type="button" class="cloud-primary" id="manageShareAdd" disabled><i class="fas fa-user-plus" aria-hidden="true"></i> Add shares</button>
+                <button type="button" class="cloud-secondary" data-dismiss="modal">Close</button>
+            </div>
         </div>
     </div>
 </div>
@@ -373,6 +390,12 @@ document.addEventListener('DOMContentLoaded', function () {
     var rows = document.getElementById('manageShareRows');
     var message = document.getElementById('manageShareMessage');
     var currentUrl = '';
+    var currentShareAction = '';
+    var currentItemName = '';
+    var manageModal = document.getElementById('manageShareModal');
+    var addShares = document.getElementById('manageShareAdd');
+    var loadSequence = 0;
+    var canAddShares = @json($initialShareMode !== null);
     var csrf = @json(csrf_token());
     function node(tag, text, className) {
         var element = document.createElement(tag);
@@ -385,6 +408,8 @@ document.addEventListener('DOMContentLoaded', function () {
         control.type = 'button'; control.addEventListener('click', fn); return control;
     }
     async function action(url, method, data, control) {
+        if (!url) return;
+        var managingUrl = currentUrl;
         if (control) control.disabled = true;
         message.textContent = 'Working…';
         try {
@@ -393,21 +418,26 @@ document.addEventListener('DOMContentLoaded', function () {
                 credentials: 'same-origin', body: JSON.stringify(data || {})
             });
             if (!response.ok) throw new Error('Request failed. Check permissions or try again.');
-            await load();
-            message.textContent = 'Updated.';
-        } catch (error) { message.textContent = error.message; }
+            if (currentUrl === managingUrl) {
+                await load();
+                if (currentUrl === managingUrl) message.textContent = 'Updated.';
+            }
+        } catch (error) { if (currentUrl === managingUrl) message.textContent = error.message; }
         finally { if (control) control.disabled = false; }
     }
     async function load() {
+        var sequence = ++loadSequence;
+        var url = currentUrl;
         rows.textContent = ''; message.textContent = 'Loading access…';
         try {
-            var response = await fetch(currentUrl, {headers:{'Accept':'application/json'},credentials:'same-origin',cache:'no-store'});
+            var response = await fetch(url, {headers:{'Accept':'application/json'},credentials:'same-origin',cache:'no-store'});
             if (!response.ok) throw new Error('Unable to load access.');
             var shares = await response.json();
-            message.textContent = shares.length ? '' : 'No shares yet.';
+            if (sequence !== loadSequence || url !== currentUrl) return;
+            message.textContent = '';
+            if (!shares.length) rows.append(node('div', 'No shares yet. Use Add shares to invite someone or create a link.', 'manage-share-empty'));
             shares.forEach(function (share) {
-                var row = node('div', null);
-                row.style.cssText = 'border:1px solid #dfe4ef;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere';
+                var row = node('div', null, 'manage-share-row');
                 row.append(node('strong', share.recipient));
                 var detail = [share.type, share.state, share.expires_at ? 'Expires '+share.expires_at : 'No expiry', share.downloads+' downloads'];
                 if (share.last_access) detail.push('Last seen '+share.last_access);
@@ -415,8 +445,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (share.type !== 'public') detail.push(share.invitation_sent ? 'Invitation sent' : 'Invitation not sent');
                 if (share.password_protected) detail.push('Password protected');
                 row.append(node('p',detail.join(' · '),'text-muted small mb-2'));
+                var fields = node('div', null, 'manage-share-actions');
                 if (share.state !== 'Revoked') {
-                    var fields = node('div',null);fields.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center';
                     var permission = document.createElement('select');
                     [['view','View and download'],['preview','Preview only']].forEach(function (pair) {
                         var opt = node('option',pair[1]);opt.value=pair[0];permission.append(opt);
@@ -431,14 +461,45 @@ document.addEventListener('DOMContentLoaded', function () {
                     }));
                     if(share.type!=='public' && share.state==='Active') fields.append(button('Resend invite',function(){action(share.resend_url,'POST',{},this);}));
                     fields.append(button('Revoke',function(){if(window.confirm('Revoke this recipient or link?'))action(share.revoke_url,'DELETE',{},this);}));
-                    row.append(fields);
                 }
+                var remove = button('Remove access', function () {
+                    if (window.confirm('Remove this share permanently? The recipient or link will lose access. The original item and access activity history will remain.')) {
+                        action(share.remove_url, 'DELETE', {}, this);
+                    }
+                });
+                remove.classList.add('manage-share-remove');
+                fields.append(remove);
+                row.append(fields);
                 rows.append(row);
             });
-        } catch(error) {message.textContent=error.message;}
+        } catch(error) { if (sequence === loadSequence && url === currentUrl) message.textContent=error.message; }
     }
     document.querySelectorAll('.cloud-manage-share-trigger').forEach(function(trigger){
-        trigger.addEventListener('click',function(){currentUrl=trigger.dataset.url;load();});
+        trigger.addEventListener('click',function(){
+            currentUrl = trigger.dataset.url;
+            currentShareAction = trigger.dataset.shareAction || '';
+            currentItemName = trigger.dataset.name || '';
+            document.getElementById('manageShareTitle').textContent = currentItemName ? 'Manage access — ' + currentItemName : 'Manage access';
+            addShares.disabled = !currentShareAction || !canAddShares;
+            load();
+        });
+    });
+    addShares.addEventListener('click', function () {
+        if (!currentShareAction || !canAddShares || !window.jQuery) return;
+        var actionUrl = currentShareAction;
+        var itemName = currentItemName;
+        var dialog = window.jQuery(manageModal);
+        dialog.one('hidden.bs.modal', function () {
+            window.encoreStoragePrepareShare(actionUrl, itemName);
+            window.jQuery(modal).modal('show');
+        });
+        dialog.modal('hide');
+    });
+    if (window.jQuery) window.jQuery(manageModal).on('hidden.bs.modal', function () {
+        ++loadSequence;
+        currentUrl = currentShareAction = currentItemName = '';
+        addShares.disabled = true;
+        rows.textContent = message.textContent = '';
     });
 });
 </script>

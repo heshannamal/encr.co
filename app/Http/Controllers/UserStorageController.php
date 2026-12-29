@@ -665,6 +665,7 @@ class UserStorageController extends Controller
                 'url' => $share->isAvailable() && $share->share_type !== 'internal' ? $sharing->url($share) : null,
                 'update_url' => route('user-storage.shares.update', $share),
                 'revoke_url' => route('user-storage.shares.revoke', $share),
+                'remove_url' => route('user-storage.shares.remove', $share),
                 'resend_url' => route('user-storage.shares.resend', $share),
             ];
         }))->header('Cache-Control', 'private, no-store');
@@ -714,6 +715,26 @@ class UserStorageController extends Controller
         });
         return $request->expectsJson() ? response()->json(['success' => true])
             : back()->with('success', 'Share access revoked.');
+    }
+
+    public function removeShare(Request $request, UserStorageShare $share, StorageShareService $sharing)
+    {
+        $this->authorizeStorage();
+        abort_unless((int) $share->owner_id === (int) auth()->id(), 403);
+
+        DB::transaction(function () use ($share, $sharing) {
+            $fresh = UserStorageShare::whereKey($share->id)->lockForUpdate()->firstOrFail();
+            abort_unless((int) $fresh->owner_id === (int) auth()->id(), 403);
+
+            // Delete only the grant and its verification challenges, never the item.
+            // The independent access log retains the history of the removed share.
+            $sharing->log($fresh, 'share_removed');
+            DB::table('user_storage_share_verifications')->where('share_id', $fresh->id)->delete();
+            $fresh->delete();
+        });
+
+        return $request->expectsJson() ? response()->json(['success' => true])
+            : back()->with('success', 'Share access removed.');
     }
 
     public function versions(UserStorageItem $item)

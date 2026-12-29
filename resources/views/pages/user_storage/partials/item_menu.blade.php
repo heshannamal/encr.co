@@ -57,8 +57,8 @@
                     <button class="cloud-action" type="submit"><i class="fas fa-star"></i>{{ $item->is_starred ? __('Remove star') : __('Add to Starred') }}</button>
                 </form>
                 <button class="cloud-action cloud-rename-trigger" type="button" data-toggle="modal" data-target="#renameItemModal" data-action="{{ route('user-storage.items.rename', $item) }}" data-name="{{ $item->name }}"><i class="fas fa-pen"></i>{{ __('Rename') }}</button>
-                <button class="cloud-action cloud-move-trigger" type="button" data-toggle="modal" data-target="#moveItemModal" data-action="{{ route('user-storage.items.move', $item) }}"><i class="fas fa-folder-tree"></i>{{ __('Move') }}</button>
-                <button class="cloud-action cloud-copy-trigger" type="button" data-toggle="modal" data-target="#copyItemModal" data-action="{{ route('user-storage.items.copy', $item) }}"><i class="fas fa-copy"></i>{{ __('Make a copy') }}</button>
+                <button class="cloud-action cloud-move-trigger" type="button" data-toggle="modal" data-target="#moveItemModal" data-action="{{ route('user-storage.items.move', $item) }}" data-item-id="{{ $item->id }}" data-parent-id="{{ $item->parent_id }}" data-name="{{ $item->name }}" data-is-directory="{{ $item->is_directory ? '1' : '0' }}"><i class="fas fa-folder-tree"></i>{{ __('Move') }}</button>
+                <button class="cloud-action cloud-copy-trigger" type="button" data-toggle="modal" data-target="#copyItemModal" data-action="{{ route('user-storage.items.copy', $item) }}" data-item-id="{{ $item->id }}" data-parent-id="{{ $item->parent_id }}" data-name="{{ $item->name }}" data-is-directory="{{ $item->is_directory ? '1' : '0' }}"><i class="fas fa-copy"></i>{{ __('Make a copy') }}</button>
                 <button class="cloud-action cloud-share-trigger" type="button" data-toggle="modal" data-target="#shareItemModal" data-name="{{ $item->name }}" data-action="{{ route('user-storage.shares.store', $item) }}"><i class="fas fa-user-plus"></i>{{ __('Share') }}</button>
 
                 @if (!$item->is_directory)
@@ -66,7 +66,7 @@
                     <button class="cloud-action cloud-versions-trigger" type="button" data-toggle="modal" data-target="#versionsModal" data-url="{{ route('user-storage.versions.index', $item) }}"><i class="fas fa-clock-rotate-left"></i>{{ __('Version history') }}</button>
                 @endif
 
-                <button class="cloud-action cloud-manage-share-trigger" type="button" data-toggle="modal" data-target="#manageShareModal" data-url="{{ route('user-storage.shares.index', $item) }}"><i class="fas fa-users"></i>{{ __('Manage access') }}</button>
+                <button class="cloud-action cloud-manage-share-trigger" type="button" data-toggle="modal" data-target="#manageShareModal" data-url="{{ route('user-storage.shares.index', $item) }}" data-share-action="{{ route('user-storage.shares.store', $item) }}" data-name="{{ $item->name }}"><i class="fas fa-users"></i>{{ __('Manage access') }}</button>
 
                 <div class="dropdown-divider"></div>
                 <form class="cloud-action-form" method="POST" action="{{ route('user-storage.items.trash', $item) }}" onsubmit="return confirm('{{ __('Move this item to Trash?') }}')">

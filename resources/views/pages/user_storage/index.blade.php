@@ -1562,27 +1562,7 @@
     </div>
 </div>
 
-<div class="modal fade cloud-modal encore-storage-modal" id="moveItemModal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <form class="modal-content" method="POST" id="moveItemForm">
-            @csrf @method('PUT')
-            <div class="modal-header"><h5 class="modal-title">{{ __('Move item') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
-            <div class="modal-body"><div class="cloud-field"><label>{{ __('Destination') }}</label><select name="destination_id"><option value="">{{ __('My Drive root') }}</option>@foreach($allFolders as $target)<option value="{{ $target->id }}">{{ $target->relative_path }}</option>@endforeach</select></div></div>
-            <div class="modal-footer"><button type="button" class="cloud-secondary" data-dismiss="modal">{{ __('Cancel') }}</button><button class="cloud-primary" type="submit">{{ __('Move') }}</button></div>
-        </form>
-    </div>
-</div>
-
-<div class="modal fade cloud-modal encore-storage-modal" id="copyItemModal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <form class="modal-content" method="POST" id="copyItemForm">
-            @csrf
-            <div class="modal-header"><h5 class="modal-title">{{ __('Copy item') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
-            <div class="modal-body"><div class="cloud-field"><label>{{ __('Destination') }}</label><select name="destination_id"><option value="">{{ __('My Drive root') }}</option>@foreach($allFolders as $target)<option value="{{ $target->id }}">{{ $target->relative_path }}</option>@endforeach</select></div></div>
-            <div class="modal-footer"><button type="button" class="cloud-secondary" data-dismiss="modal">{{ __('Cancel') }}</button><button class="cloud-primary" type="submit">{{ __('Copy') }}</button></div>
-        </form>
-    </div>
-</div>
+@include('pages.user_storage.partials.destination_dialogs')
 
 @include('pages.user_storage.partials.sharing_dialogs')
 
@@ -1828,12 +1808,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     document.querySelectorAll('.cloud-move-trigger').forEach(function (button) {
         button.addEventListener('click', function () {
-            document.getElementById('moveItemForm').action = button.dataset.action;
+            window.encoreStoragePrepareDestination('move', button);
         });
     });
     document.querySelectorAll('.cloud-copy-trigger').forEach(function (button) {
         button.addEventListener('click', function () {
-            document.getElementById('copyItemForm').action = button.dataset.action;
+            window.encoreStoragePrepareDestination('copy', button);
         });
     });
     document.querySelectorAll('.cloud-share-trigger').forEach(function (button) {
