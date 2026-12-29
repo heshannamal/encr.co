@@ -165,9 +165,22 @@ class OrderDetailsController extends Controller
         $test_print_due_date_arr = [];
 
         foreach ($order_item_id_array as $order_item_id) {
-            $item = OrderItem::where('id', $order_item_id)->first();
-            if (!empty($item->test_print_due_date)) {
-                $test_print_due_date_arr[] = Carbon::createFromFormat('m/d/Y', $item->test_print_due_date);
+            $item = OrderItem::find($order_item_id);
+
+            if (!$item || empty($item->test_print_due_date)) {
+                continue;
+            }
+
+            $date = trim((string) $item->test_print_due_date);
+
+            try {
+                $parsedDate = Carbon::createFromFormat('m/d/Y', $date);
+
+                if ($parsedDate && $parsedDate->format('m/d/Y') === $date) {
+                    $test_print_due_date_arr[] = $parsedDate;
+                }
+            } catch (\Carbon\Exceptions\InvalidFormatException $e) {
+                continue;
             }
         }
 
