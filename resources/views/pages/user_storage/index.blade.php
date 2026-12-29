@@ -45,7 +45,7 @@
         }
 
         $recipients = $sharesByItem->get($item->id, collect())->map(function ($share) {
-            return $share->public_token ? __('Public link') : (optional($share->recipient)->name ?: __('Unknown user'));
+            return $share->recipient_email ?: ($share->share_type === 'public' ? __('Public link') : (optional($share->recipient)->name ?: __('Unknown user')));
         })->unique()->values();
 
         if ($recipients->isEmpty()) {
@@ -1369,7 +1369,7 @@
                                         type="button"
                                         class="cloud-preview cloud-preview-trigger"
                                         data-preview-url="{{ route('user-storage.preview', $item) }}"
-                                        data-download-url="{{ route('user-storage.download', $item) }}"
+                                        data-download-url="{{ $downloadableItemIds->contains($item->id) ? route('user-storage.download', $item) : '' }}"
                                         data-share-action="{{ $canModify ? route('user-storage.shares.store', $item) : '' }}"
                                         data-name="{{ $item->name }}"
                                         data-mime="{{ $isPdf ? 'application/pdf' : $item->mime_type }}"
@@ -1425,7 +1425,7 @@
                                             type="button"
                                             class="cloud-list-name cloud-preview-trigger"
                                             data-preview-url="{{ route('user-storage.preview', $item) }}"
-                                            data-download-url="{{ route('user-storage.download', $item) }}"
+                                            data-download-url="{{ $downloadableItemIds->contains($item->id) ? route('user-storage.download', $item) : '' }}"
                                             data-share-action="{{ $canModify ? route('user-storage.shares.store', $item) : '' }}"
                                             data-name="{{ $item->name }}"
                                             data-mime="{{ $isPdf ? 'application/pdf' : $item->mime_type }}"
@@ -1584,26 +1584,7 @@
     </div>
 </div>
 
-<div class="modal fade cloud-modal encore-storage-modal" id="shareItemModal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <form class="modal-content" method="POST" id="shareItemForm">
-            @csrf
-            <div class="modal-header"><h5 class="modal-title">{{ __('Share item') }}</h5><button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button></div>
-            <div class="modal-body">
-                <div class="cloud-field"><label>{{ __('Share type') }}</label><select name="share_type" id="shareType"><option value="internal">{{ __('EC user') }}</option>@if($settings && $settings->allow_public_links)<option value="public">{{ __('Public link') }}</option>@endif</select></div>
-                <div id="internalShareFields">
-                    <div class="cloud-field"><label>{{ __('User') }}</label><select name="user_id">@foreach($shareUsers as $shareUser)<option value="{{ $shareUser->id }}">{{ $shareUser->name }} — {{ $shareUser->email }}</option>@endforeach</select></div>
-                    <div class="cloud-field"><label>{{ __('Permission') }}</label><select name="permission"><option value="view">{{ __('Can view') }}</option></select></div>
-                </div>
-                <div id="publicShareFields" style="display:none">
-                    <div class="cloud-field"><label>{{ __('Password (optional)') }}</label><input type="password" name="password" minlength="6"></div>
-                </div>
-                <div class="cloud-field"><label>{{ __('Expires after days (optional)') }}</label><input type="number" name="expires_days" min="1" max="3650" value="{{ $settings ? $settings->default_share_expiry_days : 30 }}"></div>
-            </div>
-            <div class="modal-footer"><button type="button" class="cloud-secondary" data-dismiss="modal">{{ __('Cancel') }}</button><button class="cloud-primary" type="submit">{{ __('Share') }}</button></div>
-        </form>
-    </div>
-</div>
+@include('pages.user_storage.partials.sharing_dialogs')
 
 <div class="modal fade cloud-modal encore-storage-modal" id="itemDetailsModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -1722,7 +1703,9 @@ document.addEventListener('DOMContentLoaded', function () {
         previewZoom = 1;
 
         previewName.textContent = button.dataset.name || '{{ __('Preview') }}';
-        previewDownload.href = button.dataset.downloadUrl || previewUrl;
+        previewDownload.href = button.dataset.downloadUrl || '#';
+        previewDownload.style.display = button.dataset.downloadUrl ? '' : 'none';
+        document.getElementById('cloudViewerPrint').style.display = button.dataset.downloadUrl ? '' : 'none';
         previewShare.style.display = previewShareAction ? 'inline-flex' : 'none';
         previewIcon.className = previewType === 'application/pdf' ? 'fas fa-file-pdf' : 'far fa-image';
         previewImage.style.display = 'none';
@@ -1870,20 +1853,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    var shareType = document.getElementById('shareType');
-    if (shareType) {
-        shareType.addEventListener('change', function () {
-            document.getElementById('internalShareFields').style.display = shareType.value === 'internal' ? '' : 'none';
-            document.getElementById('publicShareFields').style.display = shareType.value === 'public' ? '' : 'none';
-        });
-    }
-
     var copyShare = document.getElementById('copyShareUrl');
     if (copyShare) {
         copyShare.addEventListener('click', function () {
             var input = document.getElementById('createdShareUrl');
             input.select();
-            navigator.clipboard.writeText(input.value);
+            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(input.value);
+            else window.prompt('Copy link', input.value);
             copyShare.textContent = '{{ __('Copied') }}';
         });
     }

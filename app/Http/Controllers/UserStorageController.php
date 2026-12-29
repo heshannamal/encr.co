@@ -11,6 +11,9 @@ use App\Models\UserStorageVersion;
 use App\Models\UserStorageSetting;
 use App\Services\EncoreMediaService;
 use App\Services\UserDriveService;
+use App\Services\StorageShareService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -122,6 +125,7 @@ class UserStorageController extends Controller
         $items = $this->filterAndSort($items, $request, $section !== 'shared');
         $folders = $items->where('is_directory', true)->values();
         $files = $items->where('is_directory', false)->values();
+        $downloadableItemIds = $items->filter(function ($item) use ($user) { return $this->drive->canDownload($user, $item); })->pluck('id');
         $ownedItemIds = $items->where('owner_id', $user->id)->pluck('id');
 
         if ($ownedItemIds->isNotEmpty()) {
@@ -143,7 +147,7 @@ class UserStorageController extends Controller
             ->orderBy('name')
             ->get();
 
-        $shareUsers = User::where('id', '<>', $user->id)
+        $shareUsers = User::where('id', '<>', $user->id)->where('active', 1)
             ->orderBy('name')
             ->get(['id', 'name', 'email']);
 
@@ -177,6 +181,7 @@ class UserStorageController extends Controller
             'files',
             'allFolders',
             'shareUsers',
+            'downloadableItemIds',
             'sharesByItem',
             'usagePercent',
             'storageError',
@@ -478,14 +483,16 @@ class UserStorageController extends Controller
     {
         $this->authorizeStorage();
         $user = auth()->user();
-        abort_unless($this->drive->canView($user, $item), 403);
+        abort_unless($this->drive->canView($user, $item) && $this->drive->canDownload($user, $item), 403);
         abort_if($item->trashed_at, 404);
 
         $owner = $this->drive->ownerFor($item);
         $item->update(['last_opened_at' => now()]);
         $this->drive->activity($user, $item, 'downloaded');
 
-        return $this->downloadResponse($item, $owner);
+        $response = $this->downloadResponse($item, $owner);
+        $this->drive->recordSharedAccess($user, $item, 'downloaded');
+        return $response;
     }
 
     public function preview(UserStorageItem $item)
@@ -499,93 +506,214 @@ class UserStorageController extends Controller
         $path = $this->drive->absolutePath($owner, $item->relative_path);
         abort_unless(is_file($path), 404);
 
-        $previewable = $this->isPreviewable($item->mime_type);
+        $actualMime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
+        $previewable = $this->isPreviewable($actualMime);
         if (!$previewable) {
+            abort_unless($this->drive->canDownload($user, $item), 403);
             return redirect()->route('user-storage.download', $item);
         }
 
         $item->update(['last_opened_at' => now()]);
         $this->drive->activity($user, $item, 'previewed');
+        $this->drive->recordSharedAccess($user, $item, 'previewed');
 
         return response()->file($path, [
-            'Content-Type' => $item->mime_type ?: 'application/octet-stream',
+            'Content-Type' => $actualMime ?: 'application/octet-stream',
             'Content-Disposition' => 'inline; filename="' . str_replace('"', '', $item->name) . '"',
             'Content-Security-Policy' => "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self'",
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
-    public function share(Request $request, UserStorageItem $item)
+    public function share(Request $request, UserStorageItem $item, StorageShareService $sharing)
     {
         $this->authorizeStorage();
         $user = auth()->user();
-        $this->drive->assertOwner($user, $item);
-
+        abort_unless((int) $item->owner_id === (int) $user->id && StorageShareService::activeItem($item), 403);
+        $settings = $sharing->settings();
         $data = $request->validate([
-            'share_type' => 'required|in:internal,public',
+            'share_type' => 'required|in:internal,email,public',
+            'user_ids' => 'nullable|array|max:30',
+            'user_ids.*' => 'integer|distinct',
             'user_id' => 'nullable|integer',
-            'permission' => 'required|in:view',
-            'password' => 'nullable|string|min:6|max:100',
-            'expires_days' => 'nullable|integer|min:1|max:3650',
+            'recipient_emails' => 'nullable|string|max:8000',
+            'permission' => 'required|in:view,preview',
+            'password' => 'nullable|string|min:6|max:72',
+            'expires_days' => 'nullable|integer|min:1|max:' . max(1, min(3650, $settings->max_share_expiry_days)),
         ]);
-
+        $type = $data['share_type'];
+        if (($type === 'internal' && !$settings->allow_internal_sharing)
+            || ($type === 'email' && !$settings->allow_external_sharing)
+            || ($type === 'public' && !$settings->allow_public_links)) {
+            return back()->with('error', 'This sharing method is disabled by the storage administrator.');
+        }
+        if ($type === 'public' && $settings->require_public_share_password && empty($data['password'])) {
+            return back()->with('error', 'The administrator requires a password for public links.');
+        }
+        if (!empty($data['password']) && strlen($data['password']) > 72) {
+            return back()->with('error', 'Share passwords must be at most 72 bytes.');
+        }
         try {
-            if ($data['share_type'] === 'internal') {
-                $recipient = User::where('id', $data['user_id'])
-                    ->where('id', '<>', $user->id)
-                    ->firstOrFail();
-
-                UserStorageShare::updateOrCreate([
-                    'item_id' => $item->id,
-                    'shared_with_user_id' => $recipient->id,
-                ], [
-                    'owner_id' => $user->id,
-                    'public_token' => null,
-                    'permission' => $data['permission'],
-                    'password_hash' => null,
-                    'expires_at' => !empty($data['expires_days']) ? now()->addDays($data['expires_days']) : null,
-                    'active' => true,
-                ]);
-
-                $this->drive->activity($user, $item, 'shared', ['recipient_id' => $recipient->id]);
-                return redirect()->back()->with('success', 'Item shared with ' . $recipient->name . '.');
+            if ($type !== 'internal') $sharing->assertPortalDatabase();
+            $recipients = [];
+            if ($type === 'internal') {
+                $ids = $data['user_ids'] ?? (isset($data['user_id']) ? [$data['user_id']] : []);
+                if (!$ids) throw new RuntimeException('Select at least one system user.');
+                $users = User::whereIn('id', $ids)->where('id', '<>', $user->id)->where('active', 1)->get();
+                if ($users->count() !== count($ids)) throw new RuntimeException('One or more system users are unavailable.');
+                foreach ($users as $recipient) $recipients[] = ['shared_with_user_id' => $recipient->id];
+            } elseif ($type === 'email') {
+                $emails = array_values(array_unique(array_filter(array_map(function ($email) {
+                    return strtolower(trim($email));
+                }, preg_split('/[\s,;]+/', $data['recipient_emails'] ?? '')))));
+                if (count($emails) < 1 || count($emails) > 30) throw new RuntimeException('Enter between 1 and 30 email addresses.');
+                foreach ($emails as $email) {
+                    if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        throw new RuntimeException('One or more email addresses are invalid.');
+                    }
+                    $recipients[] = ['recipient_email' => $email];
+                }
+            } else {
+                $recipients[] = [];
             }
 
-            if (!$settings = UserStorageSetting::first()) {
-                throw new RuntimeException('Storage settings are unavailable.');
+            $expires = !empty($data['expires_days']) ? now()->addDays($data['expires_days']) : null;
+            // A finite administrator maximum also caps indefinite grants.
+            if (!$expires && $settings->max_share_expiry_days < 3650) {
+                $expires = now()->addDays($settings->max_share_expiry_days);
             }
-            if (!$settings->allow_public_links) {
-                throw new RuntimeException('Public links are disabled by the storage administrator.');
+            $hash = $type !== 'internal' && !empty($data['password']) ? Hash::make($data['password']) : null;
+            $created = DB::transaction(function () use ($item, $user, $type, $data, $recipients, $expires, $hash, $sharing) {
+                $locked = UserStorageItem::whereKey($item->id)->lockForUpdate()->firstOrFail();
+                if (!StorageShareService::activeItem($locked) || (int) $locked->owner_id !== (int) $user->id) {
+                    throw new RuntimeException('This item is no longer available.');
+                }
+                $result = [];
+                foreach ($recipients as $recipient) {
+                    $query = UserStorageShare::where('item_id', $item->id)->where('owner_id', $user->id)->where('share_type', $type);
+                    $share = $type === 'public' ? new UserStorageShare() : $query->where($recipient)->lockForUpdate()->first();
+                    if (!$share) $share = new UserStorageShare();
+                    $share->fill([
+                        'item_id' => $item->id, 'owner_id' => $user->id, 'share_type' => $type,
+                        'shared_with_user_id' => $recipient['shared_with_user_id'] ?? null,
+                        'recipient_email' => $recipient['recipient_email'] ?? null,
+                        'public_token' => $type === 'internal' ? null : bin2hex(random_bytes(32)),
+                        'permission' => 'view', 'allow_download' => $data['permission'] === 'view',
+                        'password_hash' => $hash, 'expires_at' => $expires, 'active' => true,
+                        'access_version' => ($share->access_version ?? 0) + 1,
+                        'email_verified_at' => null, 'invitation_sent_at' => null,
+                    ]);
+                    $share->save();
+                    $sharing->log($share, 'share_created');
+                    $result[] = $share;
+                }
+                return $result;
+            });
+            $failed = 0;
+            foreach ($created as $share) {
+                if ($type === 'internal') {
+                    try {
+                        $notification = new \App\Models\Notification();
+                        $notification->user_id = $share->shared_with_user_id;
+                        $notification->notification_title = 'Encore Cloud — New shared item';
+                        $notification->modal_title = 'New shared item';
+                        $notification->notification_message = 'An item was shared with you. Open Storage → Shared → Shared with me.';
+                        $notification->is_read = 0;
+                        $notification->active = 1;
+                        $notification->new_notification = 1;
+                        $notification->save();
+                    } catch (Throwable $exception) {
+                        $sharing->log($share, 'notification_failed');
+                    }
+                }
+                if ($type === 'email' || ($type === 'internal' && $request->boolean('send_invitation'))) {
+                    if (!$sharing->invitation($share)) $failed++;
+                }
             }
-
-            $share = UserStorageShare::create([
-                'item_id' => $item->id,
-                'owner_id' => $user->id,
-                'shared_with_user_id' => null,
-                'public_token' => bin2hex(random_bytes(32)),
-                'permission' => 'view',
-                'password_hash' => !empty($data['password']) ? Hash::make($data['password']) : null,
-                'expires_at' => !empty($data['expires_days']) ? now()->addDays($data['expires_days']) : null,
-                'active' => true,
-            ]);
-
-            $this->drive->activity($user, $item, 'public_link_created');
-            return redirect()->back()
-                ->with('success', 'Public link created.')
-                ->with('storage_share_url', route('user-storage.public.show', $share->public_token));
+            $this->drive->activity($user, $item, 'shared', ['type' => $type, 'recipients' => count($created)]);
+            $redirect = back()->with('success', 'Sharing access saved for ' . count($created) . ' recipient(s) or link(s).');
+            if ($failed) $redirect->with('error', $failed . ' invitation(s) could not be sent. Use Manage access to resend.');
+            if ($type === 'public' || count($created) === 1 && $type === 'email') {
+                $redirect->with('storage_share_url', $sharing->url($created[0]));
+            }
+            return $redirect;
+        } catch (\Illuminate\Database\QueryException $exception) {
+            return back()->with('error', 'Unable to save sharing access. Check the storage migrations.');
+        } catch (RuntimeException $exception) {
+            return back()->with('error', $exception->getMessage());
         } catch (Throwable $exception) {
-            return redirect()->back()->with('error', $exception->getMessage())->withInput();
+            return back()->with('error', 'Unable to complete the sharing request.');
         }
     }
 
-    public function revokeShare(Request $request, UserStorageShare $share)
+    public function manageShares(UserStorageItem $item, StorageShareService $sharing)
+    {
+        $this->authorizeStorage();
+        abort_unless((int) $item->owner_id === (int) auth()->id(), 403);
+        $shares = UserStorageShare::with('recipient')->where('item_id', $item->id)
+            ->where('owner_id', auth()->id())->latest('updated_at')->get();
+        return response()->json($shares->map(function ($share) use ($sharing) {
+            return [
+                'id' => $share->id, 'type' => $share->share_type,
+                'recipient' => $share->recipient_email ?: (optional($share->recipient)->name ?: 'Anyone with the link'),
+                'allow_download' => $share->allow_download, 'password_protected' => (bool) $share->password_hash,
+                'state' => !$share->active ? 'Revoked' : ($share->isAvailable() ? 'Active' : 'Expired'),
+                'expires_at' => optional($share->expires_at)->format('Y-m-d'),
+                'downloads' => $share->download_count, 'last_access' => optional($share->last_accessed_at)->format('Y-m-d H:i'),
+                'verified_at' => optional($share->email_verified_at)->format('Y-m-d H:i'),
+                'invitation_sent' => optional($share->invitation_sent_at)->format('Y-m-d H:i'),
+                'url' => $share->isAvailable() && $share->share_type !== 'internal' ? $sharing->url($share) : null,
+                'update_url' => route('user-storage.shares.update', $share),
+                'revoke_url' => route('user-storage.shares.revoke', $share),
+                'resend_url' => route('user-storage.shares.resend', $share),
+            ];
+        }))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function updateShare(Request $request, UserStorageShare $share, StorageShareService $sharing)
+    {
+        $this->authorizeStorage();
+        abort_unless((int) $share->owner_id === (int) auth()->id() && $share->active, 403);
+        $settings = $sharing->settings();
+        $data = $request->validate([
+            'permission' => 'required|in:view,preview',
+            'expires_days' => 'nullable|integer|min:1|max:' . max(1, min(3650, $settings->max_share_expiry_days)),
+        ]);
+        DB::transaction(function () use ($share, $data, $settings, $sharing) {
+            $fresh = UserStorageShare::whereKey($share->id)->lockForUpdate()->firstOrFail();
+            abort_unless($fresh->active && (int) $fresh->owner_id === (int) auth()->id(), 403);
+            $expires = !empty($data['expires_days']) ? now()->addDays($data['expires_days'])
+                : ($settings->max_share_expiry_days < 3650 ? now()->addDays($settings->max_share_expiry_days) : null);
+            $fresh->update(['allow_download' => $data['permission'] === 'view', 'expires_at' => $expires,
+                'access_version' => $fresh->access_version + 1]);
+            $sharing->log($fresh, 'share_updated');
+        });
+        return response()->json(['success' => true]);
+    }
+
+    public function resendShare(UserStorageShare $share, StorageShareService $sharing)
+    {
+        $this->authorizeStorage();
+        abort_unless((int) $share->owner_id === (int) auth()->id() && $share->isAvailable()
+            && in_array($share->share_type, ['email', 'internal'], true), 403);
+        $key = 'storage-share-resend:' . $share->id;
+        abort_if(RateLimiter::tooManyAttempts($key, 1), 429);
+        RateLimiter::hit($key, 60);
+        $sent = $sharing->invitation($share);
+        return response()->json(['success' => $sent], $sent ? 200 : 503);
+    }
+
+    public function revokeShare(Request $request, UserStorageShare $share, StorageShareService $sharing)
     {
         $this->authorizeStorage();
         abort_unless((int) $share->owner_id === (int) auth()->id(), 403);
-        $share->update(['active' => false]);
-        $this->drive->activity(auth()->user(), $share->item, 'share_revoked');
-
-        return redirect()->back()->with('success', 'Share access revoked.');
+        DB::transaction(function () use ($share, $sharing) {
+            $fresh = UserStorageShare::whereKey($share->id)->lockForUpdate()->firstOrFail();
+            $fresh->update(['active' => false, 'access_version' => $fresh->access_version + 1]);
+            $sharing->log($fresh, 'share_revoked');
+        });
+        return $request->expectsJson() ? response()->json(['success' => true])
+            : back()->with('success', 'Share access revoked.');
     }
 
     public function versions(UserStorageItem $item)
@@ -693,46 +821,6 @@ class UserStorageController extends Controller
         }
     }
 
-    public function publicShare(Request $request, $token)
-    {
-        $share = $this->availablePublicShare($token);
-        $unlocked = !$share->password_hash || $request->session()->get('storage_share_' . $share->id) === true;
-
-        return view('pages.user_storage.public_share', [
-            'share' => $share,
-            'item' => $share->item,
-            'unlocked' => $unlocked,
-        ]);
-    }
-
-    public function unlockPublicShare(Request $request, $token)
-    {
-        $share = $this->availablePublicShare($token);
-        $request->validate(['password' => 'required|string']);
-
-        if (!$share->password_hash || !Hash::check($request->password, $share->password_hash)) {
-            return redirect()->back()->withErrors(['password' => 'The share password is incorrect.']);
-        }
-
-        $request->session()->put('storage_share_' . $share->id, true);
-        return redirect()->route('user-storage.public.show', $token);
-    }
-
-    public function publicDownload(Request $request, $token)
-    {
-        $share = $this->availablePublicShare($token);
-        if ($share->password_hash && $request->session()->get('storage_share_' . $share->id) !== true) {
-            return redirect()->route('user-storage.public.show', $token);
-        }
-
-        $item = $share->item;
-        abort_if(!$item || $item->trashed_at, 404);
-        $owner = $this->drive->ownerFor($item);
-
-        $share->increment('download_count');
-        return $this->downloadResponse($item, $owner);
-    }
-
     private function downloadResponse(UserStorageItem $item, User $owner)
     {
         $path = $this->drive->absolutePath($owner, $item->relative_path);
@@ -766,7 +854,7 @@ class UserStorageController extends Controller
     private function addDirectoryToZip(ZipArchive $zip, $directory, $inside)
     {
         foreach (scandir($directory) as $name) {
-            if ($name === '.' || $name === '..') {
+            if (!StorageShareService::safeRelative($name)) {
                 continue;
             }
 
@@ -783,17 +871,6 @@ class UserStorageController extends Controller
                 $zip->addFile($path, $archivePath);
             }
         }
-    }
-
-    private function availablePublicShare($token)
-    {
-        return UserStorageShare::with(['item', 'owner'])
-            ->where('public_token', $token)
-            ->where('active', true)
-            ->where(function ($query) {
-                $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
-            })
-            ->firstOrFail();
     }
 
     private function filterAndSort($items, Request $request, $filterPeople = true)
@@ -897,7 +974,7 @@ class UserStorageController extends Controller
     {
         $user = auth()->user();
 
-        abort_unless($user && ((int) $user->id === 1 || $user->can('view file storage')), 403);
+        abort_unless($user && $user->active && ((int) $user->id === 1 || $user->can('view file storage')), 403);
 
         $profile = UserStorageProfile::where('user_id', $user->id)->first();
 

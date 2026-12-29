@@ -5,6 +5,8 @@ return [
     'driver' => env('USER_STORAGE_DRIVER',
         env('CPANEL_HOST') && env('CPANEL_USERNAME') && env('CPANEL_API_TOKEN') && env('CPANEL_WEBDISK_DOMAIN')
             ? 'cpanel' : 'native'),
+    // Empty uses the configured application URL (useful for local WAMP).
+    'share_url' => env('USER_STORAGE_SHARE_URL', env('APP_URL', 'http://localhost')),
     'dav' => [
         'enabled' => env('USER_STORAGE_DAV_ENABLED', false),
         'allow_http' => env('USER_STORAGE_DAV_ALLOW_HTTP', false),

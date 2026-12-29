@@ -136,10 +136,20 @@ Route::get('/pdt/models/{file}', function ($file) {
 
 });
 
-// Public Encore Cloud share links
-Route::get('storage-share/{token}', [App\Http\Controllers\UserStorageController::class, 'publicShare'])->name('user-storage.public.show');
-Route::post('storage-share/{token}/unlock', [App\Http\Controllers\UserStorageController::class, 'unlockPublicShare'])->name('user-storage.public.unlock');
-Route::get('storage-share/{token}/download', [App\Http\Controllers\UserStorageController::class, 'publicDownload'])->name('user-storage.public.download');
+// Public sharing routes use a separate host-only session and the configured DB.
+Route::group(['prefix' => 's/{token}', 'where' => ['token' => '[a-f0-9]{64}'], 'as' => 'user-storage.portal.'], function () {
+    Route::get('/', [App\Http\Controllers\StorageSharePortalController::class, 'show'])->name('show');
+    Route::post('/send-code', [App\Http\Controllers\StorageSharePortalController::class, 'sendCode'])->middleware('throttle:10,1')->name('send-code');
+    Route::post('/verify', [App\Http\Controllers\StorageSharePortalController::class, 'verify'])->middleware('throttle:20,1')->name('verify');
+    Route::post('/unlock', [App\Http\Controllers\StorageSharePortalController::class, 'unlock'])->middleware('throttle:20,1')->name('unlock');
+    Route::get('/preview/{item?}', [App\Http\Controllers\StorageSharePortalController::class, 'preview'])->where('item', '[0-9]+')->name('preview');
+    Route::get('/download/{item?}', [App\Http\Controllers\StorageSharePortalController::class, 'download'])->where('item', '[0-9]+')->middleware('throttle:60,1')->name('download');
+});
+
+// Keep previously issued public links working, using the same authorization.
+Route::get('storage-share/{token}', [App\Http\Controllers\StorageSharePortalController::class, 'show'])->name('user-storage.public.show');
+Route::post('storage-share/{token}/unlock', [App\Http\Controllers\StorageSharePortalController::class, 'unlock'])->middleware('throttle:20,1')->name('user-storage.public.unlock');
+Route::get('storage-share/{token}/download', [App\Http\Controllers\StorageSharePortalController::class, 'download'])->middleware('throttle:60,1')->name('user-storage.public.download');
 
 Route::group(['middleware' => 'auth'], function () {
     Route::prefix('pdt-workflow-settings')->name('pdt.workflow-settings.')->middleware('can:view pdt workflow settings')->group(function(){
@@ -1253,6 +1263,9 @@ Route::get(
 
         Route::post('/items/{item}/shares', [App\Http\Controllers\UserStorageController::class, 'share'])->name('shares.store');
         Route::delete('/shares/{share}', [App\Http\Controllers\UserStorageController::class, 'revokeShare'])->name('shares.revoke');
+        Route::get('/items/{item}/shares', [App\Http\Controllers\UserStorageController::class, 'manageShares'])->name('shares.index');
+        Route::put('/shares/{share}', [App\Http\Controllers\UserStorageController::class, 'updateShare'])->name('shares.update');
+        Route::post('/shares/{share}/resend', [App\Http\Controllers\UserStorageController::class, 'resendShare'])->middleware('throttle:20,1')->name('shares.resend');
         Route::get('/items/{item}/versions', [App\Http\Controllers\UserStorageController::class, 'versions'])->name('versions.index');
         Route::post('/items/{item}/versions/{version}/restore', [App\Http\Controllers\UserStorageController::class, 'restoreVersion'])->name('versions.restore');
     });

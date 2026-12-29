@@ -26,7 +26,7 @@
                         class="cloud-action cloud-preview-trigger"
                         type="button"
                         data-preview-url="{{ route('user-storage.preview', $item) }}"
-                        data-download-url="{{ route('user-storage.download', $item) }}"
+                        data-download-url="{{ $downloadableItemIds->contains($item->id) ? route('user-storage.download', $item) : '' }}"
                         data-share-action="{{ $canModify ? route('user-storage.shares.store', $item) : '' }}"
                         data-name="{{ $item->name }}"
                         data-mime="{{ $menuIsPdf ? 'application/pdf' : $item->mime_type }}"
@@ -35,7 +35,9 @@
                     <a class="cloud-action" href="{{ route('user-storage.preview', $item) }}" target="_blank"><i class="fas fa-eye"></i>{{ __('Preview') }}</a>
                 @endif
             @endif
-            <a class="cloud-action" href="{{ route('user-storage.download', $item) }}"><i class="fas fa-download"></i>{{ $item->is_directory ? __('Download ZIP') : __('Download') }}</a>
+            @if ($downloadableItemIds->contains($item->id))
+                <a class="cloud-action" href="{{ route('user-storage.download', $item) }}"><i class="fas fa-download"></i>{{ $item->is_directory ? __('Download ZIP') : __('Download') }}</a>
+            @endif
             <button
                 class="cloud-action cloud-details-trigger"
                 type="button"
@@ -64,15 +66,7 @@
                     <button class="cloud-action cloud-versions-trigger" type="button" data-toggle="modal" data-target="#versionsModal" data-url="{{ route('user-storage.versions.index', $item) }}"><i class="fas fa-clock-rotate-left"></i>{{ __('Version history') }}</button>
                 @endif
 
-                @if ($itemShares && $itemShares instanceof \Illuminate\Support\Collection && $itemShares->isNotEmpty())
-                    <div class="dropdown-divider"></div>
-                    @foreach ($itemShares as $activeShare)
-                        <form class="cloud-action-form" method="POST" action="{{ route('user-storage.shares.revoke', $activeShare) }}">
-                            @csrf @method('DELETE')
-                            <button class="cloud-action danger" type="submit"><i class="fas fa-user-slash"></i>{{ __('Revoke') }} {{ $activeShare->recipient ? $activeShare->recipient->name : __('public link') }}</button>
-                        </form>
-                    @endforeach
-                @endif
+                <button class="cloud-action cloud-manage-share-trigger" type="button" data-toggle="modal" data-target="#manageShareModal" data-url="{{ route('user-storage.shares.index', $item) }}"><i class="fas fa-users"></i>{{ __('Manage access') }}</button>
 
                 <div class="dropdown-divider"></div>
                 <form class="cloud-action-form" method="POST" action="{{ route('user-storage.items.trash', $item) }}" onsubmit="return confirm('{{ __('Move this item to Trash?') }}')">

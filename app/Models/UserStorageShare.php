@@ -16,12 +16,26 @@ class UserStorageShare extends Model
         'expires_at',
         'download_count',
         'active',
+        'share_type',
+        'recipient_email',
+        'allow_download',
+        'access_version',
+        'last_accessed_at',
+        'email_verified_at',
+        'invitation_sent_at',
     ];
+
+    protected $hidden = ['public_token', 'password_hash'];
 
     protected $casts = [
         'expires_at' => 'datetime',
         'download_count' => 'integer',
         'active' => 'boolean',
+        'allow_download' => 'boolean',
+        'access_version' => 'integer',
+        'last_accessed_at' => 'datetime',
+        'email_verified_at' => 'datetime',
+        'invitation_sent_at' => 'datetime',
     ];
 
     public function item()

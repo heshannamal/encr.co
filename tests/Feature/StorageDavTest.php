@@ -14,6 +14,7 @@ use App\Models\UserStorageVersion;
 use App\Services\EncoreMediaService;
 use App\Services\NativeWebDiskService;
 use App\Services\UserDriveService;
+use App\Services\StorageShareService;
 use App\Services\WebDav\Storage;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\RateLimiter;
@@ -54,7 +55,7 @@ class StorageDavTest extends TestCase
         $configuration['encore_media_directory'] = 'media';
         $configuration['encore_media_admin_user_id'] = 99;
         $configuration['dav'] = ['enabled' => true, 'allow_http' => false];
-        $this->app->instance('config', new Configuration(['user_storage' => $configuration]));
+        $this->app->instance('config', new Configuration(['user_storage' => $configuration, 'app' => ['key' => 'test-only-verification-key']]));
         $this->app->instance('events', new Dispatcher($this->app));
         $this->database = new Manager($this->app);
         $this->database->addConnection(['driver' => 'sqlite', 'database' => ':memory:']);
@@ -78,6 +79,7 @@ class StorageDavTest extends TestCase
             '2026_09_02_010000_create_user_storage_file_tables.php' => 'CreateUserStorageFileTables',
             '2026_09_16_000000_create_encore_media_permissions_table.php' => 'CreateEncoreMediaPermissionsTable',
             '2026_12_28_200000_add_native_web_disk_credentials_to_storage_profiles.php' => 'AddNativeWebDiskCredentialsToStorageProfiles',
+            '2026_12_29_090000_extend_user_storage_sharing.php' => 'ExtendUserStorageSharing',
         ] as $file => $class) {
             require_once dirname(__DIR__, 2) . '/database/migrations/' . $file;
             (new $class())->up();
@@ -214,6 +216,58 @@ class StorageDavTest extends TestCase
         $this->assertTrue($this->drive->canView($recipient, $child));
         $this->assertFalse($this->drive->canView($recipient, $public));
         $this->assertFalse($this->drive->canView($this->user, $folder));
+    }
+
+    public function test_share_grants_do_not_allow_trash_or_unrelated_paths_and_preview_cannot_download()
+    {
+        $folder = $this->drive->createFolder($this->user, 'Shared');
+        $child = $this->drive->createFolder($this->user, 'Child', $folder);
+        $outside = $this->drive->createFolder($this->user, 'Outside');
+        $recipient = new User();
+        $recipient->id = 2;
+        $share = UserStorageShare::create([
+            'owner_id' => 1, 'item_id' => $folder->id,
+            'shared_with_user_id' => 2, 'share_type' => 'internal', 'active' => true,
+            'allow_download' => false, 'access_version' => 1,
+        ]);
+        $this->assertTrue($this->drive->canView($recipient, $child));
+        $this->assertFalse($this->drive->canDownload($recipient, $child));
+        $this->assertFalse($this->drive->canView($recipient, $outside));
+        $this->assertTrue((new StorageShareService())->contains($share, $child));
+        $this->assertFalse((new StorageShareService())->contains($share, $outside));
+        $share->update(['allow_download' => true]);
+        $this->assertTrue($this->drive->canDownload($recipient, $child));
+        $folder->update(['trashed_at' => now()]);
+        $this->assertFalse($this->drive->canView($recipient, $child->fresh()));
+        $this->assertFalse(StorageShareService::safeRelative('../secret'));
+        $this->assertFalse(StorageShareService::safeRelative('foo\bar'));
+    }
+
+    public function test_email_otp_is_session_bound_single_use_and_versioned()
+    {
+        $folder = $this->drive->createFolder($this->user, 'Email share');
+        $share = UserStorageShare::create([
+            'item_id' => $folder->id, 'owner_id' => 1, 'share_type' => 'email',
+            'recipient_email' => 'recipient@example.test', 'public_token' => str_repeat('f', 64),
+            'active' => true, 'access_version' => 1,
+        ]);
+        $challenge = str_repeat('a', 64);
+        $key = $this->app['config']->get('app.key');
+        $this->database->table('user_storage_share_verifications')->insert([
+            'share_id' => $share->id, 'challenge_id' => $challenge,
+            'session_binding' => hash_hmac('sha256', 'correct-session', $key),
+            'otp_hash' => hash_hmac('sha256', $challenge . ':012345', $key),
+            'access_version' => 1, 'attempts' => 0, 'expires_at' => now()->addMinutes(10),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $service = new StorageShareService();
+        $this->assertFalse($service->verifyCode($share, 'other-session', $challenge, '012345'));
+        $this->assertFalse($service->verifyCode($share, 'correct-session', $challenge, '111111'));
+        $this->assertTrue($service->verifyCode($share, 'correct-session', $challenge, '012345'));
+        $this->assertFalse($service->verifyCode($share, 'correct-session', $challenge, '012345'));
+        $this->assertNotNull($share->fresh()->email_verified_at);
+        $share->update(['active' => false, 'access_version' => 2]);
+        $this->assertFalse($service->verifyCode($share, 'correct-session', $challenge, '012345'));
     }
 
     private function storage()

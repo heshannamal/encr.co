@@ -99,6 +99,7 @@ class UserStorageAdminController extends Controller
             'settings' => $settings,
             'stats' => $stats,
             'logs' => $logs,
+            'shareLogs' => DB::table('user_storage_share_access_logs')->orderByDesc('id')->limit(50)->get(),
             'nativeStorage' => $nativeStorage,
             'ownPersonalFolder' => $ownPersonalFolder,
             'davEnabled' => (bool) config('user_storage.dav.enabled'),
@@ -157,6 +158,10 @@ class UserStorageAdminController extends Controller
             'blocked_extensions' => 'nullable|string|max:2000',
             'trash_retention_days' => 'required|integer|min:1|max:3650',
             'default_share_expiry_days' => 'required|integer|min:1|max:3650',
+            'max_share_expiry_days' => 'required|integer|min:1|max:3650',
+            'share_otp_minutes' => 'required|integer|min:1|max:15',
+            'share_otp_attempts' => 'required|integer|min:1|max:10',
+            'share_session_hours' => 'required|integer|min:1|max:168',
             'warning_threshold_one' => 'required|integer|min:1|max:100',
             'warning_threshold_two' => 'required|integer|min:1|max:100',
             'warning_threshold_three' => 'required|integer|min:1|max:100',
@@ -168,6 +173,10 @@ class UserStorageAdminController extends Controller
             return redirect()->back()->withErrors([
                 'warning_threshold_one' => 'Warning thresholds must be in ascending order.',
             ])->withInput();
+        }
+
+        if ($data['default_share_expiry_days'] > $data['max_share_expiry_days']) {
+            return back()->withErrors(['default_share_expiry_days' => 'Default sharing expiry cannot exceed the maximum.'])->withInput();
         }
 
         $blocked = collect(explode(',', (string) $data['blocked_extensions']))
@@ -188,6 +197,13 @@ class UserStorageAdminController extends Controller
             'warning_threshold_one' => $data['warning_threshold_one'],
             'warning_threshold_two' => $data['warning_threshold_two'],
             'warning_threshold_three' => $data['warning_threshold_three'],
+            'allow_internal_sharing' => $request->has('allow_internal_sharing'),
+            'allow_share_folder_download' => $request->has('allow_share_folder_download'),
+            'require_public_share_password' => $request->has('require_public_share_password'),
+            'max_share_expiry_days' => $data['max_share_expiry_days'],
+            'share_otp_minutes' => $data['share_otp_minutes'],
+            'share_otp_attempts' => $data['share_otp_attempts'],
+            'share_session_hours' => $data['share_session_hours'],
             'allow_external_sharing' => $request->has('allow_external_sharing'),
             'allow_public_links' => $request->has('allow_public_links'),
             'versioning_enabled' => $request->has('versioning_enabled'),

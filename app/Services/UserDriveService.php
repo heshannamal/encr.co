@@ -1163,34 +1163,48 @@ class UserDriveService
             });
         }
 
-        return $query->orderByDesc('updated_at')->get();
+        $settings = UserStorageSetting::first();
+        return $query->orderByDesc('updated_at')->get()->filter(function ($share) use ($user, $settings) {
+            return $share->item && StorageShareService::activeItem($share->item)
+                && ((int) $share->owner_id === (int) $user->id
+                    || ($share->share_type === 'internal' && $settings && $settings->allow_internal_sharing));
+        })->values();
     }
 
     public function canView(User $user, UserStorageItem $item)
     {
-        if ((int) $item->owner_id === (int) $user->id) {
-            return true;
+        if ((int) $item->owner_id === (int) $user->id) return true;
+        return $this->internalGrants($user, $item)->isNotEmpty();
+    }
+
+    public function canDownload(User $user, UserStorageItem $item): bool
+    {
+        if ((int) $item->owner_id === (int) $user->id) return true;
+        $settings = UserStorageSetting::first();
+        if ($item->is_directory && $settings && !$settings->allow_share_folder_download) return false;
+        return $this->internalGrants($user, $item)->contains(function ($share) {
+            return $share->allow_download;
+        });
+    }
+
+    public function recordSharedAccess(User $user, UserStorageItem $item, string $action): void
+    {
+        if ((int) $item->owner_id === (int) $user->id) return;
+        $grants = $this->internalGrants($user, $item);
+        if ($action === 'downloaded') $grants = $grants->where('allow_download', true);
+        if ($share = $grants->first()) {
+            app(StorageShareService::class)->accessed($share, $item, $action);
         }
+    }
 
-        $candidate = $item;
-
-        while ($candidate) {
-            $shared = UserStorageShare::where('item_id', $candidate->id)
-                ->where('shared_with_user_id', $user->id)
-                ->where('active', true)
-                ->where(function ($query) {
-                    $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
-                })
-                ->exists();
-
-            if ($shared) {
-                return true;
-            }
-
-            $candidate = $candidate->parent;
-        }
-
-        return false;
+    private function internalGrants(User $user, UserStorageItem $item)
+    {
+        $settings = UserStorageSetting::first();
+        if (!$settings || !$settings->allow_internal_sharing || !StorageShareService::activeItem($item)) return collect();
+        $ids = [];
+        for ($cursor = $item; $cursor; $cursor = $cursor->parent) $ids[] = $cursor->id;
+        return UserStorageShare::whereIn('item_id', $ids)->where('owner_id', $item->owner_id)
+            ->where('shared_with_user_id', $user->id)->where('share_type', 'internal')->available()->get();
     }
 
     public function ownerFor(UserStorageItem $item)

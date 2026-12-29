@@ -40,6 +40,11 @@ class AppServiceProvider extends ServiceProvider
         }
 
         View::composer('*', function ($view) {
+            // The external sharing pages are independent of customer/employee
+            // portal layout data, including on an expired or unavailable link.
+            if (in_array($view->name(), ['pages.user_storage.share_portal', 'pages.user_storage.share_unavailable'], true)) {
+                return;
+            }
 
             $departments = SupportDepartment::where('is_active', true)->get();
 

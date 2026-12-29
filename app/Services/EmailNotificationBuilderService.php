@@ -43,7 +43,18 @@ class EmailNotificationBuilderService{
             return false;
         }
         if ($template->active != 1) {
-            return true; // Notification disabled
+            return empty($options['restricted_recipient']) && !in_array($templateId, [
+                'key_email_storage_share_invitation', 'key_email_storage_share_otp',
+            ], true); // Preserve legacy disabled-template behavior only.
+        }
+
+        // Share messages contain bearer links or authentication codes. The
+        // explicit recipient is the only destination; never use test routing
+        // or configured CC/BCC lists for these credentials.
+        if (!empty($options['restricted_recipient']) || in_array($templateId, [
+            'key_email_storage_share_invitation', 'key_email_storage_share_otp',
+        ], true)) {
+            return $this->sendRestrictedStorageEmail($template, $replacements);
         }
 
         // Replace placeholders
@@ -580,6 +591,28 @@ class EmailNotificationBuilderService{
                     return false;
                 }
             }
+        }
+    }
+
+    protected function sendRestrictedStorageEmail(EmailNotification $template, array $replacements): bool
+    {
+        $recipient = $replacements['custom_email'] ?? null;
+        if ((int) $template->active !== 1 || (int) $template->environment !== 1
+            || !is_string($recipient) || !filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+
+        try {
+            $subject = Blade::render($template->subject, $replacements);
+            $body = Blade::render($template->body, $replacements);
+            \Mail::html($body, function ($message) use ($recipient, $subject) {
+                $message->to($recipient)->subject($subject);
+            });
+            return true;
+        } catch (\Throwable $exception) {
+            // Do not log the exception, rendered body, token, recipient or code.
+            \Log::warning('Restricted storage notification could not be sent.');
+            return false;
         }
     }
 

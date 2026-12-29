@@ -1142,8 +1142,17 @@
                                     <input type="number" name="default_share_expiry_days" min="1" max="3650" value="{{ old('default_share_expiry_days', $settings->default_share_expiry_days) }}" required>
                                 </div>
                             </div>
+                            <div class="storage-form-grid">
+                                <div class="storage-field"><label>Maximum expiry days</label><input type="number" name="max_share_expiry_days" min="1" max="3650" value="{{ old('max_share_expiry_days', $settings->max_share_expiry_days) }}" required></div>
+                                <div class="storage-field"><label>OTP expiry (minutes)</label><input type="number" name="share_otp_minutes" min="1" max="15" value="{{ old('share_otp_minutes', $settings->share_otp_minutes) }}" required></div>
+                                <div class="storage-field"><label>OTP attempts</label><input type="number" name="share_otp_attempts" min="1" max="10" value="{{ old('share_otp_attempts', $settings->share_otp_attempts) }}" required></div>
+                                <div class="storage-field"><label>Verified session hours</label><input type="number" name="share_session_hours" min="1" max="168" value="{{ old('share_session_hours', $settings->share_session_hours) }}" required></div>
+                            </div>
                             <div class="storage-checkboxes">
-                                <label class="storage-check"><input type="checkbox" name="allow_external_sharing" {{ old('allow_external_sharing', $settings->allow_external_sharing) ? 'checked' : '' }}> {{ __('Allow external sharing') }}</label>
+                                <label class="storage-check"><input type="checkbox" name="allow_internal_sharing" {{ old('allow_internal_sharing', $settings->allow_internal_sharing) ? 'checked' : '' }}> Allow system user sharing</label>
+                                <label class="storage-check"><input type="checkbox" name="require_public_share_password" {{ old('require_public_share_password', $settings->require_public_share_password) ? 'checked' : '' }}> Require passwords for public links</label>
+                                <label class="storage-check"><input type="checkbox" name="allow_share_folder_download" {{ old('allow_share_folder_download', $settings->allow_share_folder_download) ? 'checked' : '' }}> Allow shared folder ZIP downloads</label>
+                                <label class="storage-check"><input type="checkbox" name="allow_external_sharing" {{ old('allow_external_sharing', $settings->allow_external_sharing) ? 'checked' : '' }}> {{ __('Allow external email sharing (OTP)') }}</label>
                                 <label class="storage-check"><input type="checkbox" name="allow_public_links" {{ old('allow_public_links', $settings->allow_public_links) ? 'checked' : '' }}> {{ __('Allow public links') }}</label>
                                 <label class="storage-check"><input type="checkbox" name="versioning_enabled" {{ old('versioning_enabled', $settings->versioning_enabled) ? 'checked' : '' }}> {{ __('Enable file versioning') }}</label>
                             </div>
@@ -1198,6 +1207,19 @@
                             </tbody>
                         </table>
                     </div>
+                </div>
+                <div class="storage-card mt-3">
+                    <div class="storage-card-header"><h2>Sharing activity — latest 50 events</h2></div>
+                    <div class="storage-table-wrap"><table class="storage-table">
+                        <thead><tr><th>Time</th><th>Share ID</th><th>Owner ID</th><th>Item ID</th><th>Action</th></tr></thead>
+                        <tbody>
+                        @forelse ($shareLogs as $entry)
+                            <tr><td>{{ $entry->created_at }}</td><td>{{ $entry->share_id }}</td><td>{{ $entry->owner_id }}</td><td>{{ $entry->item_id }}</td><td>{{ $entry->action }}</td></tr>
+                        @empty
+                            <tr><td colspan="5" class="text-center text-muted py-4">No sharing activity recorded.</td></tr>
+                        @endforelse
+                        </tbody>
+                    </table></div>
                 </div>
             </section>
 
