@@ -10,9 +10,9 @@ class DynamicDatabaseSwitcher
 {
     public function handle($request, Closure $next)
     {
-        // External tokens always refer to this deployment's configured DB.
+        // External tokens and Web Disk credentials refer to this deployment's configured DB.
         // Do not allow the global admin database selector to change their tenant.
-        if ($request->is('s/*', 'storage-share/*')) {
+        if ($request->is('s/*', 'storage-share/*', 'web-disk', 'web-disk/*')) {
             return $next($request);
         }
         if (Cache::has('selected_db')) {

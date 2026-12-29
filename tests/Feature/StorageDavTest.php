@@ -72,6 +72,12 @@ class StorageDavTest extends TestCase
                 public function make($content = '', $status = 200, array $headers = []) {
                     return new \Illuminate\Http\Response($content, $status, $headers);
                 }
+                public function json($data = [], $status = 200, array $headers = []) {
+                    return new \Illuminate\Http\JsonResponse($data, $status, $headers);
+                }
+                public function file($file, array $headers = []) {
+                    return new \Symfony\Component\HttpFoundation\BinaryFileResponse($file, 200, $headers);
+                }
             };
         });
         foreach ([
@@ -1082,4 +1088,154 @@ class StorageDavTest extends TestCase
         $this->drive->profile($this->user)->update(['quota_bytes' => 8000, 'used_bytes' => 2000]);
         $this->assertSame([2000, 6000], $this->storage()->personalQuota());
     }
+
+    private function webDiskBrowser()
+    {
+        return new \App\Http\Controllers\WebDiskBrowserController($this->nativeWebDisk(), $this->drive, new EncoreMediaService());
+    }
+
+    private function browserRequest($method = 'GET', $path = '', $parameters = [], $session = null, $body = null)
+    {
+        $request = Request::create('https://example.test/web-disk/' . $path, $method, $parameters, [], [], [], $body);
+        $session = $session ?: new \Illuminate\Session\Store('web-disk-test', new \Illuminate\Session\ArraySessionHandler(60));
+        if (!$session->isStarted()) { $session->start(); }
+        $request->setLaravelSession($session);
+        return $request;
+    }
+
+    private function browserSession($access = 'read_write')
+    {
+        $user = $this->nativeLoginUser();
+        $this->nativeWebDisk()->provision($user, 'ecuser1', 'desktop-password-one', $access);
+        $request = $this->browserRequest('POST', 'login', ['username' => 'ecuser1', 'password' => 'desktop-password-one']);
+        $this->assertSame(302, $this->webDiskBrowser()->login($request)->getStatusCode());
+        return $request->session();
+    }
+
+    public function test_browser_navigation_redirects_only_html_dav_root()
+    {
+        $middleware = new AuthenticateStorageDav();
+        $next = function () { return response('ok'); };
+        $headers = ['HTTP_SEC_FETCH_MODE' => 'navigate', 'HTTP_ACCEPT' => 'text/html'];
+        $request = Request::create('https://example.test/dav/', 'GET', [], [], [], $headers);
+        $response = $middleware->handle($request, $next);
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame('/web-disk', $response->headers->get('Location'));
+        foreach ([
+            Request::create('https://example.test/dav/', 'PROPFIND', [], [], [], $headers),
+            Request::create('https://example.test/dav/My%20Drive/file.pdf', 'GET', [], [], [], $headers),
+            Request::create('https://example.test/dav/', 'GET'),
+        ] as $request) {
+            $this->assertSame(401, $middleware->handle($request, $next)->getStatusCode());
+        }
+    }
+
+    public function test_browser_session_uses_web_disk_credentials_and_expires_on_reset()
+    {
+        $session = $this->browserSession();
+        $controller = $this->webDiskBrowser();
+        $request = $this->browserRequest('GET', 'listing', [], $session);
+        $this->assertSame(200, $controller->listing($request)->getStatusCode());
+        $this->assertArrayNotHasKey('password', $session->all());
+        $this->assertStringNotContainsString('desktop-password-one', json_encode($session->all()));
+        $this->assertSame(401, $controller->listing($this->browserRequest('GET', 'listing'))->getStatusCode());
+        $this->nativeWebDisk()->reset($this->user, 'desktop-password-two');
+        $this->assertSame(401, $controller->listing($request)->getStatusCode());
+    }
+
+    public function test_browser_file_operations_use_dav_metadata_locks_and_duplicate_protection()
+    {
+        $session = $this->browserSession();
+        $controller = $this->webDiskBrowser();
+        $action = function ($operation, $path, $name = null, $destination = null) use ($session, $controller) {
+            return $controller->action($this->browserRequest('POST', 'action',
+                compact('operation', 'path', 'name', 'destination'), $session));
+        };
+        $this->assertSame(200, $action('mkdir', 'My Drive', 'Projects')->getStatusCode());
+        $this->assertSame(200, $action('mkdir', 'My Drive', 'Archive')->getStatusCode());
+        $upload = function ($contents) use ($session, $controller) {
+            $request = $this->browserRequest('PUT', 'upload?path=My%20Drive%2FProjects&name=note.txt', [], $session, $contents);
+            $request->headers->set('Content-Type', 'application/octet-stream');
+            return $controller->upload($request);
+        };
+        $this->assertSame(200, $upload('hello')->getStatusCode());
+        $this->assertSame(412, $upload('overwrite attempt')->getStatusCode());
+        $this->assertSame('hello', file_get_contents($this->drive->root($this->user) . '/Projects/note.txt'));
+        $this->assertSame(200, $action('rename', 'My Drive/Projects/note.txt', 'renamed.txt')->getStatusCode());
+        $this->assertSame(200, $action('copy', 'My Drive/Projects/renamed.txt', 'copy.txt', 'My Drive/Archive')->getStatusCode());
+        $this->assertSame(200, $action('move', 'My Drive/Projects/renamed.txt', 'moved.txt', 'My Drive/Archive')->getStatusCode());
+        $this->assertSame('hello', file_get_contents($this->drive->root($this->user) . '/Archive/moved.txt'));
+        $this->assertTrue(UserStorageItem::where('relative_path', 'Archive/moved.txt')->exists());
+        $listed = $controller->listing($this->browserRequest('GET', 'listing', ['path' => 'My Drive/Archive'], $session));
+        $this->assertSame(['copy.txt', 'moved.txt'], array_column($listed->getData(true)['items'], 'name'));
+        $this->assertSame(200, $action('delete', 'My Drive/Archive/copy.txt')->getStatusCode());
+        $this->assertFileDoesNotExist($this->drive->root($this->user) . '/Archive/copy.txt');
+        $this->assertNotNull(UserStorageItem::where('name', 'copy.txt')->firstOrFail()->trashed_at);
+        $this->assertSame(403, $action('mkdir', 'My Drive/..', 'blocked')->getStatusCode());
+    }
+
+    public function test_browser_respects_media_permissions_and_read_only_profile()
+    {
+        $session = $this->browserSession('read_only');
+        $this->grant(true, true);
+        $controller = $this->webDiskBrowser();
+        $response = $controller->listing($this->browserRequest('GET', 'listing', ['path' => 'Encore Media'], $session));
+        $this->assertSame(['Design'], array_column($response->getData(true)['items'], 'name'));
+        $response = $controller->listing($this->browserRequest('GET', 'listing', ['path' => 'Encore Media/Design/Approved'], $session));
+        $this->assertFalse($response->getData(true)['writable']);
+        $this->assertSame(403, $controller->action($this->browserRequest('POST', 'action', [
+            'operation' => 'mkdir', 'path' => 'Encore Media/Design/Approved', 'name' => 'denied',
+        ], $session))->getStatusCode());
+        $this->assertSame(403, $controller->download($this->browserRequest('GET', 'download', [
+            'path' => 'Encore Media/Private/secret.txt',
+        ], $session))->getStatusCode());
+        $this->assertSame(200, $controller->download($this->browserRequest('GET', 'download', [
+            'path' => 'Encore Media/Design/Approved/logo.txt',
+        ], $session))->getStatusCode());
+        $this->assertSame(415, $controller->preview($this->browserRequest('GET', 'preview', [
+            'path' => 'Encore Media/Design/Approved/logo.txt',
+        ], $session))->getStatusCode());
+        $this->nativeWebDisk()->revoke($this->user);
+        $this->assertSame(401, $controller->listing($this->browserRequest('GET', 'listing', [], $session))->getStatusCode());
+    }
+
+
+    public function test_browser_writes_respect_desktop_locks_and_media_folder_permissions()
+    {
+        $session = $this->browserSession();
+        $controller = $this->webDiskBrowser();
+        $this->dav('PUT', 'My%20Drive/locked.txt', 'original');
+        $lockBody = '<?xml version="1.0"?><d:lockinfo xmlns:d="DAV:"><d:lockscope><d:exclusive/></d:lockscope><d:locktype><d:write/></d:locktype><d:owner>Desktop</d:owner></d:lockinfo>';
+        $lock = $this->dav('LOCK', 'My%20Drive/locked.txt', $lockBody, ['Content-Type' => 'application/xml', 'Timeout' => 'Second-600']);
+        $this->assertSame(200, $lock->getStatusCode());
+        $response = $controller->action($this->browserRequest('POST', 'action', [
+            'operation' => 'rename', 'path' => 'My Drive/locked.txt', 'name' => 'new.txt',
+        ], $session));
+        $this->assertSame(423, $response->getStatusCode());
+        $this->assertFileExists($this->drive->root($this->user) . '/locked.txt');
+
+        $grant = $this->grant(true, true);
+        $response = $controller->action($this->browserRequest('POST', 'action', [
+            'operation' => 'mkdir', 'path' => 'Encore Media/Design/Approved', 'name' => 'Browser',
+        ], $session));
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertDirectoryExists($this->mediaRoot . '/Design/Approved/Browser');
+        $grant->update(['active' => false]);
+        $response = $controller->listing($this->browserRequest('GET', 'listing', ['path' => 'Encore Media/Design/Approved'], $session));
+        $this->assertSame(403, $response->getStatusCode());
+    }
+
+    public function test_browser_previews_only_verified_image_and_pdf_types()
+    {
+        $session = $this->browserSession();
+        $controller = $this->webDiskBrowser();
+        $root = $this->drive->root($this->user);
+        file_put_contents($root . '/pixel.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jc8sAAAAASUVORK5CYII='));
+        file_put_contents($root . '/unsafe.png', '<html><script>bad()</script></html>');
+        $response = $controller->preview($this->browserRequest('GET', 'preview', ['path' => 'My Drive/pixel.png'], $session));
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('image/png', $response->headers->get('Content-Type'));
+        $this->assertSame(415, $controller->preview($this->browserRequest('GET', 'preview', ['path' => 'My Drive/unsafe.png'], $session))->getStatusCode());
+    }
+
 }

@@ -23,7 +23,7 @@ class StorageDavController extends Controller
         $storage = new Storage($request->user(), $drive, $media);
         $server = new DAV\Server(new Tree($storage), new LaravelSapi());
         $server->debugExceptions = false;
-        $server->setBaseUri(rtrim($request->getBaseUrl(), '/') . '/dav/');
+        $server->setBaseUri($request->attributes->get('web_disk_internal_base_uri', rtrim($request->getBaseUrl(), '/') . '/dav/'));
         $server->on('beforeMove', function ($source, $destination) use ($storage) {
             $storage->checkTransfer($source, $destination);
         });

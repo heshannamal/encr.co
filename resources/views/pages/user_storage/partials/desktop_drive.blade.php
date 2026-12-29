@@ -24,6 +24,7 @@
                         <label for="desktopDriveUsername">{{ __('Web Disk username') }}</label>
                         <input id="desktopDriveUsername" type="text" value="{{ $profile->web_disk_username }}" readonly>
                     </div>
+                    <a class="cloud-secondary d-inline-block mb-3" href="{{ route('web-disk.index') }}" target="_blank" rel="noopener noreferrer"><i class="fas fa-globe mr-1" aria-hidden="true"></i>{{ __('Open Web Disk in browser') }}</a>
                     <p class="text-muted small">{{ __('Your administrator provides the Web Disk password. If you forget it, request a reset. It cannot be retrieved.') }}</p>
                     <p class="mb-2"><strong>{{ __('Access') }}:</strong> {{ $profile->web_disk_access === 'read_only' ? __('Read only') : __('Read & write') }}</p>
                     <hr>

@@ -20,6 +20,15 @@ class AuthenticateStorageDav
             return response('WebDAV requires HTTPS.', 403);
         }
 
+        // Only a real top-level HTML browser navigation to the DAV root is
+        // redirected. All WebDAV verbs and file GET/HEAD requests stay unchanged.
+        if (config('user_storage.driver') === 'native' && $request->isMethod('GET')
+            && trim($request->path(), '/') === 'dav'
+            && $request->header('Sec-Fetch-Mode') === 'navigate'
+            && strpos((string) $request->header('Accept'), 'text/html') !== false) {
+            return new \Illuminate\Http\RedirectResponse(rtrim($request->getBaseUrl(), '/') . '/web-disk', 302, ['Cache-Control' => 'no-store']);
+        }
+
         // No browser session or globally selected database: DAV uses this deployment's DB.
         $key = 'storage-dav-login:' . hash('sha256', $request->ip());
         if (RateLimiter::tooManyAttempts($key, 10)) {
