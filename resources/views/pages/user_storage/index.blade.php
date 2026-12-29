@@ -1771,7 +1771,7 @@ document.addEventListener('DOMContentLoaded', function () {
     previewShare.addEventListener('click', function () {
         if (!previewShareAction) return;
         closePreview();
-        document.getElementById('shareItemForm').action = previewShareAction;
+        window.encoreStoragePrepareShare(previewShareAction, previewName.textContent);
         if (window.jQuery) {
             window.jQuery('#shareItemModal').modal('show');
         }
@@ -1838,7 +1838,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     document.querySelectorAll('.cloud-share-trigger').forEach(function (button) {
         button.addEventListener('click', function () {
-            document.getElementById('shareItemForm').action = button.dataset.action;
+            window.encoreStoragePrepareShare(button.dataset.action, button.dataset.name);
         });
     });
 

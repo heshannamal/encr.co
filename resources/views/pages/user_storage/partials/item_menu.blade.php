@@ -59,7 +59,7 @@
                 <button class="cloud-action cloud-rename-trigger" type="button" data-toggle="modal" data-target="#renameItemModal" data-action="{{ route('user-storage.items.rename', $item) }}" data-name="{{ $item->name }}"><i class="fas fa-pen"></i>{{ __('Rename') }}</button>
                 <button class="cloud-action cloud-move-trigger" type="button" data-toggle="modal" data-target="#moveItemModal" data-action="{{ route('user-storage.items.move', $item) }}"><i class="fas fa-folder-tree"></i>{{ __('Move') }}</button>
                 <button class="cloud-action cloud-copy-trigger" type="button" data-toggle="modal" data-target="#copyItemModal" data-action="{{ route('user-storage.items.copy', $item) }}"><i class="fas fa-copy"></i>{{ __('Make a copy') }}</button>
-                <button class="cloud-action cloud-share-trigger" type="button" data-toggle="modal" data-target="#shareItemModal" data-action="{{ route('user-storage.shares.store', $item) }}"><i class="fas fa-user-plus"></i>{{ __('Share') }}</button>
+                <button class="cloud-action cloud-share-trigger" type="button" data-toggle="modal" data-target="#shareItemModal" data-name="{{ $item->name }}" data-action="{{ route('user-storage.shares.store', $item) }}"><i class="fas fa-user-plus"></i>{{ __('Share') }}</button>
 
                 @if (!$item->is_directory)
                     <button class="cloud-action cloud-replace-trigger" type="button" data-item="{{ $item->id }}"><i class="fas fa-upload"></i>{{ __('Upload new version') }}</button>
