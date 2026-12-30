@@ -7,24 +7,37 @@
     @include('pages.web_disk.styles')
 </head>
 <body>
-<header class="topbar">
-    <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a5 5 0 0 1-1-9.9A7 7 0 0 1 18.5 9 4.5 4.5 0 0 1 18 18z"/><path d="M9 14h6m-3-3v6"/></svg></span><span>Encore Web Disk<small>Encore Cloud storage</small></span></div>
-    <div class="account">
-        <span class="badge {{ $readOnly ? 'read-only' : '' }}">{{ $readOnly ? 'Read only' : 'Connected' }}</span>
-        <div class="avatar" aria-hidden="true">{{ strtoupper(substr($name, 0, 1)) }}</div>
-        <span class="account-name">{{ $name }}<small>{{ $username }}</small></span>
-        <form method="POST" action="{{ route('web-disk.logout') }}">@csrf <button class="btn" type="submit">Sign out</button></form>
-    </div>
-</header>
 <div class="shell">
-    <aside class="sidebar">
-        <div><p class="nav-label">STORAGE</p><nav class="nav" aria-label="Storage locations">
-            <button type="button" class="active" data-nav=""><span data-icon="drive"></span> All storage</button>
-            <button type="button" data-nav="My Drive"><span data-icon="folder"></span> My Drive</button>
-            <button type="button" data-nav="Encore Media" hidden><span data-icon="media"></span> Encore Media</button>
-        </nav></div>
-        <div class="quota"><p class="nav-label">PERSONAL STORAGE</p><strong id="quotaText">Loading quota…</strong><progress id="quotaMeter" value="0" max="100" aria-label="Personal storage used"></progress><p class="tiny muted" id="quotaFree">Usage is shared with Encore Cloud.</p></div>
+    <aside class="sidebar" aria-label="Encore Web Disk navigation">
+        <a class="sidebar-brand" href="{{ route('web-disk.index') }}" aria-label="Encore Web Disk home">
+            <img class="encore-logo" src="{{ asset('argon/img/encore/logo.png') }}" alt="Encore Custom">
+        </a>
+        <div class="sidebar-storage">
+            <p class="nav-label"><span data-icon="drive"></span> Storage</p>
+            <nav class="nav" aria-label="Storage locations">
+                <button type="button" class="active" data-nav=""><span data-icon="drive"></span> All storage</button>
+                <button type="button" data-nav="My Drive"><span data-icon="folder"></span> My Drive</button>
+                <button type="button" data-nav="Encore Media" hidden><span data-icon="media"></span> Encore Media</button>
+            </nav>
+        </div>
+        <div class="quota">
+            <p class="quota-label">Personal storage</p>
+            <strong id="quotaText">Loading quota…</strong>
+            <progress id="quotaMeter" value="0" max="100" aria-label="Personal storage used"></progress>
+            <p class="tiny muted" id="quotaFree">Usage is shared with Encore Cloud.</p>
+        </div>
     </aside>
+    <header class="topbar">
+        <a class="header-home" href="{{ url('/user-storage') }}" title="Open Encore Cloud"><span data-icon="right" class="back-icon"></span> <span>Encore Cloud</span></a>
+        <div class="mobile-brand"><img class="encore-logo" src="{{ asset('argon/img/encore/logo.png') }}" alt="Encore Custom"></div>
+        <div class="header-title">Encore Web Disk</div>
+        <div class="account">
+            <span class="badge {{ $readOnly ? 'read-only' : '' }}">{{ $readOnly ? 'Read only' : 'Connected' }}</span>
+            <div class="avatar" aria-hidden="true">{{ strtoupper(substr($name, 0, 1)) }}</div>
+            <span class="account-name">{{ $name }}<small>{{ $username }}</small></span>
+            <form method="POST" action="{{ route('web-disk.logout') }}">@csrf <button class="btn" type="submit">Sign out</button></form>
+        </div>
+    </header>
     <main class="main">
         <p class="eyebrow">Cloud storage</p>
         <div class="heading"><h1 id="heading">All storage</h1><div class="heading-actions">
