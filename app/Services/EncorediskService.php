@@ -164,7 +164,12 @@ class EncorediskService
     private function assertManagementEnvironment(): void
     {
         if (!$this->canManageAccounts()) {
-            throw new RuntimeException('Web Disk account management is restricted to the canonical production Encore Cloud application.');
+            if (config('user_storage.driver') === 'native'
+                && app()->environment('production')
+                && rtrim((string) config('app.url'), '/') === config('user_storage.encoredisk.production_url')) {
+                throw new RuntimeException('Web Disk account management is restricted to the canonical production database. Select the primary Encore Cloud database.');
+            }
+            throw new RuntimeException('Web Disk account management is restricted to the canonical production Encore Cloud application. Verify APP_ENV and APP_URL.');
         }
     }
 
@@ -201,9 +206,14 @@ class EncorediskService
             $name = $this->readPath($row, config('user_storage.encoredisk.account_fields.account'), null);
             $home = $this->readPath($row, config('user_storage.encoredisk.account_fields.homedir'), null);
             $permission = $this->readPath($row, config('user_storage.encoredisk.account_fields.permissions'), null);
-            if (!is_string($name) || trim($name) === '' || !is_string($home)
-                || (!is_string($permission) && !is_int($permission))) {
-                throw new RuntimeException('Web Disk account metadata is missing from its listing.');
+            if (!is_string($name) || trim($name) === '') {
+                throw new RuntimeException('Web Disk account listing is missing a valid username field.');
+            }
+            if (!is_string($home)) {
+                throw new RuntimeException('Web Disk account listing is missing a valid directory field.');
+            }
+            if (!is_string($permission) && !is_int($permission)) {
+                throw new RuntimeException('Web Disk account listing is missing a valid permissions field.');
             }
             $key = strtolower($name);
             if (isset($accounts[$key])) {

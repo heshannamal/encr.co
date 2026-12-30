@@ -930,6 +930,45 @@ class StorageManagementTest extends TestCase
         $this->assertFalse($hosting->invoke($controller, 'ecuser1@encr.co'));
     }
 
+    public function test_web_disk_list_diagnostic_reports_safe_errors_independently_of_provisioning()
+    {
+        $controller = new \App\Http\Controllers\UserStorageAdminController(new \App\Services\UserStorageUsageService());
+        $diagnostic = new \ReflectionMethod($controller, 'webDiskAccountListDiagnostic');
+        $diagnostic->setAccessible(true);
+        $remote = new class extends EncorediskService {
+            public $failure;
+            public $accounts = [];
+            public function accountInventory(): array
+            {
+                if ($this->failure) {
+                    throw $this->failure;
+                }
+                return $this->accounts;
+            }
+        };
+
+        $remote->accounts = [['account' => 'encrec', 'homedir' => '/home/encrec', 'permission' => '']];
+        $this->assertSame(['account_list_ready' => true, 'account_count' => 1, 'account_list_error' => null],
+            $diagnostic->invoke($controller, $remote));
+        $remote->accounts = [];
+        $this->assertSame(['account_list_ready' => true, 'account_count' => 0, 'account_list_error' => null],
+            $diagnostic->invoke($controller, $remote));
+
+        foreach (['Web Disk API returned HTTP 403.', 'Web Disk account listing is missing a valid permissions field.',
+            'Web Disk account management is restricted to the canonical production database. Select the primary Encore Cloud database.'] as $message) {
+            $remote->failure = new \RuntimeException($message);
+            $this->assertSame(['account_list_ready' => false, 'account_count' => null, 'account_list_error' => $message],
+                $diagnostic->invoke($controller, $remote));
+        }
+        $remote->failure = new \RuntimeException('apikey=secret-not-returned');
+        $result = $diagnostic->invoke($controller, $remote);
+        $this->assertFalse($result['account_list_ready']);
+        $this->assertNull($result['account_count']);
+        $this->assertStringNotContainsString('secret-not-returned', $result['account_list_error']);
+        $remote->failure = new \Error('unexpected secret-not-returned');
+        $this->assertStringNotContainsString('secret-not-returned', $diagnostic->invoke($controller, $remote)['account_list_error']);
+    }
+
     public function test_encoredisk_requires_verified_mappings_and_defaults_to_read_only()
     {
         $this->app->instance('env', 'production');

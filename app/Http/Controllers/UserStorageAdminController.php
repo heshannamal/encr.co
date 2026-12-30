@@ -135,15 +135,74 @@ class UserStorageAdminController extends Controller
         try {
             $encoredisk->checkConnection();
             $blocker = $this->webDiskProvisioningBlocker($encoredisk);
-            return response()->json(['connected' => true, 'provisioning_ready' => $blocker === null,
+            $listing = $this->webDiskAccountListDiagnostic($encoredisk);
+            return response()->json(array_merge(['connected' => true, 'provisioning_ready' => $blocker === null,
                 'provisioning_blocker' => $blocker,
-                'message' => 'End-user API connection verified. This does not verify Web Disk account creation or the configured desktop endpoint.'])
+                'message' => 'End-user API connection verified. This does not verify Web Disk account creation or the configured desktop endpoint.'], $listing))
                 ->header('Cache-Control', 'private, no-store');
         } catch (Throwable $exception) {
             return response()->json(['connected' => false, 'provisioning_ready' => false,
                 'message' => 'Unable to verify the Web Disk API. Check the HTTPS endpoint, end-user API key, permissions and firewall.'], 502)
                 ->header('Cache-Control', 'private, no-store');
         }
+    }
+
+    /**
+     * The domain API test and account inventory are independent. Never return
+     * raw API payloads, credentials or unexpected infrastructure exceptions.
+     */
+    private function webDiskAccountListDiagnostic(EncorediskService $remote): array
+    {
+        try {
+            return ['account_list_ready' => true, 'account_count' => count($remote->accountInventory()),
+                'account_list_error' => null];
+        } catch (Throwable $exception) {
+            return ['account_list_ready' => false, 'account_count' => null,
+                'account_list_error' => $this->webDiskInventoryError($exception)];
+        }
+    }
+
+    private function webDiskInventoryError(Throwable $exception): string
+    {
+        $fallback = 'Unable to verify Web Disk account listing. Check the deployed service, database connection and server logs.';
+        // Only pass through known, constant adapter errors (including older
+        // deployments); a raw exception might include request data or secrets.
+        if (get_class($exception) !== \RuntimeException::class) {
+            return $fallback;
+        }
+        $message = $exception->getMessage();
+        if (in_array($message, [
+            'Web Disk API is not configured or has not been enabled after verification.',
+            'Web Disk account management is restricted to the canonical production Encore Cloud application.',
+            'Web Disk account management is restricted to the canonical production Encore Cloud application. Verify APP_ENV and APP_URL.',
+            'Web Disk account management is restricted to the canonical production database. Select the primary Encore Cloud database.',
+            'Configure the verified Web Disk account listing fields.',
+            'The Web Disk service did not confirm success for "list". Verify the result before retrying.',
+            'Web Disk API returned unexpected account data.',
+            'Web Disk operation "list" has no verified API mapping.',
+            'Web Disk list operation requires a verified account data path.',
+            'Invalid Web Disk API action.',
+            'Invalid or reserved Web Disk API parameter.',
+            'Unknown Web Disk API parameter placeholder.',
+            'Invalid Web Disk API parameter value.',
+            'Verified Web Disk API mapping is missing a required account field.',
+            'Invalid Web Disk API timeout.',
+            'Unable to reach Web Disk API; check HTTPS, network and API key IP restrictions.',
+            'Web Disk API returned invalid JSON.',
+            'The Web Disk service reported an API error. Review the operation mapping on the server.',
+            'Web Disk API requires an HTTPS host without a port, credentials or path.',
+            'Invalid Web Disk API port.',
+            'Invalid Web Disk domain.',
+            'Web Disk account listing has an unexpected structure.',
+            'Web Disk account metadata is missing from its listing.',
+            'Web Disk account listing is missing a valid username field.',
+            'Web Disk account listing is missing a valid directory field.',
+            'Web Disk account listing is missing a valid permissions field.',
+            'The Web Disk service returned duplicate Web Disk identities.',
+        ], true) || preg_match('/\\AWeb Disk API returned HTTP [1-5][0-9]{2}\\.\\z/D', $message)) {
+            return $message;
+        }
+        return $fallback;
     }
 
     /**
@@ -358,7 +417,7 @@ class UserStorageAdminController extends Controller
             }
         } catch (Throwable $exception) {
             // Fail closed: an unavailable or malformed listing is not an empty server.
-            $error = 'Unable to load the Web Disk account list. Verify the read-only API mapping and connection.';
+            $error = 'Unable to load the Web Disk account list. ' . $this->webDiskInventoryError($exception);
             $verified = false;
             $rows = [];
             $byAccount = $profiles->keyBy(function ($profile) { return strtolower($profile->encoredisk_account); });
