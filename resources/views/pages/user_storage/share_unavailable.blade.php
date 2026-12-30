@@ -1,2 +1,19 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Encore Cloud — Link unavailable</title><style>body{font:16px Arial,sans-serif;background:#f2f5fa;color:#20243b;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;box-sizing:border-box}main{background:white;border:1px solid #e0e5ef;border-radius:18px;padding:40px;max-width:430px;text-align:center}strong{color:#5144df}p{color:#667087;line-height:1.6}</style></head><body><main><strong>ENCORE CLOUD</strong><h1>Sharing link unavailable</h1><p>This link may have expired, been revoked, or you may not have permission to access it. Contact the person who shared it with you.</p></main></body></html>
+@extends('pages.user_storage.partials.share_layout')
+
+@section('title', 'Encore Cloud | Link unavailable')
+
+@section('status')
+    <span class="pill neutral"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Link unavailable</span>
+@endsection
+
+@section('content')
+    <div class="locked-wrap">
+        <section class="panel locked" aria-labelledby="unavailableTitle">
+            <div class="type-icon large folder"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></div>
+            <div class="eyebrow">Secure file sharing</div>
+            <h1 id="unavailableTitle">Sharing link unavailable</h1>
+            <p>This link may have expired, been revoked, or you may not have permission to access it. Contact the person who shared it with you.</p>
+            <p class="lock-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Encore Cloud protects access to shared files.</p>
+        </section>
+    </div>
+@endsection
