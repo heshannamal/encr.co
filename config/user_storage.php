@@ -21,9 +21,23 @@ return [
         // Installed-server API contract. Populate these PHP arrays with verified
         // action names, parameters and response fields; see EncorediskService
         // for the mapping schema. Never infer Webuzo operations from cPanel.
-        'operations' => [],
+        'operations' => [
+            'list' => [
+                'act' => 'webdisk',
+                'parameters' => [],
+                'success_path' => 'title',
+                'success_value' => 'Webuzo - Admin Panel',
+                'data_path' => 'users',
+            ],
+        ],
+
         'permissions' => [],
-        'account_fields' => [],
+
+        'account_fields' => [
+            'account' => 'username',
+            'homedir' => 'homedir',
+            'permissions' => 'permissions',
+        ],
         'username_format' => null, // local or qualified, as verified
         'home_format' => null, // absolute or home_relative, as verified
 
