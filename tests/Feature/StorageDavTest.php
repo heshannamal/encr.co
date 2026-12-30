@@ -1089,30 +1089,7 @@ class StorageDavTest extends TestCase
         $this->assertSame([2000, 6000], $this->storage()->personalQuota());
     }
 
-    private function webDiskBrowser()
-    {
-        return new \App\Http\Controllers\WebDiskBrowserController($this->nativeWebDisk(), $this->drive, new EncoreMediaService());
-    }
-
-    private function browserRequest($method = 'GET', $path = '', $parameters = [], $session = null, $body = null)
-    {
-        $request = Request::create('https://example.test/web-disk/' . $path, $method, $parameters, [], [], [], $body);
-        $session = $session ?: new \Illuminate\Session\Store('web-disk-test', new \Illuminate\Session\ArraySessionHandler(60));
-        if (!$session->isStarted()) { $session->start(); }
-        $request->setLaravelSession($session);
-        return $request;
-    }
-
-    private function browserSession($access = 'read_write')
-    {
-        $user = $this->nativeLoginUser();
-        $this->nativeWebDisk()->provision($user, 'ecuser1', 'desktop-password-one', $access);
-        $request = $this->browserRequest('POST', 'login', ['username' => 'ecuser1', 'password' => 'desktop-password-one']);
-        $this->assertSame(302, $this->webDiskBrowser()->login($request)->getStatusCode());
-        return $request->session();
-    }
-
-    public function test_browser_navigation_redirects_only_html_dav_root()
+    public function test_browser_navigation_redirects_to_regular_cloud_only_for_html_dav_root()
     {
         $middleware = new AuthenticateStorageDav();
         $next = function () { return response('ok'); };
@@ -1120,7 +1097,7 @@ class StorageDavTest extends TestCase
         $request = Request::create('https://example.test/dav/', 'GET', [], [], [], $headers);
         $response = $middleware->handle($request, $next);
         $this->assertSame(302, $response->getStatusCode());
-        $this->assertSame('/web-disk', $response->headers->get('Location'));
+        $this->assertSame('/user-storage', $response->headers->get('Location'));
         foreach ([
             Request::create('https://example.test/dav/', 'PROPFIND', [], [], [], $headers),
             Request::create('https://example.test/dav/My%20Drive/file.pdf', 'GET', [], [], [], $headers),
@@ -1130,112 +1107,124 @@ class StorageDavTest extends TestCase
         }
     }
 
-    public function test_browser_session_uses_web_disk_credentials_and_expires_on_reset()
+    public function test_legacy_web_disk_browser_routes_no_longer_accept_credentials_or_file_operations()
     {
-        $session = $this->browserSession();
-        $controller = $this->webDiskBrowser();
-        $request = $this->browserRequest('GET', 'listing', [], $session);
-        $this->assertSame(200, $controller->listing($request)->getStatusCode());
-        $this->assertArrayNotHasKey('password', $session->all());
-        $this->assertStringNotContainsString('desktop-password-one', json_encode($session->all()));
-        $this->assertSame(401, $controller->listing($this->browserRequest('GET', 'listing'))->getStatusCode());
-        $this->nativeWebDisk()->reset($this->user, 'desktop-password-two');
-        $this->assertSame(401, $controller->listing($request)->getStatusCode());
+        $router = new \Illuminate\Routing\Router($this->app['events'], $this->app);
+        $this->app->instance('router', $router);
+        Facade::clearResolvedInstance('router');
+        require dirname(__DIR__, 2) . '/routes/web-disk.php';
+        $routes = $router->getRoutes();
+        $this->assertSame('web-disk.index', $routes->match(Request::create('/web-disk', 'GET'))->getName());
+        foreach (['login', 'logout', 'listing', 'action', 'upload', 'download', 'preview'] as $name) {
+            $this->assertNull($routes->getByName('web-disk.' . $name));
+        }
     }
 
-    public function test_browser_file_operations_use_dav_metadata_locks_and_duplicate_protection()
+    private function recipientHistoryRequest(): Request
     {
-        $session = $this->browserSession();
-        $controller = $this->webDiskBrowser();
-        $action = function ($operation, $path, $name = null, $destination = null) use ($session, $controller) {
-            return $controller->action($this->browserRequest('POST', 'action',
-                compact('operation', 'path', 'name', 'destination'), $session));
-        };
-        $this->assertSame(200, $action('mkdir', 'My Drive', 'Projects')->getStatusCode());
-        $this->assertSame(200, $action('mkdir', 'My Drive', 'Archive')->getStatusCode());
-        $upload = function ($contents) use ($session, $controller) {
-            $request = $this->browserRequest('PUT', 'upload?path=My%20Drive%2FProjects&name=note.txt', [], $session, $contents);
-            $request->headers->set('Content-Type', 'application/octet-stream');
-            return $controller->upload($request);
-        };
-        $this->assertSame(200, $upload('hello')->getStatusCode());
-        $this->assertSame(412, $upload('overwrite attempt')->getStatusCode());
-        $this->assertSame('hello', file_get_contents($this->drive->root($this->user) . '/Projects/note.txt'));
-        $this->assertSame(200, $action('rename', 'My Drive/Projects/note.txt', 'renamed.txt')->getStatusCode());
-        $this->assertSame(200, $action('copy', 'My Drive/Projects/renamed.txt', 'copy.txt', 'My Drive/Archive')->getStatusCode());
-        $this->assertSame(200, $action('move', 'My Drive/Projects/renamed.txt', 'moved.txt', 'My Drive/Archive')->getStatusCode());
-        $this->assertSame('hello', file_get_contents($this->drive->root($this->user) . '/Archive/moved.txt'));
-        $this->assertTrue(UserStorageItem::where('relative_path', 'Archive/moved.txt')->exists());
-        $listed = $controller->listing($this->browserRequest('GET', 'listing', ['path' => 'My Drive/Archive'], $session));
-        $this->assertSame(['copy.txt', 'moved.txt'], array_column($listed->getData(true)['items'], 'name'));
-        $this->assertSame(200, $action('delete', 'My Drive/Archive/copy.txt')->getStatusCode());
-        $this->assertFileDoesNotExist($this->drive->root($this->user) . '/Archive/copy.txt');
-        $this->assertNotNull(UserStorageItem::where('name', 'copy.txt')->firstOrFail()->trashed_at);
-        $this->assertSame(403, $action('mkdir', 'My Drive/..', 'blocked')->getStatusCode());
+        $request = Request::create('https://example.test/s/' . str_repeat('a', 64));
+        $session = new \Illuminate\Session\Store('storage-share-test', new \Illuminate\Session\ArraySessionHandler(60));
+        $session->start();
+        $request->setLaravelSession($session);
+        return $request;
     }
 
-    public function test_browser_respects_media_permissions_and_read_only_profile()
+    private function emailShareFixture($ownerId, $name, array $attributes = []): UserStorageShare
     {
-        $session = $this->browserSession('read_only');
-        $this->grant(true, true);
-        $controller = $this->webDiskBrowser();
-        $response = $controller->listing($this->browserRequest('GET', 'listing', ['path' => 'Encore Media'], $session));
-        $this->assertSame(['Design'], array_column($response->getData(true)['items'], 'name'));
-        $response = $controller->listing($this->browserRequest('GET', 'listing', ['path' => 'Encore Media/Design/Approved'], $session));
-        $this->assertFalse($response->getData(true)['writable']);
-        $this->assertSame(403, $controller->action($this->browserRequest('POST', 'action', [
-            'operation' => 'mkdir', 'path' => 'Encore Media/Design/Approved', 'name' => 'denied',
-        ], $session))->getStatusCode());
-        $this->assertSame(403, $controller->download($this->browserRequest('GET', 'download', [
-            'path' => 'Encore Media/Private/secret.txt',
-        ], $session))->getStatusCode());
-        $this->assertSame(200, $controller->download($this->browserRequest('GET', 'download', [
-            'path' => 'Encore Media/Design/Approved/logo.txt',
-        ], $session))->getStatusCode());
-        $this->assertSame(415, $controller->preview($this->browserRequest('GET', 'preview', [
-            'path' => 'Encore Media/Design/Approved/logo.txt',
-        ], $session))->getStatusCode());
-        $this->nativeWebDisk()->revoke($this->user);
-        $this->assertSame(401, $controller->listing($this->browserRequest('GET', 'listing', [], $session))->getStatusCode());
+        $item = UserStorageItem::create([
+            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'owner_id' => $ownerId, 'name' => $name, 'relative_path' => $name, 'is_directory' => false,
+        ]);
+        return UserStorageShare::create(array_merge([
+            'owner_id' => $ownerId, 'item_id' => $item->id, 'share_type' => 'email',
+            'recipient_email' => 'recipient@example.test', 'public_token' => bin2hex(random_bytes(32)),
+            'active' => true, 'access_version' => 1, 'allow_download' => true,
+        ], $attributes));
     }
 
-
-    public function test_browser_writes_respect_desktop_locks_and_media_folder_permissions()
+    private function historyOwner(int $id, bool $active = true, string $status = 'enabled'): void
     {
-        $session = $this->browserSession();
-        $controller = $this->webDiskBrowser();
-        $this->dav('PUT', 'My%20Drive/locked.txt', 'original');
-        $lockBody = '<?xml version="1.0"?><d:lockinfo xmlns:d="DAV:"><d:lockscope><d:exclusive/></d:lockscope><d:locktype><d:write/></d:locktype><d:owner>Desktop</d:owner></d:lockinfo>';
-        $lock = $this->dav('LOCK', 'My%20Drive/locked.txt', $lockBody, ['Content-Type' => 'application/xml', 'Timeout' => 'Second-600']);
-        $this->assertSame(200, $lock->getStatusCode());
-        $response = $controller->action($this->browserRequest('POST', 'action', [
-            'operation' => 'rename', 'path' => 'My Drive/locked.txt', 'name' => 'new.txt',
-        ], $session));
-        $this->assertSame(423, $response->getStatusCode());
-        $this->assertFileExists($this->drive->root($this->user) . '/locked.txt');
-
-        $grant = $this->grant(true, true);
-        $response = $controller->action($this->browserRequest('POST', 'action', [
-            'operation' => 'mkdir', 'path' => 'Encore Media/Design/Approved', 'name' => 'Browser',
-        ], $session));
-        $this->assertSame(200, $response->getStatusCode());
-        $this->assertDirectoryExists($this->mediaRoot . '/Design/Approved/Browser');
-        $grant->update(['active' => false]);
-        $response = $controller->listing($this->browserRequest('GET', 'listing', ['path' => 'Encore Media/Design/Approved'], $session));
-        $this->assertSame(403, $response->getStatusCode());
+        $this->database->table('users')->insert(['id' => $id, 'email' => 'owner' . $id . '@example.test',
+            'password' => 'not-used', 'active' => $active]);
+        $owner = new User(); $owner->id = $id;
+        $this->drive->profile($owner)->update(['status' => $status]);
     }
 
-    public function test_browser_previews_only_verified_image_and_pdf_types()
+    public function test_verified_email_history_includes_only_live_grants_to_the_same_recipient()
     {
-        $session = $this->browserSession();
-        $controller = $this->webDiskBrowser();
-        $root = $this->drive->root($this->user);
-        file_put_contents($root . '/pixel.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jc8sAAAAASUVORK5CYII='));
-        file_put_contents($root . '/unsafe.png', '<html><script>bad()</script></html>');
-        $response = $controller->preview($this->browserRequest('GET', 'preview', ['path' => 'My Drive/pixel.png'], $session));
-        $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame('image/png', $response->headers->get('Content-Type'));
-        $this->assertSame(415, $controller->preview($this->browserRequest('GET', 'preview', ['path' => 'My Drive/unsafe.png'], $session))->getStatusCode());
+        UserStorageSetting::first()->update(['allow_external_sharing' => true, 'allow_public_links' => true]);
+        $this->historyOwner(1);
+        $this->historyOwner(2);
+        $this->historyOwner(3, false);
+        $this->historyOwner(4, true, 'disabled');
+
+        $current = $this->emailShareFixture(1, 'current.pdf');
+        $older = $this->emailShareFixture(2, 'older.pdf', ['allow_download' => false,
+            'recipient_email' => ' Recipient@EXAMPLE.TEST ']);
+        $older->created_at = now()->subDays(10);
+        $older->save();
+        $locked = $this->emailShareFixture(2, 'locked.pdf', ['password_hash' => $this->app['hash']->make('another-password')]);
+        $other = $this->emailShareFixture(1, 'other.pdf', ['recipient_email' => 'other@example.test']);
+        $public = $this->emailShareFixture(1, 'public.pdf', ['share_type' => 'public']);
+        $this->emailShareFixture(1, 'revoked.pdf', ['active' => false]);
+        $this->emailShareFixture(1, 'expired.pdf', ['expires_at' => now()->subDay()]);
+        $this->emailShareFixture(3, 'inactive-owner.pdf');
+        $this->emailShareFixture(4, 'disabled-owner.pdf');
+        $trashed = $this->emailShareFixture(1, 'trashed.pdf');
+        $trashed->item->update(['trashed_at' => now()]);
+        $mismatched = $this->emailShareFixture(1, 'mismatched.pdf');
+        $mismatched->item->update(['owner_id' => 2]);
+
+        $service = new StorageShareService();
+        $request = $this->recipientHistoryRequest();
+        $current->update(['email_verified_at' => now()]);
+        $this->assertCount(0, $service->recipientHistory($request, $current)); // DB timestamp is not a session grant.
+        $service->rememberVerifiedEmail($request, $current, now()->addHour()->timestamp);
+        $this->assertTrue($service->emailSessionReady($request, $older));
+        $this->assertTrue($service->emailSessionReady($request, $locked));
+        $this->assertFalse($service->emailSessionReady($request, $other));
+        $this->assertFalse($service->emailSessionReady($request, $public));
+        $this->assertFalse($service->emailSessionReady($this->recipientHistoryRequest(), $older));
+
+        $history = $service->recipientHistory($request, $current);
+        $this->assertEqualsCanonicalizing([$current->id, $older->id, $locked->id], $history->pluck('id')->all());
+        $this->assertFalse($history->firstWhere('id', $older->id)->allow_download);
+        $this->assertNotNull($history->firstWhere('id', $locked->id)->password_hash);
+        $this->assertCount(0, $service->recipientHistory($request, $public));
+        $this->assertCount(0, $service->recipientHistory($request, $other));
+
+        // Even a verified same-email session cannot bypass an individual link password.
+        $controller = new \App\Http\Controllers\StorageSharePortalController($service, $this->drive);
+        $unlocked = new \ReflectionMethod($controller, 'unlocked');
+        $unlocked->setAccessible(true);
+        $this->assertTrue($unlocked->invoke($controller, $request, $older));
+        $this->assertFalse($unlocked->invoke($controller, $request, $locked));
+        $request->session()->put('encore_share.' . $current->id . '.password', ['version' => 1, 'until' => now()->addHour()->timestamp]);
+        $this->assertFalse($unlocked->invoke($controller, $request, $locked));
+
+        // Existing destination authorization still reflects live expiry and revocation.
+        $older->update(['active' => false]);
+        $this->assertEqualsCanonicalizing([$current->id, $locked->id], $service->recipientHistory($request, $current)->pluck('id')->all());
+        UserStorageSetting::first()->update(['allow_external_sharing' => false]);
+        $this->assertCount(0, $service->recipientHistory($request, $current));
     }
 
+    public function test_recipient_session_expires_and_originating_grant_changes_invalidate_proof()
+    {
+        UserStorageSetting::first()->update(['allow_external_sharing' => true]);
+        $this->historyOwner(1);
+        $source = $this->emailShareFixture(1, 'source.pdf');
+        $other = $this->emailShareFixture(1, 'other.pdf');
+        $service = new StorageShareService();
+        $request = $this->recipientHistoryRequest();
+        $service->rememberVerifiedEmail($request, $source, now()->subSecond()->timestamp);
+        $this->assertFalse($service->emailSessionReady($request, $other));
+        $service->rememberVerifiedEmail($request, $source, now()->addHour()->timestamp);
+        $this->assertTrue($service->emailSessionReady($request, $other));
+        $source->update(['access_version' => 2]);
+        $this->assertFalse($service->emailSessionReady($request, $other));
+        $service->rememberVerifiedEmail($request, $source, now()->addHour()->timestamp);
+        $source->update(['active' => false]);
+        $this->assertFalse($service->emailSessionReady($request, $other));
+    }
 }

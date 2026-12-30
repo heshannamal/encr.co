@@ -6,6 +6,7 @@ use App\Models\UserStorageItem;
 use App\Models\UserStorageProfile;
 use App\Models\UserStorageSetting;
 use App\Models\UserStorageShare;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -46,16 +47,95 @@ class StorageShareService
     public function available(string $token): UserStorageShare
     {
         abort_unless(preg_match('/\A[a-f0-9]{64}\z/D', $token), 404);
-        $share = UserStorageShare::with(['item', 'owner'])->where('public_token', $token)
-            ->whereIn('share_type', ['public', 'email'])->firstOrFail();
-        $settings = $this->settings();
-        abort_unless($share->isAvailable() && $share->item && $share->owner && $share->owner->active
+        $share = $this->portalShares()->where('public_token', $token)->firstOrFail();
+        abort_unless($this->portalShareAvailable($share, $this->settings()), 404);
+        return $share;
+    }
+
+    private function portalShares()
+    {
+        return UserStorageShare::with(['item', 'owner'])->available()
+            ->whereIn('share_type', ['public', 'email'])
+            ->whereIn('owner_id', UserStorageProfile::query()->select('user_id')->where('status', 'enabled'));
+    }
+
+    private function portalShareAvailable(UserStorageShare $share, UserStorageSetting $settings): bool
+    {
+        return $share->isAvailable() && $share->item && $share->owner && $share->owner->active
             && (int) $share->item->owner_id === (int) $share->owner_id
             && self::activeItem($share->item)
-            && ($share->share_type === 'email' ? $settings->allow_external_sharing : $settings->allow_public_links)
-            && !($share->share_type === 'public' && $settings->require_public_share_password && !$share->password_hash), 404);
-        abort_unless(UserStorageProfile::where('user_id', $share->owner_id)->where('status', 'enabled')->exists(), 404);
-        return $share;
+            && preg_match('/\A[a-f0-9]{64}\z/D', (string) $share->public_token)
+            && ($share->share_type === 'email'
+                ? $settings->allow_external_sharing && self::recipientEmail($share) !== null
+                : $settings->allow_public_links && !($settings->require_public_share_password && !$share->password_hash));
+    }
+
+    private static function recipientEmail(UserStorageShare $share): ?string
+    {
+        $email = strtolower(trim((string) $share->recipient_email));
+        return $share->share_type === 'email' && filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
+    }
+
+    private function emailSessionKey(string $email): string
+    {
+        return 'encore_share_recipient.' . hash('sha256', $email);
+    }
+
+    /**
+     * A successful OTP proves mailbox ownership for this browser session, not
+     * possession of a public token. Keep its original deadline and source grant.
+     */
+    public function rememberVerifiedEmail(Request $request, UserStorageShare $share, int $until): void
+    {
+        $email = self::recipientEmail($share);
+        if ($email === null) return;
+        if ($share->expires_at) $until = min($until, $share->expires_at->timestamp);
+        if ($until <= now()->timestamp) return;
+
+        $request->session()->put($this->emailSessionKey($email), [
+            'share_id' => (int) $share->id,
+            'version' => $share->access_version,
+            'until' => $until,
+        ]);
+    }
+
+    public function emailSessionReady(Request $request, UserStorageShare $share): bool
+    {
+        $email = self::recipientEmail($share);
+        if ($email === null) return false;
+        $proof = $request->session()->get($this->emailSessionKey($email));
+        if (!is_array($proof) || ($proof['until'] ?? 0) <= now()->timestamp
+            || empty($proof['share_id'])) return false;
+
+        // A revoked, expired, or replaced originating grant invalidates this
+        // proof. Each requested share is also checked independently by available().
+        $source = $this->portalShares()->whereKey($proof['share_id'])->first();
+        return $source && self::recipientEmail($source) === $email
+            && $source->access_version === ($proof['version'] ?? null)
+            && $this->portalShareAvailable($source, $this->settings());
+    }
+
+    /**
+     * Called only for an authenticated email recipient. The recipient comes
+     * from the verified share, never from user input or a public link.
+     */
+    public function recipientHistory(Request $request, UserStorageShare $share)
+    {
+        $email = self::recipientEmail($share);
+        if ($email === null || !$this->emailSessionReady($request, $share)) return collect();
+
+        $settings = $this->settings();
+        if (!$settings->allow_external_sharing) return collect();
+
+        return $this->portalShares()->where('share_type', 'email')
+            ->whereRaw('LOWER(TRIM(recipient_email)) = ?', [$email])
+            ->orderByDesc('created_at')->orderByDesc('id')->get()
+            ->filter(function (UserStorageShare $candidate) use ($email, $settings) {
+                // SQL collations can be case/accent insensitive. Require exact
+                // normalized mailbox equality in PHP as well.
+                return self::recipientEmail($candidate) === $email
+                    && $this->portalShareAvailable($candidate, $settings);
+            })->values();
     }
 
     public static function activeItem(UserStorageItem $item): bool

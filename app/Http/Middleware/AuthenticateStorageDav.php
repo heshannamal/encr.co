@@ -21,12 +21,12 @@ class AuthenticateStorageDav
         }
 
         // Only a real top-level HTML browser navigation to the DAV root is
-        // redirected. All WebDAV verbs and file GET/HEAD requests stay unchanged.
+        // redirected to regular Encore Cloud. All DAV verbs and file requests stay unchanged.
         if (config('user_storage.driver') === 'native' && $request->isMethod('GET')
             && trim($request->path(), '/') === 'dav'
             && $request->header('Sec-Fetch-Mode') === 'navigate'
             && strpos((string) $request->header('Accept'), 'text/html') !== false) {
-            return new \Illuminate\Http\RedirectResponse(rtrim($request->getBaseUrl(), '/') . '/web-disk', 302, ['Cache-Control' => 'no-store']);
+            return new \Illuminate\Http\RedirectResponse(rtrim($request->getBaseUrl(), '/') . '/user-storage', 302, ['Cache-Control' => 'no-store']);
         }
 
         // No browser session or globally selected database: DAV uses this deployment's DB.

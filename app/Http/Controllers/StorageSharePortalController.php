@@ -44,7 +44,16 @@ class StorageSharePortalController extends Controller
 
     private function emailReady(Request $request, UserStorageShare $share): bool
     {
-        return $share->share_type !== 'email' || $this->grant($request, $share, 'email');
+        if ($share->share_type !== 'email') return true;
+        if ($this->shares->emailSessionReady($request, $share)) return true;
+
+        // Upgrade a still-valid per-link OTP session without extending it.
+        if ($this->grant($request, $share, 'email')) {
+            $grant = $request->session()->get($this->key($share, 'email'));
+            $this->shares->rememberVerifiedEmail($request, $share, (int) $grant['until']);
+            return true;
+        }
+        return false;
     }
 
     private function unlocked(Request $request, UserStorageShare $share): bool
@@ -63,12 +72,13 @@ class StorageSharePortalController extends Controller
     {
         $share = $this->shares->available($token);
         $emailReady = $this->emailReady($request, $share);
-        $unlocked = $this->unlocked($request, $share);
+        $unlocked = $emailReady && (!$share->password_hash || $this->grant($request, $share, 'password'));
         $item = null;
         $children = collect();
         $breadcrumbs = collect();
         $previewable = false;
         $previewMime = null;
+        $history = collect();
         if ($unlocked) {
             $item = $share->item;
             if ($request->filled('item')) {
@@ -92,6 +102,29 @@ class StorageSharePortalController extends Controller
                 if ((int) $cursor->id === (int) $share->item_id) break;
             }
             $this->shares->accessed($share, $item, 'viewed');
+            if ($share->share_type === 'email') {
+                $history = $this->shares->recipientHistory($request, $share)->filter(function ($entry) {
+                    try {
+                        $this->physical($entry, $entry->item);
+                        return true;
+                    } catch (\Throwable $exception) {
+                        return false;
+                    }
+                })->map(function ($entry) use ($request, $share) {
+                    $locked = $entry->password_hash && !$this->grant($request, $entry, 'password');
+                    return [
+                        'name' => $locked ? 'Password-protected item' : $entry->item->name,
+                        'owner' => $entry->owner->name,
+                        'type' => $locked ? 'Protected' : ($entry->item->is_directory ? 'Folder' : 'File'),
+                        'date' => $entry->created_at ? $entry->created_at->format('M j, Y') : null,
+                        'expires' => $entry->expires_at ? $entry->expires_at->format('M j, Y') : null,
+                        'allow_download' => $entry->allow_download,
+                        'locked' => $locked,
+                        'current' => (int) $entry->id === (int) $share->id,
+                        'url' => $this->link($entry),
+                    ];
+                })->values();
+            }
         }
         $maskedEmail = null;
         if ($share->recipient_email) {
@@ -104,6 +137,7 @@ class StorageSharePortalController extends Controller
             'challenge' => $request->session()->has($this->key($share, 'challenge')),
             'baseUrl' => $this->link($share), 'previewable' => $previewable, 'previewMime' => $previewMime,
             'allowFolderDownload' => $this->shares->settings()->allow_share_folder_download,
+            'history' => $history,
         ]);
     }
 
@@ -133,6 +167,8 @@ class StorageSharePortalController extends Controller
         $request->session()->forget($this->key($share, 'challenge'));
         $request->session()->regenerate();
         $this->setGrant($request, $share, 'email');
+        $grant = $request->session()->get($this->key($share, 'email'));
+        $this->shares->rememberVerifiedEmail($request, $share, (int) $grant['until']);
         return redirect()->away($this->link($share));
     }
 
