@@ -24,7 +24,24 @@
                         <label for="desktopDriveUsername">{{ __('Web Disk username') }}</label>
                         <input id="desktopDriveUsername" type="text" value="{{ $profile->web_disk_username }}" readonly>
                     </div>
-                    <a class="cloud-secondary d-inline-block mb-3" href="{{ route('web-disk.index') }}" target="_blank" rel="noopener noreferrer"><i class="fas fa-globe mr-1" aria-hidden="true"></i>{{ __('Open Web Disk in browser') }}</a>
+                    @php
+                        $encorediskDesktopUrl = null;
+                        if ($profile->hasManagedEncorediskAccount() && $profile->encoredisk_state === 'active') {
+                            try {
+                                $encorediskService = app(\App\Services\EncorediskService::class);
+                                if ($encorediskService->selected() && hash_equals((string) $profile->encoredisk_fingerprint, $encorediskService->fingerprint())) {
+                                    $encorediskDesktopUrl = $encorediskService->connectionUrl();
+                                }
+                            } catch (\Throwable $exception) {}
+                        }
+                    @endphp
+                    @if ($encorediskDesktopUrl)
+                        <hr>
+                        <h6>{{ __('Encoredisk direct connection (personal drive only)') }}</h6>
+                        <div class="cloud-field"><label for="encorediskDesktopUrl">{{ __('Alternative server address') }}</label><input id="encorediskDesktopUrl" type="text" value="{{ $encorediskDesktopUrl }}" readonly></div>
+                        <div class="cloud-field"><label for="encorediskDesktopUsername">{{ __('Encoredisk username') }}</label><input id="encorediskDesktopUsername" type="text" value="{{ $profile->encoredisk_account }}" readonly></div>
+                        <p class="small text-muted">{{ __('Use the same Web Disk password. This endpoint does not include Encore Media or EC sharing permissions.') }} {{ $profile->encoredisk_access === 'read_only' ? __('Read only') : __('Read & write') }}</p>
+                    @endif
                     <p class="text-muted small">{{ __('Your administrator provides the Web Disk password. If you forget it, request a reset. It cannot be retrieved.') }}</p>
                     <p class="mb-2"><strong>{{ __('Access') }}:</strong> {{ $profile->web_disk_access === 'read_only' ? __('Read only') : __('Read & write') }}</p>
                     <hr>

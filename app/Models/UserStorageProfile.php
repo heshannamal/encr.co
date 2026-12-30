@@ -17,6 +17,13 @@ class UserStorageProfile extends Model
         'web_disk_password_hash',
         'web_disk_created_at',
         'web_disk_last_connected_at',
+        'encoredisk_account',
+        'encoredisk_fingerprint',
+        'encoredisk_home',
+        'encoredisk_access',
+        'encoredisk_state',
+        'encoredisk_synced_at',
+        'encoredisk_error',
         'web_disk_directory',
         'web_disk_access',
         'cpanel_synced_at',
@@ -32,6 +39,7 @@ class UserStorageProfile extends Model
         'web_disk_enabled' => 'boolean',
         'web_disk_created_at' => 'datetime',
         'web_disk_last_connected_at' => 'datetime',
+        'encoredisk_synced_at' => 'datetime',
         'cpanel_synced_at' => 'datetime',
         'last_usage_scan_at' => 'datetime',
     ];
@@ -39,6 +47,11 @@ class UserStorageProfile extends Model
     public function hasNativeWebDiskAccount(): bool
     {
         return (bool) ($this->web_disk_login_key && $this->web_disk_password_hash && $this->web_disk_enabled);
+    }
+
+    public function hasManagedEncorediskAccount(): bool
+    {
+        return (bool) $this->encoredisk_account;
     }
 
     public function user()

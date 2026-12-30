@@ -58,6 +58,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('quickbooks:auto-sync')->daily()->at('00:10')->timezone('America/Los_Angeles')->withoutOverlapping();
         $schedule->command('storage:recalculate-usage')->hourly()->withoutOverlapping();
         $schedule->command('storage:sync-index')->everyFiveMinutes()->withoutOverlapping();
+        $schedule->command('storage:reconcile-encoredisk')->everyFiveMinutes()->withoutOverlapping();
         $schedule->command('storage:purge-trash')->daily()->at('02:30')->withoutOverlapping();
         $schedule->command('inhandfollowup:due-date')->daily();
 

@@ -830,6 +830,11 @@
                         <span class="storage-password-value" id="generatedWebDiskPassword">{{ $nativeCredentials['password'] }}</span>
                         <button type="button" class="storage-secondary-btn" id="copyGeneratedPassword"><i class="fas fa-copy"></i>{{ __('Copy password') }}</button>
                     </div>
+                    @if (!empty($nativeCredentials['encoredisk_username']))
+                        <div class="storage-password-line mt-2"><span>{{ __('Encoredisk server') }}:</span><strong>{{ $nativeCredentials['encoredisk_url'] }}</strong></div>
+                        <div class="storage-password-line mt-2"><span>{{ __('Encoredisk username') }}:</span><strong>{{ $nativeCredentials['encoredisk_username'] }}</strong></div>
+                        <p class="storage-page-subtitle mt-2 mb-0">{{ __('Same password, personal drive only.') }} {{ $nativeCredentials['encoredisk_access'] === 'read_only' ? __('Read only') : __('Read & write') }}</p>
+                    @endif
                 </div>
             @endif
 
@@ -914,6 +919,7 @@
                                             ? $profile->web_disk_username
                                             : 'ecuser' . $user->id;
                                         $nativeAccount = $nativeStorage && $profile && $profile->hasNativeWebDiskAccount();
+                                        $remoteAccount = $nativeStorage && $profile && $profile->hasManagedEncorediskAccount();
                                         $initials = strtoupper(substr($user->name ?: 'U', 0, 2));
                                     @endphp
                                     <tr>
@@ -943,6 +949,15 @@
                                                     <span class="storage-badge disabled">{{ __('Revoked') }}</span>
                                                 @else
                                                     <span class="storage-badge unconfigured">{{ __('Not created') }}</span>
+                                                @endif
+                                                @if ($remoteAccount)
+                                                    <small class="d-block mt-2"><span class="storage-badge {{ $profile->encoredisk_state === 'active' ? 'enabled' : 'disabled' }}">Encoredisk: {{ ucfirst(str_replace('_', ' ', $profile->encoredisk_state ?: 'unknown')) }}</span></small>
+                                                    <small class="d-block text-muted mt-1">{{ $profile->encoredisk_account }} · {{ $profile->encoredisk_access === 'read_only' ? __('Read only') : __('Read & write') }}</small>
+                                                @elseif ($encorediskSelected && $nativeAccount)
+                                                    <small class="d-block text-muted mt-1">{{ __('Encoredisk: Not provisioned') }}</small>
+                                                @endif
+                                                @if ($profile && $profile->encoredisk_error)
+                                                    <small class="d-block text-danger mt-1">{{ $profile->encoredisk_error }}</small>
                                                 @endif
                                             @elseif ($profile && $profile->web_disk_enabled)
                                                 <span class="storage-badge enabled">{{ __('Connected') }}</span>
@@ -975,19 +990,21 @@
                                                 ><i class="fas fa-pen"></i></button>
 
                                                 @if ($nativeStorage)
-                                                    @if (!$nativeAccount)
+                                                    @if (!$nativeAccount && !$remoteAccount)
                                                         <button type="button" class="storage-icon-btn provision-web-disk"
                                                             title="{{ !$user->active ? __('Activate the EC user first') : (($profile && $profile->status !== 'enabled') ? __('Enable storage using Edit first') : (!$davEnabled || !$davAvailable ? __('Enable native WebDAV first') : __('Create Web Disk account'))) }}" aria-label="{{ __('Create Web Disk account') }}"
                                                             data-toggle="modal" data-target="#provisionWebDiskModal"
                                                             data-user="{{ $user->name }}" data-action="{{ route('user-storage.admin.users.web-disk.provision', $user) }}"
                                                             data-username="{{ $username }}" data-directory="{{ $directory }}"
                                                             data-access="{{ $profile ? $profile->web_disk_access : 'read_write' }}"
-                                                            {{ (!$davEnabled || !$davAvailable || !$user->active || ($profile && $profile->status !== 'enabled')) ? 'disabled' : '' }}><i class="fas fa-user-plus"></i></button>
+                                                            {{ (!$davEnabled || !$davAvailable || !$user->active || ($profile && $profile->status !== 'enabled') || ($encorediskSelected && $encorediskEnabled && !$encorediskReady)) ? 'disabled' : '' }}><i class="fas fa-user-plus"></i></button>
                                                     @else
+                                                        @if ($nativeAccount)
                                                         <button type="button" class="storage-icon-btn reset-native-web-disk"
                                                             title="{{ __('Reset Web Disk password') }}" aria-label="{{ __('Reset Web Disk password') }}"
                                                             data-toggle="modal" data-target="#resetNativeWebDiskModal"
                                                             data-user="{{ $user->name }}" data-action="{{ route('user-storage.admin.users.web-disk.password', $user) }}"><i class="fas fa-key"></i></button>
+                                                        @endif
                                                         <form method="POST" action="{{ route('user-storage.admin.users.web-disk.revoke', $user) }}">
                                                             @csrf @method('DELETE')
                                                             <button type="submit" class="storage-icon-btn" title="{{ __('Revoke Web Disk') }}" aria-label="{{ __('Revoke Web Disk') }}" onclick="return confirm('{{ __('Revoke desktop access only? Website access and stored files will be kept.') }}')"><i class="fas fa-user-slash"></i></button>
@@ -1278,6 +1295,12 @@
                             <div class="storage-health-row"><span>{{ __('Desktop authentication') }}</span><strong>{{ __('Dedicated Web Disk accounts') }}</strong></div>
                             <div class="storage-health-row"><span>{{ __('HTTPS required') }}</span><strong>{{ config('user_storage.dav.allow_http') ? __('No (local testing only)') : __('Yes') }}</strong></div>
                             <div class="storage-health-row"><span>{{ __('WebDAV address') }}</span><strong>{{ url('/dav/') }}</strong></div>
+                            @if ($encorediskSelected)
+                                <div class="storage-health-row"><span>{{ __('Encoredisk provisioning') }}</span><span class="storage-badge {{ $encorediskReady ? 'enabled' : 'disabled' }}">{{ $encorediskReady ? __('Configured') : ($encorediskEnabled ? __('Verification required') : __('Disabled')) }}</span></div>
+                                <div class="storage-health-row"><span>{{ __('Encoredisk address') }}</span><strong>{{ $encorediskUrl ?: __('Invalid host') }}</strong></div>
+                                <p class="storage-page-subtitle mt-2">{{ __('API authentication is separate from verified account operation mappings and folder isolation. Direct Web Disk is personal storage only.') }}</p>
+                                <a class="storage-secondary-btn d-inline-flex" href="{{ route('user-storage.admin.encoredisk.check') }}" target="_blank" rel="noopener noreferrer"><i class="fas fa-plug mr-1"></i>{{ __('Test Encoredisk API') }}</a>
+                            @endif
                         @else
                         <h3><i class="fas fa-server mr-2"></i>{{ __('cPanel Web Disk') }}</h3>
                         <div class="storage-health-row"><span>{{ __('API configuration') }}</span><span class="storage-badge {{ $cpanelConfigured ? 'enabled' : 'disabled' }}">{{ $cpanelConfigured ? __('Ready') : __('Missing') }}</span></div>
@@ -1365,7 +1388,8 @@
                 <div class="storage-field"><label>{{ __('Directory') }}</label><input type="text" name="directory" id="provisionDirectory" {{ $nativeStorage ? 'readonly' : 'required' }}></div>
                 <div class="storage-field"><label>{{ __('Password (optional)') }}</label><input type="password" name="password" minlength="12" maxlength="{{ $nativeStorage ? 72 : 128 }}" autocomplete="new-password"></div>
                 <div class="storage-modal-note">{{ __('Leave password empty to generate a strong password. It will be shown once after the account is created.') }}
-                    @if ($nativeStorage) {{ __('The directory is fixed to the user’s existing personal storage. Desktop passwords must use 12–72 printable ASCII characters. Use a different password from the website login. No cPanel account is required.') }} @endif
+                    @if ($nativeStorage) {{ __('The directory is fixed to the user’s existing personal storage. Desktop passwords must use 12–72 printable ASCII characters. Use a different password from the website login.') }} @endif
+                    @if ($encorediskSelected && $encorediskReady) {{ __('One password will be used for native WebDAV and Encoredisk. Encoredisk uses the same personal folder; it has a separate permission policy.') }} @elseif ($nativeStorage) {{ __('Only the native Web Disk account will be created when Encoredisk is disabled.') }} @endif
                 </div>
             </div>
             <div class="modal-footer">

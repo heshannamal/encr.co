@@ -70,3 +70,32 @@ It uses SQLite in memory and random temporary directories, not the project's liv
 ## Email share history
 
 After a recipient verifies their email using an existing share link, the unlocked page includes **Shared with you**, listing active email-specific shares for that exact address across owners. Expired, revoked, trashed, unavailable and disabled-owner items are excluded. Public and internal-system links do not expose recipient history. Each destination still checks its own token, permissions, filesystem path, and any additional password. The mailbox proof is bound to the isolated share-portal session and its original deadline; it is invalidated if the originating share is revoked, expires, or changes access version. Existing valid per-link OTP grants can be upgraded without extending their deadline. No additional database migration is required for this history.
+# Encoredisk / Webuzo desktop provider (optional)
+
+Keep existing native storage settings and the `/dav/` route. Encoredisk is an additional **personal-drive-only** account on Webuzo, never a replacement for the filesystem driver or the application's sharing access checks.
+
+```dotenv
+USER_STORAGE_DRIVER=native
+WEBDISK_PROVIDER=encoredisk
+ENCOREDISK_HOST=https://server.encr.co
+ENCOREDISK_PORT=2006
+ENCOREDISK_API_PORT=2003
+ENCOREDISK_USERNAME=encrec
+ENCOREDISK_API_KEY=YOUR_API_KEY
+ENCOREDISK_DOMAIN=encr.co
+ENCOREDISK_API_TIMEOUT=30
+ENCOREDISK_ENABLED=false
+ENCOREDISK_DATABASE_NAME=your_actual_ec_database_name
+ENCOREDISK_ALLOW_WRITE=false
+```
+
+1. Apply `php artisan migrate --path=database/migrations/2026_12_30_210000_add_encoredisk_accounts_to_user_storage_profiles.php --force`, then `php artisan config:clear` and `php artisan config:cache` (and `php artisan route:clear` if routes are cached). Do not truncate profiles or delete files. Set the real API key only in the live `.env` or secret store.
+2. As super-admin, open Storage Management > System Health > Test Encoredisk API, or visit `/user-storage/admin/encoredisk/check`. This uses the documented read-only `domainmanage` end-user API on port 2003. A successful check does not prove port 2006 authentication or account creation. From the server terminal, the documented CLI form for the same read-only check is `webuzo --enduser-api --loginAs=encrec --act=domainmanage` (run only with authorized terminal access). See https://webuzo.com/docs/ and https://webuzo.com/docs/cli/.
+3. Before enabling, obtain the actual installed Webuzo version's end-user account-operation contract. Configure `ENCOREDISK_OPERATIONS_JSON` with `list`, `create`, `password`, `permissions`, `delete`. Each mapping supplies `act`, `parameters` (verified field names to literal scalar values or `$username`, `$account`, `$domain`, `$password`, `$homedir`, `$permissions`, `$real_name`, `$alternate_email` placeholders), `success_path` and `success_value` (exact type and value). List requires a `data_path` pointing to the array of account rows. `ENCOREDISK_ACCOUNT_FIELDS_JSON` must map `account`, `homedir`, `permissions` to their verified row paths. `ENCOREDISK_PERMISSIONS_JSON` maps `read_only` and `read_write` to their distinct verified values. Set `ENCOREDISK_USERNAME_FORMAT` to `local` or `qualified` and `ENCOREDISK_HOME_FORMAT` to `absolute` or `home_relative` only according to observed server behavior. See the service's operation schema comments; no guessed API actions are supplied.
+4. On a disposable test account with dummy files, verify all five account operations, exact username/domain, the home directory mapping (inside `/home/encrec`), TLS, PROPFIND authentication and account deletion **without deleting files**. Verify server-side chroot, symlink handling, denial of other users' paths, and denial of internal EC directories/files such as `.uploads`, `.trash`, `.versions` and any other reserved items. Never set these flags based only on API login success. Set `ENCOREDISK_ISOLATION_VERIFIED=true` and `ENCOREDISK_DELETE_PRESERVES_FILES=true` only after verification. For a direct read-write account, also verify server-enforced quotas, blocked extensions, safe write concurrency and filesystem/index compatibility; native Laravel restrictions are not automatically enforced on port 2006. Keep `ENCOREDISK_ALLOW_WRITE=false` unless those requirements are independently enforced. Native `/dav/` retains its existing permissions.
+5. Enable `ENCOREDISK_ENABLED=true` and refresh config. Create Web Disk once from Users & Quotas. The same generated password is used for the two accounts, with native username and either local or qualified Encoredisk username. The service checks the account listing, assigned home and permissions and authenticates to port 2006 before reporting both endpoints verified. Existing native accounts can be linked by resetting the desktop password after enabling. Passwords are not stored in plaintext or logged by the application; verify server-side request logging too.
+
+If a remote operation is unconfirmed, the status and warning remain visible and native credentials may already have changed. Never blindly retry creation after a timeout or adopt a pre-existing account. If creation was never confirmed and the account exists externally, confirm its identity and remove only that login in Webuzo, then use Revoke again to clear the application binding. For confirmed accounts, Revoke removes the remote login after verifying the bound account and directory. Existing files and EC website access remain. Do not delete a profile or switch the driver, database, provider identity or personal root with external accounts still bound. Setting `ENCOREDISK_ENABLED=false` stops new provisioning; it does not revoke existing Webuzo logins.
+
+`storage:reconcile-encoredisk` is scheduled every five minutes to revoke accounts for disabled/deleted users or suspended storage profiles and retry permission reconciliation. Ensure the correct EC database and Laravel scheduler are running, monitor warnings, and immediately revoke at the server if remote revocation cannot be confirmed. This is eventual reconciliation, not synchronous enforcement on the external server. Keep `/dav/` as the recommended connection when EC policies, Encore Media, sharing, quota or immediate account status enforcement matter. Use a shared cache store supporting atomic locks for multi-server deployments.
+

@@ -13,6 +13,8 @@ use App\Models\UserStorageShare;
 use App\Models\UserStorageVersion;
 use App\Services\EncoreMediaService;
 use App\Services\NativeWebDiskService;
+use App\Services\DualWebDiskService;
+use App\Services\EncorediskService;
 use App\Services\UserDriveService;
 use App\Services\StorageShareService;
 use App\Services\WebDav\Storage;
@@ -85,6 +87,7 @@ class StorageDavTest extends TestCase
             '2026_09_02_010000_create_user_storage_file_tables.php' => 'CreateUserStorageFileTables',
             '2026_09_16_000000_create_encore_media_permissions_table.php' => 'CreateEncoreMediaPermissionsTable',
             '2026_12_28_200000_add_native_web_disk_credentials_to_storage_profiles.php' => 'AddNativeWebDiskCredentialsToStorageProfiles',
+            '2026_12_30_210000_add_encoredisk_accounts_to_user_storage_profiles.php' => 'AddEncorediskAccountsToUserStorageProfiles',
             '2026_12_29_090000_extend_user_storage_sharing.php' => 'ExtendUserStorageSharing',
         ] as $file => $class) {
             require_once dirname(__DIR__, 2) . '/database/migrations/' . $file;
@@ -835,6 +838,97 @@ class StorageDavTest extends TestCase
         $this->database->table('users')->insert(['id' => 1, 'email' => 'user@example.test',
             'password' => $this->app['hash']->make('website-password'), 'active' => 1]);
         return $this->user;
+    }
+
+    public function test_encoredisk_disabled_preserves_native_credentials_and_files()
+    {
+        $this->app['config']->set('user_storage.webdisk_provider', 'encoredisk');
+        $this->app['config']->set('user_storage.encoredisk.enabled', false);
+        $user = $this->nativeLoginUser();
+        $service = new DualWebDiskService($this->nativeWebDisk(), new EncorediskService(), $this->drive);
+        $result = $service->provision($user, 'ecuser1', 'desktop-password-one', 'read_write');
+        $this->assertTrue($result['profile']->hasNativeWebDiskAccount());
+        $this->assertFalse($result['profile']->hasManagedEncorediskAccount());
+        $this->assertSame(200, $this->webDiskRequest('ecuser1', $result['password'])->getStatusCode());
+        $service->reset($user, 'desktop-password-two');
+        $this->assertSame(200, $this->webDiskRequest('ecuser1', 'desktop-password-two')->getStatusCode());
+        $service->revoke($user);
+        $this->assertFalse($result['profile']->fresh()->hasNativeWebDiskAccount());
+    }
+
+    public function test_encoredisk_requires_verified_mappings_and_defaults_to_read_only()
+    {
+        $this->app['config']->set('user_storage.webdisk_provider', 'encoredisk');
+        $this->app['config']->set('user_storage.encoredisk.enabled', true);
+        $this->app['config']->set('user_storage.encoredisk.api_key', 'test-key-not-live');
+        $this->app['config']->set('user_storage.encoredisk.host', 'https://server.encr.co');
+        $this->app['config']->set('user_storage.encoredisk.port', 2006);
+        $this->app['config']->set('user_storage.encoredisk.database_name', ':memory:');
+        $this->app['config']->set('user_storage.encoredisk.isolation_verified', true);
+        $this->app['config']->set('user_storage.encoredisk.allow_write', false);
+        $this->app['config']->set('user_storage.encoredisk.operations', []);
+        $service = new EncorediskService();
+        $this->assertFalse($service->ready());
+        $this->assertSame('read_only', $service->usableAccess('read_write'));
+        $this->assertSame('https://server.encr.co:2006/', $service->connectionUrl());
+        $this->app['config']->set('user_storage.encoredisk.allow_write', true);
+        $this->assertSame('read_write', $service->usableAccess('read_write'));
+        $this->assertSame('read_only', $service->usableAccess('read_only'));
+    }
+
+    public function test_dual_provision_confirms_same_password_and_revokes_without_removing_files()
+    {
+        $user = $this->nativeLoginUser();
+        $this->app['config']->set('user_storage.webdisk_provider', 'encoredisk');
+        $this->app['config']->set('user_storage.encoredisk.enabled', true);
+        $this->app['config']->set('user_storage.encoredisk.username_format', 'qualified');
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $this->app['config']->set('user_storage.encoredisk.allow_write', false);
+        $this->app->instance('cache', new Repository(new ArrayStore()));
+        $this->drive->profile($user)->update(['web_disk_directory' => 'user/Kasun-1']);
+        $remote = $this->getMockBuilder(EncorediskService::class)->onlyMethods(['assertReady', 'fingerprint', 'homeDirectory', 'findAccount', 'createAccount', 'assertAccount', 'verifyLogin', 'deleteAccount'])->getMock();
+        $remote->method('fingerprint')->willReturn(str_repeat('a', 64));
+        $remote->method('homeDirectory')->willReturn('Encore_Storage/user/Kasun-1');
+        $account = ['account' => 'ecuser1@encr.co', 'homedir' => 'Encore_Storage/user/Kasun-1', 'permission' => 'read_only'];
+        $remote->method('findAccount')->willReturnOnConsecutiveCalls(null, null, $account, $account, null);
+        $remote->expects($this->once())->method('createAccount')->with('ecuser1', 'desktop-password-one', $account['homedir'], 'read_only');
+        $remote->expects($this->once())->method('verifyLogin')->with('ecuser1@encr.co', 'desktop-password-one');
+        $remote->expects($this->once())->method('deleteAccount')->with('ecuser1@encr.co');
+        $this->app['config']->set('user_storage.encoredisk.domain', 'encr.co');
+        $service = new DualWebDiskService($this->nativeWebDisk(), $remote, $this->drive);
+        $result = $service->provision($user, 'ecuser1', 'desktop-password-one', 'read_write');
+        $this->assertTrue($result['remote_ready']);
+        $this->assertSame('active', $result['profile']->encoredisk_state);
+        $this->assertSame('read_only', $result['profile']->encoredisk_access);
+        $this->assertSame(200, $this->webDiskRequest('ecuser1', $result['password'])->getStatusCode());
+        $path = $this->temporary . '/user/Kasun-1/keep.txt';
+        file_put_contents($path, 'keep');
+        $revoked = $service->revoke($user);
+        $this->assertFalse($revoked['profile']->hasManagedEncorediskAccount());
+        $this->assertFalse($revoked['profile']->hasNativeWebDiskAccount());
+        $this->assertSame('keep', file_get_contents($path));
+    }
+
+    public function test_encoredisk_api_test_uses_https_and_does_not_call_account_operations()
+    {
+        $this->app['config']->set('user_storage.webdisk_provider', 'encoredisk');
+        $this->app['config']->set('user_storage.encoredisk.api_key', 'test-key-not-live');
+        $this->app['config']->set('user_storage.encoredisk.host', 'https://server.encr.co');
+        $this->app['config']->set('user_storage.encoredisk.api_port', 2003);
+        $this->app['config']->set('user_storage.encoredisk.username', 'encrec');
+        $this->app['config']->set('user_storage.encoredisk.domain', 'encr.co');
+        $http = new \Illuminate\Http\Client\Factory();
+        $this->app->instance(\Illuminate\Http\Client\Factory::class, $http);
+        $http->fake(function ($request) use ($http) {
+            $this->assertSame('https://server.encr.co:2003/index.php?api=json&act=domainmanage', $request->url());
+            $this->assertSame('POST', $request->method());
+            $this->assertSame('encrec', $request['apiuser']);
+            $this->assertSame('test-key-not-live', $request['apikey']);
+            return $http->response(['domains_list' => []], 200);
+        });
+        $this->assertTrue((new EncorediskService())->checkConnection());
+        $http->assertSentCount(1);
     }
 
     public function test_web_disk_provision_initializes_missing_personal_folder_and_keeps_existing_files()

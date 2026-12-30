@@ -1275,6 +1275,7 @@ Route::get(
         Route::get('/', [App\Http\Controllers\UserStorageAdminController::class, 'index'])->name('index');
         Route::post('/personal-folder', [App\Http\Controllers\UserStorageAdminController::class, 'createOwnPersonalFolder'])->name('personal-folder.create');
         Route::get('/check-connection', [App\Http\Controllers\UserStorageAdminController::class, 'checkConnection'])->middleware('throttle:10,1')->name('connection.check');
+        Route::get('/encoredisk/check', [App\Http\Controllers\UserStorageAdminController::class, 'checkEncorediskConnection'])->middleware('throttle:5,1')->name('encoredisk.check');
         Route::post('/check-connection', [App\Http\Controllers\UserStorageAdminController::class, 'checkConnection'])->middleware('throttle:10,1')->name('connection.write-test');
         Route::put('/settings', [App\Http\Controllers\UserStorageAdminController::class, 'updateSettings'])->name('settings.update');
         Route::put('/users/{user}', [App\Http\Controllers\UserStorageAdminController::class, 'updateUser'])->name('users.update');

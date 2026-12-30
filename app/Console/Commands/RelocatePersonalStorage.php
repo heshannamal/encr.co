@@ -99,6 +99,10 @@ class RelocatePersonalStorage extends Command
                 return 0;
             }
 
+            if ($profile && $profile->hasManagedEncorediskAccount()) {
+                throw new RuntimeException('Revoke and verify the Encoredisk account before changing its physical directory.');
+            }
+
             if (!$this->laravel->isDownForMaintenance()) {
                 throw new RuntimeException('Put Laravel in maintenance mode and pause storage jobs/desktop clients before applying.');
             }

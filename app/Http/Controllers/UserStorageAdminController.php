@@ -11,6 +11,8 @@ use App\Services\UserStorageUsageService;
 use App\Services\UserDriveService;
 use App\Services\StorageConnectionService;
 use App\Services\NativeWebDiskService;
+use App\Services\DualWebDiskService;
+use App\Services\EncorediskService;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -92,7 +94,14 @@ class UserStorageAdminController extends Controller
             }
         }
 
+        $encoredisk = app(EncorediskService::class);
+        $encorediskUrl = null;
+        try { $encorediskUrl = $encoredisk->connectionUrl(); } catch (Throwable $exception) {}
         return response()->view('pages.user_storage.admin.index', [
+            'encorediskSelected' => $encoredisk->selected(),
+            'encorediskEnabled' => (bool) config('user_storage.encoredisk.enabled'),
+            'encorediskReady' => $encoredisk->selected() && $encoredisk->ready(),
+            'encorediskUrl' => $encorediskUrl,
             'nativeCredentials' => $nativeCredentials,
             'users' => $users,
             'profiles' => $profiles,
@@ -121,6 +130,22 @@ class UserStorageAdminController extends Controller
         // an exclusive temporary file test and is protected by web CSRF middleware.
         return response()->json($connection->check(auth()->user(), $request->isMethod('POST')))
             ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function checkEncorediskConnection(EncorediskService $encoredisk)
+    {
+        $this->authorizeSuperAdmin();
+        abort_unless($encoredisk->selected(), 404);
+        try {
+            $encoredisk->checkConnection();
+            return response()->json(['connected' => true, 'provisioning_ready' => $encoredisk->ready(),
+                'message' => 'End-user API connection verified. This does not verify account creation or port 2006.'])
+                ->header('Cache-Control', 'private, no-store');
+        } catch (Throwable $exception) {
+            return response()->json(['connected' => false, 'provisioning_ready' => false,
+                'message' => 'Unable to verify the Encoredisk API. Check the HTTPS endpoint, end-user API key, permissions and firewall.'], 502)
+                ->header('Cache-Control', 'private, no-store');
+        }
     }
 
     public function createOwnPersonalFolder(UserDriveService $drive)
@@ -252,7 +277,13 @@ class UserStorageAdminController extends Controller
                         'web_disk_access' => $profile->web_disk_access,
                     ]);
                 });
-                return redirect()->back()->with('success', 'User storage settings updated.');
+                try {
+                    $result = app(DualWebDiskService::class)->syncAccess($user);
+                } catch (Throwable $exception) {
+                    return redirect()->back()->with('error', 'Native storage settings saved, but Encoredisk access could not be synchronized. Review or revoke the external account immediately.');
+                }
+                $response = redirect()->back()->with('success', 'User storage settings updated.');
+                return isset($result['remote_warning']) ? $response->with('error', $result['remote_warning']) : $response;
             } catch (Throwable $exception) {
                 report($exception);
                 return redirect()->back()->with('error', strpos($exception->getMessage(), 'storage path needs relocation') !== false ? $exception->getMessage() : 'Unable to save storage settings. Check the storage root and PHP write permissions.');
@@ -359,13 +390,13 @@ class UserStorageAdminController extends Controller
         if ($this->usesNativeStorage()) {
             $data = $request->validate(['password' => NativeWebDiskService::passwordRules()]);
             try {
-                $result = DB::transaction(function () use ($user, $data) {
-                    $result = app(NativeWebDiskService::class)->reset($user, $data['password'] ?? null);
+                $result = app(DualWebDiskService::class)->reset($user, $data['password'] ?? null);
+                try {
                     $this->log('native_web_disk_password_reset', $user->id, 'Reset native Web Disk password.', [
                         'username' => $result['profile']->web_disk_username,
+                        'encoredisk_state' => $result['profile']->encoredisk_state,
                     ]);
-                    return $result;
-                });
+                } catch (Throwable $exception) { /* Never discard newly issued credentials if auditing fails. */ }
                 return $this->nativeCredentialsResponse($result, 'Web Disk password reset.');
             } catch (QueryException $exception) {
                 return redirect()->back()->with('error', 'Unable to reset the Web Disk password.');
@@ -408,12 +439,16 @@ class UserStorageAdminController extends Controller
         $profile = UserStorageProfile::where('user_id', $user->id)->firstOrFail();
         if ($this->usesNativeStorage()) {
             try {
-                DB::transaction(function () use ($user, $profile) {
-                    app(NativeWebDiskService::class)->revoke($user);
+                $result = app(DualWebDiskService::class)->revoke($user);
+                try {
                     $this->log('native_web_disk_revoked', $user->id, 'Revoked native Web Disk access.', [
                         'username' => $profile->web_disk_username,
+                        'encoredisk_state' => $result['profile']->encoredisk_state,
                     ]);
-                });
+                } catch (Throwable $exception) { /* Preserve the operation outcome. */ }
+                if (isset($result['remote_warning'])) {
+                    return redirect()->back()->with('error', $result['remote_warning']);
+                }
                 return redirect()->back()->with('success', 'Web Disk access revoked. Website access and stored files were kept.');
             } catch (QueryException $exception) {
                 return redirect()->back()->with('error', 'Unable to revoke Web Disk access.');
@@ -493,16 +528,16 @@ class UserStorageAdminController extends Controller
         ]);
 
         try {
-            $result = DB::transaction(function () use ($user, $data) {
-                $result = app(NativeWebDiskService::class)->provision($user, $data['username'], $data['password'] ?? null, $data['access']);
+            $result = app(DualWebDiskService::class)->provision($user, $data['username'], $data['password'] ?? null, $data['access']);
+            try {
                 $profile = $result['profile'];
                 $this->log('native_web_disk_provisioned', $user->id, 'Created native Web Disk account.', [
                     'username' => $profile->web_disk_username,
                     'directory' => $profile->web_disk_directory,
                     'access' => $profile->web_disk_access,
+                    'encoredisk_state' => $profile->encoredisk_state,
                 ]);
-                return $result;
-            });
+            } catch (Throwable $exception) { /* Never discard newly issued credentials if auditing fails. */ }
             return $this->nativeCredentialsResponse($result, 'Web Disk account created.');
         } catch (QueryException $exception) {
             return redirect()->back()->with('error', 'Unable to create Web Disk account. Check the username is unique and the storage migration has been applied.');
@@ -515,12 +550,20 @@ class UserStorageAdminController extends Controller
 
     private function nativeCredentialsResponse(array $result, string $message)
     {
-        return redirect()->back()->with('success', $message)
-            ->with('native_web_disk_credentials', Crypt::encryptString(json_encode([
+        $credentials = [
                 'username' => $result['profile']->web_disk_username,
                 'password' => $result['password'],
-            ], JSON_THROW_ON_ERROR)))
+        ];
+        if (!empty($result['remote_ready'])) {
+            $credentials['encoredisk_username'] = $result['profile']->encoredisk_account;
+            $credentials['encoredisk_url'] = app(EncorediskService::class)->connectionUrl();
+            $credentials['encoredisk_access'] = $result['profile']->encoredisk_access;
+            $message .= ' Both endpoints verified.';
+        }
+        $response = redirect()->back()->with('success', $message)
+            ->with('native_web_disk_credentials', Crypt::encryptString(json_encode($credentials, JSON_THROW_ON_ERROR)))
             ->header('Cache-Control', 'private, no-store');
+        return isset($result['remote_warning']) ? $response->with('error', $result['remote_warning']) : $response;
     }
 
     private function authorizeSuperAdmin()
