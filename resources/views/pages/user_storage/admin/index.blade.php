@@ -601,7 +601,13 @@
         color: #697389;
     }
 
-    .storage-icon-btn:hover {
+    .storage-icon-btn:disabled,
+    .storage-secondary-btn:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .storage-icon-btn:hover:not(:disabled) {
         border-color: #c9c5fb;
         color: var(--cloud-primary);
     }
@@ -943,6 +949,14 @@
             </nav>
 
             <section class="storage-panel {{ empty($webuzoTab) ? 'active' : '' }}" data-storage-panel="users">
+                @unless ($encorediskReady)
+                    <div class="storage-alert error" role="status">
+                        <div><strong>{{ __('Webuzo account creation is not ready') }}</strong>
+                            <div>{{ __($encorediskBlocker) }}</div>
+                            <a href="{{ route('user-storage.admin.encoredisk.check') }}" target="_blank" rel="noopener noreferrer">{{ __('Check Webuzo configuration') }}</a>
+                        </div>
+                    </div>
+                @endunless
                 <div class="storage-card">
                     <div class="storage-card-header">
                         <h2>{{ __('User Storage Accounts') }}</h2>
@@ -1030,12 +1044,12 @@
 
                                                 @if (!$remoteAccount)
                                                     <button type="button" class="storage-icon-btn provision-web-disk"
-                                                        title="{{ !$encorediskReady ? __('Configure and enable Webuzo first') : __('Create Web Disk account') }}" aria-label="{{ __('Create Web Disk account') }}"
+                                                        title="{{ __('Create Web Disk account') }}" aria-label="{{ __('Create Web Disk account') }}"
                                                         data-toggle="modal" data-target="#provisionWebDiskModal"
                                                         data-user="{{ $user->name }}" data-action="{{ route('user-storage.admin.users.web-disk.provision', $user) }}"
                                                         data-username="{{ $username }}" data-directory="{{ $directory }}"
                                                         data-access="{{ $profile ? $profile->web_disk_access : 'read_only' }}"
-                                                        {{ (!$encorediskReady || !$user->active || ($profile && $profile->status !== 'enabled')) ? 'disabled' : '' }}><i class="fas fa-user-plus"></i></button>
+                                                        {{ (!$user->active || ($profile && $profile->status !== 'enabled')) ? 'disabled' : '' }}><i class="fas fa-user-plus" aria-hidden="true"></i></button>
                                                 @else
                                                     <button type="button" class="storage-icon-btn reset-web-disk"
                                                         title="{{ __('Reset Web Disk password') }}" aria-label="{{ __('Reset Web Disk password') }}"
@@ -1142,7 +1156,10 @@
                                 <h2>{{ __('Webuzo Web Disk Accounts') }}</h2>
                                 <p class="storage-page-subtitle mt-1 mb-0">{{ __('Accounts returned by the configured Webuzo end-user API, with Encore Cloud links.') }}</p>
                             </div>
-                            <a class="storage-secondary-btn" href="{{ route('user-storage.admin.index', ['tab' => 'webuzo']) }}#webuzo"><i class="fas fa-sync-alt mr-1" aria-hidden="true"></i>{{ __('Refresh') }}</a>
+                            <div class="webuzo-account-actions">
+                                <a class="storage-secondary-btn" href="{{ route('user-storage.admin.index', ['status' => 'enabled']) }}#users"><i class="fas fa-user-plus" aria-hidden="true"></i>{{ __('Create for EC user') }}</a>
+                                <a class="storage-secondary-btn" href="{{ route('user-storage.admin.index', ['tab' => 'webuzo']) }}#webuzo"><i class="fas fa-sync-alt mr-1" aria-hidden="true"></i>{{ __('Refresh') }}</a>
+                            </div>
                         </div>
                         @if ($webuzoInventory['error'])
                             <div class="storage-alert error m-3">{{ __($webuzoInventory['error']) }} {{ __('Saved EC links are shown below, but remote account status is unverified.') }}</div>
@@ -1150,7 +1167,7 @@
                             <p class="storage-page-subtitle px-3 pt-3 mb-1">{{ $webuzoInventory['remote_count'] }} {{ __('remote accounts') }} · {{ $webuzoInventory['linked_count'] }} {{ __('saved EC links') }}</p>
                         @endif
                         @unless ($encorediskReady)
-                            <p class="storage-page-subtitle px-3 pt-2 mb-2">{{ __('Linking and unlinking require verified and enabled Webuzo account management.') }}</p>
+                            <div class="storage-alert error m-3" role="status"><div><strong>{{ __('Webuzo account management is not ready') }}</strong><div>{{ __($encorediskBlocker) }}</div><a href="{{ route('user-storage.admin.encoredisk.check') }}" target="_blank" rel="noopener noreferrer">{{ __('Check Webuzo configuration') }}</a></div></div>
                         @endunless
                         <div class="webuzo-account-tools">
                             <label class="storage-search mb-0" for="webuzoAccountSearch">
@@ -1175,12 +1192,12 @@
                                     @php
                                         $linkedProfile = $row['profile'];
                                         $linkedUser = $linkedProfile ? $linkedProfile->user : null;
-                                        $canLink = $encorediskReady && $row['remote'] && $row['manageable'] && (!$linkedProfile || ($linkedUser && $linkedUser->active && $linkedProfile->status === 'enabled'));
+                                        $canLink = $row['remote'] && $row['manageable'] && (!$linkedProfile || ($linkedUser && $linkedUser->active && $linkedProfile->status === 'enabled'));
                                         $canUnlink = $encorediskReady && $linkedUser && ($row['manageable'] || $row['state'] === 'missing');
                                         $stateLabels = ['linked' => __('Linked'), 'unlinked' => __('Unlinked'), 'attention' => __('Needs attention'), 'missing' => __('Missing on Webuzo'), 'mismatch' => __('Directory/provider mismatch'), 'unverified' => __('Unverified')];
                                     @endphp
                                     <tr data-webuzo-row data-state="{{ $row['state'] }}">
-                                        <td><strong>{{ $row['account'] }}</strong>@if (!$row['manageable'] && $row['remote'])<small class="d-block text-muted">{{ __('View only') }}</small>@endif</td>
+                                        <td><strong>{{ $row['account'] }}</strong>@if ($row['hosting_account'])<small class="d-block text-muted">{{ __('Protected hosting account') }}</small>@elseif (!$row['manageable'] && $row['remote'])<small class="d-block text-muted">{{ __('View only') }}</small>@endif</td>
                                         <td>
                                             @if ($linkedUser)
                                                 <strong>{{ $linkedUser->name }}</strong><small class="d-block text-muted">{{ $linkedUser->email }}</small>
@@ -1198,25 +1215,31 @@
                                         </td>
                                         <td>
                                             <div class="webuzo-account-actions">
-                                                @if ($canLink && ($linkedUser || $webuzoInventory['eligible']->isNotEmpty()))
+                                                @if ($row['hosting_account'])
+                                                    <span class="storage-badge disabled" title="{{ __('The hosting login can access the website and other users’ files. Create a dedicated Web Disk account instead.') }}"><i class="fas fa-lock" aria-hidden="true"></i> {{ __('Protected') }}</span>
+                                                @elseif ($canLink && ($linkedUser || $webuzoInventory['eligible']->isNotEmpty()))
                                                     <button type="button" class="storage-secondary-btn link-webuzo-account" data-toggle="modal" data-target="#linkWebuzoAccountModal"
                                                         data-account="{{ $row['account'] }}" data-home="{{ $row['home'] }}" data-user-id="{{ $linkedUser ? $linkedUser->id : '' }}"
                                                         data-access="{{ $linkedProfile ? $linkedProfile->web_disk_access : 'read_only' }}">
                                                         <i class="fas fa-link" aria-hidden="true"></i>{{ $linkedProfile ? __('Relink') : __('Link') }}
                                                     </button>
+                                                @elseif (!$row['manageable'] && $row['remote'])
+                                                    <small class="text-muted">{{ __('Not eligible for linking') }}</small>
+                                                @elseif ($row['remote'] && !$linkedUser)
+                                                    <small class="text-muted">{{ __('No eligible EC users') }}</small>
                                                 @endif
-                                                @if ($canUnlink)
+                                                @if ($canUnlink && !$row['hosting_account'])
                                                     <form method="POST" action="{{ route('user-storage.admin.encoredisk.unlink', $linkedUser) }}" onsubmit="return confirm(this.getAttribute('data-confirm'))" data-confirm="{{ __('Unlink this EC user? The remote password will be replaced and the account and files will be kept.') }}">
                                                         @csrf
                                                         <input type="hidden" name="account" value="{{ $row['account'] }}">
                                                         <button type="submit" class="storage-secondary-btn"><i class="fas fa-unlink" aria-hidden="true"></i>{{ __('Unlink') }}</button>
                                                     </form>
                                                 @endif
-                                                @if ($linkedUser && $row['manageable'] && $encorediskReady && $linkedProfile->encoredisk_synced_at && $linkedUser->active && $linkedProfile->status === 'enabled' && in_array($linkedProfile->encoredisk_state, ['active', 'password_error', 'password_pending', 'permission_error', 'permission_pending'], true))
+                                                @if ($linkedUser && !$row['hosting_account'] && $row['manageable'] && $encorediskReady && $linkedProfile->encoredisk_synced_at && $linkedUser->active && $linkedProfile->status === 'enabled' && in_array($linkedProfile->encoredisk_state, ['active', 'password_error', 'password_pending', 'permission_error', 'permission_pending'], true))
                                                     <button type="button" class="storage-icon-btn reset-web-disk" data-toggle="modal" data-target="#resetWebDiskModal" title="{{ __('Reset password') }}" aria-label="{{ __('Reset password') }}"
                                                         data-account="{{ $row['account'] }}" data-user="{{ $linkedUser->name }}" data-action="{{ route('user-storage.admin.users.web-disk.password', $linkedUser) }}"><i class="fas fa-key"></i></button>
                                                 @endif
-                                                @if ($linkedUser && $webuzoInventory['verified'] && ($row['manageable'] || $row['state'] === 'missing'))
+                                                @if ($linkedUser && !$row['hosting_account'] && $webuzoInventory['verified'] && ($row['manageable'] || $row['state'] === 'missing'))
                                                     <form method="POST" action="{{ route('user-storage.admin.users.web-disk.revoke', $linkedUser) }}" onsubmit="return confirm(this.getAttribute('data-confirm'))" data-confirm="{{ __('Revoke this managed Webuzo login? Stored files will be kept.') }}">
                                                         @csrf @method('DELETE')
                                                         <input type="hidden" name="account" value="{{ $row['account'] }}">
@@ -1233,6 +1256,7 @@
                                 </tbody>
                             </table>
                         </div>
+                        <p class="storage-page-subtitle px-3 pt-3 mb-0">{{ __('The primary hosting account cannot be linked to an EC user. Create a separate Web Disk login pointing only to that user’s personal storage. Only dedicated accounts returned by the API can be linked.') }}</p>
                         <p class="storage-page-subtitle p-3 mb-0">{{ __('Linking requires the remote account to already point to the selected user’s personal directory. Unlink rotates the password without deleting the account. Revoke removes the managed login only. Existing open sessions may need to be terminated on the server.') }}</p>
                     </div>
                 @endif
@@ -1409,6 +1433,9 @@
                         <div class="storage-health-row"><span>{{ __('Encore Media directory') }}</span><strong>{{ config('user_storage.encore_media_directory') }}</strong></div>
                         <div class="storage-health-row"><span>{{ __('Root writable') }}</span><span class="storage-badge {{ $localStorageReady ? 'enabled' : 'disabled' }}">{{ $localStorageReady ? __('Ready') : __('Check permissions') }}</span></div>
                         <div class="storage-health-row"><span>{{ __('Webuzo provisioning') }}</span><span class="storage-badge {{ $encorediskReady ? 'enabled' : 'disabled' }}">{{ $encorediskReady ? __('Configured') : ($encorediskEnabled ? __('Verification required') : __('Disabled')) }}</span></div>
+                        @unless ($encorediskReady)
+                            <p class="text-danger mb-2" role="status">{{ __($encorediskBlocker) }}</p>
+                        @endunless
                         <div class="storage-health-row"><span>{{ __('Web Disk address') }}</span><strong>{{ $encorediskUrl ?: __('Invalid host') }}</strong></div>
                         <p class="storage-page-subtitle mt-2">{{ __('Webuzo manages desktop credentials. Desktop access is personal storage only; Encore Media and sharing permissions remain website features.') }}</p>
                         <a class="storage-secondary-btn d-inline-flex" href="{{ route('user-storage.admin.encoredisk.check') }}" target="_blank" rel="noopener noreferrer"><i class="fas fa-plug mr-1"></i>{{ __('Test Webuzo API') }}</a>
@@ -1479,19 +1506,25 @@
                 <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span>&times;</span></button>
             </div>
             <div class="modal-body">
+                @unless ($encorediskReady)
+                    <div class="storage-alert error" role="status"><div><strong>{{ __('Creation unavailable') }}</strong><div>{{ __($encorediskBlocker) }}</div><a target="_blank" rel="noopener noreferrer" href="{{ route('user-storage.admin.encoredisk.check') }}">{{ __('Check Webuzo configuration') }}</a></div></div>
+                @endunless
+                <fieldset {{ !$encorediskReady ? 'disabled' : '' }} style="min-width:0">
                 <div class="storage-form-grid">
                     <div class="storage-field"><label>{{ __('Username') }}</label><input type="text" name="username" id="provisionUsername" maxlength="64" autocomplete="off" required></div>
                     <div class="storage-field"><label>{{ __('Access') }}</label><select name="access" id="provisionAccess"><option value="read_write">{{ __('Read & write') }}</option><option value="read_only">{{ __('Read only') }}</option></select></div>
                 </div>
                 <div class="storage-field"><label>{{ __('Directory') }}</label><input type="text" name="directory" id="provisionDirectory" readonly></div>
                 <div class="storage-field"><label>{{ __('Password (optional)') }}</label><input type="password" name="password" minlength="12" maxlength="72" autocomplete="new-password"></div>
+                </fieldset>
                 <div class="storage-modal-note">{{ __('Leave password empty to generate a strong password. It will be shown once after the account is created.') }}
                     {{ __('The existing personal directory is fixed. Webuzo creates the account. Use a different password from the website password. Direct writes require separately verified server controls.') }}
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="storage-secondary-btn" data-dismiss="modal">{{ __('Cancel') }}</button>
-                <button type="submit" class="storage-primary-btn" title="{{ __('Create Webuzo Web Disk account') }}"><i class="fas fa-plus"></i>{{ __('Create Account') }}</button>
+                <a class="storage-secondary-btn mr-auto" href="{{ route('user-storage.admin.index', ['tab' => 'webuzo']) }}#webuzo">{{ __('Link existing account') }}</a>
+                <button type="submit" class="storage-primary-btn" id="provisionWebDiskSubmit" disabled data-ready="{{ $encorediskReady ? '1' : '0' }}" title="{{ __('Create Webuzo Web Disk account') }}"><i class="fas fa-plus"></i>{{ __('Create Account') }}</button>
             </div>
         </form>
     </div>
@@ -1529,6 +1562,10 @@
                 <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button>
             </div>
             <div class="modal-body">
+                @unless ($encorediskReady)
+                    <div class="storage-alert error" role="status"><div><strong>{{ __('Linking unavailable') }}</strong><div>{{ __($encorediskBlocker) }}</div><a target="_blank" rel="noopener noreferrer" href="{{ route('user-storage.admin.encoredisk.check') }}">{{ __('Check Webuzo configuration') }}</a></div></div>
+                @endunless
+                <fieldset {{ !$encorediskReady ? 'disabled' : '' }} style="min-width:0">
                 <div class="storage-field"><label for="linkWebuzoUsername">{{ __('Webuzo username') }}</label><input id="linkWebuzoUsername" name="account" readonly required></div>
                 <div class="storage-field"><label for="linkWebuzoDirectory">{{ __('Remote directory') }}</label><input id="linkWebuzoDirectory" readonly></div>
                 <div class="storage-field">
@@ -1547,11 +1584,12 @@
                 </div>
                 <div class="storage-field"><label for="linkWebuzoAccess">{{ __('Access') }}</label><select id="linkWebuzoAccess" name="access"><option value="read_only">{{ __('Read only') }}</option><option value="read_write">{{ __('Read & write') }}</option></select></div>
                 <div class="storage-field"><label for="linkWebuzoPassword">{{ __('New password (optional)') }}</label><input type="password" name="password" id="linkWebuzoPassword" minlength="12" maxlength="72" autocomplete="new-password"></div>
+                </fieldset>
                 <div class="storage-modal-note">{{ __('The account must already point to this user’s personal directory. Linking resets the existing Webuzo password; leave blank to generate one. No directory or file is moved. To link a different user, unlink first and verify the correct directory in Webuzo.') }}</div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="storage-secondary-btn" data-dismiss="modal">{{ __('Cancel') }}</button>
-                <button type="submit" class="storage-primary-btn"><i class="fas fa-link" aria-hidden="true"></i>{{ __('Verify and link') }}</button>
+                <button type="submit" class="storage-primary-btn" {{ !$encorediskReady ? 'disabled' : '' }}><i class="fas fa-link" aria-hidden="true"></i>{{ __('Verify and link') }}</button>
             </div>
         </form>
     </div>
@@ -1711,6 +1749,8 @@
                 document.getElementById('provisionDirectory').value = button.getAttribute('data-directory');
                 document.getElementById('provisionAccess').value = button.getAttribute('data-access') || 'read_write';
                 document.querySelector('#provisionWebDiskForm input[name="password"]').value = '';
+                var submit = document.getElementById('provisionWebDiskSubmit');
+                submit.disabled = submit.getAttribute('data-ready') !== '1';
             });
         });
 

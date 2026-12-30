@@ -74,12 +74,28 @@ class EncorediskService
 
     public function ready(): bool
     {
+        return $this->provisioningBlocker() === null;
+    }
+
+    /** Configuration-only diagnosis; never sends an API mutation or exposes credentials. */
+    public function provisioningBlocker(): ?string
+    {
         try {
             $this->assertReady();
-            return true;
+            return null;
         } catch (RuntimeException $exception) {
-            return false;
+            // Only expose our own validation messages, not infrastructure exceptions.
+            return get_class($exception) === RuntimeException::class
+                ? $exception->getMessage()
+                : 'Unable to verify Webuzo management configuration. Check server logs.';
+        } catch (\Throwable $exception) {
+            return 'Unable to verify Webuzo management configuration. Check server logs.';
         }
+    }
+
+    public function isHostingAccount(string $account): bool
+    {
+        return strcasecmp($this->localName(trim($account)), (string) config('user_storage.encoredisk.username')) === 0;
     }
 
     /**
@@ -207,7 +223,7 @@ class EncorediskService
             return strlen($account) <= 190
                 && in_array(config('user_storage.encoredisk.username_format'), ['local', 'qualified'], true)
                 && preg_match('/\A[a-z0-9][a-z0-9._-]{2,63}\z/D', $local)
-                && $local !== strtolower((string) config('user_storage.encoredisk.username'))
+                && !$this->isHostingAccount($account)
                 && strcasecmp($account, $this->accountName($account)) === 0;
         } catch (RuntimeException $exception) {
             return false;

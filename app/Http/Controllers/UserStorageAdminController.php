@@ -91,11 +91,13 @@ class UserStorageAdminController extends Controller
         try { $encorediskUrl = $encoredisk->connectionUrl(); } catch (Throwable $exception) {}
         $webuzoTab = $request->query('tab') === 'webuzo';
         $webuzoInventory = $webuzoTab ? $this->webuzoInventory($encoredisk) : null;
+        $encorediskBlocker = $encoredisk->provisioningBlocker();
         return response()->view('pages.user_storage.admin.index', [
             'webuzoTab' => $webuzoTab,
             'webuzoInventory' => $webuzoInventory,
             'encorediskEnabled' => (bool) config('user_storage.encoredisk.enabled'),
-            'encorediskReady' => $encoredisk->selected() && $encoredisk->ready(),
+            'encorediskReady' => $encorediskBlocker === null,
+            'encorediskBlocker' => $encorediskBlocker,
             'encorediskUrl' => $encorediskUrl,
             'webDiskCredentials' => $webDiskCredentials,
             'users' => $users,
@@ -130,7 +132,9 @@ class UserStorageAdminController extends Controller
         abort_unless($encoredisk->selected(), 404);
         try {
             $encoredisk->checkConnection();
-            return response()->json(['connected' => true, 'provisioning_ready' => $encoredisk->ready(),
+            $blocker = $encoredisk->provisioningBlocker();
+            return response()->json(['connected' => true, 'provisioning_ready' => $blocker === null,
+                'provisioning_blocker' => $blocker,
                 'message' => 'End-user API connection verified. This does not verify Web Disk account creation or the configured desktop endpoint.'])
                 ->header('Cache-Control', 'private, no-store');
         } catch (Throwable $exception) {
@@ -301,7 +305,8 @@ class UserStorageAdminController extends Controller
                 }
                 $rows[] = ['account' => $account['account'], 'home' => $account['homedir'],
                     'access' => $remote->accessLabel($account['permission']), 'profile' => $profile,
-                    'state' => $state, 'manageable' => $manageable && $state !== 'mismatch', 'remote' => true];
+                    'state' => $state, 'manageable' => $manageable && $state !== 'mismatch',
+                    'hosting_account' => $remote->isHostingAccount($account['account']), 'remote' => true];
             }
         } catch (Throwable $exception) {
             // Fail closed: an unavailable or malformed listing is not an empty server.
@@ -313,7 +318,8 @@ class UserStorageAdminController extends Controller
         foreach ($byAccount as $profile) {
             $rows[] = ['account' => $profile->encoredisk_account, 'home' => $profile->encoredisk_home,
                 'access' => $profile->encoredisk_access, 'profile' => $profile,
-                'state' => $verified ? 'missing' : 'unverified', 'manageable' => false, 'remote' => false];
+                'state' => $verified ? 'missing' : 'unverified', 'manageable' => false,
+                'hosting_account' => $remote->isHostingAccount($profile->encoredisk_account), 'remote' => false];
         }
         usort($rows, function ($a, $b) { return strcasecmp($a['account'], $b['account']); });
         $users = User::query()->where('active', true)->orderBy('name')->get(['id', 'name', 'email']);

@@ -719,7 +719,11 @@ class StorageManagementTest extends TestCase
         $this->assertTrue($remote->isLinkableAccount($accounts[0]['account']));
         $this->assertFalse($remote->isLinkableAccount($accounts[1]['account']));
         $this->assertFalse($remote->isLinkableAccount($accounts[2]['account']));
+        $this->assertTrue($remote->isHostingAccount('encrec'));
+        $this->assertTrue($remote->isHostingAccount('ENCREC@encr.co'));
+        $this->assertFalse($remote->isHostingAccount($accounts[0]['account']));
         $this->assertFalse($remote->ready());
+        $this->assertStringContainsString('disabled', $remote->provisioningBlocker());
         $http->assertSentCount(1);
     }
 
@@ -906,6 +910,10 @@ class StorageManagementTest extends TestCase
         $service = new EncorediskService();
         $this->assertTrue($service->canManageAccounts());
         $this->assertFalse($service->ready());
+        $this->assertStringContainsString('permission mapping', $service->provisioningBlocker());
+        $this->app['config']->set('user_storage.encoredisk.isolation_verified', false);
+        $this->assertStringContainsString('directory isolation', $service->provisioningBlocker());
+        $this->app['config']->set('user_storage.encoredisk.isolation_verified', true);
         try {
             $service->assertReady();
             $this->fail('Unverified Webuzo mappings must block provisioning.');
