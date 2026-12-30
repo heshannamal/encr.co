@@ -139,7 +139,7 @@ class UserStorageAdminController extends Controller
                 ->header('Cache-Control', 'private, no-store');
         } catch (Throwable $exception) {
             return response()->json(['connected' => false, 'provisioning_ready' => false,
-                'message' => 'Unable to verify the Encoredisk API. Check the HTTPS endpoint, end-user API key, permissions and firewall.'], 502)
+                'message' => 'Unable to verify the Web Disk API. Check the HTTPS endpoint, end-user API key, permissions and firewall.'], 502)
                 ->header('Cache-Control', 'private, no-store');
         }
     }
@@ -272,7 +272,7 @@ class UserStorageAdminController extends Controller
         try {
             $result = app(EncorediskAccountService::class)->syncAccess($user);
         } catch (Throwable $exception) {
-            return redirect()->back()->with('error', 'Storage settings saved, but Webuzo access could not be synchronized. Review the external account immediately.');
+            return redirect()->back()->with('error', 'Storage settings saved, but Web Disk access could not be synchronized. Review the external account immediately.');
         }
         $response = redirect()->back()->with('success', 'User storage settings updated.');
         return isset($result['remote_warning']) ? $response->with('error', $result['remote_warning']) : $response;
@@ -310,7 +310,7 @@ class UserStorageAdminController extends Controller
             }
         } catch (Throwable $exception) {
             // Fail closed: an unavailable or malformed listing is not an empty server.
-            $error = 'Unable to load the Webuzo account list. Verify the read-only API mapping and connection.';
+            $error = 'Unable to load the Web Disk account list. Verify the read-only API mapping and connection.';
             $verified = false;
             $rows = [];
             $byAccount = $profiles->keyBy(function ($profile) { return strtolower($profile->encoredisk_account); });
@@ -345,13 +345,13 @@ class UserStorageAdminController extends Controller
         $user = User::findOrFail($data['user_id']);
         try {
             $result = $service->linkExisting($user, $data['account'], $data['password'] ?? null, $data['access']);
-            return $this->webDiskResponse($user, $result, 'web_disk_linked', 'Webuzo account linked and credentials verified.', true);
+            return $this->webDiskResponse($user, $result, 'web_disk_linked', 'Web Disk account linked and credentials verified.', true);
         } catch (QueryException $exception) {
-            return $this->webuzoRedirect()->with('error', 'Unable to save the Webuzo account binding. Check for a duplicate link.');
+            return $this->webuzoRedirect()->with('error', 'Unable to save the Web Disk account binding. Check for a duplicate link.');
         } catch (\RuntimeException $exception) {
             return $this->webuzoRedirect()->with('error', $exception->getMessage());
         } catch (Throwable $exception) {
-            return $this->webuzoRedirect()->with('error', 'Unable to link the Webuzo account.');
+            return $this->webuzoRedirect()->with('error', 'Unable to link the Web Disk account.');
         }
     }
 
@@ -361,13 +361,13 @@ class UserStorageAdminController extends Controller
         $data = $request->validate(['account' => ['required', 'string', 'max:190']]);
         try {
             $result = $service->unlink($user, $data['account']);
-            return $this->webDiskResponse($user, $result, 'web_disk_unlinked', 'Webuzo account unlinked. The remote account and files were kept.', true);
+            return $this->webDiskResponse($user, $result, 'web_disk_unlinked', 'Web Disk account unlinked. The remote account and files were kept.', true);
         } catch (QueryException $exception) {
-            return $this->webuzoRedirect()->with('error', 'Unable to save the Webuzo unlink operation.');
+            return $this->webuzoRedirect()->with('error', 'Unable to save the Web Disk unlink operation.');
         } catch (\RuntimeException $exception) {
             return $this->webuzoRedirect()->with('error', $exception->getMessage());
         } catch (Throwable $exception) {
-            return $this->webuzoRedirect()->with('error', 'Unable to unlink the Webuzo account.');
+            return $this->webuzoRedirect()->with('error', 'Unable to unlink the Web Disk account.');
         }
     }
 
@@ -387,13 +387,13 @@ class UserStorageAdminController extends Controller
         ]);
         try {
             $result = $service->provision($user, $data['username'], $data['password'] ?? null, $data['access']);
-            return $this->webDiskResponse($user, $result, 'web_disk_provisioned', 'Webuzo Web Disk account created and verified.');
+            return $this->webDiskResponse($user, $result, 'web_disk_provisioned', 'Web Disk account created and verified.');
         } catch (QueryException $exception) {
             return redirect()->back()->with('error', 'Unable to create Web Disk. Check the database migration and username uniqueness.');
         } catch (\RuntimeException $exception) {
             return redirect()->back()->with('error', $exception->getMessage());
         } catch (Throwable $exception) {
-            return redirect()->back()->with('error', 'Unable to create Web Disk. Check Webuzo configuration and storage permissions.');
+            return redirect()->back()->with('error', 'Unable to create Web Disk. Check Web Disk configuration and storage permissions.');
         }
     }
 
@@ -403,7 +403,7 @@ class UserStorageAdminController extends Controller
         $data = $request->validate(['password' => EncorediskAccountService::passwordRules(), 'account' => ['nullable', 'string', 'max:190']]);
         try {
             $result = $service->reset($user, $data['password'] ?? null, $data['account'] ?? null);
-            return $this->webDiskResponse($user, $result, 'web_disk_password_reset', 'Webuzo Web Disk password reset and verified.', !empty($data['account']));
+            return $this->webDiskResponse($user, $result, 'web_disk_password_reset', 'Web Disk password reset and verified.', !empty($data['account']));
         } catch (QueryException $exception) {
             return (!empty($data['account']) ? $this->webuzoRedirect() : redirect()->back())->with('error', 'Unable to reset Web Disk password.');
         } catch (\RuntimeException $exception) {
@@ -419,7 +419,7 @@ class UserStorageAdminController extends Controller
         $data = $request->validate(['account' => ['nullable', 'string', 'max:190']]);
         try {
             $result = $service->revoke($user, $data['account'] ?? null);
-            return $this->webDiskResponse($user, $result, 'web_disk_revoked', 'Webuzo access revoked. Website access and stored files were kept.', !empty($data['account']));
+            return $this->webDiskResponse($user, $result, 'web_disk_revoked', 'Web Disk access revoked. Website access and stored files were kept.', !empty($data['account']));
         } catch (QueryException $exception) {
             return (!empty($data['account']) ? $this->webuzoRedirect() : redirect()->back())->with('error', 'Unable to revoke Web Disk access.');
         } catch (\RuntimeException $exception) {

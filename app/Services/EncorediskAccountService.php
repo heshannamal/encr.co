@@ -62,7 +62,7 @@ class EncorediskAccountService
                 throw new RuntimeException('Enable the EC user and storage profile before creating a Web Disk account.');
             }
             if ($profile->hasManagedEncorediskAccount()) {
-                throw new RuntimeException('Resolve or revoke the existing Webuzo account before creating a new login.');
+                throw new RuntimeException('Resolve or revoke the existing Web Disk account before creating a new login.');
             }
             $this->drive->initializePersonalFolder($user);
             $profile->refresh();
@@ -70,7 +70,7 @@ class EncorediskAccountService
             $account = $this->remote->accountName($username);
             $remoteAccess = $this->remote->usableAccess($access);
             if ($this->remote->findAccount($account) !== null) {
-                throw new RuntimeException('This Webuzo username already exists. Choose a different login; existing accounts are not overwritten.');
+                throw new RuntimeException('This Web Disk username already exists. Choose a different login; existing accounts are not overwritten.');
             }
             DB::transaction(function () use ($profile, $username, $account, $home, $access, $remoteAccess) {
                 $record = UserStorageProfile::whereKey($profile->id)->lockForUpdate()->firstOrFail();
@@ -98,7 +98,7 @@ class EncorediskAccountService
                     }
                     $this->assertStoredHome($record, $this->personalHome($user, $record));
                     if ($this->remote->findAccount($record->encoredisk_account) !== null) {
-                        throw new RuntimeException('An unexpected Webuzo account appeared. Verify it manually.');
+                        throw new RuntimeException('An unexpected Web Disk account appeared. Verify it manually.');
                     }
                     $this->remote->createAccount($username, $password, $home, $remoteAccess);
                     $this->confirm($record, $home, $remoteAccess, $password);
@@ -114,7 +114,7 @@ class EncorediskAccountService
     {
         $this->remote->assertReady();
         if (!$this->remote->isLinkableAccount($account) || !in_array($access, ['read_only', 'read_write'], true)) {
-            throw new RuntimeException('Select a manageable Webuzo account and a valid access mode.');
+            throw new RuntimeException('Select a manageable Web Disk account and a valid access mode.');
         }
         $account = $this->remote->accountName($account);
         $username = explode('@', $account, 2)[0];
@@ -127,12 +127,12 @@ class EncorediskAccountService
             }
             if ($profile->hasManagedEncorediskAccount()) {
                 if ($profile->encoredisk_account !== $account) {
-                    throw new RuntimeException('Unlink or revoke the user’s existing Webuzo account before linking another.');
+                    throw new RuntimeException('Unlink or revoke the user’s existing Web Disk account before linking another.');
                 }
                 $this->assertBinding($profile);
             }
             if (UserStorageProfile::where('encoredisk_account', $account)->where('id', '!=', $profile->id)->exists()) {
-                throw new RuntimeException('This Webuzo account belongs to another EC user. Unlink it first.');
+                throw new RuntimeException('This Web Disk account belongs to another EC user. Unlink it first.');
             }
 
             $this->drive->initializePersonalFolder($user);
@@ -144,7 +144,7 @@ class EncorediskAccountService
 
             $remote = $this->remote->findAccount($account);
             if ($remote === null) {
-                throw new RuntimeException('The Webuzo account no longer exists.');
+                throw new RuntimeException('The Web Disk account no longer exists.');
             }
             // The remote home must already be the target user’s personal directory.
             // Linking never transfers files, changes home or grants another user’s files.
@@ -155,7 +155,7 @@ class EncorediskAccountService
                 $record = UserStorageProfile::whereKey($profile->id)->lockForUpdate()->firstOrFail();
                 if ($record->status !== 'enabled' || ($record->hasManagedEncorediskAccount() && $record->encoredisk_account !== $account)
                     || UserStorageProfile::where('encoredisk_account', $account)->where('id', '!=', $record->id)->exists()) {
-                    throw new RuntimeException('The account binding changed. Refresh Webuzo Accounts.');
+                    throw new RuntimeException('The account binding changed. Refresh Web Disk Accounts.');
                 }
                 $record->update([
                     'web_disk_enabled' => false,
@@ -179,7 +179,7 @@ class EncorediskAccountService
                     }
                     $this->assertStoredHome($record, $this->personalHome($user, $record));
                     $remote = $this->remote->findAccount($account);
-                    if (!$remote) throw new RuntimeException('The Webuzo account is missing.');
+                    if (!$remote) throw new RuntimeException('The Web Disk account is missing.');
                     $this->remote->assertAccount($remote, $home);
                     $this->remote->setPassword($account, $password);
                     $this->remote->setPermissions($account, $remoteAccess);
@@ -199,19 +199,19 @@ class EncorediskAccountService
         return $this->locked($user, function () use ($user, $expectedAccount) {
             $profile = $this->drive->profile($user);
             if (!$profile->hasManagedEncorediskAccount() || strcasecmp($profile->encoredisk_account, $expectedAccount) !== 0) {
-                throw new RuntimeException('The linked Webuzo account changed. Refresh the account list.');
+                throw new RuntimeException('The linked Web Disk account changed. Refresh the account list.');
             }
             $this->assertBinding($profile);
             $expectedAccount = $profile->encoredisk_account;
             if (!$this->remote->isLinkableAccount($expectedAccount)) {
-                throw new RuntimeException('This Webuzo account is not manageable by Encore Cloud.');
+                throw new RuntimeException('This Web Disk account is not manageable by Encore Cloud.');
             }
             $profile->update(['web_disk_enabled' => false, 'encoredisk_state' => 'unlink_pending', 'encoredisk_error' => null]);
 
             return DB::transaction(function () use ($profile, $expectedAccount) {
                 $record = UserStorageProfile::whereKey($profile->id)->lockForUpdate()->firstOrFail();
                 if ($record->encoredisk_state !== 'unlink_pending' || $record->encoredisk_account !== $expectedAccount) {
-                    throw new RuntimeException('Account binding changed. Refresh Webuzo Accounts.');
+                    throw new RuntimeException('Account binding changed. Refresh Web Disk Accounts.');
                 }
                 try {
                     $this->assertBinding($record);
@@ -231,7 +231,7 @@ class EncorediskAccountService
                     ]);
                     return ['profile' => $record->fresh()];
                 } catch (Throwable $exception) {
-                    $warning = 'Webuzo unlink could not be verified. The binding was kept; review the remote account and retry.';
+                    $warning = 'Web Disk unlink could not be verified. The binding was kept; review the remote account and retry.';
                     $record->update(['encoredisk_state' => 'unlink_error', 'encoredisk_error' => $warning]);
                     return ['profile' => $record->fresh(), 'remote_warning' => $warning];
                 }
@@ -246,14 +246,14 @@ class EncorediskAccountService
         return $this->locked($user, function () use ($user, $password, $expectedAccount) {
             $profile = $this->drive->profile($user);
             if ($expectedAccount !== null && strcasecmp((string) $profile->encoredisk_account, $expectedAccount) !== 0) {
-                throw new RuntimeException('The linked Webuzo account changed. Refresh the account list.');
+                throw new RuntimeException('The linked Web Disk account changed. Refresh the account list.');
             }
             if (!$user->active || $profile->status !== 'enabled' || !$profile->hasManagedEncorediskAccount()) {
-                throw new RuntimeException('An enabled EC user and a managed Webuzo account are required.');
+                throw new RuntimeException('An enabled EC user and a managed Web Disk account are required.');
             }
             $this->assertBinding($profile);
             if (!$profile->encoredisk_synced_at || !in_array($profile->encoredisk_state, ['active', 'password_error', 'password_pending', 'permission_error', 'permission_pending'], true)) {
-                throw new RuntimeException('Resolve or revoke the existing Webuzo account before resetting the password.');
+                throw new RuntimeException('Resolve or revoke the existing Web Disk account before resetting the password.');
             }
             return $this->operate(['profile' => $profile, 'password' => $password], 'password_pending', 'password_error',
                 function ($record) use ($user, $password) {
@@ -262,7 +262,7 @@ class EncorediskAccountService
                     $this->assertStoredHome($record, $home);
                     $account = $this->remote->findAccount($record->encoredisk_account);
                     if (!$account) {
-                        throw new RuntimeException('Webuzo account is missing. Revoke its saved binding before recreating.');
+                        throw new RuntimeException('Web Disk account is missing. Revoke its saved binding before recreating.');
                     }
                     $this->remote->assertAccount($account, $home);
                     $access = $this->remote->usableAccess($record->web_disk_access);
@@ -283,7 +283,7 @@ class EncorediskAccountService
             $record = UserStorageProfile::whereKey($profile->id)->lockForUpdate()->firstOrFail();
             if ($record->encoredisk_state !== $pending
                 || $record->encoredisk_account !== $profile->encoredisk_account) {
-                throw new RuntimeException('Another Encoredisk operation changed the account. Reload the storage page.');
+                throw new RuntimeException('Another Web Disk operation changed the account. Reload the storage page.');
             }
             try {
                 $operation($record);
@@ -292,10 +292,10 @@ class EncorediskAccountService
             } catch (Throwable $exception) {
                 // Do not print raw exceptions, which may contain credentials.
                 $message = $failed === 'create_error'
-                    ? 'Encoredisk creation could not be verified. It may exist remotely; inspect/revoke it before retrying.'
+                    ? 'Web Disk creation could not be verified. It may exist remotely; inspect/revoke it before retrying.'
                     : ($failed === 'link_error'
-                        ? 'Webuzo linking could not be verified. The binding was kept; review the account or retry Relink.'
-                        : 'Encoredisk update could not be verified. The remote credentials or permissions may differ; review or revoke the account.');
+                        ? 'Web Disk linking could not be verified. The binding was kept; review the account or retry Relink.'
+                        : 'Web Disk update could not be verified. The remote credentials or permissions may differ; review or revoke the account.');
                 $record->update(['encoredisk_state' => $failed, 'encoredisk_error' => $message]);
                 $result['remote_warning'] = $message;
                 unset($result['password']);
@@ -310,10 +310,10 @@ class EncorediskAccountService
         return $this->locked($user, function () use ($user, $expectedAccount) {
             $profile = $this->drive->profile($user);
             if ($expectedAccount !== null && strcasecmp((string) $profile->encoredisk_account, $expectedAccount) !== 0) {
-                throw new RuntimeException('The linked Webuzo account changed. Refresh the account list.');
+                throw new RuntimeException('The linked Web Disk account changed. Refresh the account list.');
             }
             if (!$profile->hasManagedEncorediskAccount()) {
-                throw new RuntimeException('No managed Webuzo account exists.');
+                throw new RuntimeException('No managed Web Disk account exists.');
             }
             return $this->revokeRemoteLocked($user);
         });
@@ -329,7 +329,7 @@ class EncorediskAccountService
         return DB::transaction(function () use ($profile) {
             $record = UserStorageProfile::whereKey($profile->id)->lockForUpdate()->firstOrFail();
             if ($record->encoredisk_state !== 'revoke_pending' || $record->encoredisk_account !== $profile->encoredisk_account) {
-                throw new RuntimeException('Another Encoredisk operation changed the account. Reload the storage page.');
+                throw new RuntimeException('Another Web Disk operation changed the account. Reload the storage page.');
             }
             try {
                 $this->assertBinding($record);
@@ -342,7 +342,7 @@ class EncorediskAccountService
                     $this->remote->assertAccount($remote, $record->encoredisk_home);
                     $this->remote->deleteAccount($record->encoredisk_account);
                     if ($this->remote->findAccount($record->encoredisk_account) !== null) {
-                        throw new RuntimeException('Encoredisk account is still listed.');
+                        throw new RuntimeException('Web Disk account is still listed.');
                     }
                 }
                 $record->update(['web_disk_enabled' => false, 'encoredisk_account' => null, 'encoredisk_fingerprint' => null,
@@ -350,7 +350,7 @@ class EncorediskAccountService
                     'encoredisk_synced_at' => now(), 'encoredisk_error' => null]);
                 return ['profile' => $record->fresh()];
             } catch (Throwable $exception) {
-                $warning = 'Encoredisk revocation is unconfirmed. Direct port access may remain active; revoke the account on the server or retry here immediately.';
+                $warning = 'Web Disk revocation is unconfirmed. Direct port access may remain active; revoke the account on the server or retry here immediately.';
                 $record->update(['encoredisk_state' => 'revoke_error', 'encoredisk_error' => $warning]);
                 return ['profile' => $record->fresh(), 'remote_warning' => $warning];
             }
@@ -375,13 +375,13 @@ class EncorediskAccountService
         }
         // An explicit unlink must never be converted into automatic account deletion.
         if (in_array($profile->encoredisk_state, ['unlink_pending', 'unlink_error'], true)) {
-            return ['profile' => $profile, 'remote_warning' => 'Webuzo unlink requires attention; retry or explicitly revoke the account.'];
+            return ['profile' => $profile, 'remote_warning' => 'Web Disk unlink requires attention; retry or explicitly revoke the account.'];
         }
         if (!$user->active || $profile->status !== 'enabled' || in_array($profile->encoredisk_state, ['revoke_pending', 'revoke_error'], true)) {
             return $this->revokeRemoteLocked($user);
         }
         if (!in_array($profile->encoredisk_state, ['active', 'permission_error', 'permission_pending'], true)) {
-            return ['profile' => $profile, 'remote_warning' => 'Encoredisk has an unresolved operation. Reset the Webuzo password or revoke the external account before relying on its permissions.'];
+            return ['profile' => $profile, 'remote_warning' => 'The Web Disk account has an unresolved operation. Reset the Web Disk password or revoke the external account before relying on its permissions.'];
         }
         if ($profile->encoredisk_state === 'active' && $profile->encoredisk_access === $this->remote->usableAccess($profile->web_disk_access)) {
             return ['profile' => $profile];
@@ -391,7 +391,7 @@ class EncorediskAccountService
             $home = $this->personalHome($user, $record);
             $this->assertStoredHome($record, $home);
             $remote = $this->remote->findAccount($record->encoredisk_account);
-            if (!$remote) throw new RuntimeException('Encoredisk account is missing.');
+            if (!$remote) throw new RuntimeException('Web Disk account is missing.');
             $this->remote->assertAccount($remote, $home);
             $access = $this->remote->usableAccess($record->web_disk_access);
             $this->remote->setPermissions($record->encoredisk_account, $access);
@@ -404,18 +404,18 @@ class EncorediskAccountService
     {
         $this->remote->assertReady(false);
         if (!$this->remote->isLinkableAccount((string) $profile->encoredisk_account)) {
-            throw new RuntimeException('This Webuzo login is not a manageable dedicated account.');
+            throw new RuntimeException('This Web Disk login is not a manageable dedicated account.');
         }
         if (!$profile->encoredisk_fingerprint || !hash_equals($profile->encoredisk_fingerprint, $this->remote->fingerprint())
             || !$profile->encoredisk_home || $profile->encoredisk_account !== $this->remote->accountName($profile->web_disk_username)) {
-            throw new RuntimeException('Encoredisk provider identity or saved account binding changed. Restore the original configuration.');
+            throw new RuntimeException('Web Disk provider identity or saved account binding changed. Restore the original configuration.');
         }
     }
 
     private function personalHome(User $user, UserStorageProfile $profile): string
     {
         if (StorageLayout::personalDirectory() === null) {
-            throw new RuntimeException('Configure a named personal directory before enabling Encoredisk.');
+            throw new RuntimeException('Configure a named personal directory before enabling Web Disk.');
         }
         StorageLayout::assertPersonalDirectory($profile->web_disk_directory, $user->id);
         $this->drive->root($user); // Existing native safety checks, including mount and symlinks.
@@ -426,14 +426,14 @@ class EncorediskAccountService
     private function assertStoredHome(UserStorageProfile $profile, string $home): void
     {
         if ($profile->encoredisk_home !== $home) {
-            throw new RuntimeException('The Encoredisk directory changed. Revoke and recreate the account after relocation.');
+            throw new RuntimeException('The Web Disk directory changed. Revoke and recreate the account after relocation.');
         }
     }
 
     private function confirm(UserStorageProfile $profile, string $home, string $access, ?string $password = null): void
     {
         $account = $this->remote->findAccount($profile->encoredisk_account);
-        if ($account === null) throw new RuntimeException('Encoredisk account is missing after the operation.');
+        if ($account === null) throw new RuntimeException('Web Disk account is missing after the operation.');
         $this->remote->assertAccount($account, $home, $access);
         if ($password !== null) {
             $this->remote->verifyLogin($profile->encoredisk_account, $password);

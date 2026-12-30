@@ -63,11 +63,11 @@ class EncorediskService
     public function checkConnection(): bool
     {
         if (!$this->selected() || !$this->credentialsConfigured()) {
-            throw new RuntimeException('Configure the Encoredisk host and end-user API key first.');
+            throw new RuntimeException('Configure the Web Disk host and end-user API key first.');
         }
         $payload = $this->request($this->apiUrl('domainmanage'), []);
         if (!isset($payload['domains_list']) || !is_array($payload['domains_list'])) {
-            throw new RuntimeException('Encoredisk API did not return the documented domain list.');
+            throw new RuntimeException('Web Disk API did not return the documented domain list.');
         }
         return true;
     }
@@ -87,9 +87,9 @@ class EncorediskService
             // Only expose our own validation messages, not infrastructure exceptions.
             return get_class($exception) === RuntimeException::class
                 ? $exception->getMessage()
-                : 'Unable to verify Webuzo management configuration. Check server logs.';
+                : 'Unable to verify Web Disk management configuration. Check server logs.';
         } catch (\Throwable $exception) {
-            return 'Unable to verify Webuzo management configuration. Check server logs.';
+            return 'Unable to verify Web Disk management configuration. Check server logs.';
         }
     }
 
@@ -122,12 +122,12 @@ class EncorediskService
     {
         if (!$this->credentialsConfigured() || config('user_storage.driver') !== 'native'
             || ($newAccount && !$this->isConfigured())) {
-            throw new RuntimeException('Encoredisk is disabled or missing its API credentials.');
+            throw new RuntimeException('Web Disk is disabled or missing its API credentials.');
         }
         $this->assertManagementEnvironment();
         // These flags attest to tests on the installed server, not merely API availability.
         if (!config('user_storage.encoredisk.isolation_verified')) {
-            throw new RuntimeException('Verify Encoredisk directory isolation and private internal-folder protection before enabling provisioning.');
+            throw new RuntimeException('Verify Web Disk directory isolation and private internal-folder protection before enabling provisioning.');
         }
         $this->fingerprint();
         $this->connectionUrl();
@@ -151,20 +151,20 @@ class EncorediskService
         foreach (['account', 'homedir', 'permissions'] as $field) {
             $path = config('user_storage.encoredisk.account_fields.' . $field);
             if (!is_string($path) || $path === '') {
-                throw new RuntimeException('Configure verified Encoredisk account listing field paths.');
+                throw new RuntimeException('Configure verified Web Disk account listing field paths.');
             }
         }
         if (!in_array(config('user_storage.encoredisk.home_format'), ['absolute', 'home_relative'], true)
             || !in_array(config('user_storage.encoredisk.username_format'), ['local', 'qualified'], true)
             || !config('user_storage.encoredisk.delete_preserves_files')) {
-            throw new RuntimeException('Verify Encoredisk username, directory and account-only deletion behavior.');
+            throw new RuntimeException('Verify Web Disk username, directory and account-only deletion behavior.');
         }
     }
 
     private function assertManagementEnvironment(): void
     {
         if (!$this->canManageAccounts()) {
-            throw new RuntimeException('Webuzo account management is restricted to the canonical production Encore Cloud application.');
+            throw new RuntimeException('Web Disk account management is restricted to the canonical production Encore Cloud application.');
         }
     }
 
@@ -184,7 +184,7 @@ class EncorediskService
             || strpos($path, $home . '/') !== 0 || !is_dir($path)
             || !preg_match('~^/[A-Za-z0-9_./-]+$~D', $path)
             || realpath($path) === false) {
-            throw new RuntimeException('Encoredisk requires a verified personal directory inside the hosting account home.');
+            throw new RuntimeException('The Web Disk service requires a verified personal directory inside the hosting account home.');
         }
         return config('user_storage.encoredisk.home_format') === 'home_relative'
             ? substr($path, strlen($home) + 1) : $path;
@@ -196,18 +196,18 @@ class EncorediskService
         $accounts = [];
         foreach ($this->listAccounts() as $row) {
             if (!is_array($row)) {
-                throw new RuntimeException('Encoredisk account listing has an unexpected structure.');
+                throw new RuntimeException('Web Disk account listing has an unexpected structure.');
             }
             $name = $this->readPath($row, config('user_storage.encoredisk.account_fields.account'), null);
             $home = $this->readPath($row, config('user_storage.encoredisk.account_fields.homedir'), null);
             $permission = $this->readPath($row, config('user_storage.encoredisk.account_fields.permissions'), null);
             if (!is_string($name) || trim($name) === '' || !is_string($home)
                 || (!is_string($permission) && !is_int($permission))) {
-                throw new RuntimeException('Encoredisk account metadata is missing from its listing.');
+                throw new RuntimeException('Web Disk account metadata is missing from its listing.');
             }
             $key = strtolower($name);
             if (isset($accounts[$key])) {
-                throw new RuntimeException('Encoredisk returned duplicate Web Disk identities.');
+                throw new RuntimeException('The Web Disk service returned duplicate Web Disk identities.');
             }
             $accounts[$key] = ['account' => $name, 'homedir' => $home, 'permission' => $permission];
         }
@@ -257,7 +257,7 @@ class EncorediskService
     {
         if (rtrim($account['homedir'], '/') !== rtrim($home, '/')
             || ($access !== null && (string) $account['permission'] !== (string) $this->permissionCode($access))) {
-            throw new RuntimeException('Encoredisk account directory or permissions do not match the expected personal account.');
+            throw new RuntimeException('Web Disk account directory or permissions do not match the expected personal account.');
         }
     }
 
@@ -271,10 +271,10 @@ class EncorediskService
                 ->timeout(max(1, min(60, (int) config('user_storage.encoredisk.timeout', 30))))
                 ->send('PROPFIND', $this->connectionUrl());
         } catch (\Throwable $exception) {
-            throw new RuntimeException('Unable to verify the Encoredisk WebDAV login over HTTPS.');
+            throw new RuntimeException('Unable to verify the Web Disk login over HTTPS.');
         }
         if ($response->status() !== 207) {
-            throw new RuntimeException('Encoredisk WebDAV login did not return HTTP 207.');
+            throw new RuntimeException('Web Disk login did not return HTTP 207.');
         }
     }
 
@@ -347,7 +347,7 @@ class EncorediskService
         }
 
         if (count($parts) === 2 && config('user_storage.encoredisk.username_format') === 'local') {
-            throw new RuntimeException('Encoredisk requires an unqualified login name.');
+            throw new RuntimeException('The Web Disk service requires an unqualified login name.');
         }
         return strtolower($parts[0]) . (config('user_storage.encoredisk.username_format') === 'local' ? '' : '@' . $domain);
     }
@@ -373,7 +373,7 @@ class EncorediskService
         $domain = config('user_storage.encoredisk.domain');
 
         if (!is_string($domain) || !preg_match('/^[a-zA-Z0-9.-]+$/D', $domain)) {
-            throw new RuntimeException('Invalid Encoredisk domain.');
+            throw new RuntimeException('Invalid Web Disk domain.');
         }
 
         return strtolower($domain);
@@ -411,16 +411,16 @@ class EncorediskService
         $value = config('user_storage.encoredisk.permissions.' . $kind);
 
         if (!is_string($value) && !is_int($value)) {
-            throw new RuntimeException('Encoredisk permission mapping has not been verified.');
+            throw new RuntimeException('Web Disk permission mapping has not been verified.');
         }
         if ($value === '') {
-            throw new RuntimeException('Encoredisk permission mapping is empty.');
+            throw new RuntimeException('Web Disk permission mapping is empty.');
         }
 
         $otherKind = $kind === 'read_only' ? 'read_write' : 'read_only';
         $otherValue = config('user_storage.encoredisk.permissions.' . $otherKind);
         if ((!is_string($otherValue) && !is_int($otherValue)) || (string) $otherValue === '' || (string) $value === (string) $otherValue) {
-            throw new RuntimeException('Encoredisk read-only and read-write mappings must differ.');
+            throw new RuntimeException('Web Disk read-only and read-write mappings must differ.');
         }
 
         return $value;
@@ -429,7 +429,7 @@ class EncorediskService
     private function apiUrl($action)
     {
         if (!is_string($action) || !preg_match('/^[a-zA-Z0-9_]+$/D', $action)) {
-            throw new RuntimeException('Invalid Encoredisk API action.');
+            throw new RuntimeException('Invalid Web Disk API action.');
         }
 
         return $this->hostUrl('api_port', 2003) . '/index.php?api=json&act=' . rawurlencode($action);
@@ -447,12 +447,12 @@ class EncorediskService
             || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
             || isset($parts['port']) || isset($parts['query']) || isset($parts['fragment'])
             || !empty($parts['path'])) {
-            throw new RuntimeException('Encoredisk API requires an HTTPS host without a port, credentials or path.');
+            throw new RuntimeException('Web Disk API requires an HTTPS host without a port, credentials or path.');
         }
 
         $port = config('user_storage.encoredisk.' . $portField, $default);
         if (!filter_var($port, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 65535]])) {
-            throw new RuntimeException('Invalid Encoredisk API port.');
+            throw new RuntimeException('Invalid Web Disk API port.');
         }
 
         return 'https://' . $parts['host'] . ':' . $port;
@@ -461,7 +461,7 @@ class EncorediskService
     private function call($name, array $values, array $requiredGroups = [])
     {
         if (!$this->credentialsConfigured() || config('user_storage.driver') !== 'native') {
-            throw new RuntimeException('Encoredisk API is not configured or has not been enabled after verification.');
+            throw new RuntimeException('Web Disk API is not configured or has not been enabled after verification.');
         }
         // Guard direct service calls too, not only the account orchestrator.
         // Disabling provisioning still permits verified cleanup of existing accounts.
@@ -471,7 +471,7 @@ class EncorediskService
             foreach (['account', 'homedir', 'permissions'] as $field) {
                 $path = config('user_storage.encoredisk.account_fields.' . $field);
                 if (!is_string($path) || $path === '') {
-                    throw new RuntimeException('Configure the verified Webuzo account listing fields.');
+                    throw new RuntimeException('Configure the verified Web Disk account listing fields.');
                 }
             }
         } else {
@@ -484,14 +484,14 @@ class EncorediskService
         $missing = new \stdClass();
         $actual = $this->readPath($payload, $operation['success_path'], $missing);
         if ($actual !== $operation['success_value']) {
-            throw new RuntimeException('Encoredisk did not confirm success for "' . $name . '". Verify the result before retrying.');
+            throw new RuntimeException('The Web Disk service did not confirm success for "' . $name . '". Verify the result before retrying.');
         }
         if (empty($operation['data_path'])) {
             return [];
         }
         $data = $this->readPath($payload, $operation['data_path'], $missing);
         if (!is_array($data)) {
-            throw new RuntimeException('Encoredisk API returned unexpected account data.');
+            throw new RuntimeException('Web Disk API returned unexpected account data.');
         }
         return $data;
     }
@@ -505,11 +505,11 @@ class EncorediskService
             || trim($operation['success_path']) === ''
             || !array_key_exists('success_value', $operation)
             || !is_scalar($operation['success_value'])) {
-            throw new RuntimeException('Encoredisk operation "' . $name . '" has no verified API mapping.');
+            throw new RuntimeException('Web Disk operation "' . $name . '" has no verified API mapping.');
         }
 
         if ($name === 'list' && empty($operation['data_path'])) {
-            throw new RuntimeException('Encoredisk list operation requires a verified account data path.');
+            throw new RuntimeException('Web Disk list operation requires a verified account data path.');
         }
 
         $url = $this->apiUrl($operation['act']);
@@ -519,13 +519,13 @@ class EncorediskService
         foreach ($operation['parameters'] as $field => $value) {
             if (!is_string($field) || trim($field) === ''
                 || in_array(strtolower($field), ['apiuser', 'apikey', 'api', 'act', 'loginas'], true)) {
-                throw new RuntimeException('Invalid or reserved Encoredisk API parameter.');
+                throw new RuntimeException('Invalid or reserved Web Disk API parameter.');
             }
 
             if (is_string($value) && substr($value, 0, 1) === '$') {
                 $key = substr($value, 1);
                 if (!array_key_exists($key, $values)) {
-                    throw new RuntimeException('Unknown Encoredisk API parameter placeholder.');
+                    throw new RuntimeException('Unknown Web Disk API parameter placeholder.');
                 }
                 $used[] = $key;
                 $value = $values[$key];
@@ -533,7 +533,7 @@ class EncorediskService
 
             if ($value !== null) {
                 if (!is_scalar($value)) {
-                    throw new RuntimeException('Invalid Encoredisk API parameter value.');
+                    throw new RuntimeException('Invalid Web Disk API parameter value.');
                 }
                 $parameters[$field] = $value;
             }
@@ -541,7 +541,7 @@ class EncorediskService
 
         foreach ($requiredGroups as $group) {
             if (!array_intersect($group, $used)) {
-                throw new RuntimeException('Verified Encoredisk API mapping is missing a required account field.');
+                throw new RuntimeException('Verified Web Disk API mapping is missing a required account field.');
             }
         }
 
@@ -556,7 +556,7 @@ class EncorediskService
         $parameters['apikey'] = config('user_storage.encoredisk.api_key');
         $timeout = (int) config('user_storage.encoredisk.timeout', 30);
         if ($timeout < 1 || $timeout > 60) {
-            throw new RuntimeException('Invalid Encoredisk API timeout.');
+            throw new RuntimeException('Invalid Web Disk API timeout.');
         }
 
         try {
@@ -568,21 +568,21 @@ class EncorediskService
         } catch (\Throwable $exception) {
             // Do not propagate transport exception text or request bodies:
             // these may include API keys or account passwords.
-            throw new RuntimeException('Unable to reach Encoredisk API; check HTTPS, network and API key IP restrictions.');
+            throw new RuntimeException('Unable to reach Web Disk API; check HTTPS, network and API key IP restrictions.');
         }
 
         if (!$response->successful()) {
-            throw new RuntimeException('Encoredisk API returned HTTP ' . $response->status() . '.');
+            throw new RuntimeException('Web Disk API returned HTTP ' . $response->status() . '.');
         }
 
         $payload = $response->json();
         if (!is_array($payload)) {
-            throw new RuntimeException('Encoredisk API returned invalid JSON.');
+            throw new RuntimeException('Web Disk API returned invalid JSON.');
         }
 
         // A success-looking field alongside an explicit API error is not success.
         if (!empty($payload['error']) || !empty($payload['errors'])) {
-            throw new RuntimeException('Encoredisk reported an API error. Review the operation mapping on the server.');
+            throw new RuntimeException('The Web Disk service reported an API error. Review the operation mapping on the server.');
         }
         return $payload;
     }

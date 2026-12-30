@@ -133,8 +133,8 @@ class StorageConnectionService
         $this->add($checks, 'encore_media', 'Encore Media directory', $mediaState, $mediaMessage);
 
         $provider = app(EncorediskService::class);
-        $this->add($checks, 'web_disk_provider', 'Webuzo provisioning', $provider->ready() ? 'pass' : 'warning',
-            $provider->ready() ? 'Webuzo provisioning is configured. Test the API separately.' : 'Webuzo provisioning is disabled or requires verified API configuration; website storage remains independent.');
+        $this->add($checks, 'web_disk_provider', 'Web Disk provisioning', $provider->ready() ? 'pass' : 'warning',
+            $provider->ready() ? 'Web Disk provisioning is configured. Test the API separately.' : 'Web Disk provisioning is disabled or requires verified API configuration; website storage remains independent.');
 
         return [
             'filesystem_connected' => $root !== null && $readable,

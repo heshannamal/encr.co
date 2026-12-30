@@ -22,9 +22,9 @@
                 @if ($profile->status !== 'enabled')
                     <div class="alert alert-warning">{{ __('Your storage profile is not enabled. Contact your administrator.') }}</div>
                 @elseif (!$desktopUrl)
-                    <div class="alert alert-info">{{ __('Your Webuzo Web Disk account is not ready. Ask your storage administrator to create or verify it.') }}</div>
+                    <div class="alert alert-info">{{ __('Your Web Disk account is not ready. Ask your storage administrator to create or verify it.') }}</div>
                 @else
-                    <p class="mb-3">{{ __('Connect your personal drive from your computer using your Webuzo Web Disk username and password, not your EC website password.') }}</p>
+                    <p class="mb-3">{{ __('Connect your personal drive from your computer using your Web Disk username and password, not your EC website password.') }}</p>
                     <div class="cloud-field">
                         <label for="desktopDriveUrl">{{ __('Server address') }}</label>
                         <input id="desktopDriveUrl" type="text" value="{{ $desktopUrl }}" readonly>
@@ -44,7 +44,7 @@
                         <li>{{ __('Choose an unused drive letter (for example Z:) and paste the server address.') }}</li>
                         <li>{{ __('Select Reconnect at sign-in, then Finish. Use your Web Disk username and password when prompted.') }}</li>
                     </ol>
-                    <p class="small text-muted">{{ __('If the WebClient service is unavailable or large transfers fail, use a compatible WebDAV drive client such as Rclone with WinFsp. Webuzo server limits and permissions apply.') }}</p>
+                    <p class="small text-muted">{{ __('If the WebClient service is unavailable or large transfers fail, use a compatible WebDAV drive client such as Rclone with WinFsp. Server limits and permissions apply.') }}</p>
                     <h6><i class="fab fa-apple mr-1" aria-hidden="true"></i>{{ __('macOS — Finder') }}</h6>
                     <ol class="pl-3 mb-0">
                         <li>{{ __('Open Finder and press Command + K.') }}</li>
