@@ -174,34 +174,67 @@ class EncorediskService
             ? substr($path, strlen($home) + 1) : $path;
     }
 
-    /** Inspect the exact account; never adopt a name merely because creation failed. */
-    public function findAccount(string $account): ?array
+    /** Return only account metadata, never raw API rows or password/hash fields. */
+    public function accountInventory(): array
     {
-        $account = $this->accountName($account);
-        $matches = [];
+        $accounts = [];
         foreach ($this->listAccounts() as $row) {
             if (!is_array($row)) {
                 throw new RuntimeException('Encoredisk account listing has an unexpected structure.');
             }
             $name = $this->readPath($row, config('user_storage.encoredisk.account_fields.account'), null);
-            if (!is_string($name) || $name === '') {
-                throw new RuntimeException('Encoredisk account identity is missing from its listing.');
-            }
-            if (strcasecmp($name, $account) !== 0) {
-                // The verified listing may include accounts from other domains.
-                continue;
-            }
             $home = $this->readPath($row, config('user_storage.encoredisk.account_fields.homedir'), null);
             $permission = $this->readPath($row, config('user_storage.encoredisk.account_fields.permissions'), null);
-            if (!is_string($home) || (!is_string($permission) && !is_int($permission))) {
-                throw new RuntimeException('Encoredisk account directory or permission is missing.');
+            if (!is_string($name) || trim($name) === '' || !is_string($home)
+                || (!is_string($permission) && !is_int($permission))) {
+                throw new RuntimeException('Encoredisk account metadata is missing from its listing.');
             }
-            $matches[] = ['account' => $name, 'homedir' => $home, 'permission' => $permission];
+            $key = strtolower($name);
+            if (isset($accounts[$key])) {
+                throw new RuntimeException('Encoredisk returned duplicate Web Disk identities.');
+            }
+            $accounts[$key] = ['account' => $name, 'homedir' => $home, 'permission' => $permission];
         }
-        if (count($matches) > 1) {
-            throw new RuntimeException('Encoredisk returned duplicate Web Disk identities.');
+
+        return array_values($accounts);
+    }
+
+    /** Accounts in another domain, or the hosting account itself, are view-only. */
+    public function isLinkableAccount(string $account): bool
+    {
+        try {
+            $local = strtolower($this->localName($account));
+            return strlen($account) <= 190
+                && in_array(config('user_storage.encoredisk.username_format'), ['local', 'qualified'], true)
+                && preg_match('/\A[a-z0-9][a-z0-9._-]{2,63}\z/D', $local)
+                && $local !== strtolower((string) config('user_storage.encoredisk.username'))
+                && strcasecmp($account, $this->accountName($account)) === 0;
+        } catch (RuntimeException $exception) {
+            return false;
         }
-        return $matches[0] ?? null;
+    }
+
+    public function accessLabel($permission): string
+    {
+        foreach (['read_only', 'read_write'] as $access) {
+            $code = config('user_storage.encoredisk.permissions.' . $access);
+            if ((is_string($code) || is_int($code)) && (string) $code === (string) $permission) {
+                return $access;
+            }
+        }
+        return 'unknown';
+    }
+
+    /** Inspect the exact account, never implicitly adopt an existing username. */
+    public function findAccount(string $account): ?array
+    {
+        $account = $this->accountName($account);
+        foreach ($this->accountInventory() as $row) {
+            if (strcasecmp($row['account'], $account) === 0) {
+                return $row;
+            }
+        }
+        return null;
     }
 
     public function assertAccount(array $account, string $home, ?string $access = null): void
@@ -416,7 +449,18 @@ class EncorediskService
         }
         // Guard direct service calls too, not only the account orchestrator.
         // Disabling provisioning still permits verified cleanup of existing accounts.
-        $this->assertReady(in_array($name, ['create', 'password'], true));
+        if ($name === 'list') {
+            // Inventory is read-only and can work while provisioning is disabled.
+            $this->assertManagementEnvironment();
+            foreach (['account', 'homedir', 'permissions'] as $field) {
+                $path = config('user_storage.encoredisk.account_fields.' . $field);
+                if (!is_string($path) || $path === '') {
+                    throw new RuntimeException('Configure the verified Webuzo account listing fields.');
+                }
+            }
+        } else {
+            $this->assertReady(in_array($name, ['create', 'password'], true));
+        }
 
         [$operation, $url, $parameters] = $this->prepare($name, $values, $requiredGroups);
         $payload = $this->request($url, $parameters);

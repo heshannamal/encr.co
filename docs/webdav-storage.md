@@ -52,3 +52,14 @@ Run `vendor/bin/phpunit tests/Feature/StorageManagementTest.php --no-coverage` o
 ## Email share history
 
 After a recipient verifies their email using an existing share link, the unlocked page includes **Shared with you**, listing active email-specific shares for that exact address across owners. Expired, revoked, trashed, unavailable and disabled-owner items are excluded. Public and internal-system links do not expose recipient history. Each destination still checks its own token, permissions, filesystem path, and any additional password. The mailbox proof is bound to the isolated share-portal session and its original deadline; it is invalidated if the originating share is revoked, expires, or changes access version. Existing valid per-link OTP grants can be upgraded without extending their deadline. No additional database migration is required for this history.
+
+## Webuzo Accounts inventory and explicit linking
+
+Open Storage Management > Webuzo Accounts. The list is fetched only when this tab is opened or refreshed, and shows accounts returned by the configured end-user API, their home and access, and any EC user binding. The read-only list can be used with provisioning disabled after the list action and account fields have been independently verified. API failure is shown as unverified, never as confirmed missing. Hosting account and other-domain entries are view-only.
+
+- Link: explicitly associate an existing, dedicated Webuzo login with an enabled EC user. The remote home must already equal that user’s validated personal directory. Linking rotates the password, applies the allowed permissions and verifies the remote listing and login before marking the binding active.
+- Relink: verify and repair the existing binding for the same user, rotating credentials. To choose a different user, first unlink and verify the target account home in Webuzo. No folder or files are moved and no home is changed by these actions.
+- Unlink: invalidate the issued password using a generated, undisclosed replacement, set read-only access, verify the remote result, then clear the EC binding. The Webuzo account and stored files remain. If the account is already confirmed missing, clear the saved link. An unresolved result retains the binding and shows a warning; existing open WebDAV sessions may need to be terminated separately.
+- Reset and Revoke are also available for managed accounts. Revoke is distinct from Unlink: it removes the remote login after verification, while preserving files. Stale account forms cannot reset or revoke a replacement link.
+
+These operations reuse the existing binding columns and audit logs; no additional migration or environment variable is needed. Never share the retired password or assume an open session is terminated by changing the password. The API mapping and protection verification requirements above still apply.

@@ -52,6 +52,7 @@ class StorageManagementTest extends TestCase
         $configuration['encore_media_directory'] = 'media';
         $configuration['encore_media_admin_user_id'] = 99;
         $configuration['encoredisk']['enabled'] = false;
+        $configuration['encoredisk']['username'] = 'encrec';
         $configuration['encoredisk']['application_database'] = ':memory:';
         $this->app->instance('config', new Configuration(['user_storage' => $configuration, 'app' => ['key' => 'test-only-verification-key']]));
         $this->app->instance('events', new Dispatcher($this->app));
@@ -686,6 +687,136 @@ class StorageManagementTest extends TestCase
         $this->assertSame('keep', file_get_contents($path));
         $this->assertSame('enabled', $revoked['profile']->status);
         $this->assertTrue($this->app['hash']->check('website-password', User::find(1)->getAuthPassword()));
+    }
+
+    public function test_webuzo_inventory_lists_only_safe_metadata_without_enabling_provisioning()
+    {
+        $this->app->instance('env', 'production');
+        $this->app['config']->set('app.url', 'https://encr.co');
+        $this->app['config']->set('user_storage.encoredisk.enabled', false);
+        $this->app['config']->set('user_storage.encoredisk.api_key', 'test-key-not-live');
+        $this->app['config']->set('user_storage.encoredisk.host', 'https://server.encr.co');
+        $this->app['config']->set('user_storage.encoredisk.username', 'encrec');
+        $this->app['config']->set('user_storage.encoredisk.username_format', 'qualified');
+        $this->app['config']->set('user_storage.encoredisk.account_fields', ['account' => 'login', 'homedir' => 'path', 'permissions' => 'mode']);
+        $this->app['config']->set('user_storage.encoredisk.operations.list', [
+            'act' => 'test_list', 'parameters' => [], 'success_path' => 'ok', 'success_value' => true, 'data_path' => 'accounts',
+        ]);
+        $http = new \Illuminate\Http\Client\Factory();
+        $this->app->instance(\Illuminate\Http\Client\Factory::class, $http);
+        $http->fake(function ($request) use ($http) {
+            $this->assertSame('https://server.encr.co:2003/index.php?api=json&act=test_list', $request->url());
+            return $http->response(['ok' => true, 'accounts' => [
+                ['login' => 'ecuser1@encr.co', 'path' => 'Encore_Storage/user/Kasun-1', 'mode' => 'ro', 'password' => 'secret-not-returned'],
+                ['login' => 'encrec@encr.co', 'path' => '/', 'mode' => 'rw'],
+                ['login' => 'ecuser2@other.test', 'path' => '/other', 'mode' => 'ro'],
+            ]], 200);
+        });
+        $remote = new EncorediskService();
+        $accounts = $remote->accountInventory();
+        $this->assertCount(3, $accounts);
+        $this->assertSame(['account' => 'ecuser1@encr.co', 'homedir' => 'Encore_Storage/user/Kasun-1', 'permission' => 'ro'], $accounts[0]);
+        $this->assertTrue($remote->isLinkableAccount($accounts[0]['account']));
+        $this->assertFalse($remote->isLinkableAccount($accounts[1]['account']));
+        $this->assertFalse($remote->isLinkableAccount($accounts[2]['account']));
+        $this->assertFalse($remote->ready());
+        $http->assertSentCount(1);
+    }
+
+    public function test_webuzo_link_relink_and_unlink_keep_remote_account_and_files()
+    {
+        $user = $this->webDiskTestUser();
+        $this->app['config']->set('user_storage.encoredisk.username_format', 'qualified');
+        $this->app['config']->set('user_storage.encoredisk.username', 'encrec');
+        $this->app['config']->set('user_storage.encoredisk.allow_write', false);
+        $this->app['config']->set('user_storage.encoredisk.permissions', ['read_only' => 'ro', 'read_write' => 'rw']);
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $this->app->instance('cache', new Repository(new ArrayStore()));
+        $this->drive->profile($user)->update(['web_disk_directory' => 'user/Kasun-1']);
+        $account = ['account' => 'ecuser1@encr.co', 'homedir' => 'Encore_Storage/user/Kasun-1', 'permission' => 'ro'];
+        $remote = $this->getMockBuilder(EncorediskService::class)->onlyMethods(['assertReady', 'fingerprint', 'homeDirectory', 'findAccount', 'createAccount', 'setPassword', 'setPermissions', 'verifyLogin', 'deleteAccount'])->getMock();
+        $remote->method('fingerprint')->willReturn(str_repeat('a', 64));
+        $remote->method('homeDirectory')->willReturn($account['homedir']);
+        $remote->method('findAccount')->willReturn($account);
+        $remote->expects($this->never())->method('createAccount');
+        $remote->expects($this->never())->method('deleteAccount');
+        $passwords = [];
+        $remote->expects($this->exactly(3))->method('setPassword')->willReturnCallback(function ($login, $password) use (&$passwords, $account) {
+            $this->assertSame($account['account'], $login);
+            $passwords[] = $password;
+            return [];
+        });
+        $remote->expects($this->exactly(3))->method('setPermissions')->with($account['account'], 'read_only');
+        $remote->expects($this->exactly(3))->method('verifyLogin')->willReturnCallback(function ($login, $password) use (&$passwords, $account) {
+            $this->assertSame($account['account'], $login);
+            $this->assertSame(end($passwords), $password);
+        });
+        $service = new EncorediskAccountService($remote, $this->drive);
+        $linked = $service->linkExisting($user, $account['account'], 'first-desktop-password', 'read_write');
+        $this->assertTrue($linked['remote_ready']);
+        $this->assertSame($account['account'], $linked['profile']->encoredisk_account);
+        $this->assertSame('read_only', $linked['profile']->encoredisk_access);
+        $path = $this->temporary . '/user/Kasun-1/keep.txt';
+        file_put_contents($path, 'keep');
+        $relinked = $service->linkExisting($user, $account['account'], 'second-desktop-password', 'read_only');
+        $this->assertTrue($relinked['remote_ready']);
+        $unlinked = $service->unlink($user, $account['account']);
+        $this->assertFalse($unlinked['profile']->hasManagedEncorediskAccount());
+        $this->assertFalse($unlinked['profile']->web_disk_enabled);
+        $this->assertArrayNotHasKey('password', $unlinked);
+        $this->assertNotSame($passwords[1], $passwords[2]);
+        $this->assertSame('keep', file_get_contents($path));
+        $this->assertSame('enabled', $unlinked['profile']->status);
+    }
+
+    public function test_webuzo_link_rejects_a_different_personal_home_without_remote_changes()
+    {
+        $user = $this->webDiskTestUser();
+        $this->app['config']->set('user_storage.encoredisk.username_format', 'qualified');
+        $this->app['config']->set('user_storage.encoredisk.username', 'encrec');
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $this->app->instance('cache', new Repository(new ArrayStore()));
+        $this->drive->profile($user)->update(['web_disk_directory' => 'user/Kasun-1']);
+        $remote = $this->getMockBuilder(EncorediskService::class)->onlyMethods(['assertReady', 'homeDirectory', 'findAccount', 'setPassword', 'setPermissions'])->getMock();
+        $remote->method('homeDirectory')->willReturn('Encore_Storage/user/Kasun-1');
+        $remote->method('findAccount')->willReturn(['account' => 'ecuser1@encr.co', 'homedir' => 'Encore_Storage/user/Other-2', 'permission' => 'ro']);
+        $remote->expects($this->never())->method('setPassword');
+        $remote->expects($this->never())->method('setPermissions');
+        try {
+            (new EncorediskAccountService($remote, $this->drive))->linkExisting($user, 'ecuser1@encr.co', 'desktop-password-one', 'read_only');
+            $this->fail('A mismatched directory must not link.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('directory', $exception->getMessage());
+        }
+        $this->assertFalse($this->drive->profile($user)->hasManagedEncorediskAccount());
+    }
+
+    public function test_failed_webuzo_unlink_keeps_binding_and_never_deletes_login()
+    {
+        $user = $this->webDiskTestUser();
+        $this->app['config']->set('user_storage.encoredisk.username_format', 'qualified');
+        $this->app['config']->set('user_storage.encoredisk.username', 'encrec');
+        $this->app->instance('cache', new Repository(new ArrayStore()));
+        $home = 'Encore_Storage/user/Kasun-1';
+        $account = 'ecuser1@encr.co';
+        $this->drive->profile($user)->update(['web_disk_enabled' => true, 'web_disk_username' => 'ecuser1',
+            'encoredisk_account' => $account, 'encoredisk_fingerprint' => str_repeat('a', 64),
+            'encoredisk_home' => $home, 'encoredisk_state' => 'active', 'encoredisk_access' => 'read_only']);
+        $remote = $this->getMockBuilder(EncorediskService::class)->onlyMethods(['assertReady', 'fingerprint', 'findAccount', 'setPassword', 'setPermissions', 'deleteAccount'])->getMock();
+        $remote->method('fingerprint')->willReturn(str_repeat('a', 64));
+        $remote->method('findAccount')->willReturn(['account' => $account, 'homedir' => $home, 'permission' => 'ro']);
+        $remote->expects($this->once())->method('setPassword')->willThrowException(new \RuntimeException('Test remote failure'));
+        $remote->expects($this->never())->method('setPermissions');
+        $remote->expects($this->never())->method('deleteAccount');
+        $service = new EncorediskAccountService($remote, $this->drive);
+        $result = $service->unlink($user, $account);
+        $this->assertArrayHasKey('remote_warning', $result);
+        $this->assertSame($account, $result['profile']->encoredisk_account);
+        $this->assertSame('unlink_error', $result['profile']->encoredisk_state);
+        $this->assertFalse($result['profile']->web_disk_enabled);
+        $this->assertArrayHasKey('remote_warning', $service->syncAccess($user));
     }
 
     public function test_failed_remote_creation_never_issues_credentials_or_enables_login()

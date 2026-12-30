@@ -1276,6 +1276,8 @@ Route::get(
         Route::post('/personal-folder', [App\Http\Controllers\UserStorageAdminController::class, 'createOwnPersonalFolder'])->name('personal-folder.create');
         Route::get('/check-connection', [App\Http\Controllers\UserStorageAdminController::class, 'checkConnection'])->middleware('throttle:10,1')->name('connection.check');
         Route::get('/encoredisk/check', [App\Http\Controllers\UserStorageAdminController::class, 'checkEncorediskConnection'])->middleware('throttle:5,1')->name('encoredisk.check');
+        Route::post('/encoredisk/link', [App\Http\Controllers\UserStorageAdminController::class, 'linkWebuzoAccount'])->middleware('throttle:10,1')->name('encoredisk.link');
+        Route::post('/encoredisk/users/{user}/unlink', [App\Http\Controllers\UserStorageAdminController::class, 'unlinkWebuzoAccount'])->middleware('throttle:10,1')->name('encoredisk.unlink');
         Route::post('/check-connection', [App\Http\Controllers\UserStorageAdminController::class, 'checkConnection'])->middleware('throttle:10,1')->name('connection.write-test');
         Route::put('/settings', [App\Http\Controllers\UserStorageAdminController::class, 'updateSettings'])->name('settings.update');
         Route::put('/users/{user}', [App\Http\Controllers\UserStorageAdminController::class, 'updateUser'])->name('users.update');
