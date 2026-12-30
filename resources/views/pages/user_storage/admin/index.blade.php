@@ -202,6 +202,34 @@
         background: #fff;
         font-family: monospace;
         font-size: .82rem;
+        color: var(--cloud-ink, #222b45);
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .storage-password-control {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        flex: 1 1 16rem;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .storage-password-control input {
+        flex: 1 1 auto;
+        width: 0;
+        min-width: 0;
+        height: 36px;
+    }
+
+    .storage-password-control button {
+        flex: 0 0 auto;
+    }
+
+    .storage-password-feedback {
+        color: var(--cloud-muted, #5e687e);
+        font-size: .78rem;
     }
 
     .storage-stats {
@@ -821,13 +849,31 @@
             @if (!empty($webDiskCredentials))
                 <div class="storage-password-card">
                     <strong>{{ __('Webuzo Web Disk credentials') }}</strong>
-                    <p class="storage-page-subtitle mb-2">{{ __('Copy the password now. It is displayed only once and cannot be retrieved later.') }}</p>
+                    <p class="storage-page-subtitle mb-2">{{ __('Copy or reveal the password now. It is available only once and cannot be retrieved later.') }}</p>
                     <div class="storage-password-line mb-2"><span>{{ __('Server') }}:</span><strong>{{ $webDiskCredentials['url'] }}</strong></div>
-                    <div class="storage-password-line">
+                    <div class="storage-password-line mb-2">
+                        <span>{{ __('Username') }}:</span>
                         <span class="storage-password-value">{{ $webDiskCredentials['username'] }}</span>
-                        <span class="storage-password-value" id="generatedWebDiskPassword">{{ $webDiskCredentials['password'] }}</span>
-                        <button type="button" class="storage-secondary-btn" id="copyGeneratedPassword"><i class="fas fa-copy"></i>{{ __('Copy password') }}</button>
                     </div>
+                    <div class="storage-password-line">
+                        <label for="generatedWebDiskPassword" class="mb-0">{{ __('Password') }}:</label>
+                        <div class="storage-password-control">
+                            <input type="password" class="storage-password-value" id="generatedWebDiskPassword"
+                                   value="{{ $webDiskCredentials['password'] }}" readonly autocomplete="off" spellcheck="false">
+                            <button type="button" class="storage-icon-btn" id="toggleGeneratedPassword"
+                                    aria-controls="generatedWebDiskPassword" aria-pressed="false"
+                                    aria-label="{{ __('Show password') }}" title="{{ __('Show password') }}"
+                                    data-show-label="{{ __('Show password') }}" data-hide-label="{{ __('Hide password') }}">
+                                <i class="fas fa-eye" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="storage-secondary-btn" id="copyGeneratedPassword"
+                                    data-copied-label="{{ __('Password copied.') }}"
+                                    data-failed-label="{{ __('Could not copy automatically. Use the eye button and copy manually.') }}">
+                                <i class="fas fa-copy" aria-hidden="true"></i>{{ __('Copy password') }}
+                            </button>
+                        </div>
+                    </div>
+                    <div id="generatedPasswordFeedback" class="storage-password-feedback" role="status" aria-live="polite"></div>
                     <p class="storage-page-subtitle mt-2 mb-0">{{ __('Personal drive only.') }} {{ $webDiskCredentials['access'] === 'read_only' ? __('Read only') : __('Read & write') }}</p>
                 </div>
             @endif
@@ -1457,16 +1503,67 @@
             });
         });
 
+        var passwordField = document.getElementById('generatedWebDiskPassword');
+        var toggleButton = document.getElementById('toggleGeneratedPassword');
         var copyButton = document.getElementById('copyGeneratedPassword');
-        if (copyButton) {
-            copyButton.addEventListener('click', function () {
-                var value = document.getElementById('generatedWebDiskPassword').textContent;
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(value).then(function () {
-                        copyButton.textContent = '{{ __('Copied') }}';
-                    }).catch(function () { window.prompt('{{ __('Copy password') }}', value); });
-                } else {
-                    window.prompt('{{ __('Copy password') }}', value);
+        var passwordFeedback = document.getElementById('generatedPasswordFeedback');
+
+        if (passwordField && toggleButton && copyButton && passwordFeedback) {
+            function setPasswordVisible(visible) {
+                passwordField.type = visible ? 'text' : 'password';
+                toggleButton.setAttribute('aria-pressed', visible ? 'true' : 'false');
+                var label = toggleButton.getAttribute(visible ? 'data-hide-label' : 'data-show-label');
+                toggleButton.setAttribute('aria-label', label);
+                toggleButton.setAttribute('title', label);
+                toggleButton.querySelector('i').className = visible ? 'fas fa-eye-slash' : 'fas fa-eye';
+            }
+
+            // Hide on initial load and when navigating away (including back/forward cache).
+            setPasswordVisible(false);
+            toggleButton.addEventListener('click', function () {
+                setPasswordVisible(passwordField.type === 'password');
+            });
+            window.addEventListener('pagehide', function () { setPasswordVisible(false); });
+
+            function copyWithTemporaryField(value) {
+                if (typeof document.execCommand !== 'function') return false;
+                var previousFocus = document.activeElement;
+                var temporary = document.createElement('textarea');
+                temporary.value = value;
+                temporary.setAttribute('readonly', '');
+                temporary.style.position = 'fixed';
+                temporary.style.top = '0';
+                temporary.style.left = '-9999px';
+                temporary.style.opacity = '0';
+                document.body.appendChild(temporary);
+                try {
+                    temporary.select();
+                    return document.execCommand('copy');
+                } catch (error) {
+                    return false;
+                } finally {
+                    temporary.value = '';
+                    temporary.remove();
+                    if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+                }
+            }
+
+            copyButton.addEventListener('click', async function () {
+                var value = passwordField.value;
+                if (!value) return;
+                var copied = false;
+                copyButton.disabled = true;
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(value);
+                        copied = true;
+                    }
+                } catch (error) {
+                    // Fall back without revealing the secret in a browser prompt.
+                } finally {
+                    if (!copied) copied = copyWithTemporaryField(value);
+                    passwordFeedback.textContent = copyButton.getAttribute(copied ? 'data-copied-label' : 'data-failed-label');
+                    copyButton.disabled = false;
                 }
             });
         }
