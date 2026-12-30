@@ -896,6 +896,40 @@ class StorageManagementTest extends TestCase
         $http->assertSentCount(0);
     }
 
+    public function test_web_disk_admin_handles_mixed_service_deployment_without_enabling_provisioning()
+    {
+        $controller = new \App\Http\Controllers\UserStorageAdminController(new \App\Services\UserStorageUsageService());
+        $blocker = new \ReflectionMethod($controller, 'webDiskProvisioningBlocker');
+        $blocker->setAccessible(true);
+        $legacy = new class {
+            public function ready(): bool { return true; }
+        };
+        $this->assertStringContainsString('out of date', $blocker->invoke($controller, $legacy));
+
+        $incomplete = new class {
+            public function provisioningBlocker(): ?string { return null; }
+        };
+        $this->assertStringContainsString('out of date', $blocker->invoke($controller, $incomplete));
+
+        $current = new class {
+            public function provisioningBlocker(): ?string { return 'Directory isolation is not verified.'; }
+            public function isHostingAccount(string $account): bool { return false; }
+        };
+        $this->assertSame('Directory isolation is not verified.', $blocker->invoke($controller, $current));
+
+        $ready = new class {
+            public function provisioningBlocker(): ?string { return null; }
+            public function isHostingAccount(string $account): bool { return false; }
+        };
+        $this->assertNull($blocker->invoke($controller, $ready));
+
+        $hosting = new \ReflectionMethod($controller, 'hostingAccountForInventory');
+        $hosting->setAccessible(true);
+        $this->assertTrue($hosting->invoke($controller, 'encrec'));
+        $this->assertTrue($hosting->invoke($controller, 'ENCREC@encr.co'));
+        $this->assertFalse($hosting->invoke($controller, 'ecuser1@encr.co'));
+    }
+
     public function test_encoredisk_requires_verified_mappings_and_defaults_to_read_only()
     {
         $this->app->instance('env', 'production');

@@ -1062,7 +1062,7 @@
                                                         {{ (!$encorediskReady || !$user->active || $profile->status !== 'enabled' || !$profile->encoredisk_synced_at || !in_array($profile->encoredisk_state, ['active', 'password_error', 'password_pending', 'permission_error', 'permission_pending'], true)) ? 'disabled' : '' }}><i class="fas fa-key"></i></button>
                                                     <form method="POST" action="{{ route('user-storage.admin.users.web-disk.revoke', $user) }}">
                                                         @csrf @method('DELETE')
-                                                        <button type="submit" class="storage-icon-btn" title="{{ __('Revoke Web Disk') }}" aria-label="{{ __('Revoke Web Disk') }}" onclick="return confirm('{{ __('Revoke Web Disk desktop access? Website access and stored files will be kept.') }}')"><i class="fas fa-user-slash"></i></button>
+                                                        <button type="submit" class="storage-icon-btn" {{ empty($encorediskServiceCompatible) ? 'disabled' : '' }} title="{{ __('Revoke Web Disk') }}" aria-label="{{ __('Revoke Web Disk') }}" onclick="return confirm('{{ __('Revoke Web Disk desktop access? Website access and stored files will be kept.') }}')"><i class="fas fa-user-slash"></i></button>
                                                     </form>
                                                 @endif
 
@@ -1243,7 +1243,7 @@
                                                     <button type="button" class="storage-icon-btn reset-web-disk" data-toggle="modal" data-target="#resetWebDiskModal" title="{{ __('Reset password') }}" aria-label="{{ __('Reset password') }}"
                                                         data-account="{{ $row['account'] }}" data-user="{{ $linkedUser->name }}" data-action="{{ route('user-storage.admin.users.web-disk.password', $linkedUser) }}"><i class="fas fa-key"></i></button>
                                                 @endif
-                                                @if ($linkedUser && !$row['hosting_account'] && $webuzoInventory['verified'] && ($row['manageable'] || $row['state'] === 'missing'))
+                                                @if (!empty($encorediskServiceCompatible) && $linkedUser && !$row['hosting_account'] && $webuzoInventory['verified'] && ($row['manageable'] || $row['state'] === 'missing'))
                                                     <form method="POST" action="{{ route('user-storage.admin.users.web-disk.revoke', $linkedUser) }}" onsubmit="return confirm(this.getAttribute('data-confirm'))" data-confirm="{{ __('Revoke this managed Web Disk login? Stored files will be kept.') }}">
                                                         @csrf @method('DELETE')
                                                         <input type="hidden" name="account" value="{{ $row['account'] }}">

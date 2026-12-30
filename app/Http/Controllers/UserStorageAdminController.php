@@ -90,13 +90,15 @@ class UserStorageAdminController extends Controller
         $encorediskUrl = null;
         try { $encorediskUrl = $encoredisk->connectionUrl(); } catch (Throwable $exception) {}
         $webuzoTab = $request->query('tab') === 'webuzo';
-        $webuzoInventory = $webuzoTab ? $this->webuzoInventory($encoredisk) : null;
-        $encorediskBlocker = $encoredisk->provisioningBlocker();
+        $serviceCompatible = $this->webDiskServiceCompatibilityError($encoredisk) === null;
+        $webuzoInventory = $webuzoTab ? $this->webuzoInventory($encoredisk, $serviceCompatible) : null;
+        $encorediskBlocker = $this->webDiskProvisioningBlocker($encoredisk);
         return response()->view('pages.user_storage.admin.index', [
             'webuzoTab' => $webuzoTab,
             'webuzoInventory' => $webuzoInventory,
             'encorediskEnabled' => (bool) config('user_storage.encoredisk.enabled'),
             'encorediskReady' => $encorediskBlocker === null,
+            'encorediskServiceCompatible' => $serviceCompatible,
             'encorediskBlocker' => $encorediskBlocker,
             'encorediskUrl' => $encorediskUrl,
             'webDiskCredentials' => $webDiskCredentials,
@@ -132,7 +134,7 @@ class UserStorageAdminController extends Controller
         abort_unless($encoredisk->selected(), 404);
         try {
             $encoredisk->checkConnection();
-            $blocker = $encoredisk->provisioningBlocker();
+            $blocker = $this->webDiskProvisioningBlocker($encoredisk);
             return response()->json(['connected' => true, 'provisioning_ready' => $blocker === null,
                 'provisioning_blocker' => $blocker,
                 'message' => 'End-user API connection verified. This does not verify Web Disk account creation or the configured desktop endpoint.'])
@@ -141,6 +143,48 @@ class UserStorageAdminController extends Controller
             return response()->json(['connected' => false, 'provisioning_ready' => false,
                 'message' => 'Unable to verify the Web Disk API. Check the HTTPS endpoint, end-user API key, permissions and firewall.'], 502)
                 ->header('Cache-Control', 'private, no-store');
+        }
+    }
+
+    /**
+     * A rolling deployment can load an older service from disk or OPcache.
+     * Keep the admin page available, but never enable account changes in that state.
+     */
+    private function webDiskServiceCompatibilityError(object $remote): ?string
+    {
+        foreach (['provisioningBlocker', 'isHostingAccount'] as $method) {
+            if (!method_exists($remote, $method) || !is_callable([$remote, $method])) {
+                return 'The Web Disk service is out of date. Deploy the latest service files and reload PHP-FPM before managing accounts.';
+            }
+        }
+        return null;
+    }
+
+    private function webDiskProvisioningBlocker(object $remote): ?string
+    {
+        $compatibilityError = $this->webDiskServiceCompatibilityError($remote);
+        if ($compatibilityError !== null) {
+            return $compatibilityError;
+        }
+        try {
+            return $remote->provisioningBlocker();
+        } catch (Throwable $exception) {
+            return 'Unable to verify Web Disk management configuration. Check server logs.';
+        }
+    }
+
+    private function hostingAccountForInventory(string $account): bool
+    {
+        // Keep the hosting login protected even when viewing a legacy service's inventory.
+        $local = explode('@', trim($account), 2)[0];
+        return strcasecmp($local, (string) config('user_storage.encoredisk.username')) === 0;
+    }
+
+    private function assertCurrentWebDiskService(): void
+    {
+        $error = $this->webDiskServiceCompatibilityError(app(EncorediskService::class));
+        if ($error !== null) {
+            throw new \RuntimeException($error);
         }
     }
 
@@ -270,6 +314,9 @@ class UserStorageAdminController extends Controller
             return redirect()->back()->with('error', 'Unable to save storage settings. Check the storage root and PHP write permissions.');
         }
         try {
+            if (UserStorageProfile::where('user_id', $user->id)->whereNotNull('encoredisk_account')->exists()) {
+                $this->assertCurrentWebDiskService();
+            }
             $result = app(EncorediskAccountService::class)->syncAccess($user);
         } catch (Throwable $exception) {
             return redirect()->back()->with('error', 'Storage settings saved, but Web Disk access could not be synchronized. Review the external account immediately.');
@@ -278,7 +325,7 @@ class UserStorageAdminController extends Controller
         return isset($result['remote_warning']) ? $response->with('error', $result['remote_warning']) : $response;
     }
 
-    private function webuzoInventory(EncorediskService $remote): array
+    private function webuzoInventory(EncorediskService $remote, bool $serviceCompatible): array
     {
         $profiles = UserStorageProfile::whereNotNull('encoredisk_account')
             ->with('user:id,name,email,active')->get();
@@ -291,7 +338,8 @@ class UserStorageAdminController extends Controller
             $verified = true;
             foreach ($accounts as $account) {
                 $profile = $byAccount->pull(strtolower($account['account']));
-                $manageable = $remote->isLinkableAccount($account['account']);
+                $manageable = $serviceCompatible && !$this->hostingAccountForInventory($account['account'])
+                    && $remote->isLinkableAccount($account['account']);
                 $state = $profile ? 'linked' : 'unlinked';
                 if ($profile) {
                     if (!$profile->encoredisk_fingerprint || !hash_equals($profile->encoredisk_fingerprint, $remote->fingerprint())
@@ -306,7 +354,7 @@ class UserStorageAdminController extends Controller
                 $rows[] = ['account' => $account['account'], 'home' => $account['homedir'],
                     'access' => $remote->accessLabel($account['permission']), 'profile' => $profile,
                     'state' => $state, 'manageable' => $manageable && $state !== 'mismatch',
-                    'hosting_account' => $remote->isHostingAccount($account['account']), 'remote' => true];
+                    'hosting_account' => $this->hostingAccountForInventory($account['account']), 'remote' => true];
             }
         } catch (Throwable $exception) {
             // Fail closed: an unavailable or malformed listing is not an empty server.
@@ -319,7 +367,7 @@ class UserStorageAdminController extends Controller
             $rows[] = ['account' => $profile->encoredisk_account, 'home' => $profile->encoredisk_home,
                 'access' => $profile->encoredisk_access, 'profile' => $profile,
                 'state' => $verified ? 'missing' : 'unverified', 'manageable' => false,
-                'hosting_account' => $remote->isHostingAccount($profile->encoredisk_account), 'remote' => false];
+                'hosting_account' => $this->hostingAccountForInventory($profile->encoredisk_account), 'remote' => false];
         }
         usort($rows, function ($a, $b) { return strcasecmp($a['account'], $b['account']); });
         $users = User::query()->where('active', true)->orderBy('name')->get(['id', 'name', 'email']);
@@ -344,6 +392,7 @@ class UserStorageAdminController extends Controller
         ]);
         $user = User::findOrFail($data['user_id']);
         try {
+            $this->assertCurrentWebDiskService();
             $result = $service->linkExisting($user, $data['account'], $data['password'] ?? null, $data['access']);
             return $this->webDiskResponse($user, $result, 'web_disk_linked', 'Web Disk account linked and credentials verified.', true);
         } catch (QueryException $exception) {
@@ -360,6 +409,7 @@ class UserStorageAdminController extends Controller
         $this->authorizeSuperAdmin();
         $data = $request->validate(['account' => ['required', 'string', 'max:190']]);
         try {
+            $this->assertCurrentWebDiskService();
             $result = $service->unlink($user, $data['account']);
             return $this->webDiskResponse($user, $result, 'web_disk_unlinked', 'Web Disk account unlinked. The remote account and files were kept.', true);
         } catch (QueryException $exception) {
@@ -386,6 +436,7 @@ class UserStorageAdminController extends Controller
             'access' => 'required|in:read_write,read_only',
         ]);
         try {
+            $this->assertCurrentWebDiskService();
             $result = $service->provision($user, $data['username'], $data['password'] ?? null, $data['access']);
             return $this->webDiskResponse($user, $result, 'web_disk_provisioned', 'Web Disk account created and verified.');
         } catch (QueryException $exception) {
@@ -402,6 +453,7 @@ class UserStorageAdminController extends Controller
         $this->authorizeSuperAdmin();
         $data = $request->validate(['password' => EncorediskAccountService::passwordRules(), 'account' => ['nullable', 'string', 'max:190']]);
         try {
+            $this->assertCurrentWebDiskService();
             $result = $service->reset($user, $data['password'] ?? null, $data['account'] ?? null);
             return $this->webDiskResponse($user, $result, 'web_disk_password_reset', 'Web Disk password reset and verified.', !empty($data['account']));
         } catch (QueryException $exception) {
@@ -418,6 +470,7 @@ class UserStorageAdminController extends Controller
         $this->authorizeSuperAdmin();
         $data = $request->validate(['account' => ['nullable', 'string', 'max:190']]);
         try {
+            $this->assertCurrentWebDiskService();
             $result = $service->revoke($user, $data['account'] ?? null);
             return $this->webDiskResponse($user, $result, 'web_disk_revoked', 'Web Disk access revoked. Website access and stored files were kept.', !empty($data['account']));
         } catch (QueryException $exception) {
