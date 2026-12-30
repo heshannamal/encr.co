@@ -14,29 +14,7 @@ use RuntimeException;
  * from verified requests from the installed server version before enabling.
  * No guessed Web Disk write requests are sent by this adapter.
  *
- * Keep the native filesystem driver independent of the Web Disk provider:
- *
- * 'webdisk_provider' => env('WEBDISK_PROVIDER', 'native'),
- * 'encoredisk' => [
- *     'host' => env('ENCOREDISK_HOST', 'https://server.encr.co'),
- *     'port' => env('ENCOREDISK_PORT', 2006), // Web Disk client access only
- *     'api_port' => env('ENCOREDISK_API_PORT', 2003), // Account management
- *     'username' => env('ENCOREDISK_USERNAME', 'encrec'),
- *     'api_key' => env('ENCOREDISK_API_KEY'),
- *     'domain' => env('ENCOREDISK_DOMAIN', 'encr.co'),
- *     'timeout' => env('ENCOREDISK_API_TIMEOUT', 30),
- *     'enabled' => env('ENCOREDISK_ENABLED', false),
- *     'permissions' => [], // Verified API values keyed by read_only/read_write.
- *     'operations' => [
- *         // Fill ONLY from verified Encoredisk requests and JSON responses.
- *         'list' => null,
- *         'create' => null,
- *         'password' => null,
- *         'permissions' => null,
- *         'homedir' => null,
- *         'delete' => null,
- *     ],
- * ],
+ * Webuzo is the sole desktop provider; Laravel continues to use the native filesystem.
  *
  * Operation schema (illustrative placeholders, NOT actual Encoredisk API fields):
  * [
@@ -59,15 +37,13 @@ class EncorediskService
     public function isConfigured()
     {
         return config('user_storage.driver') === 'native'
-            && config('user_storage.webdisk_provider') === 'encoredisk'
             && config('user_storage.encoredisk.enabled', false) === true
             && $this->credentialsConfigured();
     }
 
     public function selected(): bool
     {
-        return config('user_storage.driver') === 'native'
-            && config('user_storage.webdisk_provider') === 'encoredisk';
+        return config('user_storage.driver') === 'native';
     }
 
     public function connectionUrl(): string

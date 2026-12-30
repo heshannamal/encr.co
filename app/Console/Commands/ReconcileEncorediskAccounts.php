@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use App\Models\UserStorageProfile;
-use App\Services\DualWebDiskService;
+use App\Services\EncorediskAccountService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -14,7 +14,7 @@ class ReconcileEncorediskAccounts extends Command
     protected $signature = 'storage:reconcile-encoredisk';
     protected $description = 'Reconcile external Web Disk access when EC users or storage profiles are disabled.';
 
-    public function handle(DualWebDiskService $service)
+    public function handle(EncorediskAccountService $service)
     {
         if (!config('user_storage.encoredisk.database_name') || config('user_storage.driver') !== 'native'
             || DB::connection()->getDatabaseName() !== config('user_storage.encoredisk.database_name')) {

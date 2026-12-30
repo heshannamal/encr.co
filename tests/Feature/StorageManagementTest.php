@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\StorageDavController;
-use App\Http\Middleware\AuthenticateStorageDav;
 use App\Models\EncoreMediaPermission;
 use App\Models\User;
 use App\Models\UserStorageItem;
@@ -12,12 +10,10 @@ use App\Models\UserStorageSetting;
 use App\Models\UserStorageShare;
 use App\Models\UserStorageVersion;
 use App\Services\EncoreMediaService;
-use App\Services\NativeWebDiskService;
-use App\Services\DualWebDiskService;
+use App\Services\EncorediskAccountService;
 use App\Services\EncorediskService;
 use App\Services\UserDriveService;
 use App\Services\StorageShareService;
-use App\Services\WebDav\Storage;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Cache\Repository;
@@ -29,10 +25,9 @@ use Illuminate\Hashing\BcryptHasher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Facade;
 use PHPUnit\Framework\TestCase;
-use Sabre\DAV\Exception;
 
 /** Isolated SQLite + temporary files only; never boots the application's live database. */
-class StorageDavTest extends TestCase
+class StorageManagementTest extends TestCase
 {
     private $app;
     private $database;
@@ -44,7 +39,7 @@ class StorageDavTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->temporary = sys_get_temp_dir() . '/encore-dav-test-' . bin2hex(random_bytes(8));
+        $this->temporary = sys_get_temp_dir() . '/encore-storage-test-' . bin2hex(random_bytes(8));
         mkdir($this->temporary, 0700, true);
         $this->app = new Application(dirname(__DIR__, 2));
         $this->app->useStoragePath($this->temporary . '/runtime');
@@ -56,7 +51,8 @@ class StorageDavTest extends TestCase
         $configuration['local_root_path'] = $this->temporary;
         $configuration['encore_media_directory'] = 'media';
         $configuration['encore_media_admin_user_id'] = 99;
-        $configuration['dav'] = ['enabled' => true, 'allow_http' => false];
+        $configuration['encoredisk']['enabled'] = false;
+        $configuration['encoredisk']['database_name'] = null;
         $this->app->instance('config', new Configuration(['user_storage' => $configuration, 'app' => ['key' => 'test-only-verification-key']]));
         $this->app->instance('events', new Dispatcher($this->app));
         $this->database = new Manager($this->app);
@@ -88,6 +84,7 @@ class StorageDavTest extends TestCase
             '2026_09_16_000000_create_encore_media_permissions_table.php' => 'CreateEncoreMediaPermissionsTable',
             '2026_12_28_200000_add_native_web_disk_credentials_to_storage_profiles.php' => 'AddNativeWebDiskCredentialsToStorageProfiles',
             '2026_12_30_210000_add_encoredisk_accounts_to_user_storage_profiles.php' => 'AddEncorediskAccountsToUserStorageProfiles',
+            '2026_12_30_220000_retire_native_web_disk_credentials.php' => 'RetireNativeWebDiskCredentials',
             '2026_12_29_090000_extend_user_storage_sharing.php' => 'ExtendUserStorageSharing',
         ] as $file => $class) {
             require_once dirname(__DIR__, 2) . '/database/migrations/' . $file;
@@ -279,157 +276,6 @@ class StorageDavTest extends TestCase
         $this->assertFalse($service->verifyCode($share, 'correct-session', $challenge, '012345'));
     }
 
-    private function storage()
-    {
-        return new Storage($this->user, $this->drive, new EncoreMediaService());
-    }
-
-    private function grant($edit = false, $delete = false)
-    {
-        return EncoreMediaPermission::create(['user_id' => 1, 'relative_path' => 'Design/Approved',
-            'path_hash' => hash('sha256', 'Design/Approved'), 'can_view' => true,
-            'can_edit' => $edit, 'can_delete' => $delete, 'granted_by' => 99, 'active' => true]);
-    }
-
-    private function dav($method, $path = '', $body = '', $headers = [])
-    {
-        $request = Request::create('https://storage.example/dav/' . $path, $method, [], [], [], [], $body);
-        $request->headers->add($headers);
-        $request->setUserResolver(function () { return $this->user; });
-        $response = (new StorageDavController())->handle($request, $this->drive, new EncoreMediaService());
-        return new \Illuminate\Http\Response($this->body($response), $response->getStatusCode(), $response->headers->all());
-    }
-
-    private function body($response)
-    {
-        if ($response instanceof \Symfony\Component\HttpFoundation\StreamedResponse) {
-            ob_start(); $response->sendContent(); return ob_get_clean();
-        }
-        return $response->getContent();
-    }
-
-    public function test_propfind_shows_only_granted_media_and_ancestor_folders()
-    {
-        $this->grant();
-        $response = $this->dav('PROPFIND', '', '', ['Depth' => '1']);
-        $this->assertSame(207, $response->getStatusCode());
-        $xml = $this->body($response);
-        $this->assertStringContainsString('My%20Drive', $xml);
-        $this->assertStringContainsString('Encore%20Media', $xml);
-        $response = $this->dav('PROPFIND', 'Encore%20Media/', '', ['Depth' => '1']);
-        $xml = $this->body($response);
-        $this->assertStringContainsString('Design', $xml);
-        $this->assertStringNotContainsString('Private', $xml);
-        $this->assertSame(403, $this->dav('GET', 'Encore%20Media/Private/secret.txt')->getStatusCode());
-    }
-
-    public function test_revocation_and_expiry_apply_on_next_request()
-    {
-        $grant = $this->grant();
-        $this->assertSame(200, $this->dav('GET', 'Encore%20Media/Design/Approved/logo.txt')->getStatusCode());
-        $grant->update(['active' => false]);
-        $this->assertSame(403, $this->dav('GET', 'Encore%20Media/Design/Approved/logo.txt')->getStatusCode());
-        $grant->update(['active' => true, 'expires_at' => now()->subMinute()]);
-        $this->assertSame(403, $this->dav('GET', 'Encore%20Media/Design/Approved/logo.txt')->getStatusCode());
-    }
-
-    public function test_read_only_share_cannot_upload_delete_or_lock()
-    {
-        $this->grant();
-        $path = 'Encore%20Media/Design/Approved/logo.txt';
-        foreach (['PUT', 'DELETE', 'LOCK'] as $method) {
-            $this->assertSame(403, $this->dav($method, $path, 'changed')->getStatusCode(), $method);
-        }
-        $this->assertSame('shared logo', file_get_contents($this->mediaRoot . '/Design/Approved/logo.txt'));
-    }
-
-    public function test_media_write_and_delete_follow_separate_permissions()
-    {
-        $grant = $this->grant(true, false);
-        $path = 'Encore%20Media/Design/Approved/new.txt';
-        $this->assertSame(201, $this->dav('PUT', $path, 'new content')->getStatusCode());
-        $this->assertSame(403, $this->dav('DELETE', $path)->getStatusCode());
-        $grant->update(['can_delete' => true]);
-        $this->assertSame(204, $this->dav('DELETE', $path)->getStatusCode());
-        $this->assertFileDoesNotExist($this->mediaRoot . '/Design/Approved/new.txt');
-        $this->assertCount(1, glob($this->mediaRoot . '/.trash/*new.txt'));
-    }
-
-    public function test_personal_put_versions_quota_and_trash()
-    {
-        $path = 'My%20Drive/report.txt';
-        $this->assertSame(201, $this->dav('PUT', $path, 'first')->getStatusCode());
-        $this->assertSame(204, $this->dav('PUT', $path, 'second')->getStatusCode());
-        $this->assertSame(1, UserStorageVersion::count());
-        $this->drive->profile($this->user)->update(['quota_bytes' => 12]);
-        $this->assertSame(507, $this->dav('PUT', 'My%20Drive/too-big.txt', 'more data')->getStatusCode());
-        $this->assertSame('second', $this->body($this->dav('GET', $path)));
-        $this->assertSame(204, $this->dav('DELETE', $path)->getStatusCode());
-        $this->assertNotNull(UserStorageItem::where('name', 'report.txt')->first()->trashed_at);
-    }
-
-    public function test_hidden_paths_roots_and_traversal_are_rejected()
-    {
-        foreach (['My Drive/.versions/secret', 'My Drive/../media', 'My Drive/a\\b', 'My Drive/C:secret'] as $path) {
-            try { $this->storage()->readPath($path); $this->fail('Allowed invalid path: ' . $path); }
-            catch (Exception\Forbidden $expected) { $this->assertTrue(true); }
-        }
-        $this->assertSame(403, $this->dav('DELETE', 'My%20Drive')->getStatusCode());
-        $this->assertSame(404, $this->dav('MKCOL', 'Other')->getStatusCode());
-    }
-
-    public function test_move_preserves_personal_metadata_and_rejects_overwrites()
-    {
-        $this->dav('PUT', 'My%20Drive/a.txt', 'A');
-        $originalId = UserStorageItem::where('name', 'a.txt')->value('id');
-        $response = $this->dav('MOVE', 'My%20Drive/a.txt', '', ['Destination' => 'https://storage.example/dav/My%20Drive/b.txt']);
-        $this->assertSame(201, $response->getStatusCode(), $this->body($response));
-        $this->assertSame($originalId, UserStorageItem::where('name', 'b.txt')->value('id'));
-        $this->dav('PUT', 'My%20Drive/c.txt', 'C');
-        $response = $this->dav('MOVE', 'My%20Drive/b.txt', '', ['Destination' => 'https://storage.example/dav/My%20Drive/c.txt']);
-        $this->assertSame(412, $response->getStatusCode());
-        $this->assertSame('C', $this->body($this->dav('GET', 'My%20Drive/c.txt')));
-    }
-
-    public function test_lock_blocks_put_until_token_is_supplied()
-    {
-        $this->dav('PUT', 'My%20Drive/locked.txt', 'original');
-        $xml = '<d:lockinfo xmlns:d="DAV:"><d:lockscope><d:exclusive/></d:lockscope><d:locktype><d:write/></d:locktype><d:owner>test</d:owner></d:lockinfo>';
-        $response = $this->dav('LOCK', 'My%20Drive/locked.txt', $xml, ['Content-Type' => 'application/xml', 'Depth' => '0']);
-        $this->assertSame(200, $response->getStatusCode(), $this->body($response));
-        $token = $response->headers->get('Lock-Token');
-        $this->assertNotEmpty($token);
-        $this->assertSame(423, $this->dav('PUT', 'My%20Drive/locked.txt', 'denied')->getStatusCode());
-        $this->assertSame(204, $this->dav('PUT', 'My%20Drive/locked.txt', 'allowed', ['If' => '(' . $token . ')'])->getStatusCode());
-        $this->assertSame(204, $this->dav('UNLOCK', 'My%20Drive/locked.txt', '', ['Lock-Token' => $token])->getStatusCode());
-    }
-
-    public function test_conditional_get_and_range_do_not_send_output_early()
-    {
-        $this->dav('PUT', 'My%20Drive/file.txt', '0123456789');
-        $response = $this->dav('GET', 'My%20Drive/file.txt');
-        $etag = $response->headers->get('ETag');
-        ob_start();
-        $conditional = $this->dav('GET', 'My%20Drive/file.txt', '', ['If-None-Match' => $etag]);
-        $this->assertSame('', ob_get_clean());
-        $this->assertSame(304, $conditional->getStatusCode());
-        $range = $this->dav('GET', 'My%20Drive/file.txt', '', ['Range' => 'bytes=2-4']);
-        $this->assertSame(206, $range->getStatusCode());
-        $this->assertSame('234', $this->body($range));
-    }
-
-    public function test_native_storage_does_not_use_cpanel_even_with_old_credentials()
-    {
-        $this->app['config']->set('user_storage.cpanel.host', 'https://old.example.test');
-        $this->app['config']->set('user_storage.cpanel.username', 'old-user');
-        $this->app['config']->set('user_storage.cpanel.api_token', 'unused-test-token');
-        $this->app['config']->set('user_storage.cpanel.domain', 'example.test');
-        $cpanel = new \App\Services\CpanelWebDiskService();
-        $this->assertFalse($cpanel->isConfigured());
-        $this->app['config']->set('user_storage.driver', 'cpanel');
-        $this->assertTrue($cpanel->isConfigured());
-    }
-
     public function test_native_profiles_keep_existing_paths()
     {
         $this->assertSame('enco-cloud/users/user-1', $this->drive->profile($this->user)->web_disk_directory);
@@ -596,16 +442,6 @@ class StorageDavTest extends TestCase
         $this->assertDirectoryExists($offline . '/Keep');
     }
 
-    public function test_auto_initialization_leaves_cpanel_profiles_unchanged()
-    {
-        $this->app['config']->set('user_storage.driver', 'cpanel');
-        $other = new User();
-        $other->id = 46;
-        $other->name = 'Legacy User';
-        $this->assertNull($this->drive->ensurePersonalFolderOnAccess($other));
-        $this->assertFalse(\App\Models\UserStorageProfile::where('user_id', 46)->exists());
-    }
-
     public function test_own_folder_status_does_not_create_and_initialization_is_idempotent()
     {
         $this->app['config']->set('user_storage.personal_directory', 'user');
@@ -706,28 +542,10 @@ class StorageDavTest extends TestCase
         $this->assertNotContains('enco-cloud', $names);
         $this->assertFalse($media->can($admin, 'user/Heshan-1/secret.txt', 'view'));
         $media->grant($admin, $this->user, '', ['edit' => true, 'delete' => true]);
-        $this->assertSame(403, $this->dav('GET', 'Encore%20Media/user/Heshan-1/secret.txt')->getStatusCode());
-        $this->assertSame(403, $this->dav('DELETE', 'Encore%20Media/user')->getStatusCode());
-        $this->assertSame(403, $this->dav('MKCOL', 'Encore%20Media/enco-cloud/new')->getStatusCode());
-        $this->assertSame(200, $this->dav('GET', 'My%20Drive/secret.txt')->getStatusCode());
+        $this->assertFalse($media->can($this->user, 'user/Heshan-1/secret.txt', 'view'));
+        $this->assertFileExists($this->drive->root($this->user) . '/secret.txt');
         $this->expectException(\RuntimeException::class);
         $media->grant($admin, $this->user, 'user', ['edit' => true, 'delete' => true]);
-    }
-
-    public function test_folder_copy_through_dav_preserves_nested_files_and_empty_folders()
-    {
-        $this->assertSame(201, $this->dav('MKCOL', 'My%20Drive/source')->getStatusCode());
-        $this->assertSame(201, $this->dav('MKCOL', 'My%20Drive/source/empty')->getStatusCode());
-        $this->assertSame(201, $this->dav('PUT', 'My%20Drive/source/child.txt', 'child')->getStatusCode());
-        $response = $this->dav('COPY', 'My%20Drive/source', '', [
-            'Destination' => 'https://storage.example/dav/My%20Drive/duplicate', 'Depth' => 'infinity',
-        ]);
-        $this->assertSame(201, $response->getStatusCode(), $this->body($response));
-        $root = $this->drive->root($this->user);
-        $this->assertSame('child', file_get_contents($root . '/duplicate/child.txt'));
-        $this->assertDirectoryExists($root . '/duplicate/empty');
-        $this->assertSame('child', file_get_contents($root . '/source/child.txt'));
-        $this->assertTrue(UserStorageItem::where('owner_id', 1)->where('relative_path', 'duplicate/child.txt')->exists());
     }
 
     public function test_personal_folder_lifecycle_preserves_nested_content()
@@ -818,47 +636,84 @@ class StorageDavTest extends TestCase
         $this->assertSame($file, $this->drive->absolutePath($this->user, 'retained.txt'));
     }
 
-    private function nativeWebDisk(): NativeWebDiskService
-    {
-        return new NativeWebDiskService($this->drive);
-    }
-
-    private function webDiskRequest(string $username, string $password, string $scheme = 'https')
-    {
-        // Each request is fresh, as it would be from Windows or macOS.
-        $request = Request::create($scheme . '://example.test/dav/', 'PROPFIND');
-        $request->headers->set('Authorization', 'Basic ' . base64_encode($username . ':' . $password));
-        return (new AuthenticateStorageDav())->handle($request, function ($request) {
-            return response((string) $request->user()->id);
-        });
-    }
-
-    private function nativeLoginUser()
+    private function webDiskTestUser()
     {
         $this->database->table('users')->insert(['id' => 1, 'email' => 'user@example.test',
             'password' => $this->app['hash']->make('website-password'), 'active' => 1]);
         return $this->user;
     }
 
-    public function test_encoredisk_disabled_preserves_native_credentials_and_files()
+    public function test_disabled_webuzo_provider_does_not_create_a_local_account()
     {
-        $this->app['config']->set('user_storage.webdisk_provider', 'encoredisk');
-        $this->app['config']->set('user_storage.encoredisk.enabled', false);
-        $user = $this->nativeLoginUser();
-        $service = new DualWebDiskService($this->nativeWebDisk(), new EncorediskService(), $this->drive);
+        $user = $this->webDiskTestUser();
+        $service = new EncorediskAccountService(new EncorediskService(), $this->drive);
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('disabled');
+        $service->provision($user, 'ecuser1', 'desktop-password-one', 'read_write');
+    }
+
+    public function test_webuzo_only_provision_and_revoke_without_local_credentials_or_file_loss()
+    {
+        $user = $this->webDiskTestUser();
+        $this->app['config']->set('user_storage.encoredisk.enabled', true);
+        $this->app['config']->set('user_storage.encoredisk.username_format', 'qualified');
+        $this->app['config']->set('user_storage.encoredisk.domain', 'encr.co');
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $this->app['config']->set('user_storage.encoredisk.allow_write', false);
+        $this->app->instance('cache', new Repository(new ArrayStore()));
+        $this->drive->profile($user)->update(['web_disk_directory' => 'user/Kasun-1']);
+        $remote = $this->getMockBuilder(EncorediskService::class)->onlyMethods(['assertReady', 'fingerprint', 'homeDirectory', 'findAccount', 'createAccount', 'assertAccount', 'verifyLogin', 'deleteAccount'])->getMock();
+        $remote->method('fingerprint')->willReturn(str_repeat('a', 64));
+        $remote->method('homeDirectory')->willReturn('Encore_Storage/user/Kasun-1');
+        $account = ['account' => 'ecuser1@encr.co', 'homedir' => 'Encore_Storage/user/Kasun-1', 'permission' => 'read_only'];
+        $remote->method('findAccount')->willReturnOnConsecutiveCalls(null, null, $account, $account, null);
+        $remote->expects($this->once())->method('createAccount')->with('ecuser1', 'desktop-password-one', $account['homedir'], 'read_only');
+        $remote->expects($this->once())->method('verifyLogin')->with('ecuser1@encr.co', 'desktop-password-one');
+        $remote->expects($this->once())->method('deleteAccount')->with('ecuser1@encr.co');
+        $service = new EncorediskAccountService($remote, $this->drive);
         $result = $service->provision($user, 'ecuser1', 'desktop-password-one', 'read_write');
-        $this->assertTrue($result['profile']->hasNativeWebDiskAccount());
-        $this->assertFalse($result['profile']->hasManagedEncorediskAccount());
-        $this->assertSame(200, $this->webDiskRequest('ecuser1', $result['password'])->getStatusCode());
-        $service->reset($user, 'desktop-password-two');
-        $this->assertSame(200, $this->webDiskRequest('ecuser1', 'desktop-password-two')->getStatusCode());
-        $service->revoke($user);
-        $this->assertFalse($result['profile']->fresh()->hasNativeWebDiskAccount());
+        $this->assertTrue($result['remote_ready']);
+        $this->assertTrue($result['profile']->web_disk_enabled);
+        $this->assertSame('active', $result['profile']->encoredisk_state);
+        $this->assertSame('read_only', $result['profile']->encoredisk_access);
+        $this->assertFalse($this->database->schema()->hasColumn('user_storage_profiles', 'web_disk_password_hash'));
+        $path = $this->temporary . '/user/Kasun-1/keep.txt';
+        file_put_contents($path, 'keep');
+        $revoked = $service->revoke($user);
+        $this->assertFalse($revoked['profile']->hasManagedEncorediskAccount());
+        $this->assertFalse($revoked['profile']->web_disk_enabled);
+        $this->assertSame('keep', file_get_contents($path));
+        $this->assertSame('enabled', $revoked['profile']->status);
+        $this->assertTrue($this->app['hash']->check('website-password', User::find(1)->getAuthPassword()));
+    }
+
+    public function test_failed_remote_creation_never_issues_credentials_or_enables_login()
+    {
+        $user = $this->webDiskTestUser();
+        $this->app['config']->set('user_storage.encoredisk.username_format', 'qualified');
+        $this->app['config']->set('user_storage.encoredisk.domain', 'encr.co');
+        $this->app['config']->set('user_storage.personal_directory', 'user');
+        $this->app['config']->set('user_storage.encore_media_directory', '.');
+        $this->app->instance('cache', new Repository(new ArrayStore()));
+        $this->drive->profile($user)->update(['web_disk_directory' => 'user/Kasun-1']);
+        $remote = $this->getMockBuilder(EncorediskService::class)->onlyMethods(['assertReady', 'fingerprint', 'homeDirectory', 'findAccount', 'createAccount'])->getMock();
+        $remote->method('fingerprint')->willReturn(str_repeat('a', 64));
+        $remote->method('homeDirectory')->willReturn('Encore_Storage/user/Kasun-1');
+        $remote->method('findAccount')->willReturn(null);
+        $remote->expects($this->once())->method('createAccount')->willThrowException(new \RuntimeException('Test remote timeout'));
+        $service = new EncorediskAccountService($remote, $this->drive);
+        $result = $service->provision($user, 'ecuser1', 'desktop-password-one', 'read_only');
+        $this->assertArrayHasKey('remote_warning', $result);
+        $this->assertArrayNotHasKey('password', $result);
+        $this->assertFalse($result['profile']->web_disk_enabled);
+        $this->assertSame('create_error', $result['profile']->encoredisk_state);
+        $this->assertTrue($result['profile']->hasManagedEncorediskAccount());
+        $this->assertSame('enabled', $result['profile']->status);
     }
 
     public function test_encoredisk_requires_verified_mappings_and_defaults_to_read_only()
     {
-        $this->app['config']->set('user_storage.webdisk_provider', 'encoredisk');
         $this->app['config']->set('user_storage.encoredisk.enabled', true);
         $this->app['config']->set('user_storage.encoredisk.api_key', 'test-key-not-live');
         $this->app['config']->set('user_storage.encoredisk.host', 'https://server.encr.co');
@@ -876,43 +731,8 @@ class StorageDavTest extends TestCase
         $this->assertSame('read_only', $service->usableAccess('read_only'));
     }
 
-    public function test_dual_provision_confirms_same_password_and_revokes_without_removing_files()
-    {
-        $user = $this->nativeLoginUser();
-        $this->app['config']->set('user_storage.webdisk_provider', 'encoredisk');
-        $this->app['config']->set('user_storage.encoredisk.enabled', true);
-        $this->app['config']->set('user_storage.encoredisk.username_format', 'qualified');
-        $this->app['config']->set('user_storage.personal_directory', 'user');
-        $this->app['config']->set('user_storage.encore_media_directory', '.');
-        $this->app['config']->set('user_storage.encoredisk.allow_write', false);
-        $this->app->instance('cache', new Repository(new ArrayStore()));
-        $this->drive->profile($user)->update(['web_disk_directory' => 'user/Kasun-1']);
-        $remote = $this->getMockBuilder(EncorediskService::class)->onlyMethods(['assertReady', 'fingerprint', 'homeDirectory', 'findAccount', 'createAccount', 'assertAccount', 'verifyLogin', 'deleteAccount'])->getMock();
-        $remote->method('fingerprint')->willReturn(str_repeat('a', 64));
-        $remote->method('homeDirectory')->willReturn('Encore_Storage/user/Kasun-1');
-        $account = ['account' => 'ecuser1@encr.co', 'homedir' => 'Encore_Storage/user/Kasun-1', 'permission' => 'read_only'];
-        $remote->method('findAccount')->willReturnOnConsecutiveCalls(null, null, $account, $account, null);
-        $remote->expects($this->once())->method('createAccount')->with('ecuser1', 'desktop-password-one', $account['homedir'], 'read_only');
-        $remote->expects($this->once())->method('verifyLogin')->with('ecuser1@encr.co', 'desktop-password-one');
-        $remote->expects($this->once())->method('deleteAccount')->with('ecuser1@encr.co');
-        $this->app['config']->set('user_storage.encoredisk.domain', 'encr.co');
-        $service = new DualWebDiskService($this->nativeWebDisk(), $remote, $this->drive);
-        $result = $service->provision($user, 'ecuser1', 'desktop-password-one', 'read_write');
-        $this->assertTrue($result['remote_ready']);
-        $this->assertSame('active', $result['profile']->encoredisk_state);
-        $this->assertSame('read_only', $result['profile']->encoredisk_access);
-        $this->assertSame(200, $this->webDiskRequest('ecuser1', $result['password'])->getStatusCode());
-        $path = $this->temporary . '/user/Kasun-1/keep.txt';
-        file_put_contents($path, 'keep');
-        $revoked = $service->revoke($user);
-        $this->assertFalse($revoked['profile']->hasManagedEncorediskAccount());
-        $this->assertFalse($revoked['profile']->hasNativeWebDiskAccount());
-        $this->assertSame('keep', file_get_contents($path));
-    }
-
     public function test_encoredisk_api_test_uses_https_and_does_not_call_account_operations()
     {
-        $this->app['config']->set('user_storage.webdisk_provider', 'encoredisk');
         $this->app['config']->set('user_storage.encoredisk.api_key', 'test-key-not-live');
         $this->app['config']->set('user_storage.encoredisk.host', 'https://server.encr.co');
         $this->app['config']->set('user_storage.encoredisk.api_port', 2003);
@@ -931,287 +751,17 @@ class StorageDavTest extends TestCase
         $http->assertSentCount(1);
     }
 
-    public function test_web_disk_provision_initializes_missing_personal_folder_and_keeps_existing_files()
-    {
-        $user = $this->nativeLoginUser();
-        $this->app['config']->set('user_storage.personal_directory', 'user');
-        $this->app['config']->set('user_storage.encore_media_directory', '.');
-        $this->drive->profile($user)->update(['web_disk_directory' => 'user/Kasun-1']);
-        $path = $this->temporary . '/user/Kasun-1';
-        $this->assertSame(401, $this->webDiskRequest('user@example.test', 'website-password')->getStatusCode());
-        $this->assertFileDoesNotExist($path);
-
-        $result = $this->nativeWebDisk()->provision($user, 'Kasun-1', null, 'read_write');
-        $this->assertDirectoryExists($path . '/.uploads');
-        $this->assertSame('kasun-1', $result['profile']->web_disk_username);
-        $this->assertNotSame($result['password'], $result['profile']->web_disk_password_hash);
-        $this->assertArrayNotHasKey('web_disk_password_hash', $result['profile']->toArray());
-        $this->assertSame(200, $this->webDiskRequest('KASUN-1', $result['password'])->getStatusCode());
-        $this->assertNotNull($result['profile']->fresh()->web_disk_last_connected_at);
-        file_put_contents($path . '/keep.txt', 'keep');
-        $this->nativeWebDisk()->revoke($user);
-        $this->assertSame('keep', file_get_contents($path . '/keep.txt'));
-        $this->assertSame('enabled', $result['profile']->fresh()->status);
-        $this->assertSame('user/Kasun-1', $result['profile']->fresh()->web_disk_directory);
-    }
-
-    public function test_authentication_requires_https_active_user_and_enabled_profile()
-    {
-        $user = $this->nativeLoginUser();
-        $service = $this->nativeWebDisk();
-        $result = $service->provision($user, 'ecuser1', 'desktop-strong-password', 'read_write');
-        $middleware = new AuthenticateStorageDav();
-        $request = Request::create('https://example.test/dav/', 'PROPFIND');
-        $this->assertSame(401, $middleware->handle($request, function () { return response('ok'); })->getStatusCode());
-        $this->assertSame(401, $this->webDiskRequest('user@example.test', 'website-password')->getStatusCode());
-        $this->assertSame(200, $this->webDiskRequest('ecuser1', $result['password'])->getStatusCode());
-        $this->assertSame(403, $this->webDiskRequest('ecuser1', $result['password'], 'http')->getStatusCode());
-        $result['profile']->update(['status' => 'suspended']);
-        $this->assertSame(403, $this->webDiskRequest('ecuser1', $result['password'])->getStatusCode());
-        $result['profile']->update(['status' => 'enabled']);
-        $this->database->table('users')->where('id', 1)->update(['active' => false]);
-        $this->assertSame(401, $this->webDiskRequest('ecuser1', $result['password'])->getStatusCode());
-    }
-
-    public function test_reset_and_revocation_do_not_allow_website_password_fallback()
-    {
-        $user = $this->nativeLoginUser();
-        $service = $this->nativeWebDisk();
-        $account = $service->provision($user, 'ecuser1', 'desktop-password-one', 'read_write');
-        $profile = $account['profile'];
-        $this->assertSame(200, $this->webDiskRequest('ecuser1', 'desktop-password-one')->getStatusCode());
-        $service->reset($user, 'desktop-password-two');
-        $this->assertSame(401, $this->webDiskRequest('ecuser1', 'desktop-password-one')->getStatusCode());
-        $this->assertSame(200, $this->webDiskRequest('ecuser1', 'desktop-password-two')->getStatusCode());
-        $service->revoke($user);
-        $this->assertSame(401, $this->webDiskRequest('ecuser1', 'desktop-password-two')->getStatusCode());
-        $this->assertSame(401, $this->webDiskRequest('user@example.test', 'website-password')->getStatusCode());
-        $this->assertTrue($this->app['hash']->check('website-password', User::find(1)->getAuthPassword()));
-        $this->assertSame('enabled', $profile->fresh()->status);
-        $this->assertNull($profile->fresh()->web_disk_password_hash);
-        $this->assertFalse($profile->fresh()->web_disk_enabled);
-        $this->assertSame('ecuser1', $profile->fresh()->web_disk_login_key);
-        $replacement = $service->provision($user, 'ecuser1', null, 'read_only');
-        $this->assertSame(200, $this->webDiskRequest('ecuser1', $replacement['password'])->getStatusCode());
-        $this->assertSame('read_only', $profile->fresh()->web_disk_access);
-    }
-
-    public function test_duplicate_native_usernames_are_rejected_even_after_revocation()
-    {
-        $user = $this->nativeLoginUser();
-        $service = $this->nativeWebDisk();
-        $service->provision($user, 'Unique-Name', null, 'read_write');
-        $service->revoke($user);
-        $other = new User();
-        $other->id = 2;
-        $other->active = 1;
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('already in use');
-        $service->provision($other, 'UNIQUE-NAME', null, 'read_write');
-    }
-
-    public function test_legacy_cpanel_flag_does_not_grant_native_access()
-    {
-        $user = $this->nativeLoginUser();
-        $this->drive->profile($user)->update(['web_disk_enabled' => true, 'web_disk_username' => 'legacy']);
-        $this->assertSame(401, $this->webDiskRequest('legacy', 'website-password')->getStatusCode());
-        $this->assertSame(401, $this->webDiskRequest('user@example.test', 'website-password')->getStatusCode());
-        $this->assertFalse($this->drive->profile($user)->hasNativeWebDiskAccount());
-    }
-
-    public function test_native_read_only_disk_cannot_write_to_media_even_with_edit_grant()
-    {
-        $this->grant(true, true);
-        $this->drive->profile($this->user)->update(['web_disk_access' => 'read_only']);
-        $path = 'Encore%20Media/Design/Approved/logo.txt';
-        $this->assertSame(200, $this->dav('GET', $path)->getStatusCode());
-        foreach (['PUT', 'DELETE', 'LOCK'] as $method) {
-            $this->assertSame(403, $this->dav($method, $path, 'denied')->getStatusCode(), $method);
-        }
-        $this->assertSame('shared logo', file_get_contents($this->mediaRoot . '/Design/Approved/logo.txt'));
-    }
-
-    public function test_personal_storage_and_locks_are_isolated_between_users()
-    {
-        $this->dav('PUT', 'My%20Drive/private.txt', 'user one');
-        $xml = '<d:lockinfo xmlns:d="DAV:"><d:lockscope><d:exclusive/></d:lockscope><d:locktype><d:write/></d:locktype></d:lockinfo>';
-        $this->assertSame(200, $this->dav('LOCK', 'My%20Drive/private.txt', $xml)->getStatusCode());
-        $this->user = new User();
-        $this->user->id = 2;
-        $this->assertSame(404, $this->dav('GET', 'My%20Drive/private.txt')->getStatusCode());
-        $this->assertSame(201, $this->dav('PUT', 'My%20Drive/private.txt', 'user two')->getStatusCode());
-        $this->assertSame('user two', $this->body($this->dav('GET', 'My%20Drive/private.txt')));
-    }
-
-    public function test_shared_media_locks_apply_across_users()
-    {
-        $grant = $this->grant(true, true);
-        $copy = $grant->replicate(); $copy->user_id = 2; $copy->save();
-        $xml = '<d:lockinfo xmlns:d="DAV:"><d:lockscope><d:exclusive/></d:lockscope><d:locktype><d:write/></d:locktype></d:lockinfo>';
-        $this->assertSame(200, $this->dav('LOCK', 'Encore%20Media/Design/Approved/logo.txt', $xml)->getStatusCode());
-        $this->user = new User(); $this->user->id = 2;
-        $this->assertSame(423, $this->dav('PUT', 'Encore%20Media/Design/Approved/logo.txt', 'conflict')->getStatusCode());
-    }
-
-    public function test_read_only_personal_storage_and_copy_limits()
-    {
-        $this->dav('PUT', 'My%20Drive/source.txt', 'source');
-        $this->assertSame(201, $this->dav('COPY', 'My%20Drive/source.txt', '',
-            ['Destination' => 'https://storage.example/dav/My%20Drive/copy.txt'])->getStatusCode());
-        $this->assertSame('source', $this->body($this->dav('GET', 'My%20Drive/copy.txt')));
-        $this->drive->profile($this->user)->update(['web_disk_access' => 'read_only']);
-        foreach (['PUT', 'DELETE', 'LOCK'] as $method) {
-            $this->assertSame(403, $this->dav($method, 'My%20Drive/source.txt', 'denied')->getStatusCode());
-        }
-    }
-
-    public function test_media_folder_move_updates_existing_share_paths()
-    {
-        $this->grant(true, true)->update(['relative_path' => 'Design', 'path_hash' => hash('sha256', 'Design')]);
-        $other = EncoreMediaPermission::create(['user_id' => 2, 'relative_path' => 'Design/Approved',
-            'path_hash' => hash('sha256', 'Design/Approved'), 'can_view' => true, 'granted_by' => 99, 'active' => true]);
-        $response = $this->dav('MOVE', 'Encore%20Media/Design/Approved', '',
-            ['Destination' => 'https://storage.example/dav/Encore%20Media/Design/Released']);
-        $this->assertSame(201, $response->getStatusCode(), $this->body($response));
-        $this->assertSame('Design/Released', $other->fresh()->relative_path);
-        $this->user = new User(); $this->user->id = 2;
-        $this->assertSame(200, $this->dav('GET', 'Encore%20Media/Design/Released/logo.txt')->getStatusCode());
-    }
-
     public function test_nested_personal_folder_rename_preserves_descendant_ids()
     {
-        $this->assertSame(201, $this->dav('MKCOL', 'My%20Drive/folder')->getStatusCode());
-        $this->dav('PUT', 'My%20Drive/folder/file.txt', 'child');
+        $folder = $this->drive->createFolder($this->user, 'folder');
+        $child = $this->drive->createFolder($this->user, 'child', $folder);
+        file_put_contents($this->drive->absolutePath($this->user, 'folder/file.txt'), 'child');
+        $this->drive->syncTree($this->user);
         $id = UserStorageItem::where('relative_path', 'folder/file.txt')->value('id');
-        $this->assertSame(201, $this->dav('MOVE', 'My%20Drive/folder', '',
-            ['Destination' => 'https://storage.example/dav/My%20Drive/renamed'])->getStatusCode());
+        $renamed = $this->drive->rename($this->user, $folder, 'renamed');
         $this->assertSame('renamed/file.txt', UserStorageItem::find($id)->relative_path);
-        $this->assertSame(409, $this->dav('MOVE', 'My%20Drive/renamed', '',
-            ['Destination' => 'https://storage.example/dav/My%20Drive/renamed/child'])->getStatusCode());
-    }
-
-    public function test_personal_root_cannot_overlap_shared_media_or_escape_base()
-    {
-        $this->drive->profile($this->user)->update(['web_disk_directory' => 'media']);
-        $this->assertSame(403, $this->dav('GET', 'My%20Drive/Private/secret.txt')->getStatusCode());
-        $this->drive->profile($this->user)->update(['web_disk_directory' => '../outside']);
-        $this->assertSame(403, $this->dav('PROPFIND', 'My%20Drive/', '', ['Depth' => '1'])->getStatusCode());
-    }
-
-    public function test_media_delete_does_not_revoke_similarly_named_sibling_grants()
-    {
-        mkdir($this->mediaRoot . '/Design/Approved/a_b');
-        mkdir($this->mediaRoot . '/Design/Approved/aXb');
-        mkdir($this->mediaRoot . '/Design/Approved/aXb/child');
-        $this->grant(true, true);
-        $path = 'Design/Approved/aXb/child';
-        $other = EncoreMediaPermission::create(['user_id' => 2, 'relative_path' => $path,
-            'path_hash' => hash('sha256', $path), 'can_view' => true, 'granted_by' => 99, 'active' => true]);
-        $this->assertSame(204, $this->dav('DELETE', 'Encore%20Media/Design/Approved/a_b')->getStatusCode());
-        $this->assertTrue($other->fresh()->active);
-    }
-
-    public function test_blocked_extension_and_oversize_upload_do_not_leave_files()
-    {
-        $this->assertSame(403, $this->dav('PUT', 'My%20Drive/bad.exe', 'bad')->getStatusCode());
-        UserStorageSetting::first()->update(['max_upload_bytes' => 3]);
-        $this->assertSame(507, $this->dav('PUT', 'My%20Drive/big.txt', 'large')->getStatusCode());
-        $root = $this->drive->root($this->user);
-        $this->assertFileDoesNotExist($root . '/big.txt');
-        $this->assertCount(0, glob($root . '/.uploads/dav-*'));
-    }
-
-    public function test_disabled_endpoint_and_failed_login_throttle()
-    {
-        $middleware = new AuthenticateStorageDav();
-        $next = function () { return response('ok'); };
-        $request = Request::create('https://example.test/dav/', 'PROPFIND');
-        $request->headers->set('Authorization', 'Basic ' . base64_encode('unknown@example.test:wrong'));
-        for ($i = 0; $i < 10; $i++) {
-            $this->assertSame(401, $middleware->handle($request, $next)->getStatusCode());
-        }
-        $this->assertSame(429, $middleware->handle($request, $next)->getStatusCode());
-        $this->app['config']->set('user_storage.dav.enabled', false);
-        $this->assertSame(404, $middleware->handle($request, $next)->getStatusCode());
-    }
-
-    public function test_subdirectory_deployment_returns_correct_dav_hrefs()
-    {
-        $request = Request::create('https://example.test/ec/Encore-Cloud/dav/', 'PROPFIND', [], [], [], [
-            'SCRIPT_NAME' => '/ec/Encore-Cloud/index.php', 'SCRIPT_FILENAME' => '/var/www/ec/Encore-Cloud/index.php',
-            'PHP_SELF' => '/ec/Encore-Cloud/index.php',
-        ]);
-        $request->headers->set('Depth', '1');
-        $request->setUserResolver(function () { return $this->user; });
-        $response = (new StorageDavController())->handle($request, $this->drive, new EncoreMediaService());
-        $this->assertSame(207, $response->getStatusCode());
-        $this->assertStringContainsString('/ec/Encore-Cloud/dav/My%20Drive/', $this->body($response));
-    }
-
-    public function test_dav_routes_match_unusual_verbs_without_browser_session_middleware()
-    {
-        $router = new \Illuminate\Routing\Router($this->app['events'], $this->app);
-        $this->app->instance('router', $router);
-        Facade::clearResolvedInstance('router');
-        require dirname(__DIR__, 2) . '/routes/dav.php';
-        foreach (['PROPFIND', 'PUT', 'MOVE', 'LOCK', 'UNLOCK', 'OPTIONS'] as $verb) {
-            $route = $router->getRoutes()->match(Request::create('/dav/Encore%20Media/file.txt', $verb));
-            $this->assertSame('storage.dav', $route->getName());
-            $this->assertContains(AuthenticateStorageDav::class, $route->middleware());
-            $this->assertNotContains('web', $route->middleware());
-        }
-    }
-
-    public function test_dav_reports_personal_quota_at_root_and_my_drive_only()
-    {
-        $this->grant();
-        $this->drive->profile($this->user)->update(['quota_bytes' => 15000, 'used_bytes' => 4000]);
-        $xml = '<d:propfind xmlns:d="DAV:"><d:prop><d:quota-used-bytes/><d:quota-available-bytes/></d:prop></d:propfind>';
-        foreach (['', 'My%20Drive/'] as $path) {
-            $response = $this->dav('PROPFIND', $path, $xml, ['Depth' => '0', 'Content-Type' => 'application/xml']);
-            $this->assertSame(207, $response->getStatusCode());
-            $body = $this->body($response);
-            $this->assertStringContainsString('<d:quota-used-bytes>4000</d:quota-used-bytes>', $body);
-            $this->assertStringContainsString('<d:quota-available-bytes>11000</d:quota-available-bytes>', $body);
-        }
-        $response = $this->dav('PROPFIND', 'Encore%20Media/', $xml, ['Depth' => '0', 'Content-Type' => 'application/xml']);
-        $this->assertStringContainsString('404 Not Found', $this->body($response));
-        $this->drive->profile($this->user)->update(['quota_bytes' => 1000]);
-        $this->assertSame([4000, 0], $this->storage()->personalQuota());
-        $this->user = new User(); $this->user->id = 2;
-        $this->drive->profile($this->user)->update(['quota_bytes' => 8000, 'used_bytes' => 2000]);
-        $this->assertSame([2000, 6000], $this->storage()->personalQuota());
-    }
-
-    public function test_browser_navigation_redirects_to_regular_cloud_only_for_html_dav_root()
-    {
-        $middleware = new AuthenticateStorageDav();
-        $next = function () { return response('ok'); };
-        $headers = ['HTTP_SEC_FETCH_MODE' => 'navigate', 'HTTP_ACCEPT' => 'text/html'];
-        $request = Request::create('https://example.test/dav/', 'GET', [], [], [], $headers);
-        $response = $middleware->handle($request, $next);
-        $this->assertSame(302, $response->getStatusCode());
-        $this->assertSame('/user-storage', $response->headers->get('Location'));
-        foreach ([
-            Request::create('https://example.test/dav/', 'PROPFIND', [], [], [], $headers),
-            Request::create('https://example.test/dav/My%20Drive/file.pdf', 'GET', [], [], [], $headers),
-            Request::create('https://example.test/dav/', 'GET'),
-        ] as $request) {
-            $this->assertSame(401, $middleware->handle($request, $next)->getStatusCode());
-        }
-    }
-
-    public function test_legacy_web_disk_browser_routes_no_longer_accept_credentials_or_file_operations()
-    {
-        $router = new \Illuminate\Routing\Router($this->app['events'], $this->app);
-        $this->app->instance('router', $router);
-        Facade::clearResolvedInstance('router');
-        require dirname(__DIR__, 2) . '/routes/web-disk.php';
-        $routes = $router->getRoutes();
-        $this->assertSame('web-disk.index', $routes->match(Request::create('/web-disk', 'GET'))->getName());
-        foreach (['login', 'logout', 'listing', 'action', 'upload', 'download', 'preview'] as $name) {
-            $this->assertNull($routes->getByName('web-disk.' . $name));
-        }
+        $this->expectException(\RuntimeException::class);
+        $this->drive->move($this->user, $renamed, $child->fresh());
     }
 
     private function recipientHistoryRequest(): Request

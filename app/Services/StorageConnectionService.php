@@ -132,10 +132,9 @@ class StorageConnectionService
         }
         $this->add($checks, 'encore_media', 'Encore Media directory', $mediaState, $mediaMessage);
 
-        $davEnabled = (bool) config('user_storage.dav.enabled');
-        $davInstalled = class_exists(\Sabre\DAV\Server::class);
-        $this->add($checks, 'webdav', 'WebDAV dependency', !$davEnabled ? 'skipped' : ($davInstalled ? 'pass' : 'fail'),
-            !$davEnabled ? 'WebDAV is disabled.' : ($davInstalled ? 'SabreDAV is installed. This does not establish remote filesystem connectivity.' : 'Install the required SabreDAV Composer package.'));
+        $provider = app(EncorediskService::class);
+        $this->add($checks, 'web_disk_provider', 'Webuzo provisioning', $provider->ready() ? 'pass' : 'warning',
+            $provider->ready() ? 'Webuzo provisioning is configured. Test the API separately.' : 'Webuzo provisioning is disabled or requires verified API configuration; website storage remains independent.');
 
         return [
             'filesystem_connected' => $root !== null && $readable,

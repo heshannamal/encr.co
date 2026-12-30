@@ -1,12 +1,8 @@
 <?php
 
 return [
-    // Native storage needs only a local filesystem. Retain cPanel for legacy deployments.
-    'driver' => env('USER_STORAGE_DRIVER',
-        env('CPANEL_HOST') && env('CPANEL_USERNAME') && env('CPANEL_API_TOKEN') && env('CPANEL_WEBDISK_DOMAIN')
-            ? 'cpanel' : 'native'),
-    // Desktop provider is independent of the native filesystem and /dav endpoint.
-    'webdisk_provider' => env('WEBDISK_PROVIDER', 'native'),
+    // Website file operations use the mounted filesystem; Webuzo owns desktop accounts.
+    'driver' => 'native',
     'encoredisk' => [
         'host' => env('ENCOREDISK_HOST', 'https://server.encr.co'),
         'port' => (int) env('ENCOREDISK_PORT', 2006),
@@ -30,10 +26,6 @@ return [
     ],
     // Empty uses the configured application URL (useful for local WAMP).
     'share_url' => env('USER_STORAGE_SHARE_URL', env('APP_URL', 'http://localhost')),
-    'dav' => [
-        'enabled' => env('USER_STORAGE_DAV_ENABLED', false),
-        'allow_http' => env('USER_STORAGE_DAV_ALLOW_HTTP', false),
-    ],
     'default_quota_bytes' => (int) env('USER_STORAGE_DEFAULT_QUOTA_BYTES', 15 * 1024 * 1024 * 1024),
     'max_upload_bytes' => (int) env('USER_STORAGE_MAX_UPLOAD_BYTES', 5 * 1024 * 1024 * 1024),
     // Keep requests below common hosting/proxy limits. PHP limits are also applied.
@@ -51,14 +43,4 @@ return [
     // Shared media library relative to local_root_path (or an absolute path).
     'encore_media_directory' => env('USER_STORAGE_ENCORE_MEDIA_DIRECTORY', 'EncoreStorage/Encore Media'),
     'encore_media_admin_user_id' => (int) env('USER_STORAGE_ENCORE_MEDIA_ADMIN_ID', 1),
-
-    'cpanel' => [
-        'host' => env('CPANEL_HOST'),
-        'port' => (int) env('CPANEL_PORT', 2083),
-        'username' => env('CPANEL_USERNAME'),
-        'api_token' => env('CPANEL_API_TOKEN'),
-        'domain' => env('CPANEL_WEBDISK_DOMAIN'),
-        'verify_ssl' => env('CPANEL_VERIFY_SSL', true),
-        'timeout' => (int) env('CPANEL_API_TIMEOUT', 30),
-    ],
 ];
