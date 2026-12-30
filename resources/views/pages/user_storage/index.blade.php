@@ -1160,12 +1160,6 @@
         </div>
 
         <div class="cloud-content">
-            @if (session('success'))
-                <div class="cloud-alert success">{{ session('success') }}</div>
-            @endif
-            @if (session('error'))
-                <div class="cloud-alert error">{{ session('error') }}</div>
-            @endif
             @if (!empty($storageError))
                 <div class="cloud-alert error">{{ $storageError }}</div>
             @endif
