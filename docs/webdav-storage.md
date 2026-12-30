@@ -1,71 +1,53 @@
-# Encore Cloud desktop storage
+# Encore Cloud storage and Webuzo Web Disk
 
-The `/dav/` endpoint presents one virtual drive:
+Encore Cloud uses the local mounted filesystem for the browser's My Drive, storage quotas, uploads, file index, shares, trash and Encore Media permissions. Webuzo is the only desktop Web Disk provider. Laravel no longer serves a custom DAV endpoint, has no desktop password authentication, and does not create cPanel accounts.
 
-```
-My Drive/       Current user's personal storage
-Encore Media/  Only media folders granted to this user (plus navigable ancestors)
-```
+## Configuration
 
-On native storage, connect with a **dedicated Web Disk username and password** created in Storage Management. Normal EC website credentials are no longer accepted by native `/dav/`. Legacy cPanel deployments retain their previous authentication behavior and accounts. This endpoint reads the existing `encore_media_permissions` records on every request: inactive/expired grants disappear, edit permits upload/replacement, and delete is checked separately. A media move requires edit and delete on the source and edit on the destination. A native read-only Web Disk account cannot modify either mount, even with a media edit grant. Website permissions are unchanged. Inactive users, suspended/disabled profiles, and users without `view file storage` cannot connect (the website's user-1 administrative exception is retained).
+```dotenv
+# Encore Cloud filesystem
+USER_STORAGE_DEFAULT_QUOTA_BYTES=16106127360
+USER_STORAGE_MAX_UPLOAD_BYTES=5368709120
+USER_STORAGE_UPLOAD_CHUNK_BYTES=5242880
+USER_STORAGE_BASE_DIRECTORY=enco-cloud
+USER_STORAGE_LOCAL_ROOT_PATH=/home/encrec/Encore_Storage
+USER_STORAGE_PERSONAL_DIRECTORY=user
+USER_STORAGE_ENCORE_MEDIA_DIRECTORY=.
+USER_STORAGE_ENCORE_MEDIA_ADMIN_ID=1
+USER_STORAGE_SHARE_URL=https://encr.co
 
-## Deploy
-
-1. Install the committed Composer lock file, including `sabre/dav` 4.7.1 and its dependencies. The current project declares Laravel 8 and PHP ^8.3. Install with the server's PHP runtime and check any locked dependency constraints; a previous environment used `composer install --ignore-platform-req=php` for legacy PHP 8.4 dependency conflicts, which is not a claim of full compatibility. This feature does not change Composer dependencies or platform requirements.
-2. Back up the database and apply the existing storage migrations if needed. For an existing native deployment, pull the new code and apply the credential migration before reopening the site and DAV endpoint:
-
-   ```sh
-   php artisan migrate --path=database/migrations/2026_12_28_200000_add_native_web_disk_credentials_to_storage_profiles.php --force
-   ```
-
-   The migration adds four nullable columns and a unique index to `user_storage_profiles`; it does not delete or relocate files, profiles or permissions. Do not blindly migrate unrelated pending features.
-3. Deploy Laravel on the server that can access the storage filesystem, or mount that filesystem securely. Keep the existing working native paths in `.env`. A Linux server path in `.env` does not mount it on Windows/WAMP. For a shared storage root, the private personal directory and saved personal locations are excluded from Encore Media.
-4. Configure:
-
-   ```dotenv
-   USER_STORAGE_DRIVER=native
-   USER_STORAGE_DAV_ENABLED=true
-   USER_STORAGE_DAV_ALLOW_HTTP=false
-   # Example for Encore's existing bind mount; preserve your working paths:
-   USER_STORAGE_LOCAL_ROOT_PATH=/home/encrec/Encore_Storage
-   USER_STORAGE_PERSONAL_DIRECTORY=user
-   USER_STORAGE_ENCORE_MEDIA_DIRECTORY=.
-   ```
-
-5. Run `php artisan config:clear` and `php artisan route:clear`. Ensure PHP can write `storage/framework/webdav` and the actual storage directories. Keep PHP `display_errors=Off` and `log_errors=On`; printed dependency warnings corrupt DAV XML and file downloads. PHP 8.4 currently produces deprecations in legacy application dependencies.
-6. Serve the endpoint over HTTPS with a valid certificate. Forward the Authorization, Destination, Depth, If, Lock-Token, and Range headers, and permit OPTIONS, PROPFIND, PROPPATCH, GET, HEAD, PUT, MKCOL, DELETE, MOVE, COPY, LOCK, and UNLOCK. The root `.htaccess` excludes DAV from its trailing-slash redirect. Do not put this route inside Laravel's browser session/CSRF middleware.
-7. Set upload/request limits and timeouts on PHP, the web server, and any proxy for the desired maximum file size. DAV uploads stream to a temporary file; HTTP PUT is not a browser multipart/chunked upload session.
-8. In Storage → Storage Management → Users & Quotas, click Create Web Disk for the desired active user. Choose a unique username and read/write or read-only access. Leave the password blank to generate one, or supply a different password from the website password (12–72 printable ASCII characters). Copy the one-time displayed credentials and share them through a secure channel. An existing disabled/suspended storage profile must first be enabled. Reset generates or sets a new password; revoke disables only desktop access and preserves files/quota/website access.
-9. Connect to `https://YOUR_SITE/dav/`, including the deployment subdirectory if applicable, using the new Web Disk username and password. My Drive's Connect Desktop Drive dialog provides the address and connection instructions. In Windows File Explorer, use **This PC → Map network drive** and choose a drive letter. In macOS Finder use **Go → Connect to Server**. If WebClient is unavailable or unsuitable for large transfers, use a compatible WebDAV drive client. Existing native mappings using website credentials must be updated; clear saved old credentials and reconnect.
-
-The old `/web-disk` browser login is retired; it redirects to the regular Encore Cloud My Drive (normal employee sign-in). A top-level HTML browser visit to the native `/dav/` root also redirects there. Desktop WebDAV requests still authenticate independently using dedicated Web Disk credentials.
-
-No cPanel API credentials or new `.env` variables are required for native Web Disk accounts. Passwords are stored as hashes and are not retrievable. Reset/revoke take effect on subsequent requests, not on bytes already transferred.
-
-Only set `USER_STORAGE_DAV_ALLOW_HTTP=true` for an isolated local development environment with test credentials. Basic authentication must use TLS on a real network. DAV uses this deployment's configured database; it deliberately does not honor the browser's global `selected_db` cache. Multi-database deployments need separate host/configuration boundaries before enabling DAV.
-
-## Implemented behavior and limits
-
-- The DAV root and My Drive directories expose `DAV:quota-used-bytes` and `DAV:quota-available-bytes` from the signed-in user's storage profile, using the same usage snapshot as the dashboard. Remaining space is clamped to zero when usage exceeds the quota. Encore Media does not advertise the personal quota. Windows' built-in WebDAV redirector may still display local/cached disk capacity instead of these properties; the Explorer capacity bar is not authoritative. Check the Encore Cloud dashboard for the user's allowed size.
-
-- DAV listings, downloads, HEAD/ranges/ETags, file PUT/replacement, MKCOL, DELETE-to-trash, rename/move within a mount, file COPY, and persistent LOCK/UNLOCK.
-- Shared folder visibility and operations use `EncoreMediaService`. Permissions are not copied into cPanel and do not grant access through the old direct cPanel endpoint.
-- Personal writes update the existing file index, retain versions when enabled, enforce file-size/type/quota rules, and record activity. Staging requires physical quota headroom; a near-full drive can reject replacement even when the final file would fit.
-- Shared media writes use media permissions and file-size/type limits; personal quotas do not apply to the shared library. Shared media has no version history in the existing service. Deleted media uses its existing `.trash` behavior.
-- Mounted roots, hidden paths, symlinks, traversal, and transfers across My Drive/Encore Media are rejected. MOVE/COPY over an existing target is intentionally rejected before deleting anything. Folder COPY supports nested files and empty folders. Replace a file using PUT. Desktop programs that save by renaming a temporary file over an existing file may require downloading/editing/uploading instead. Office editing is not claimed as fully compatible.
-- Locks on shared media apply across users; personal locks are isolated by user. A local file gate serializes DAV requests and returns 503 with Retry-After when busy. This is a single-server implementation; multi-server deployments need shared locking. The existing browser and direct cPanel writers do not honor DAV locks, so simultaneous editing through those channels can conflict.
-- Revocation stops future requests; it cannot recall bytes already downloaded or an already-started response.
-- No migration of existing cPanel credentials, remote mounting, production configuration, or live hosting changes is performed by installing this code. Old profile flags do not automatically create native Web Disk credentials.
-
-## Verification
-
-Run the isolated suite on PHP 8.4:
-
-```powershell
-php -d error_reporting=22527 -d xdebug.mode=off vendor/phpunit/phpunit/phpunit tests/Feature/StorageDavTest.php --no-coverage
+# Webuzo Web Disk management
+ENCOREDISK_HOST=https://server.encr.co
+ENCOREDISK_USERNAME=encrec
+ENCOREDISK_API_KEY=YOUR_ROTATED_API_KEY
+ENCOREDISK_ENABLED=false
 ```
 
-It uses SQLite in memory and random temporary directories, not the project's live database. The suite also covers independent authentication, auto-initialization, hash visibility, duplicate usernames, password reset/revocation without website-password fallback, and read-only media access. After deployment, connect two test users through your actual Windows client; verify allowed and denied folders, upload, download, rename, delete/trash, locks, and immediate share revocation. Existing browser/direct cPanel access must also be reviewed when changing sharing policies.
+The filesystem driver is now always native. Remove USER_STORAGE_DRIVER, USER_STORAGE_DAV_ENABLED, USER_STORAGE_DAV_ALLOW_HTTP, WEBDISK_PROVIDER and any storage-only CPANEL_* variables. The base directory setting is retained for legacy profile mapping and must not be changed arbitrarily. Port 2006 is the desktop server in the supplied configuration; port 2003 is the account-management API. The ports, domain, timeout, verified API mappings and safety settings are maintained in `config/user_storage.php`. Only four Webuzo variables are read from the environment. The other former `ENCOREDISK_*` variables can be removed. Account management (including periodic reconciliation) is restricted to `APP_ENV=production` and the canonical `APP_URL=https://encr.co`. Keep Webuzo credentials out of local/test/dev deployments, and ensure cloned installations use their own application URL and environment. The existing Laravel `DB_DATABASE` setting also restricts account management to the configured application database, and the actual active database name remains part of the saved account fingerprint. No separate database-name environment variable is required. The connection-only API test remains available with provisioning disabled.
+
+## Upgrade
+
+1. Back up the database and put the website in maintenance mode. Keep all existing storage files and profiles. Check independently whether manually created Webuzo accounts need revocation; this migration never touches the remote server.
+2. Pull the new code. Import the provided SQL upgrade **or** apply the native credential, Encoredisk binding and retirement migrations in chronological order if they have not already been applied. The SQL also records the equivalent migration history. It can be used on installs that imported earlier SQL files without recording those migrations.
+3. Run `composer install` with the project's PHP version to remove the retired SabreDAV packages. Refresh Laravel config and route caches: `php artisan optimize:clear`, `php artisan config:cache`. The old custom desktop route is not registered. Old Laravel desktop password hashes are permanently removed. Existing Webuzo bindings and the website login are unchanged.
+4. Test website storage using Storage Management > System Health > Check Connection, and verify the filesystem and share features. Test the Webuzo API using the separate Test Webuzo API action.
+
+## Webuzo account operations
+
+1. Before enabling, obtain the actual installed Webuzo version's end-user account-operation contract. In the `encoredisk` section of `config/user_storage.php`, configure the `operations` PHP array with `list`, `create`, `password`, `permissions`, `delete`. Each mapping supplies `act`, `parameters` (verified field names to literal scalar values or `$username`, `$account`, `$domain`, `$password`, `$homedir`, `$permissions`, `$real_name`, `$alternate_email` placeholders), `success_path` and `success_value` (exact type and value). List requires a `data_path` pointing to the array of account rows. `account_fields` must map `account`, `homedir`, `permissions` to their verified row paths. `permissions` maps `read_only` and `read_write` to their distinct verified values. Set `username_format` to `local` or `qualified` and `home_format` to `absolute` or `home_relative` only according to observed server behavior. See the service's operation schema comments; no guessed API actions are supplied.
+2. On a disposable test account with dummy files, verify all five account operations, exact username/domain, the home directory mapping (inside `/home/encrec`), TLS, PROPFIND authentication and account deletion **without deleting files**. Verify server-side chroot, symlink handling, denial of other users' paths, and denial of internal EC directories/files such as `.uploads`, `.trash`, `.versions` and any other reserved items. Never set these flags based only on API login success. Set the PHP configuration entries `isolation_verified` and `delete_preserves_files` to `true` only after verification. For a direct read-write account, also verify server-enforced quotas, blocked extensions, safe write concurrency and filesystem/index compatibility; Laravel restrictions are not automatically enforced on port 2006. Keep the PHP configuration entry `allow_write` set to `false` unless those requirements are independently enforced. Website permissions are unchanged.
+3. Use Storage Management > System Health > Test Webuzo API or `/user-storage/admin/encoredisk/check` as user ID 1. The documented read-only API action is `domainmanage`; this does not establish whether account writes or Web Disk logins work. Webuzo documents CLI access at https://www.webuzo.com/docs/api/accessing-enduser-api-with-cli/ and authentication at https://webuzo.com/docs/api/enduser-authentication/.
+4. Only after verifying the mappings, production application identity, TLS, isolation, permission behavior, and account-only deletion, set ENCOREDISK_ENABLED=true and refresh config. Create Web Disk from Users & Quotas for an enabled user. Webuzo creates the account in the existing personal folder. The password is shown only after the account, home, permissions and remote login have been confirmed. It is never persisted in Laravel's database. If a remote operation fails, Laravel will not create a substitute login.
+
+This configuration-only refactor requires no new database migration. If transitioning from an earlier configured Webuzo installation, transfer only the already-verified API mappings and safety settings into the PHP configuration before refreshing the cache, so existing account bindings can still be managed. Existing manually created accounts are not automatically adopted. New accounts must have a unique username on the Webuzo server. Creation, password reset, permission changes and revocation use the Webuzo API exclusively. If creation is ambiguous, inspect the server, remove only an unconfirmed account you have verified belongs to this attempt, and retry Revoke to clear its binding. Never delete the assigned storage folder. Previously confirmed accounts can be revoked through the API; if this fails, the binding remains and a warning is visible.
+
+Use the Connect Desktop Drive dialog for the Webuzo URL and username, or map the same address in Windows This PC or macOS Finder. Direct Webuzo access is to a personal directory only; Laravel's file-sharing, Encore Media grants, blocked extensions, quota and trash/version rules do not automatically apply to it. Keep direct writes disabled unless the server enforces equivalent policies and prevents access to internal directories.
+
+Setting ENCOREDISK_ENABLED=false prevents new account creation/reset but does not automatically revoke already-created Webuzo accounts. The scheduled `storage:reconcile-encoredisk` command runs every five minutes and attempts to revoke bound accounts for suspended/disabled/deleted EC users and reconcile changed permissions. Monitor failures and revoke directly in Webuzo immediately if access cannot be confirmed removed. Do not change bound provider identity, database or directory without verifying/revoking affected accounts first. Use a shared cache with atomic locks for multi-server deployments.
+
+## Tests
+
+Run `vendor/bin/phpunit tests/Feature/StorageManagementTest.php --no-coverage` on a development machine. Tests use SQLite and temporary fixtures, not the live database. The test suite retains the browser upload, sharing, isolation, personal folder, and connection diagnostic tests, and covers disabled-provider refusal and Webuzo-only provisioning/revocation with a mocked remote adapter.
 
 ## Email share history
 

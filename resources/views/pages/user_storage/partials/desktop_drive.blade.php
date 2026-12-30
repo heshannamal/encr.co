@@ -12,8 +12,8 @@
                     if ($profile->hasManagedEncorediskAccount() && $profile->encoredisk_state === 'active' && $profile->web_disk_enabled) {
                         try {
                             $provider = app(\App\Services\EncorediskService::class);
-                            if (hash_equals((string) $profile->encoredisk_fingerprint, $provider->fingerprint())
-                                && \Illuminate\Support\Facades\DB::connection()->getDatabaseName() === config('user_storage.encoredisk.database_name')) {
+                            if ($provider->canManageAccounts()
+                                && hash_equals((string) $profile->encoredisk_fingerprint, $provider->fingerprint())) {
                                 $desktopUrl = $provider->connectionUrl();
                             }
                         } catch (\Throwable $exception) {}

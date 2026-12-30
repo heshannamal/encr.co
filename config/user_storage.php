@@ -5,24 +5,33 @@ return [
     'driver' => 'native',
     'encoredisk' => [
         'host' => env('ENCOREDISK_HOST', 'https://server.encr.co'),
-        'port' => (int) env('ENCOREDISK_PORT', 2006),
-        'api_port' => (int) env('ENCOREDISK_API_PORT', 2003),
         'username' => env('ENCOREDISK_USERNAME', 'encrec'),
         'api_key' => env('ENCOREDISK_API_KEY'),
-        'domain' => env('ENCOREDISK_DOMAIN', 'encr.co'),
-        'timeout' => (int) env('ENCOREDISK_API_TIMEOUT', 30),
         'enabled' => env('ENCOREDISK_ENABLED', false),
-        // Explicit, locally verified contract. Not inferred from cPanel.
-        'operations' => json_decode((string) env('ENCOREDISK_OPERATIONS_JSON', '{}'), true) ?: [],
-        'permissions' => json_decode((string) env('ENCOREDISK_PERMISSIONS_JSON', '{}'), true) ?: [],
-        'account_fields' => json_decode((string) env('ENCOREDISK_ACCOUNT_FIELDS_JSON', '{}'), true) ?: [],
-        'username_format' => env('ENCOREDISK_USERNAME_FORMAT'),
-        'home_format' => env('ENCOREDISK_HOME_FORMAT'),
-        'isolation_verified' => env('ENCOREDISK_ISOLATION_VERIFIED', false),
-        'delete_preserves_files' => env('ENCOREDISK_DELETE_PRESERVES_FILES', false),
-        'allow_write' => env('ENCOREDISK_ALLOW_WRITE', false),
-        // External account names must be reserved by only one application database.
-        'database_name' => env('ENCOREDISK_DATABASE_NAME'),
+
+        // Fixed Encore deployment settings, not additional environment variables.
+        'port' => 2006,
+        'api_port' => 2003,
+        'domain' => 'encr.co',
+        'timeout' => 30,
+        'production_url' => 'https://encr.co',
+        // Reuse the existing Laravel database setting, not a second env variable.
+        'application_database' => env('DB_DATABASE'),
+
+        // Installed-server API contract. Populate these PHP arrays with verified
+        // action names, parameters and response fields; see EncorediskService
+        // for the mapping schema. Never infer Webuzo operations from cPanel.
+        'operations' => [],
+        'permissions' => [],
+        'account_fields' => [],
+        'username_format' => null, // local or qualified, as verified
+        'home_format' => null, // absolute or home_relative, as verified
+
+        // Enable each protection only after independent tests against the
+        // installed Webuzo version. The API login test alone is not sufficient.
+        'isolation_verified' => false,
+        'delete_preserves_files' => false,
+        'allow_write' => false,
     ],
     // Empty uses the configured application URL (useful for local WAMP).
     'share_url' => env('USER_STORAGE_SHARE_URL', env('APP_URL', 'http://localhost')),

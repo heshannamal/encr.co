@@ -11,8 +11,8 @@ use RuntimeException;
  *
  * IMPORTANT: The underlying server supports end-user API-key authentication, but the
  * Encoredisk request/response schemas are not yet verified. Operations must be mapped
- * from verified requests from the installed server version before enabling.
- * No guessed Web Disk write requests are sent by this adapter.
+ * in config/user_storage.php from verified requests on the installed server
+ * version before enabling. No guessed Web Disk write requests are sent.
  *
  * Webuzo is the sole desktop provider; Laravel continues to use the native filesystem.
  *
@@ -55,7 +55,7 @@ class EncorediskService
     {
         return hash('sha256', $this->hostUrl('api_port', 2003) . '|' .
             config('user_storage.encoredisk.username') . '|' . $this->domain() . '|' .
-            (string) config('user_storage.encoredisk.database_name') . '|' .
+            DB::connection()->getDatabaseName() . '|' .
             $this->connectionUrl() . '|' . config('user_storage.encoredisk.username_format') .
             '|' . config('user_storage.encoredisk.home_format'));
     }
@@ -82,13 +82,33 @@ class EncorediskService
         }
     }
 
+    /**
+     * Only the canonical production deployment may administer external accounts.
+     * Use configured application identity, never the incoming HTTP Host header.
+     * Read-only API connectivity is deliberately separate from this restriction.
+     */
+    public function canManageAccounts(): bool
+    {
+        if (config('user_storage.driver') !== 'native'
+            || !app()->environment('production')
+            || rtrim((string) config('app.url'), '/') !== config('user_storage.encoredisk.production_url')) {
+            return false;
+        }
+
+        // Do not target external accounts while using an alternate application
+        // database selected by a request, even on the production hostname.
+        $database = config('user_storage.encoredisk.application_database');
+        return is_string($database) && $database !== ''
+            && DB::connection()->getDatabaseName() === $database;
+    }
+
     public function assertReady(bool $newAccount = true): void
     {
         if (!$this->credentialsConfigured() || config('user_storage.driver') !== 'native'
             || ($newAccount && !$this->isConfigured())) {
             throw new RuntimeException('Encoredisk is disabled or missing its API credentials.');
         }
-        $this->assertDatabase();
+        $this->assertManagementEnvironment();
         // These flags attest to tests on the installed server, not merely API availability.
         if (!config('user_storage.encoredisk.isolation_verified')) {
             throw new RuntimeException('Verify Encoredisk directory isolation and private internal-folder protection before enabling provisioning.');
@@ -125,11 +145,10 @@ class EncorediskService
         }
     }
 
-    private function assertDatabase(): void
+    private function assertManagementEnvironment(): void
     {
-        $expected = config('user_storage.encoredisk.database_name');
-        if (!is_string($expected) || $expected === '' || DB::connection()->getDatabaseName() !== $expected) {
-            throw new RuntimeException('Encoredisk is restricted to its explicitly configured application database.');
+        if (!$this->canManageAccounts()) {
+            throw new RuntimeException('Webuzo account management is restricted to the canonical production Encore Cloud application.');
         }
     }
 
@@ -395,7 +414,9 @@ class EncorediskService
         if (!$this->credentialsConfigured() || config('user_storage.driver') !== 'native') {
             throw new RuntimeException('Encoredisk API is not configured or has not been enabled after verification.');
         }
-        $this->assertDatabase();
+        // Guard direct service calls too, not only the account orchestrator.
+        // Disabling provisioning still permits verified cleanup of existing accounts.
+        $this->assertReady(in_array($name, ['create', 'password'], true));
 
         [$operation, $url, $parameters] = $this->prepare($name, $values, $requiredGroups);
         $payload = $this->request($url, $parameters);

@@ -52,7 +52,7 @@ class StorageManagementTest extends TestCase
         $configuration['encore_media_directory'] = 'media';
         $configuration['encore_media_admin_user_id'] = 99;
         $configuration['encoredisk']['enabled'] = false;
-        $configuration['encoredisk']['database_name'] = null;
+        $configuration['encoredisk']['application_database'] = ':memory:';
         $this->app->instance('config', new Configuration(['user_storage' => $configuration, 'app' => ['key' => 'test-only-verification-key']]));
         $this->app->instance('events', new Dispatcher($this->app));
         $this->database = new Manager($this->app);
@@ -712,23 +712,89 @@ class StorageManagementTest extends TestCase
         $this->assertSame('enabled', $result['profile']->status);
     }
 
+    public function test_encoredisk_only_reads_four_environment_variables()
+    {
+        $source = file_get_contents(dirname(__DIR__, 2) . '/config/user_storage.php');
+        preg_match_all("/env\('((?:ENCOREDISK_)[A-Z_]+)'/", $source, $matches);
+        $this->assertSame(['ENCOREDISK_HOST', 'ENCOREDISK_USERNAME', 'ENCOREDISK_API_KEY', 'ENCOREDISK_ENABLED'], $matches[1]);
+        $this->assertSame(2006, config('user_storage.encoredisk.port'));
+        $this->assertSame(2003, config('user_storage.encoredisk.api_port'));
+        $this->assertSame('encr.co', config('user_storage.encoredisk.domain'));
+        $this->assertFalse(config('user_storage.encoredisk.allow_write'));
+    }
+
+    public function test_encoredisk_account_management_is_restricted_to_canonical_production()
+    {
+        $service = new EncorediskService();
+        $this->app['config']->set('user_storage.encoredisk.api_key', 'test-key-not-live');
+        $this->app['config']->set('user_storage.encoredisk.enabled', true);
+        $this->app['config']->set('app.url', 'https://encr.co');
+        $this->assertFalse($service->canManageAccounts());
+
+        $this->app->instance('env', 'production');
+        foreach (['https://dev.encr.co', 'https://test.encr.co', 'http://encr.co', 'http://localhost', 'https://encr.co.example.com'] as $url) {
+            $this->app['config']->set('app.url', $url);
+            $this->assertFalse($service->canManageAccounts());
+        }
+        $this->app['config']->set('app.url', 'https://encr.co/');
+        $this->assertTrue($service->canManageAccounts());
+        $this->app['config']->set('user_storage.encoredisk.application_database', 'different_test_database');
+        $this->assertFalse($service->canManageAccounts());
+        $this->app['config']->set('user_storage.encoredisk.application_database', ':memory:');
+        $this->app['config']->set('user_storage.encoredisk.enabled', false);
+        // Existing account reconciliation is still possible in production.
+        $this->assertTrue($service->canManageAccounts());
+        $this->assertFalse($service->ready());
+
+        $this->app->instance('env', 'local');
+        $this->app['config']->set('user_storage.encoredisk.enabled', true);
+        $this->app['config']->set('user_storage.encoredisk.permissions', ['read_only' => 'test-ro', 'read_write' => 'test-rw']);
+        $http = new \Illuminate\Http\Client\Factory();
+        $this->app->instance(\Illuminate\Http\Client\Factory::class, $http);
+        $http->fake();
+        try {
+            $service->createAccount('ecuser1', 'test-password-not-live', '/home/encrec/Encore_Storage/user/Kasun-1', 'read_only');
+            $this->fail('A non-production deployment must not create Webuzo accounts.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('canonical production', $exception->getMessage());
+        }
+        $http->assertSentCount(0);
+    }
+
     public function test_encoredisk_requires_verified_mappings_and_defaults_to_read_only()
     {
+        $this->app->instance('env', 'production');
+        $this->app['config']->set('app.url', 'https://encr.co');
         $this->app['config']->set('user_storage.encoredisk.enabled', true);
         $this->app['config']->set('user_storage.encoredisk.api_key', 'test-key-not-live');
         $this->app['config']->set('user_storage.encoredisk.host', 'https://server.encr.co');
         $this->app['config']->set('user_storage.encoredisk.port', 2006);
-        $this->app['config']->set('user_storage.encoredisk.database_name', ':memory:');
         $this->app['config']->set('user_storage.encoredisk.isolation_verified', true);
         $this->app['config']->set('user_storage.encoredisk.allow_write', false);
         $this->app['config']->set('user_storage.encoredisk.operations', []);
         $service = new EncorediskService();
+        $this->assertTrue($service->canManageAccounts());
         $this->assertFalse($service->ready());
+        try {
+            $service->assertReady();
+            $this->fail('Unverified Webuzo mappings must block provisioning.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('permission mapping', $exception->getMessage());
+        }
         $this->assertSame('read_only', $service->usableAccess('read_write'));
         $this->assertSame('https://server.encr.co:2006/', $service->connectionUrl());
         $this->app['config']->set('user_storage.encoredisk.allow_write', true);
         $this->assertSame('read_write', $service->usableAccess('read_write'));
         $this->assertSame('read_only', $service->usableAccess('read_only'));
+    }
+
+    public function test_encoredisk_fingerprint_keeps_existing_database_bound_identity()
+    {
+        $this->app['config']->set('user_storage.encoredisk.host', 'https://server.encr.co');
+        $this->app['config']->set('user_storage.encoredisk.username', 'encrec');
+        $this->app['config']->set('user_storage.encoredisk.username_format', 'qualified');
+        $this->app['config']->set('user_storage.encoredisk.home_format', 'home_relative');
+        $this->assertSame(hash('sha256', 'https://server.encr.co:2003|encrec|encr.co|:memory:|https://server.encr.co:2006/|qualified|home_relative'), (new EncorediskService())->fingerprint());
     }
 
     public function test_encoredisk_api_test_uses_https_and_does_not_call_account_operations()
