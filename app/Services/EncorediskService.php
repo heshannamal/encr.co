@@ -9,10 +9,10 @@ use RuntimeException;
 /**
  * Encoredisk end-user API adapter preserving the existing storage service interface.
  *
- * Webuzo 4.9.7's Web Disk list and creation form are mapped in user_storage.php.
- * Creation is confirmed against the new remote account and its HTTPS login.
- * Additional mutations require the installed server's verified API mapping.
- * Each action checks only its own required fields.
+ * IMPORTANT: The underlying server supports end-user API-key authentication, but the
+ * Encoredisk request/response schemas are not yet verified. Operations must be mapped
+ * from the installed server's API contract when needed. Each action checks only
+ * its own required fields. No guessed Web Disk write requests are sent.
  *
  * Webuzo is the sole desktop provider; Laravel continues to use the native filesystem.
  *
@@ -34,81 +34,6 @@ use RuntimeException;
  */
 class EncorediskService
 {
-    // Keep the known Webuzo form available even when an older Laravel config
-    // cache or an empty legacy override omits the create operation.
-    private const WEBUZO_CREATE = [
-        'act' => 'webdisk_account',
-        'parameters' => [
-            'username' => '$username',
-            'domain' => '$domain',
-            'pass' => '$password',
-            'conf' => '$password',
-            'permissions' => '$permissions',
-            'dir' => '$homedir',
-            'wd_create' => 'Save Account',
-            'add' => 1,
-        ],
-        'confirmation' => 'created_account',
-    ];
-
-    private function operationMapping(string $name)
-    {
-        $mapping = config('user_storage.encoredisk.operations.' . $name);
-        if ($name === 'create' && ($mapping === null || $mapping === [])) {
-            return self::WEBUZO_CREATE;
-        }
-        // Recognize the known form even if a legacy contract omitted the
-        // confirmation rule. Do not merge or guess custom POST parameters.
-        if ($name === 'create' && is_array($mapping)
-            && ($mapping['act'] ?? null) === self::WEBUZO_CREATE['act']
-            && isset($mapping['parameters']) && is_array($mapping['parameters'])
-            && $mapping['parameters'] == self::WEBUZO_CREATE['parameters']
-            && !isset($mapping['confirmation'])
-            && !isset($mapping['success_path']) && !array_key_exists('success_value', $mapping)) {
-            $mapping['confirmation'] = 'created_account';
-        }
-        return $mapping;
-    }
-
-    private function schemaSetting(string $key, $default)
-    {
-        return config('user_storage.encoredisk.' . $key) ?? $default;
-    }
-
-    private function usernameFormat()
-    {
-        return $this->schemaSetting('username_format', 'qualified');
-    }
-
-    private function homeFormat()
-    {
-        return $this->schemaSetting('home_format', 'home_relative');
-    }
-
-    private function configuredPermission(string $access)
-    {
-        return $this->schemaSetting('permissions.' . $access, $access === 'read_only' ? 'r' : '');
-    }
-
-    /** Safe deployment diagnostics; does not transmit any Webuzo request. */
-    public function mappingDiagnostics(): array
-    {
-        $configured = config('user_storage.encoredisk.operations.create');
-        $effective = $this->operationMapping('create');
-        return [
-            'service_revision' => 'webuzo-497-create-fallback-v2',
-            'config_cached' => app()->configurationIsCached(),
-            'local_contract_present' => is_file(storage_path('app/private/encoredisk-contract.json')),
-            'local_contract_invalid' => (bool) config('user_storage.encoredisk.contract_error', false),
-            'create_mapping_source' => ($configured === null || $configured === [])
-                ? 'built_in_fallback' : 'configured',
-            'create_uses_webdisk_account' => is_array($effective)
-                && ($effective['act'] ?? null) === 'webdisk_account',
-            'create_verifies_remote_account' => is_array($effective)
-                && ($effective['confirmation'] ?? null) === 'created_account',
-        ];
-    }
-
     public function isConfigured()
     {
         return config('user_storage.driver') === 'native'
@@ -131,8 +56,8 @@ class EncorediskService
         return hash('sha256', $this->hostUrl('api_port', 2003) . '|' .
             config('user_storage.encoredisk.username') . '|' . $this->domain() . '|' .
             DB::connection()->getDatabaseName() . '|' .
-            $this->connectionUrl() . '|' . $this->usernameFormat() .
-            '|' . $this->homeFormat());
+            $this->connectionUrl() . '|' . config('user_storage.encoredisk.username_format') .
+            '|' . config('user_storage.encoredisk.home_format'));
     }
 
     public function checkConnection(): bool
@@ -222,7 +147,9 @@ class EncorediskService
             if (!array_key_exists($operation, $required)) {
                 throw new RuntimeException('Unknown Web Disk API operation.');
             }
-            // prepare() resolves current and built-in mappings consistently.
+            if (!is_array(config('user_storage.encoredisk.operations.' . $operation))) {
+                throw new RuntimeException('Web Disk operation "' . $operation . '" has no verified API mapping.');
+            }
             $this->prepare($operation, [
                 'username' => 'ecuser-test', 'account' => $this->accountName('ecuser-test'),
                 'domain' => $this->domain(), 'password' => 'mapping-validation-only',
@@ -232,8 +159,8 @@ class EncorediskService
                 'real_name' => null, 'alternate_email' => null,
             ], $required[$operation]);
         }
-        if (!in_array($this->usernameFormat(), ['local', 'qualified'], true)
-            || !in_array($this->homeFormat(), ['absolute', 'home_relative'], true)) {
+        if (!in_array(config('user_storage.encoredisk.username_format'), ['local', 'qualified'], true)
+            || !in_array(config('user_storage.encoredisk.home_format'), ['absolute', 'home_relative'], true)) {
             throw new RuntimeException('Configure the Web Disk API username and directory formats.');
         }
         foreach (['account', 'homedir', 'permissions'] as $field) {
@@ -276,7 +203,7 @@ class EncorediskService
             || realpath($path) !== $path) {
             throw new RuntimeException('The Web Disk service requires a verified personal directory inside the hosting account home.');
         }
-        return $this->homeFormat() === 'home_relative'
+        return config('user_storage.encoredisk.home_format') === 'home_relative'
             ? substr($path, strlen($home) + 1) : $path;
     }
 
@@ -321,7 +248,7 @@ class EncorediskService
         try {
             $local = strtolower($this->localName($account));
             return strlen($account) <= 190
-                && in_array($this->usernameFormat(), ['local', 'qualified'], true)
+                && in_array(config('user_storage.encoredisk.username_format'), ['local', 'qualified'], true)
                 && preg_match('/\A[a-z0-9][a-z0-9._-]{2,63}\z/D', $local)
                 && !$this->isHostingAccount($account)
                 && strcasecmp($account, $this->accountName($account)) === 0;
@@ -336,7 +263,7 @@ class EncorediskService
             return 'unknown';
         }
         foreach (['read_only', 'read_write'] as $access) {
-            $code = $this->configuredPermission($access);
+            $code = config('user_storage.encoredisk.permissions.' . $access);
             if ((is_string($code) || is_int($code)) && (string) $code === (string) $permission) {
                 return $access;
             }
@@ -356,35 +283,17 @@ class EncorediskService
         return null;
     }
 
-    /**
-     * Webuzo's creation form sends a home-relative directory, while the account
-     * listing may return an absolute path. Compare the same canonical identity.
-     */
-    public function homesMatch(string $actual, string $expected): bool
-    {
-        $left = $this->canonicalHome($actual);
-        return $left !== null && $left === $this->canonicalHome($expected);
-    }
-
-    private function canonicalHome(string $path): ?string
-    {
-        $home = '/home/' . config('user_storage.encoredisk.username');
-        $path = rtrim($path, '/');
-        if (!preg_match('~^/home/[A-Za-z0-9_-]+$~D', $home)
-            || $path === '' || strpos($path, '//') !== false
-            || !preg_match('~^/?[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$~D', $path)
-            || array_intersect(explode('/', $path), ['.', '..'])) {
-            return null;
-        }
-        $absolute = $path[0] === '/' ? $path : $home . '/' . $path;
-        return strpos($absolute, $home . '/') === 0 ? $absolute : null;
-    }
-
     public function assertAccount(array $account, string $home, ?string $access = null): void
     {
-        if (!$this->homesMatch($account['homedir'], $home)
-            || ($access !== null && ((!is_string($account['permission']) && !is_int($account['permission']))
-                || (string) $account['permission'] !== (string) $this->permissionCode($access)))) {
+        if (config('user_storage.encoredisk.home_format') === 'home_relative'
+            && strpos($home, '/') !== 0) {
+            $home = '/home/' . config('user_storage.encoredisk.username') . '/' . $home;
+        }
+
+        $this->homeDirectory($home);
+
+        if (rtrim($account['homedir'], '/') !== rtrim($home, '/')
+            || ($access !== null && (string) $account['permission'] !== (string) $this->permissionCode($access))) {
             throw new RuntimeException('Web Disk account directory or permissions do not match the expected personal account.');
         }
     }
@@ -470,10 +379,10 @@ class EncorediskService
             throw new RuntimeException('Web Disk account is outside the configured domain.');
         }
 
-        if (count($parts) === 2 && $this->usernameFormat() === 'local') {
+        if (count($parts) === 2 && config('user_storage.encoredisk.username_format') === 'local') {
             throw new RuntimeException('The Web Disk service requires an unqualified login name.');
         }
-        return strtolower($parts[0]) . ($this->usernameFormat() === 'local' ? '' : '@' . $domain);
+        return strtolower($parts[0]) . (config('user_storage.encoredisk.username_format') === 'local' ? '' : '@' . $domain);
     }
 
     private function localName($account)
@@ -530,23 +439,16 @@ class EncorediskService
             throw new RuntimeException('Unknown Web Disk permission; refusing to grant access.');
         }
 
-        $kind = in_array($permissions, ['read_only', 'ro'], true)
-            ? 'read_only' : 'read_write';
-        $value = $this->configuredPermission($kind);
+        $readOnly = config('user_storage.encoredisk.permissions.read_only');
+        $readWrite = config('user_storage.encoredisk.permissions.read_write');
 
-        if (!is_string($value) && !is_int($value)) {
+        if ($readOnly !== 'r' || $readWrite !== '') {
             throw new RuntimeException('Web Disk permission mapping has not been verified.');
         }
-        // Webuzo 4.9.7 uses an empty string for read/write and "r" for read-only.
-        $otherKind = $kind === 'read_only' ? 'read_write' : 'read_only';
-        $otherValue = $this->configuredPermission($otherKind);
-        if ((!is_string($otherValue) && !is_int($otherValue))
-            || (string) ($kind === 'read_only' ? $value : $otherValue) === ''
-            || (string) $value === (string) $otherValue) {
-            throw new RuntimeException('Web Disk read-only and read-write mappings must differ.');
-        }
 
-        return $value;
+        return in_array($permissions, ['read_only', 'ro'], true)
+            ? $readOnly
+            : $readWrite;
     }
 
     private function apiUrl($action)
@@ -605,26 +507,7 @@ class EncorediskService
         }
 
         [$operation, $url, $parameters] = $this->prepare($name, $values, $requiredGroups);
-        $confirmCreation = $name === 'create' && ($operation['confirmation'] ?? null) === 'created_account';
-        if ($confirmCreation && $this->findAccount($values['account']) !== null) {
-            throw new RuntimeException('This Web Disk username already exists. Existing accounts are not overwritten.');
-        }
         $payload = $this->request($url, $parameters);
-
-        if ($confirmCreation) {
-            // HTTP 200 and a generic Webuzo page title are not creation success.
-            $account = $this->findAccount($values['account']);
-            if ($account === null) {
-                throw new RuntimeException('Web Disk account is missing after creation. Verify the result before retrying.');
-            }
-            $access = $this->accessLabel($values['permissions']);
-            if ($access === 'unknown') {
-                throw new RuntimeException('Web Disk permission mapping has not been verified.');
-            }
-            $this->assertAccount($account, $values['homedir'], $access);
-            $this->verifyLogin($values['account'], $values['password']);
-            return [];
-        }
 
         $missing = new \stdClass();
         $actual = $this->readPath($payload, $operation['success_path'], $missing);
@@ -643,40 +526,18 @@ class EncorediskService
 
     private function prepare($name, array $values, array $requiredGroups): array
     {
-        $operation = $this->operationMapping($name);
-        $confirmCreation = is_array($operation) && $name === 'create'
-            && ($operation['confirmation'] ?? null) === 'created_account';
+        $operation = config('user_storage.encoredisk.operations.' . $name);
         if (!is_array($operation) || empty($operation['act'])
             || !isset($operation['parameters']) || !is_array($operation['parameters'])
-            || (!$confirmCreation && (!isset($operation['success_path']) || !is_string($operation['success_path'])
-                || trim($operation['success_path']) === ''
-                || !array_key_exists('success_value', $operation)
-                || !is_scalar($operation['success_value'])))) {
-            if ($name === 'create') {
-                throw new RuntimeException('The configured Web Disk create mapping is incomplete. Review the local API contract or clear its create override to use the built-in Webuzo mapping.');
-            }
+            || !isset($operation['success_path']) || !is_string($operation['success_path'])
+            || trim($operation['success_path']) === ''
+            || !array_key_exists('success_value', $operation)
+            || !is_scalar($operation['success_value'])) {
             throw new RuntimeException('Web Disk operation "' . $name . '" has no verified API mapping.');
         }
 
         if ($name === 'list' && empty($operation['data_path'])) {
             throw new RuntimeException('Web Disk list operation requires a verified account data path.');
-        }
-
-        // The built-in form requires a home-relative directory even if a
-        // previously verified local installation stores absolute account homes.
-        if ($confirmCreation && $operation['act'] === 'webdisk_account') {
-            $home = $this->canonicalHome($values['homedir']);
-            if ($home === null) {
-                throw new RuntimeException('Invalid Web Disk personal directory.');
-            }
-            $values['homedir'] = substr($home, strlen('/home/' . config('user_storage.encoredisk.username') . '/'));
-            // The input form and returned listing may use different codes on
-            // a customized deployment. Keep the built-in form's input values.
-            $access = $this->accessLabel($values['permissions']);
-            if ($access === 'unknown') {
-                throw new RuntimeException('Web Disk permission mapping has not been verified.');
-            }
-            $values['permissions'] = $access === 'read_only' ? 'r' : '';
         }
 
         $url = $this->apiUrl($operation['act']);
@@ -749,6 +610,24 @@ class EncorediskService
 
         // A success-looking field alongside an explicit API error is not success.
         if (!empty($payload['error']) || !empty($payload['errors'])) {
+
+            $errorText = json_encode($payload['error'] ?? $payload['errors'] ?? []);
+            $reason = 'Unrecognized API error';
+
+            foreach (['username', 'password', 'directory', 'domain',
+                      'permission', 'already exists', 'invalid path',
+                      'access denied'] as $keyword) {
+                if (stripos($errorText, $keyword) !== false) {
+                    $reason = $keyword;
+                    break;
+                }
+            }
+
+            \Illuminate\Support\Facades\Log::warning('EncoreDisk API rejection', [
+                'reason' => $reason,
+                'action' => parse_url($url, PHP_URL_QUERY),
+            ]);
+
             throw new RuntimeException('The Web Disk service reported an API error. Review the operation mapping on the server.');
         }
         return $payload;

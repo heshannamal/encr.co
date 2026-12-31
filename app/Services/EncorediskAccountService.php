@@ -29,7 +29,7 @@ class EncorediskAccountService
     private function password(?string $password): string
     {
         if ($password === null || $password === '') {
-            return \Illuminate\Support\Str::random(32) . '!9aA';
+            return 'Aa1!' . bin2hex(random_bytes(16));
         }
         if (strlen($password) < 12 || strlen($password) > 72 || !preg_match('/\A[\x20-\x7e]+\z/D', $password)) {
             throw new RuntimeException('Use a Web Disk password of 12 to 72 printable ASCII characters.');
@@ -48,7 +48,7 @@ class EncorediskAccountService
         // Never create a local credential or even initialize a directory on a disabled provider.
         $this->remote->assertReady();
         $username = strtolower(trim($username));
-        if (!preg_match('/\A[a-z0-9][a-z0-9._-]{2,63}\z/D', $username)
+        if (!preg_match('/\A[a-z0-9]{3,64}\z/D', $username)
             || !in_array($access, ['read_only', 'read_write'], true)) {
             throw new RuntimeException('Invalid Web Disk username or access mode.');
         }
@@ -292,6 +292,14 @@ class EncorediskAccountService
                 $result['remote_ready'] = true;
             } catch (Throwable $exception) {
                 // Do not print raw exceptions, which may contain credentials.
+
+                \Illuminate\Support\Facades\Log::warning('EncoreDisk diagnostic', [
+                    'exception_type' => get_class($exception),
+                    'file' => basename($exception->getFile()),
+                    'line' => $exception->getLine(),
+                    'operation' => $failed,
+                ]);
+
                 $message = $failed === 'create_error'
                     ? 'Web Disk creation could not be verified. It may exist remotely; inspect/revoke it before retrying.'
                     : ($failed === 'link_error'
