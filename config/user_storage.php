@@ -68,7 +68,8 @@ foreach (['operations', 'permissions', 'account_fields'] as $key) {
     }
 }
 foreach (['username_format', 'home_format'] as $key) {
-    if (array_key_exists($key, $contract)) {
+    // Older example contracts used null placeholders for these formats.
+    if (array_key_exists($key, $contract) && $contract[$key] !== null) {
         $allowed = $key === 'username_format' ? ['local', 'qualified'] : ['absolute', 'home_relative'];
         if (!in_array($contract[$key], $allowed, true)) {
             $contractError = true;

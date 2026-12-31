@@ -978,15 +978,23 @@ class StorageManagementTest extends TestCase
         };
         $this->assertStringContainsString('out of date', $blocker->invoke($controller, $incomplete));
 
+        $previous = new class {
+            public function provisioningBlocker(): ?string { return null; }
+            public function isHostingAccount(string $account): bool { return false; }
+        };
+        $this->assertStringContainsString('out of date', $blocker->invoke($controller, $previous));
+
         $current = new class {
             public function provisioningBlocker(): ?string { return 'Directory isolation is not verified.'; }
             public function isHostingAccount(string $account): bool { return false; }
+            public function mappingDiagnostics(): array { return []; }
         };
         $this->assertSame('Directory isolation is not verified.', $blocker->invoke($controller, $current));
 
         $ready = new class {
             public function provisioningBlocker(): ?string { return null; }
             public function isHostingAccount(string $account): bool { return false; }
+            public function mappingDiagnostics(): array { return []; }
         };
         $this->assertNull($blocker->invoke($controller, $ready));
 
@@ -1055,8 +1063,8 @@ class StorageManagementTest extends TestCase
         }
         $service = new EncorediskService();
         $this->assertTrue($service->canManageAccounts());
-        $this->assertFalse($service->ready());
-        $this->assertStringContainsString('operation "create"', $service->provisioningBlocker());
+        $this->assertTrue($service->ready());
+        $this->assertSame('built_in_fallback', $service->mappingDiagnostics()['create_mapping_source']);
 
         // Illustrative mock contract, not the production Webuzo API mapping.
         $this->app['config']->set('user_storage.encoredisk.operations.create', [
@@ -1101,8 +1109,15 @@ class StorageManagementTest extends TestCase
         $this->app['config']->set('user_storage.encoredisk.enabled', true);
         $this->app['config']->set('user_storage.encoredisk.api_key', 'test-key-not-live');
         $this->app['config']->set('user_storage.encoredisk.host', 'https://server.encr.co');
+        // Reproduce an older cached configuration without a create mapping
+        // or the Webuzo form's permission/identifier formats.
+        $this->app['config']->set('user_storage.encoredisk.operations.create', null);
+        $this->app['config']->set('user_storage.encoredisk.permissions', []);
+        $this->app['config']->set('user_storage.encoredisk.username_format', null);
+        $this->app['config']->set('user_storage.encoredisk.home_format', null);
         $remote = new EncorediskService();
         $this->assertTrue($remote->ready(), (string) $remote->provisioningBlocker());
+        $this->assertSame('built_in_fallback', $remote->mappingDiagnostics()['create_mapping_source']);
 
         $http = new \Illuminate\Http\Client\Factory();
         $this->app->instance(\Illuminate\Http\Client\Factory::class, $http);
@@ -1160,8 +1175,42 @@ class StorageManagementTest extends TestCase
         $http->assertSentCount(9);
     }
 
+    public function test_webuzo_create_fallback_accepts_only_missing_empty_or_known_form_mappings()
+    {
+        $this->app->instance('env', 'production');
+        $this->app['config']->set('app.url', 'https://encr.co');
+        $this->app['config']->set('user_storage.encoredisk.enabled', true);
+        $this->app['config']->set('user_storage.encoredisk.api_key', 'test-key-not-live');
+        $remote = new EncorediskService();
+        $mapping = config('user_storage.encoredisk.operations.create');
+
+        foreach ([null, []] as $empty) {
+            $this->app['config']->set('user_storage.encoredisk.operations.create', $empty);
+            $this->assertTrue($remote->ready());
+            $this->assertSame('built_in_fallback', $remote->mappingDiagnostics()['create_mapping_source']);
+        }
+
+        unset($mapping['confirmation'], $mapping['success_path'], $mapping['success_value'], $mapping['data_path']);
+        $this->app['config']->set('user_storage.encoredisk.operations.create', $mapping);
+        $this->assertTrue($remote->ready());
+        $this->assertTrue($remote->mappingDiagnostics()['create_verifies_remote_account']);
+        $this->assertSame('configured', $remote->mappingDiagnostics()['create_mapping_source']);
+
+        // Deliberately different incomplete writes must never be guessed.
+        $mapping['parameters']['dir'] = 'unsafe-fixed-directory';
+        $this->app['config']->set('user_storage.encoredisk.operations.create', $mapping);
+        $this->assertFalse($remote->ready());
+        $this->assertStringContainsString('create mapping is incomplete', $remote->provisioningBlocker());
+
+        $this->app['config']->set('user_storage.encoredisk.operations.create', []);
+        $this->app['config']->set('user_storage.encoredisk.contract_error', true);
+        $this->assertFalse($remote->ready());
+        $this->assertStringContainsString('contract is invalid', $remote->provisioningBlocker());
+    }
+
     public function test_webuzo_creation_does_not_accept_a_page_title_as_success()
     {
+        $this->app['config']->set('user_storage.encoredisk.operations.create', null);
         $this->app->instance('env', 'production');
         $this->app['config']->set('app.url', 'https://encr.co');
         $this->app['config']->set('user_storage.encoredisk.enabled', true);

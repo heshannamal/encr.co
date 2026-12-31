@@ -1,5 +1,13 @@
 # Encore Cloud desktop storage
 
+## Current Webuzo integration and deployment diagnostics
+
+For current Webuzo-only installations, desktop connections use HTTPS port 2006 and account management uses the end-user API on port 2003. The following historical native DAV instructions do not apply to Webuzo-only installs. The current service has a built-in Webuzo 4.9.7 creation mapping when older cached configuration or a local contract omits the create operation. Custom non-empty mappings must remain complete. The fallback preserves the provider enabled setting, canonical production environment/database checks and protected hosting account.
+
+After deploying the current service, controller and config, run `php artisan config:clear` and `php artisan config:cache` using the production PHP version. Reload the website's PHP-FPM worker if it continues to serve older code. The super-admin endpoint `/user-storage/admin/encoredisk/check` returns `mapping_diagnostics.service_revision` (`webuzo-497-create-fallback-v2`), `create_mapping_source` (`configured` or `built_in_fallback`) and cache/local contract metadata, without revealing credentials. `provisioning_ready` is configuration readiness, not a live write test. An incomplete non-empty local create override must be corrected or removed from `storage/app/private/encoredisk-contract.json` before regenerating config; preserve other verified mappings. No database changes are required for this fix.
+
+## Historical native DAV instructions
+
 The `/dav/` endpoint presents one virtual drive:
 
 ```

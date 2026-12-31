@@ -145,7 +145,11 @@ class UserStorageAdminController extends Controller
                     $operations[$operation] = false;
                 }
             }
+            $mappingDiagnostics = is_callable([$encoredisk, 'mappingDiagnostics'])
+                ? $encoredisk->mappingDiagnostics()
+                : ['service_revision' => 'outdated'];
             return response()->json(array_merge(['connected' => true, 'provisioning_ready' => $blocker === null,
+                'mapping_diagnostics' => $mappingDiagnostics,
                 'operation_mappings_ready' => $operations,
                 'provisioning_blocker' => $blocker,
                 'message' => 'End-user API connection verified. This does not verify Web Disk account creation or the configured desktop endpoint.'], $listing))
@@ -222,7 +226,7 @@ class UserStorageAdminController extends Controller
      */
     private function webDiskServiceCompatibilityError(object $remote): ?string
     {
-        foreach (['provisioningBlocker', 'isHostingAccount'] as $method) {
+        foreach (['provisioningBlocker', 'isHostingAccount', 'mappingDiagnostics'] as $method) {
             if (!method_exists($remote, $method) || !is_callable([$remote, $method])) {
                 return 'The Web Disk service is out of date. Deploy the latest service files and reload PHP-FPM before managing accounts.';
             }
