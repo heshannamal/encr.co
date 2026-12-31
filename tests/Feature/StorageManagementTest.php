@@ -727,6 +727,31 @@ class StorageManagementTest extends TestCase
         $http->assertSentCount(1);
     }
 
+    public function test_webuzo_primary_hosting_account_without_permissions_is_listed_but_protected()
+    {
+        $this->app->instance('env', 'production');
+        $this->app['config']->set('app.url', 'https://encr.co');
+        $this->app['config']->set('user_storage.encoredisk.enabled', false);
+        $this->app['config']->set('user_storage.encoredisk.api_key', 'test-key-not-live');
+        $this->app['config']->set('user_storage.encoredisk.host', 'https://server.encr.co');
+        $http = new \Illuminate\Http\Client\Factory();
+        $this->app->instance(\Illuminate\Http\Client\Factory::class, $http);
+        $rows = [['username' => 'encrec', 'homedir' => '/home/encrec', 'password' => 'never-return']];
+        $http->fake(function ($request) use ($http, &$rows) {
+            $this->assertSame('https://server.encr.co:2003/index.php?api=json&act=webdisk', $request->url());
+            return $http->response(['title' => 'Webuzo - Admin Panel', 'users' => $rows], 200);
+        });
+        $remote = new EncorediskService();
+        $this->assertSame([['account' => 'encrec', 'homedir' => '/home/encrec', 'permission' => null]],
+            $remote->accountInventory());
+        $this->assertSame('unknown', $remote->accessLabel(null));
+        $this->assertFalse($remote->isLinkableAccount('encrec'));
+        $this->assertFalse($remote->ready());
+        $rows[] = ['username' => 'ecuser2@encr.co', 'homedir' => '/home/encrec/Encore_Storage/user/EC-2'];
+        $this->expectExceptionMessage('missing a valid permissions field');
+        $remote->accountInventory();
+    }
+
     public function test_webuzo_link_relink_and_unlink_keep_remote_account_and_files()
     {
         $user = $this->webDiskTestUser();
@@ -845,6 +870,43 @@ class StorageManagementTest extends TestCase
         $this->assertSame('create_error', $result['profile']->encoredisk_state);
         $this->assertTrue($result['profile']->hasManagedEncorediskAccount());
         $this->assertSame('enabled', $result['profile']->status);
+    }
+
+    public function test_web_disk_local_contract_survives_deployment_and_cannot_override_identity()
+    {
+        $path = storage_path('app/private/encoredisk-contract.json');
+        if (!is_dir(dirname($path))) mkdir(dirname($path), 0700, true);
+        file_put_contents($path, json_encode([
+            'host' => 'https://wrong.example.test',
+            'api_key' => 'not-an-api-key-source',
+            'application_database' => 'wrong-db',
+            'operations' => ['create' => ['act' => 'test_create']],
+            'permissions' => ['read_only' => 'test-ro', 'read_write' => 'test-rw'],
+            'username_format' => 'qualified', 'home_format' => 'absolute',
+            'isolation_verified' => true, 'delete_preserves_files' => true, 'allow_write' => false,
+        ]));
+        $base = require dirname(__DIR__, 2) . '/config/user_storage.php';
+        $contract = $base['encoredisk'];
+        $this->assertNotSame('https://wrong.example.test', $contract['host']);
+        $this->assertNotSame('not-an-api-key-source', $contract['api_key']);
+        $this->assertNotSame('wrong-db', $contract['application_database']);
+        $this->assertSame('webdisk', $contract['operations']['list']['act']);
+        $this->assertSame(['act' => 'test_create'], $contract['operations']['create']);
+        $this->assertSame('test-ro', $contract['permissions']['read_only']);
+        $this->assertTrue($contract['isolation_verified']);
+        $this->assertFalse($contract['contract_error']);
+
+        file_put_contents($path, '{"isolation_verified":"true","allow_write":true}');
+        $invalid = (require dirname(__DIR__, 2) . '/config/user_storage.php')['encoredisk'];
+        $this->assertTrue($invalid['contract_error']);
+        $this->assertFalse($invalid['isolation_verified']);
+        $this->assertFalse($invalid['allow_write']);
+        $this->assertSame('webdisk', $invalid['operations']['list']['act']);
+        $this->assertArrayNotHasKey('create', $invalid['operations']);
+        file_put_contents($path, '{invalid json');
+        $invalid = (require dirname(__DIR__, 2) . '/config/user_storage.php')['encoredisk'];
+        $this->assertTrue($invalid['contract_error']);
+        $this->assertFalse($invalid['delete_preserves_files']);
     }
 
     public function test_encoredisk_only_reads_four_environment_variables()

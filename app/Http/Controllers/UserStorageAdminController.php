@@ -177,6 +177,7 @@ class UserStorageAdminController extends Controller
             'Web Disk account management is restricted to the canonical production Encore Cloud application. Verify APP_ENV and APP_URL.',
             'Web Disk account management is restricted to the canonical production database. Select the primary Encore Cloud database.',
             'Configure the verified Web Disk account listing fields.',
+            'The local Web Disk API contract is invalid. Check storage/app/private/encoredisk-contract.json.',
             'The Web Disk service did not confirm success for "list". Verify the result before retrying.',
             'Web Disk API returned unexpected account data.',
             'Web Disk operation "list" has no verified API mapping.',

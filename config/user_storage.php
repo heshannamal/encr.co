@@ -1,5 +1,82 @@
 <?php
 
+// Keep installation-specific API mappings out of the tracked defaults so
+// deploying a new release cannot reset a contract verified on the live server.
+// This file contains mapping metadata only, never API keys or passwords.
+$contractPath = storage_path('app/private/encoredisk-contract.json');
+$contract = [];
+$contractError = false;
+if (is_file($contractPath)) {
+    $contents = @file_get_contents($contractPath);
+    $decoded = is_string($contents) ? json_decode($contents, true) : null;
+    if (!is_array($decoded) || json_last_error() !== JSON_ERROR_NONE || substr(ltrim((string) $contents), 0, 1) !== '{') {
+        $contractError = true;
+    } else {
+        $contract = $decoded;
+    }
+}
+
+// Only allow deployment-specific API schema and safety attestations to be
+// overridden. The host, credentials, database, environment and ports are fixed.
+$defaults = [
+    'operations' => [
+        'list' => [
+            'act' => 'webdisk',
+            'parameters' => [],
+            'success_path' => 'title',
+            'success_value' => 'Webuzo - Admin Panel',
+            'data_path' => 'users',
+        ],
+    ],
+    'permissions' => [],
+    'account_fields' => [
+        'account' => 'username',
+        'homedir' => 'homedir',
+        'permissions' => 'permissions',
+    ],
+    'username_format' => null,
+    'home_format' => null,
+    'isolation_verified' => false,
+    'delete_preserves_files' => false,
+    'allow_write' => false,
+];
+$builtInDefaults = $defaults;
+foreach (['operations', 'permissions', 'account_fields'] as $key) {
+    if (array_key_exists($key, $contract)) {
+        if (!is_array($contract[$key])) {
+            $contractError = true;
+        } else {
+            // Replace each operation as a whole: never combine POST parameters
+            // from different server contracts.
+            $defaults[$key] = array_replace($defaults[$key], $contract[$key]);
+        }
+    }
+}
+foreach (['username_format', 'home_format'] as $key) {
+    if (array_key_exists($key, $contract)) {
+        $allowed = $key === 'username_format' ? ['local', 'qualified'] : ['absolute', 'home_relative'];
+        if (!in_array($contract[$key], $allowed, true)) {
+            $contractError = true;
+        } else {
+            $defaults[$key] = $contract[$key];
+        }
+    }
+}
+foreach (['isolation_verified', 'delete_preserves_files', 'allow_write'] as $key) {
+    if (array_key_exists($key, $contract)) {
+        if (!is_bool($contract[$key])) {
+            $contractError = true;
+        } else {
+            $defaults[$key] = $contract[$key];
+        }
+    }
+}
+if ($contractError) {
+    // A malformed local override never replaces the built-in read-only list.
+    // In particular, discard all local write mappings and attestations.
+    $defaults = $builtInDefaults;
+}
+
 return [
     // Website file operations use the mounted filesystem; Webuzo owns desktop accounts.
     'driver' => 'native',
@@ -18,35 +95,9 @@ return [
         // Reuse the existing Laravel database setting, not a second env variable.
         'application_database' => env('DB_DATABASE'),
 
-        // Installed-server API contract. Populate these PHP arrays with verified
-        // action names, parameters and response fields; see EncorediskService
-        // for the mapping schema. Never infer Webuzo operations from cPanel.
-        'operations' => [
-            'list' => [
-                'act' => 'webdisk',
-                'parameters' => [],
-                'success_path' => 'title',
-                'success_value' => 'Webuzo - Admin Panel',
-                'data_path' => 'users',
-            ],
-        ],
-
-        'permissions' => [],
-
-        'account_fields' => [
-            'account' => 'username',
-            'homedir' => 'homedir',
-            'permissions' => 'permissions',
-        ],
-        'username_format' => null, // local or qualified, as verified
-        'home_format' => null, // absolute or home_relative, as verified
-
-        // Enable each protection only after independent tests against the
-        // installed Webuzo version. The API login test alone is not sufficient.
-        'isolation_verified' => false,
-        'delete_preserves_files' => false,
-        'allow_write' => false,
-    ],
+        // Verified installed-server contract; never infer writes from cPanel.
+        'contract_error' => $contractError,
+    ] + $defaults,
     // Empty uses the configured application URL (useful for local WAMP).
     'share_url' => env('USER_STORAGE_SHARE_URL', env('APP_URL', 'http://localhost')),
     'default_quota_bytes' => (int) env('USER_STORAGE_DEFAULT_QUOTA_BYTES', 15 * 1024 * 1024 * 1024),

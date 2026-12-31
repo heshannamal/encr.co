@@ -9,6 +9,9 @@ php_value max_input_vars 10000
 
     RewriteEngine On
 
+    # Private server-specific Web Disk API contract (the app is deployed at the document root).
+    RewriteRule ^storage/app/private(?:/|$) - [F,L,NC]
+
     # Local development:
     # Do not force HTTPS because localhost:443 is not configured.
     #

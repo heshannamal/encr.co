@@ -125,6 +125,9 @@ class EncorediskService
             throw new RuntimeException('Web Disk is disabled or missing its API credentials.');
         }
         $this->assertManagementEnvironment();
+        if (config('user_storage.encoredisk.contract_error', false)) {
+            throw new RuntimeException('The local Web Disk API contract is invalid. Check storage/app/private/encoredisk-contract.json.');
+        }
         // These flags attest to tests on the installed server, not merely API availability.
         if (!config('user_storage.encoredisk.isolation_verified')) {
             throw new RuntimeException('Verify Web Disk directory isolation and private internal-folder protection before enabling provisioning.');
@@ -213,7 +216,12 @@ class EncorediskService
                 throw new RuntimeException('Web Disk account listing is missing a valid directory field.');
             }
             if (!is_string($permission) && !is_int($permission)) {
-                throw new RuntimeException('Web Disk account listing is missing a valid permissions field.');
+                // Webuzo's primary hosting account can have no subaccount
+                // permission field. It is always protected and view-only.
+                if (!$this->isHostingAccount($name)) {
+                    throw new RuntimeException('Web Disk account listing is missing a valid permissions field.');
+                }
+                $permission = null;
             }
             $key = strtolower($name);
             if (isset($accounts[$key])) {
@@ -242,6 +250,9 @@ class EncorediskService
 
     public function accessLabel($permission): string
     {
+        if (!is_string($permission) && !is_int($permission)) {
+            return 'unknown';
+        }
         foreach (['read_only', 'read_write'] as $access) {
             $code = config('user_storage.encoredisk.permissions.' . $access);
             if ((is_string($code) || is_int($code)) && (string) $code === (string) $permission) {

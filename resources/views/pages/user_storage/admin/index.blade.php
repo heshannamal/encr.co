@@ -178,6 +178,12 @@
         color: #10785a;
     }
 
+    .storage-alert.warning {
+        border-color: #f1dcad;
+        background: #fff9ed;
+        color: #805a18;
+    }
+
     .storage-alert.error {
         border-color: #f4c6cb;
         background: #fff4f5;
@@ -927,9 +933,9 @@
                     <span class="storage-stat-meta">{{ __('Users available for storage') }}</span>
                 </div>
                 <div class="storage-stat">
-                    <div class="storage-stat-top"><span>{{ __('Web Disk accounts') }}</span><span class="storage-stat-icon"><i class="fas fa-hard-drive"></i></span></div>
+                    <div class="storage-stat-top"><span>{{ __('Linked Web Disk accounts') }}</span><span class="storage-stat-icon"><i class="fas fa-hard-drive"></i></span></div>
                     <span class="storage-stat-value">{{ number_format($stats['provisioned']) }}</span>
-                    <span class="storage-stat-meta">{{ __('Verified Web Disk accounts') }}</span>
+                    <span class="storage-stat-meta">{{ __('Active EC account links') }}</span>
                 </div>
                 <div class="storage-stat">
                     <div class="storage-stat-top"><span>{{ __('Enabled profiles') }}</span><span class="storage-stat-icon"><i class="fas fa-user-check"></i></span></div>
@@ -954,9 +960,11 @@
 
             <section class="storage-panel {{ empty($webuzoTab) ? 'active' : '' }}" data-storage-panel="users">
                 @unless ($encorediskReady)
-                    <div class="storage-alert error" role="status">
-                        <div><strong>{{ __('Web Disk account creation is not ready') }}</strong>
+                    <div class="storage-alert warning" role="status">
+                        <div><strong>{{ __('Web Disk account management requires setup') }}</strong>
                             <div>{{ __($encorediskBlocker) }}</div>
+                            <div>{{ __('Existing remote accounts can still be viewed if the API listing is available.') }}</div>
+                            <a href="{{ route('user-storage.admin.index', ['tab' => 'webuzo']) }}#webuzo">{{ __('View Web Disk Accounts') }}</a> ·
                             <a href="{{ route('user-storage.admin.encoredisk.check') }}" target="_blank" rel="noopener noreferrer">{{ __('Check Web Disk configuration') }}</a>
                         </div>
                     </div>
@@ -1171,7 +1179,7 @@
                             <p class="storage-page-subtitle px-3 pt-3 mb-1">{{ $webuzoInventory['remote_count'] }} {{ __('remote accounts') }} · {{ $webuzoInventory['linked_count'] }} {{ __('saved EC links') }}</p>
                         @endif
                         @unless ($encorediskReady)
-                            <div class="storage-alert error m-3" role="status"><div><strong>{{ __('Web Disk account management is not ready') }}</strong><div>{{ __($encorediskBlocker) }}</div><a href="{{ route('user-storage.admin.encoredisk.check') }}" target="_blank" rel="noopener noreferrer">{{ __('Check Web Disk configuration') }}</a></div></div>
+                            <div class="storage-alert warning m-3" role="status"><div><strong>{{ $webuzoInventory['verified'] ? __('Account listing connected — management requires setup') : __('Web Disk account management requires setup') }}</strong><div>{{ __($encorediskBlocker) }}</div><a href="{{ route('user-storage.admin.encoredisk.check') }}" target="_blank" rel="noopener noreferrer">{{ __('Check Web Disk configuration') }}</a></div></div>
                         @endunless
                         <div class="webuzo-account-tools">
                             <label class="storage-search mb-0" for="webuzoAccountSearch">
