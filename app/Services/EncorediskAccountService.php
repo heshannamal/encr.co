@@ -434,7 +434,7 @@ class EncorediskAccountService
 
     private function assertStoredHome(UserStorageProfile $profile, string $home): void
     {
-        if ($profile->encoredisk_home !== $home) {
+        if (!$this->remote->homesMatch((string) $profile->encoredisk_home, $home)) {
             throw new RuntimeException('The Web Disk directory changed. Revoke and recreate the account after relocation.');
         }
     }

@@ -283,19 +283,52 @@ class EncorediskService
         return null;
     }
 
+    /**
+     * Webuzo accepts a home-relative path when creating an account, but its
+     * inventory returns the absolute directory. Compare directory identities,
+     * not the transport representation. This read-only check works without
+     * accessing the local filesystem or trusting paths outside the hosting home.
+     */
+    public function homesMatch(string $actual, string $expected): bool
+    {
+        $actualHome = $this->canonicalHome($actual);
+        $expectedHome = $this->canonicalHome($expected);
+
+        return $actualHome !== null && $actualHome === $expectedHome;
+    }
+
+    private function canonicalHome(string $path): ?string
+    {
+        $hostingHome = '/home/' . config('user_storage.encoredisk.username');
+        $path = rtrim($path, '/');
+
+        // Reject traversal, ambiguous paths, other hosting accounts and the
+        // primary account's home itself. Never silently turn those into a match.
+        if (!preg_match('~^/home/[A-Za-z0-9_-]+$~D', $hostingHome)
+            || $path === ''
+            || !preg_match('~^/?[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$~D', $path)
+            || array_intersect(explode('/', $path), ['.', '..'])) {
+            return null;
+        }
+
+        $absolute = $path[0] === '/' ? $path : $hostingHome . '/' . $path;
+
+        return strpos($absolute, $hostingHome . '/') === 0 ? $absolute : null;
+    }
+
     public function assertAccount(array $account, string $home, ?string $access = null): void
     {
-        if (config('user_storage.encoredisk.home_format') === 'home_relative'
-            && strpos($home, '/') !== 0) {
-            $home = '/home/' . config('user_storage.encoredisk.username') . '/' . $home;
-        }
-
-        $this->homeDirectory($home);
-
-        if (rtrim($account['homedir'], '/') !== rtrim($home, '/')
-            || ($access !== null && (string) $account['permission'] !== (string) $this->permissionCode($access))) {
+        $absolute = $this->canonicalHome($home);
+        if ($absolute === null
+            || !is_string($account['homedir'] ?? null)
+            || !$this->homesMatch($account['homedir'], $absolute)
+            || ($access !== null && ((!is_string($account['permission'] ?? null) && !is_int($account['permission'] ?? null))
+                || (string) $account['permission'] !== (string) $this->permissionCode($access)))) {
             throw new RuntimeException('Web Disk account directory or permissions do not match the expected personal account.');
         }
+
+        // Retain the live server's filesystem/realpath validation before writes.
+        $this->homeDirectory($absolute);
     }
 
     public function verifyLogin(string $account, string $password): void

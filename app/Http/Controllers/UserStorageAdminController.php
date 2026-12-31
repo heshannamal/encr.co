@@ -222,7 +222,7 @@ class UserStorageAdminController extends Controller
      */
     private function webDiskServiceCompatibilityError(object $remote): ?string
     {
-        foreach (['provisioningBlocker', 'isHostingAccount'] as $method) {
+        foreach (['provisioningBlocker', 'isHostingAccount', 'homesMatch'] as $method) {
             if (!method_exists($remote, $method) || !is_callable([$remote, $method])) {
                 return 'The Web Disk service is out of date. Deploy the latest service files and reload PHP-FPM before managing accounts.';
             }
@@ -411,12 +411,17 @@ class UserStorageAdminController extends Controller
                 $manageable = $serviceCompatible && !$this->hostingAccountForInventory($account['account'])
                     && $remote->isLinkableAccount($account['account']);
                 $state = $profile ? 'linked' : 'unlinked';
+                $mismatchReason = null;
                 if ($profile) {
-                    if (!$profile->encoredisk_fingerprint || !hash_equals($profile->encoredisk_fingerprint, $remote->fingerprint())
-                        || !(method_exists($remote, 'homesMatch')
-                            ? $remote->homesMatch($account['homedir'], (string) $profile->encoredisk_home)
-                            : rtrim((string) $profile->encoredisk_home, '/') === rtrim($account['homedir'], '/'))) {
+                    if (!$profile->encoredisk_fingerprint || !hash_equals($profile->encoredisk_fingerprint, $remote->fingerprint())) {
                         $state = 'mismatch';
+                        $mismatchReason = 'provider';
+                    } elseif (!$serviceCompatible) {
+                        // Avoid reporting a false directory mismatch on a partial deployment.
+                        $state = 'unverified';
+                    } elseif (!$remote->homesMatch($account['homedir'], (string) $profile->encoredisk_home)) {
+                        $state = 'mismatch';
+                        $mismatchReason = 'directory';
                     } elseif (!$profile->user || !$profile->user->active || $profile->status !== 'enabled'
                         || $profile->encoredisk_state !== 'active' || !$profile->web_disk_enabled
                         || $profile->encoredisk_access !== $remote->accessLabel($account['permission'])) {
@@ -425,7 +430,8 @@ class UserStorageAdminController extends Controller
                 }
                 $rows[] = ['account' => $account['account'], 'home' => $account['homedir'],
                     'access' => $remote->accessLabel($account['permission']), 'profile' => $profile,
-                    'state' => $state, 'manageable' => $manageable && $state !== 'mismatch',
+                    'state' => $state, 'mismatch_reason' => $mismatchReason,
+                    'manageable' => $manageable && !in_array($state, ['mismatch', 'unverified'], true),
                     'hosting_account' => $this->hostingAccountForInventory($account['account']), 'remote' => true];
             }
         } catch (Throwable $exception) {

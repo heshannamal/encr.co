@@ -1210,6 +1210,11 @@
                                         <td>{{ $row['access'] === 'read_write' ? __('Read & write') : ($row['access'] === 'read_only' ? __('Read only') : __('Unknown')) }}</td>
                                         <td>
                                             <span class="storage-badge {{ $row['state'] === 'linked' ? 'enabled' : ($row['state'] === 'unlinked' ? 'unconfigured' : 'disabled') }}">{{ $stateLabels[$row['state']] }}</span>
+                                            @if (($row['mismatch_reason'] ?? null) === 'provider')
+                                                <small class="d-block text-muted mt-1">{{ __('Saved provider identity differs from the current configuration.') }}</small>
+                                            @elseif (($row['mismatch_reason'] ?? null) === 'directory')
+                                                <small class="d-block text-muted mt-1">{{ __('The remote directory differs from the saved personal directory.') }}</small>
+                                            @endif
                                             @if ($linkedProfile && $linkedProfile->encoredisk_error)<small class="d-block text-danger mt-1">{{ $webDiskText($linkedProfile->encoredisk_error) }}</small>@endif
                                         </td>
                                         <td>
