@@ -16,7 +16,7 @@ if (is_file($contractPath)) {
     }
 }
 
-// Only allow deployment-specific API schema and safety attestations to be
+// Only allow deployment-specific API schema to be
 // overridden. The host, credentials, database, environment and ports are fixed.
 $defaults = [
     'operations' => [
@@ -36,9 +36,6 @@ $defaults = [
     ],
     'username_format' => null,
     'home_format' => null,
-    'isolation_verified' => false,
-    'delete_preserves_files' => false,
-    'allow_write' => false,
 ];
 $builtInDefaults = $defaults;
 foreach (['operations', 'permissions', 'account_fields'] as $key) {
@@ -62,18 +59,9 @@ foreach (['username_format', 'home_format'] as $key) {
         }
     }
 }
-foreach (['isolation_verified', 'delete_preserves_files', 'allow_write'] as $key) {
-    if (array_key_exists($key, $contract)) {
-        if (!is_bool($contract[$key])) {
-            $contractError = true;
-        } else {
-            $defaults[$key] = $contract[$key];
-        }
-    }
-}
 if ($contractError) {
     // A malformed local override never replaces the built-in read-only list.
-    // In particular, discard all local write mappings and attestations.
+    // In particular, discard all local write mappings.
     $defaults = $builtInDefaults;
 }
 

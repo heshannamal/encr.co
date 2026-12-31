@@ -112,7 +112,7 @@ class EncorediskAccountService
      */
     public function linkExisting(User $user, string $account, ?string $password, string $access): array
     {
-        $this->remote->assertReady();
+        $this->remote->assertReady(true, ['password', 'permissions']);
         if (!$this->remote->isLinkableAccount($account) || !in_array($access, ['read_only', 'read_write'], true)) {
             throw new RuntimeException('Select a manageable Web Disk account and a valid access mode.');
         }
@@ -195,7 +195,7 @@ class EncorediskAccountService
      */
     public function unlink(User $user, string $expectedAccount): array
     {
-        $this->remote->assertReady();
+        $this->remote->assertReady(false, []);
         return $this->locked($user, function () use ($user, $expectedAccount) {
             $profile = $this->drive->profile($user);
             if (!$profile->hasManagedEncorediskAccount() || strcasecmp($profile->encoredisk_account, $expectedAccount) !== 0) {
@@ -219,6 +219,7 @@ class EncorediskAccountService
                     if ($remote !== null) {
                         // Do not rotate a different account that happens to reuse its name.
                         $this->remote->assertAccount($remote, $record->encoredisk_home);
+                        $this->remote->assertReady(false, ['password', 'permissions']);
                         $retiredPassword = $this->password(null);
                         $this->remote->setPassword($expectedAccount, $retiredPassword);
                         $this->remote->setPermissions($expectedAccount, 'read_only');
@@ -241,7 +242,7 @@ class EncorediskAccountService
 
     public function reset(User $user, ?string $password, ?string $expectedAccount = null): array
     {
-        $this->remote->assertReady();
+        $this->remote->assertReady(true, ['password', 'permissions']);
         $password = $this->password($password);
         return $this->locked($user, function () use ($user, $password, $expectedAccount) {
             $profile = $this->drive->profile($user);
@@ -402,7 +403,7 @@ class EncorediskAccountService
 
     private function assertBinding(UserStorageProfile $profile): void
     {
-        $this->remote->assertReady(false);
+        $this->remote->assertReady(false, []);
         if (!$this->remote->isLinkableAccount((string) $profile->encoredisk_account)) {
             throw new RuntimeException('This Web Disk login is not a manageable dedicated account.');
         }

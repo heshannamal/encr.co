@@ -661,15 +661,14 @@ class StorageManagementTest extends TestCase
         $this->app['config']->set('user_storage.encoredisk.domain', 'encr.co');
         $this->app['config']->set('user_storage.personal_directory', 'user');
         $this->app['config']->set('user_storage.encore_media_directory', '.');
-        $this->app['config']->set('user_storage.encoredisk.allow_write', false);
         $this->app->instance('cache', new Repository(new ArrayStore()));
         $this->drive->profile($user)->update(['web_disk_directory' => 'user/Kasun-1']);
         $remote = $this->getMockBuilder(EncorediskService::class)->onlyMethods(['assertReady', 'fingerprint', 'homeDirectory', 'findAccount', 'createAccount', 'assertAccount', 'verifyLogin', 'deleteAccount'])->getMock();
         $remote->method('fingerprint')->willReturn(str_repeat('a', 64));
         $remote->method('homeDirectory')->willReturn('Encore_Storage/user/Kasun-1');
-        $account = ['account' => 'ecuser1@encr.co', 'homedir' => 'Encore_Storage/user/Kasun-1', 'permission' => 'read_only'];
+        $account = ['account' => 'ecuser1@encr.co', 'homedir' => 'Encore_Storage/user/Kasun-1', 'permission' => 'read_write'];
         $remote->method('findAccount')->willReturnOnConsecutiveCalls(null, null, $account, $account, null);
-        $remote->expects($this->once())->method('createAccount')->with('ecuser1', 'desktop-password-one', $account['homedir'], 'read_only');
+        $remote->expects($this->once())->method('createAccount')->with('ecuser1', 'desktop-password-one', $account['homedir'], 'read_write');
         $remote->expects($this->once())->method('verifyLogin')->with('ecuser1@encr.co', 'desktop-password-one');
         $remote->expects($this->once())->method('deleteAccount')->with('ecuser1@encr.co');
         $service = new EncorediskAccountService($remote, $this->drive);
@@ -677,7 +676,7 @@ class StorageManagementTest extends TestCase
         $this->assertTrue($result['remote_ready']);
         $this->assertTrue($result['profile']->web_disk_enabled);
         $this->assertSame('active', $result['profile']->encoredisk_state);
-        $this->assertSame('read_only', $result['profile']->encoredisk_access);
+        $this->assertSame('read_write', $result['profile']->encoredisk_access);
         $this->assertFalse($this->database->schema()->hasColumn('user_storage_profiles', 'web_disk_password_hash'));
         $path = $this->temporary . '/user/Kasun-1/keep.txt';
         file_put_contents($path, 'keep');
@@ -757,7 +756,6 @@ class StorageManagementTest extends TestCase
         $user = $this->webDiskTestUser();
         $this->app['config']->set('user_storage.encoredisk.username_format', 'qualified');
         $this->app['config']->set('user_storage.encoredisk.username', 'encrec');
-        $this->app['config']->set('user_storage.encoredisk.allow_write', false);
         $this->app['config']->set('user_storage.encoredisk.permissions', ['read_only' => 'ro', 'read_write' => 'rw']);
         $this->app['config']->set('user_storage.personal_directory', 'user');
         $this->app['config']->set('user_storage.encore_media_directory', '.');
@@ -767,7 +765,7 @@ class StorageManagementTest extends TestCase
         $remote = $this->getMockBuilder(EncorediskService::class)->onlyMethods(['assertReady', 'fingerprint', 'homeDirectory', 'findAccount', 'createAccount', 'setPassword', 'setPermissions', 'verifyLogin', 'deleteAccount'])->getMock();
         $remote->method('fingerprint')->willReturn(str_repeat('a', 64));
         $remote->method('homeDirectory')->willReturn($account['homedir']);
-        $remote->method('findAccount')->willReturn($account);
+        $remote->method('findAccount')->willReturnCallback(function () use (&$account) { return $account; });
         $remote->expects($this->never())->method('createAccount');
         $remote->expects($this->never())->method('deleteAccount');
         $passwords = [];
@@ -776,7 +774,13 @@ class StorageManagementTest extends TestCase
             $passwords[] = $password;
             return [];
         });
-        $remote->expects($this->exactly(3))->method('setPermissions')->with($account['account'], 'read_only');
+        $accessChanges = [];
+        $remote->expects($this->exactly(3))->method('setPermissions')->willReturnCallback(function ($login, $access) use (&$account, &$accessChanges) {
+            $this->assertSame($account['account'], $login);
+            $accessChanges[] = $access;
+            $account['permission'] = $access === 'read_write' ? 'rw' : 'ro';
+            return [];
+        });
         $remote->expects($this->exactly(3))->method('verifyLogin')->willReturnCallback(function ($login, $password) use (&$passwords, $account) {
             $this->assertSame($account['account'], $login);
             $this->assertSame(end($passwords), $password);
@@ -785,7 +789,7 @@ class StorageManagementTest extends TestCase
         $linked = $service->linkExisting($user, $account['account'], 'first-desktop-password', 'read_write');
         $this->assertTrue($linked['remote_ready']);
         $this->assertSame($account['account'], $linked['profile']->encoredisk_account);
-        $this->assertSame('read_only', $linked['profile']->encoredisk_access);
+        $this->assertSame('read_write', $linked['profile']->encoredisk_access);
         $path = $this->temporary . '/user/Kasun-1/keep.txt';
         file_put_contents($path, 'keep');
         $relinked = $service->linkExisting($user, $account['account'], 'second-desktop-password', 'read_only');
@@ -795,6 +799,7 @@ class StorageManagementTest extends TestCase
         $this->assertFalse($unlinked['profile']->web_disk_enabled);
         $this->assertArrayNotHasKey('password', $unlinked);
         $this->assertNotSame($passwords[1], $passwords[2]);
+        $this->assertSame(['read_write', 'read_only', 'read_only'], $accessChanges);
         $this->assertSame('keep', file_get_contents($path));
         $this->assertSame('enabled', $unlinked['profile']->status);
     }
@@ -883,7 +888,7 @@ class StorageManagementTest extends TestCase
             'operations' => ['create' => ['act' => 'test_create']],
             'permissions' => ['read_only' => 'test-ro', 'read_write' => 'test-rw'],
             'username_format' => 'qualified', 'home_format' => 'absolute',
-            'isolation_verified' => true, 'delete_preserves_files' => true, 'allow_write' => false,
+            'isolation_verified' => false, 'delete_preserves_files' => false, 'allow_write' => false,
         ]));
         $base = require dirname(__DIR__, 2) . '/config/user_storage.php';
         $contract = $base['encoredisk'];
@@ -893,20 +898,20 @@ class StorageManagementTest extends TestCase
         $this->assertSame('webdisk', $contract['operations']['list']['act']);
         $this->assertSame(['act' => 'test_create'], $contract['operations']['create']);
         $this->assertSame('test-ro', $contract['permissions']['read_only']);
-        $this->assertTrue($contract['isolation_verified']);
+        $this->assertArrayNotHasKey('isolation_verified', $contract);
+        $this->assertArrayNotHasKey('allow_write', $contract);
+        $this->assertArrayNotHasKey('delete_preserves_files', $contract);
         $this->assertFalse($contract['contract_error']);
 
-        file_put_contents($path, '{"isolation_verified":"true","allow_write":true}');
+        file_put_contents($path, '{"operations":true}');
         $invalid = (require dirname(__DIR__, 2) . '/config/user_storage.php')['encoredisk'];
         $this->assertTrue($invalid['contract_error']);
-        $this->assertFalse($invalid['isolation_verified']);
-        $this->assertFalse($invalid['allow_write']);
         $this->assertSame('webdisk', $invalid['operations']['list']['act']);
         $this->assertArrayNotHasKey('create', $invalid['operations']);
         file_put_contents($path, '{invalid json');
         $invalid = (require dirname(__DIR__, 2) . '/config/user_storage.php')['encoredisk'];
         $this->assertTrue($invalid['contract_error']);
-        $this->assertFalse($invalid['delete_preserves_files']);
+        $this->assertArrayNotHasKey('delete_preserves_files', $invalid);
     }
 
     public function test_encoredisk_only_reads_four_environment_variables()
@@ -917,7 +922,7 @@ class StorageManagementTest extends TestCase
         $this->assertSame(2006, config('user_storage.encoredisk.port'));
         $this->assertSame(2003, config('user_storage.encoredisk.api_port'));
         $this->assertSame('encr.co', config('user_storage.encoredisk.domain'));
-        $this->assertFalse(config('user_storage.encoredisk.allow_write'));
+        $this->assertArrayNotHasKey('allow_write', config('user_storage.encoredisk'));
     }
 
     public function test_encoredisk_account_management_is_restricted_to_canonical_production()
@@ -1031,35 +1036,62 @@ class StorageManagementTest extends TestCase
         $this->assertStringNotContainsString('secret-not-returned', $diagnostic->invoke($controller, $remote)['account_list_error']);
     }
 
-    public function test_encoredisk_requires_verified_mappings_and_defaults_to_read_only()
+    public function test_encoredisk_checks_only_requested_operation_and_honors_selected_access()
     {
         $this->app->instance('env', 'production');
         $this->app['config']->set('app.url', 'https://encr.co');
         $this->app['config']->set('user_storage.encoredisk.enabled', true);
         $this->app['config']->set('user_storage.encoredisk.api_key', 'test-key-not-live');
         $this->app['config']->set('user_storage.encoredisk.host', 'https://server.encr.co');
-        $this->app['config']->set('user_storage.encoredisk.port', 2006);
-        $this->app['config']->set('user_storage.encoredisk.isolation_verified', true);
-        $this->app['config']->set('user_storage.encoredisk.allow_write', false);
-        $this->app['config']->set('user_storage.encoredisk.operations', []);
+        $this->app['config']->set('user_storage.encoredisk.username_format', 'qualified');
+        $this->app['config']->set('user_storage.encoredisk.home_format', 'absolute');
+        $this->app['config']->set('user_storage.encoredisk.permissions', ['read_only' => 'ro', 'read_write' => 'rw']);
+        $this->app['config']->set('user_storage.encoredisk.operations', [
+            'list' => ['act' => 'webdisk', 'parameters' => [], 'success_path' => 'title', 'success_value' => 'Webuzo - Admin Panel', 'data_path' => 'users'],
+        ]);
+        // Legacy settings must not prevent provisioning or downgrade access.
+        foreach (['isolation_verified', 'delete_preserves_files', 'allow_write'] as $flag) {
+            $this->app['config']->set('user_storage.encoredisk.' . $flag, false);
+        }
         $service = new EncorediskService();
         $this->assertTrue($service->canManageAccounts());
         $this->assertFalse($service->ready());
-        $this->assertStringContainsString('permission mapping', $service->provisioningBlocker());
-        $this->app['config']->set('user_storage.encoredisk.isolation_verified', false);
-        $this->assertStringContainsString('directory isolation', $service->provisioningBlocker());
-        $this->app['config']->set('user_storage.encoredisk.isolation_verified', true);
-        try {
-            $service->assertReady();
-            $this->fail('Unverified Webuzo mappings must block provisioning.');
-        } catch (\RuntimeException $exception) {
-            $this->assertStringContainsString('permission mapping', $exception->getMessage());
-        }
-        $this->assertSame('read_only', $service->usableAccess('read_write'));
-        $this->assertSame('https://server.encr.co:2006/', $service->connectionUrl());
-        $this->app['config']->set('user_storage.encoredisk.allow_write', true);
+        $this->assertStringContainsString('operation "create"', $service->provisioningBlocker());
+
+        // Illustrative mock contract, not the production Webuzo API mapping.
+        $this->app['config']->set('user_storage.encoredisk.operations.create', [
+            'act' => 'test_create', 'parameters' => ['login' => '$username', 'password' => '$password',
+                'path' => '$homedir', 'mode' => '$permissions'], 'success_path' => 'ok', 'success_value' => true,
+        ]);
+        $this->assertTrue($service->ready());
         $this->assertSame('read_write', $service->usableAccess('read_write'));
         $this->assertSame('read_only', $service->usableAccess('read_only'));
+        $this->assertSame('https://server.encr.co:2006/', $service->connectionUrl());
+        $service->assertReady(false, []);
+
+        $http = new \Illuminate\Http\Client\Factory();
+        $this->app->instance(\Illuminate\Http\Client\Factory::class, $http);
+        $http->fake(function ($request) use ($http) {
+            $this->assertStringContainsString('act=test_create', $request->url());
+            $this->assertSame('rw', $request['mode']);
+            return $http->response(['ok' => true], 200);
+        });
+        $service->createAccount('ecuser1', 'test-password-not-live', '/home/encrec/Encore_Storage/user/Kasun-1', 'read_write');
+        $http->assertSentCount(1);
+
+        try {
+            $service->createAccount('encrec', 'test-password-not-live', '/home/encrec/Encore_Storage/user/Kasun-1', 'read_write');
+            $this->fail('The hosting account must remain protected.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('hosting account', $exception->getMessage());
+        }
+        try {
+            $service->deleteAccount('ecuser1');
+            $this->fail('Missing delete mapping must not send an API request.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('operation "delete"', $exception->getMessage());
+        }
+        $http->assertSentCount(1);
     }
 
     public function test_encoredisk_fingerprint_keeps_existing_database_bound_identity()

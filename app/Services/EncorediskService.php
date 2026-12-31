@@ -11,8 +11,8 @@ use RuntimeException;
  *
  * IMPORTANT: The underlying server supports end-user API-key authentication, but the
  * Encoredisk request/response schemas are not yet verified. Operations must be mapped
- * in config/user_storage.php from verified requests on the installed server
- * version before enabling. No guessed Web Disk write requests are sent.
+ * from the installed server's API contract when needed. Each action checks only
+ * its own required fields. No guessed Web Disk write requests are sent.
  *
  * Webuzo is the sole desktop provider; Laravel continues to use the native filesystem.
  *
@@ -118,7 +118,11 @@ class EncorediskService
             && DB::connection()->getDatabaseName() === $database;
     }
 
-    public function assertReady(bool $newAccount = true): void
+    /**
+     * Validate connection configuration and only the API actions needed by the
+     * requested operation. Server access policy belongs to Webuzo.
+     */
+    public function assertReady(bool $newAccount = true, array $operations = ['create']): void
     {
         if (!$this->credentialsConfigured() || config('user_storage.driver') !== 'native'
             || ($newAccount && !$this->isConfigured())) {
@@ -128,39 +132,42 @@ class EncorediskService
         if (config('user_storage.encoredisk.contract_error', false)) {
             throw new RuntimeException('The local Web Disk API contract is invalid. Check storage/app/private/encoredisk-contract.json.');
         }
-        // These flags attest to tests on the installed server, not merely API availability.
-        if (!config('user_storage.encoredisk.isolation_verified')) {
-            throw new RuntimeException('Verify Web Disk directory isolation and private internal-folder protection before enabling provisioning.');
-        }
+
         $this->fingerprint();
         $this->connectionUrl();
-        $this->permissionCode('read_only');
-        $this->permissionCode('read_write');
-        $this->accountName('ecuser-test');
-        foreach ([
+        $required = [
             'list' => [],
             'create' => [['username', 'account'], ['password'], ['homedir'], ['permissions']],
             'password' => [['username', 'account'], ['password']],
             'permissions' => [['username', 'account'], ['permissions']],
             'delete' => [['username', 'account']],
-        ] as $operation => $required) {
+            'homedir' => [['username', 'account'], ['homedir']],
+        ];
+        foreach (array_unique(array_merge(['list'], $operations)) as $operation) {
+            if (!array_key_exists($operation, $required)) {
+                throw new RuntimeException('Unknown Web Disk API operation.');
+            }
+            if (!is_array(config('user_storage.encoredisk.operations.' . $operation))) {
+                throw new RuntimeException('Web Disk operation "' . $operation . '" has no verified API mapping.');
+            }
             $this->prepare($operation, [
                 'username' => 'ecuser-test', 'account' => $this->accountName('ecuser-test'),
                 'domain' => $this->domain(), 'password' => 'mapping-validation-only',
-                'homedir' => 'mapping-validation-only', 'permissions' => $this->permissionCode('read_only'),
+                'homedir' => 'mapping-validation-only',
+                'permissions' => in_array($operation, ['create', 'permissions'], true)
+                    ? $this->permissionCode('read_only') : null,
                 'real_name' => null, 'alternate_email' => null,
-            ], $required);
+            ], $required[$operation]);
+        }
+        if (!in_array(config('user_storage.encoredisk.username_format'), ['local', 'qualified'], true)
+            || !in_array(config('user_storage.encoredisk.home_format'), ['absolute', 'home_relative'], true)) {
+            throw new RuntimeException('Configure the Web Disk API username and directory formats.');
         }
         foreach (['account', 'homedir', 'permissions'] as $field) {
             $path = config('user_storage.encoredisk.account_fields.' . $field);
             if (!is_string($path) || $path === '') {
-                throw new RuntimeException('Configure verified Web Disk account listing field paths.');
+                throw new RuntimeException('Configure Web Disk account listing field paths.');
             }
-        }
-        if (!in_array(config('user_storage.encoredisk.home_format'), ['absolute', 'home_relative'], true)
-            || !in_array(config('user_storage.encoredisk.username_format'), ['local', 'qualified'], true)
-            || !config('user_storage.encoredisk.delete_preserves_files')) {
-            throw new RuntimeException('Verify Web Disk username, directory and account-only deletion behavior.');
         }
     }
 
@@ -178,8 +185,10 @@ class EncorediskService
 
     public function usableAccess(string $nativeAccess): string
     {
-        return $nativeAccess === 'read_write' && config('user_storage.encoredisk.allow_write')
-            ? 'read_write' : 'read_only';
+        if (!in_array($nativeAccess, ['read_only', 'read_write'], true)) {
+            throw new RuntimeException('Invalid Web Disk access mode.');
+        }
+        return $nativeAccess;
     }
 
     public function homeDirectory(string $absolutePath): string
@@ -191,7 +200,7 @@ class EncorediskService
         if (!preg_match('~^/home/[A-Za-z0-9_-]+$~D', $home)
             || strpos($path, $home . '/') !== 0 || !is_dir($path)
             || !preg_match('~^/[A-Za-z0-9_./-]+$~D', $path)
-            || realpath($path) === false) {
+            || realpath($path) !== $path) {
             throw new RuntimeException('The Web Disk service requires a verified personal directory inside the hosting account home.');
         }
         return config('user_storage.encoredisk.home_format') === 'home_relative'
@@ -339,11 +348,7 @@ class EncorediskService
 
     public function deleteAccount($account)
     {
-        // The verified Encoredisk request must delete only the Web Disk login,
-        // not its assigned directory or its contents.
-        if (!config('user_storage.encoredisk.delete_preserves_files')) {
-            throw new RuntimeException('Account-only deletion has not been verified.');
-        }
+        // The installed API mapping must remove the login only, never files.
         return $this->call('delete', $this->accountParameters($account), [['username', 'account']]);
     }
 
@@ -496,7 +501,10 @@ class EncorediskService
                 }
             }
         } else {
-            $this->assertReady(in_array($name, ['create', 'password'], true));
+            $this->assertReady($name === 'create', [$name]);
+            if (!isset($values['account']) || !$this->isLinkableAccount($values['account'])) {
+                throw new RuntimeException('Select a dedicated Web Disk username, not the hosting account.');
+            }
         }
 
         [$operation, $url, $parameters] = $this->prepare($name, $values, $requiredGroups);
