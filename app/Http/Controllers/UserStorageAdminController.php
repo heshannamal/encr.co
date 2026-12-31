@@ -136,7 +136,17 @@ class UserStorageAdminController extends Controller
             $encoredisk->checkConnection();
             $blocker = $this->webDiskProvisioningBlocker($encoredisk);
             $listing = $this->webDiskAccountListDiagnostic($encoredisk);
+            $operations = [];
+            foreach (['create', 'password', 'permissions', 'delete'] as $operation) {
+                try {
+                    $encoredisk->assertReady($operation === 'create', [$operation]);
+                    $operations[$operation] = true;
+                } catch (Throwable $exception) {
+                    $operations[$operation] = false;
+                }
+            }
             return response()->json(array_merge(['connected' => true, 'provisioning_ready' => $blocker === null,
+                'operation_mappings_ready' => $operations,
                 'provisioning_blocker' => $blocker,
                 'message' => 'End-user API connection verified. This does not verify Web Disk account creation or the configured desktop endpoint.'], $listing))
                 ->header('Cache-Control', 'private, no-store');
@@ -403,7 +413,9 @@ class UserStorageAdminController extends Controller
                 $state = $profile ? 'linked' : 'unlinked';
                 if ($profile) {
                     if (!$profile->encoredisk_fingerprint || !hash_equals($profile->encoredisk_fingerprint, $remote->fingerprint())
-                        || rtrim((string) $profile->encoredisk_home, '/') !== rtrim($account['homedir'], '/')) {
+                        || !(method_exists($remote, 'homesMatch')
+                            ? $remote->homesMatch($account['homedir'], (string) $profile->encoredisk_home)
+                            : rtrim((string) $profile->encoredisk_home, '/') === rtrim($account['homedir'], '/'))) {
                         $state = 'mismatch';
                     } elseif (!$profile->user || !$profile->user->active || $profile->status !== 'enabled'
                         || $profile->encoredisk_state !== 'active' || !$profile->web_disk_enabled

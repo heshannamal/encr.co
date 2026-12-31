@@ -27,15 +27,31 @@ $defaults = [
             'success_value' => 'Webuzo - Admin Panel',
             'data_path' => 'users',
         ],
+        // Webuzo 4.9.7 end-user Web Disk creation form (webdisk_account).
+        // Success is verified against the new remote account, not the page title.
+        'create' => [
+            'act' => 'webdisk_account',
+            'parameters' => [
+                'username' => '$username',
+                'domain' => '$domain',
+                'pass' => '$password',
+                'conf' => '$password',
+                'permissions' => '$permissions',
+                'dir' => '$homedir',
+                'wd_create' => 'Save Account',
+                'add' => 1,
+            ],
+            'confirmation' => 'created_account',
+        ],
     ],
-    'permissions' => [],
+    'permissions' => ['read_only' => 'r', 'read_write' => ''],
     'account_fields' => [
         'account' => 'username',
         'homedir' => 'homedir',
         'permissions' => 'permissions',
     ],
-    'username_format' => null,
-    'home_format' => null,
+    'username_format' => 'qualified',
+    'home_format' => 'home_relative',
 ];
 $builtInDefaults = $defaults;
 foreach (['operations', 'permissions', 'account_fields'] as $key) {
