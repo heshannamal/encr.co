@@ -1,9 +1,5 @@
 # Encore Cloud desktop storage
 
-## Webuzo account inventory: directory comparison
-
-For the Webuzo integration, Encore may save `Encore_Storage/user/Kasun-106` while Webuzo returns `/home/encrec/Encore_Storage/user/Kasun-106`. These are two representations of the same directory. The account inventory now checks the normalized directory identity, without changing existing links, files, passwords, or fingerprints. Actual mismatches (another user's directory, unsafe paths, or a different provider/database fingerprint) stay blocked. An account with a pending or failed credential verification still shows Needs attention; matching directories alone do not prove that a login works. Keep your existing working creation contract in `storage/app/private/encoredisk-contract.json` on the production server. The WAMP copy is local only. Deploy the current service, account service, controller and view together, refresh config/view caches, and reload PHP-FPM if needed. No migration is required.
-
 The `/dav/` endpoint presents one virtual drive:
 
 ```
